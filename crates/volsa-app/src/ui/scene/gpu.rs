@@ -165,7 +165,7 @@ impl SceneGpu {
         params.look == Look::Parts && self.parts.has_labels()
     }
 
-    /// Hand a volume to the graphics device, a slab a frame, unless it is the one given
+    /// Hand a volume to the graphics device, a little each frame, unless it is the one given
     /// already. `card` is what the device is to hold of it, the volume or a copy halved to
     /// fit, with how often it was halved, and what the device can hold. Asks for another
     /// frame while the volume is on its way, and says how many times it was halved once the

@@ -286,10 +286,11 @@ fn slices(
 }
 
 /// The volume of the scene's series, with what the graphics device is to hold of it (and, while
-/// it builds, its preview) offered to the scene, which hands it over a slab a frame as it is
+/// it builds, its preview) offered to the scene, which hands it over a little each frame as it is
 /// drawn. This is the first thing the middle of the window does, whatever it then shows: with
 /// a document in the place of the pictures nothing is drawn to hand the volume over, so it goes
-/// on being handed over here, and a smooth curve nobody draws is let go.
+/// on being handed over here, and a smooth curve nobody draws is let go. What the first scan
+/// will need built on the device is built here too, a piece a frame, before any is opened.
 fn settle_volume(
     session: &Session,
     (scene, planes): (&mut scene::SceneView, &mut planes::PlanesView),
@@ -306,7 +307,7 @@ fn settle_volume(
     volume
 }
 
-/// Go on putting the scene's volume on the graphics card, a slab a frame, with no 3D view
+/// Go on putting the scene's volume on the graphics card, a little each frame, with no 3D view
 /// drawn to do it, and say how often it had to be halved, once the whole of it is there.
 fn keep_on_card(
     view: &mut scene::SceneView,

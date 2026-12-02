@@ -24,7 +24,8 @@ pub(crate) use slabs::SlabPlan;
 /// labels together: whole slices that are ready, and one slice at least. Handing bytes over
 /// is all that thread does to them, and it costs by the byte (the device's staging memory
 /// is made and filled for each): 16 MiB is half of what a frame was given before, when a
-/// slab of 32 MiB took about 11 ms of a frame of 16 on the RTX.
+/// slab of 32 MiB took about 11 ms of a frame of 16 on the RTX, and takes about 6 ms there
+/// (`docs/measurements/2026-12-02-uploads.md`).
 pub const UPLOAD_BYTES_A_FRAME: u64 = 16 << 20;
 /// The most one texture of a volume may take.
 pub(crate) const MAX_TEXTURE_BYTES: u64 = 512 << 20;

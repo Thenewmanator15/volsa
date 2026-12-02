@@ -120,7 +120,7 @@ impl SceneView {
         self.gpu.as_ref().is_some_and(|gpu| !gpu.holds(volume))
     }
 
-    /// Give the viewport what the device is to hold of its volume, handed over a slab a frame.
+    /// Give the viewport what the device is to hold of its volume, handed over a little each frame.
     pub fn offer(&mut self, card: Option<(Arc<HeldVolume>, u32)>) {
         if card.is_some() {
             self.card = card;
@@ -144,7 +144,7 @@ impl SceneView {
         self.room
     }
 
-    /// Go on handing the scene's volume to the graphics device, a slab a frame, as drawing
+    /// Go on handing the scene's volume to the graphics device, a little each frame, as drawing
     /// the scene does, while no 3D view is drawn: in the slices alone that Volsa opens on, and
     /// with a document in the middle of the window. The planes draw from what the device holds,
     /// and saving a picture of the scene needs it there too. With no volume, a hand-over of

@@ -57,6 +57,8 @@ The 3D scene follows the series of the active viewport:
    of up to 32 MiB, and the transform that places each voxel in the patient. For a series of
    more than 256 slices every eighth slice is decoded first and reduced at once to a small
    preview, which the window draws, labelled, while the rest are decoded slab by slab. The
+   worker makes the preview ready for the graphics device (its values as the device holds
+   them, and the largest in each block), so the window only hands its bytes over. The
    one volume in use is kept in a store shared with the window. A series is decoded once and
    held once: while its volume is being built the viewport's own request decodes only the
    slice on show, and once the volume is kept the series' frames leave the cache and the 2D
@@ -67,9 +69,19 @@ The 3D scene follows the series of the active viewport:
    card that shares the computer's memory, the card's copy. The frame cache has what the
    volume leaves of it. Past the budget, finished slabs wait in Volsa's spill file (below),
    the least used first, and come back when read.
-2. The window's own thread, and no other, hands the volume to its graphics device, one slab
-   of 32 MiB a frame, so that the window never pauses long and no other thread uses the
-   device while the window sets itself up. 16-bit whole numbers go as they are stored
+2. The window's own thread, and no other, hands the volume to its graphics device, a little
+   each frame, so that the window never pauses long and no other thread uses the device
+   while the window sets itself up. Handing bytes over is all that thread does. A thread
+   of the hand-over's own (`volsa-render/src/upload/feed.rs`), which never touches the
+   device, reads each slab (from the spill file, where it has been put away), turns it into
+   the texels the texture stores, and first looks through a volume held as floats for its
+   smallest and largest value; it keeps one slab ahead and no more. Each frame the window's
+   thread takes what is ready and passes on whole slices of it, at most 16 MiB a frame of a
+   volume and of labels together and one slice at least, and never waits for a slab that is
+   not ready. What the first scan needs built on the device (what finds the largest value
+   in each block, what makes the curve for smooth planes, what finds the blocks of labels
+   that hold no part) is built a piece a frame from the window's second frame on, so that
+   no shader is compiled while a scan is being shown. 16-bit whole numbers go as they are stored
    (`R16Unorm`, a signed one moved up by 32,768), so the shaders' windowing is unchanged;
    other volumes go as 16-bit floats. A series longer than one texture may be (the card's
    longest 3D side, or 512 MiB) goes into up to four textures cut along its slices, each
@@ -79,7 +91,8 @@ The 3D scene follows the series of the active viewport:
    normalised textures, and both devices set memory aside in small blocks. The largest value
    in each block of voxels, which lets a line of sight step over what is empty, is worked
    out by the device itself, slab by slab, by drawing into the slices of a second, small
-   texture; it is gathered from each slab as it goes for a device that cannot.
+   texture; for a device that cannot, the thread that makes the slabs ready gathers it as it
+   goes and hands it over with the last.
 3. For every pixel a fragment shader builds the line of sight from the camera, clips it to the
    volume's box in texture space (so a tilted stack needs no resampling), steps past the blocks
    with nothing to draw, and walks the rest: adding up lit, windowed values (Surface, VR) or
@@ -90,11 +103,15 @@ The 3D scene follows the series of the active viewport:
    about a patient is neither shown nor allowed to dim what is behind it.
 4. The picture is drawn off the screen and shown by `egui` as an image. While the camera
    moves it is drawn as finely as the device keeps up with: the device is timed on the
-   pictures it draws in full, by handing it one when it has nothing else in hand and waiting
-   for it, and the moving picture is drawn in full, at three quarters or at a half of the
-   size and fineness, whichever is the finest expected to fit in 8 ms. The same path draws
-   the pictures that are saved; a turntable's pictures are put together into its file on a
-   worker.
+   pictures it draws in full, and never waited for. Where the device stamps the time at the
+   start and the end of a pass (asked for on a graphics card, not on software graphics) the
+   two stamps are read back a frame or two later; elsewhere a picture is handed over when
+   the device has nothing else in hand, and the time runs until the device is heard to have
+   done it. The moving picture is drawn in full, at three quarters or at a half of the
+   size and fineness, whichever is the finest expected to fit in 8 ms, and at a half until a
+   time has come. The same path draws the pictures that are saved, once the whole volume is
+   on the device; a picture's file is made and written, and a turntable's pictures are put
+   together into its file, on a worker.
 5. The camera has no perspective and lives in patient space, so nothing is mirrored, a scale bar
    holds across the picture, and the letters at the edges come from the same rule as in 2D.
 
@@ -148,7 +165,10 @@ section), and are kept apart from the scan:
    no other, and labels whose box lies nowhere near the series are refused.
 3. The window puts one copy on the graphics device: the part numbers as a 3D texture of
    whole numbers, and a small texture of how each part looks, which is all that is sent again
-   when a part is hidden, faded or selected.
+   when a part is hidden, faded or selected. The part numbers are held in memory as the
+   texture stores them and go to the device as a volume does, whole slices of at most 16 MiB
+   a frame, after any volume on its way there; nothing draws from a label set, and the blocks
+   that hold no part are not looked for, until its last slice is there.
 4. The plane shader, for each pixel, finds the point of the patient it shows and reads the
    part there from the nearest label voxel: a line where the part changes, and a tint inside
    it when asked. The Parts look is a second scene shader that walks each line of sight
