@@ -55,6 +55,10 @@ Volsa was earlier called Voxa: the entries before 0.7.0 keep that name.
 - **A slice is not read twice while the 3D view is made.** While the 3D view of a long scan was
   still being put together, stepping to a slice that had already been read for it read and
   decoded the file again, with "Loading…" meanwhile. It is now taken from what has been read.
+- **A graphics card with no room for a 3D view no longer freezes the window.** If the card
+  turns down a scan it was offered, the smaller copy it needs is made in the background, not
+  by the window: the 3D view says a smaller copy is being made, and then that it is drawn at
+  reduced detail.
 
 ## [0.8.0] - 2026-11-15
 

@@ -17,6 +17,7 @@ use crate::cache::FrameCache;
 use crate::volume_store::VolumeStore;
 
 mod annotations;
+mod card;
 mod documents;
 mod frames;
 mod held;
@@ -119,6 +120,8 @@ struct Shared {
     surfaces: surface::Kit,
     /// The windows worked out for the slices shown, and what makes one stale.
     windows: shown::Kit,
+    /// The smaller copy last asked for, for a card that turned a volume down.
+    smaller: card::Asked,
 }
 
 /// Some slices to decode from one file: (place in the series, frame within the file).
@@ -187,6 +190,7 @@ impl Workers {
             keeping: kept::Keeping::default(),
             surfaces: surface::Kit::default(),
             windows: shown::Kit::default(),
+            smaller: card::Asked::default(),
         });
         // Every thread that opens files has the stack a reader of DICOM files is given.
         Self {

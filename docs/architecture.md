@@ -82,7 +82,7 @@ The 3D scene follows the series of the active viewport:
    longest 3D side, or 512 MiB) goes into up to four textures cut along its slices, each
    ending on the slice the next begins with, and both shaders read them through one function
    (`slabs.wgsl`); only a series that fits neither is halved, on a worker, and the scene says
-   so. The window's device asks for the card's own limits and, where offered, 16-bit
+   so; one the device turns down all the same is halved once more, also on a worker. The window's device asks for the card's own limits and, where offered, 16-bit
    normalised textures, and both devices set memory aside in small blocks. The largest value
    in each block of voxels, which lets a line of sight step over what is empty, is worked
    out by the device itself, slab by slab, by drawing into the slices of a second, small
@@ -337,7 +337,7 @@ holds no scan data of its own: the pictures read their slices and volumes from t
 
 The window's own thread brings no slab of a volume back from disk and does no work that grows
 with the scan, so that a frame never waits (the stage design of 2 December 2026, part 2;
-requirements NW-01 to NW-10). Where it needs a value it reads one number where it lies, and
+requirements NW-01 to NW-11). Where it needs a value it reads one number where it lies, and
 anything larger it asks of a worker, which answers with an `Action`:
 
 - **The value under the pointer**, on a slice and on a plane, is one voxel read with
@@ -356,13 +356,17 @@ anything larger it asks of a worker, which answers with an `Action`:
   thread, and stays in memory.
 - **A slice of a volume still being built** is copied out of it by a worker and arrives as a
   decoded slice does.
+- **A volume the graphics card turns down** is not halved here. The scene notes the refusal
+  (`ui/scene/gpu/refused.rs`) and asks the workers for a copy halved once more
+  (`worker/card.rs`), which is kept with the volume and offered to the card like any halved
+  copy; meanwhile the scene draws what the card holds and says a smaller copy is being made.
 
 Still done on the window's thread, each once for something the person did and not every
 frame: the statistics of a region as it is finished (on a plane they are read through
 `Grid::value`, which brings back the slabs the region crosses; on a slice, one slice is read
-where it lies), a slice saved as a picture, the small picture of a held series made late, a
+where it lies), a slice saved as a picture, the small picture of a held series made late, and a
 volume handed to the card again after the graphics device was lost (read from the spill file,
-a slab a frame), and the halving of a volume the card refused (R-LS-09).
+a slab a frame).
 
 ### Its parts
 

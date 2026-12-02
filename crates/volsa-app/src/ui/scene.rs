@@ -209,10 +209,10 @@ pub fn show(
         let whole_picture = Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0));
         ui.painter()
             .image(picture, area, whole_picture, Color32::WHITE);
-        taken = written_over(ui, area, state);
+        taken = written_over(ui, area, state, view.said_of_the_device());
     } else {
         let ready = state.scene.status == SceneStatus::Ready;
-        let uploading = view.is_uploading().then(|| UPLOADING.to_owned());
+        let uploading = view.said_of_the_device().map(str::to_owned);
         let text = status_text(&state.scene)
             .or(uploading)
             .or_else(|| ready.then(|| CANNOT_DRAW.to_owned()));
@@ -333,8 +333,8 @@ fn answered(
 
 /// Write over the picture: a letter at each edge, a scale bar, and beneath them what the
 /// picture cannot show. Says where the scale bar and the words stand, for measurements to be
-/// written clear of them.
-fn written_over(ui: &Ui, area: Rect, state: &AppState) -> Vec<Rect> {
+/// written clear of them. `device` is what is said of the volume on its way to the device.
+fn written_over(ui: &Ui, area: Rect, state: &AppState, device: Option<&str>) -> Vec<Rect> {
     let scene = &state.scene;
     let pen = Pen::over(ui, area);
     let inside = area.shrink(pen::INSET);
@@ -353,6 +353,7 @@ fn written_over(ui: &Ui, area: Rect, state: &AppState) -> Vec<Rect> {
         captions(spacing, scene.halved)
     };
     said.splice(0..0, captions::preview_text(scene));
+    said.splice(0..0, device.map(str::to_owned));
     // A map shown in place of the scan says so first.
     let map = crate::susceptibility::in_the_scene(state);
     said.splice(0..0, map.then(|| crate::susceptibility::NOTE.to_owned()));
@@ -390,5 +391,7 @@ fn narrowed(value: f64) -> f32 {
 
 #[cfg(test)]
 mod click_tests;
+#[cfg(test)]
+mod refused_tests;
 #[cfg(test)]
 mod tests;

@@ -5,13 +5,15 @@ use std::sync::{Arc, Weak};
 use std::time::Duration;
 
 use egui_wgpu::{RenderState, wgpu};
-use volsa_core::{Grid, HeldVolume, Volume};
+use volsa_core::{HeldVolume, Volume};
 use volsa_render::{
     CardRoom, LabelsOnDevice, Look, PICTURE_FORMAT, PartsPipeline, RenderError, SceneParams,
     UPLOAD_BYTES_A_FRAME, UploadState, VolumePipeline, timed_submit,
 };
 
 use super::pace::{TIME_EVERY, TIMING_TRIES};
+
+mod refused;
 
 /// The format of the scene's picture: 8-bit greys as they are to be seen, which is how the
 /// interface reads a picture it is handed, and the format a picture is read back in.
@@ -62,6 +64,8 @@ pub struct SceneGpu {
     /// A preview of the series being built, drawn until its volume is on the device, and
     /// made only when there is one.
     preview: Option<VolumePipeline>,
+    /// What the device turned down, until something smaller of it is on the device.
+    refused: Option<refused::Refused>,
 }
 
 impl SceneGpu {
@@ -77,6 +81,7 @@ impl SceneGpu {
             timing: Timing::default(),
             halved: 0,
             preview: None,
+            refused: None,
         }
     }
 
@@ -161,9 +166,9 @@ impl SceneGpu {
     /// already. `card` is what the device is to hold of it, the volume or a copy halved to
     /// fit, with how often it was halved, and what the device can hold. Asks for another
     /// frame while the volume is on its way, and says how many times it was halved once the
-    /// whole of it is there. A volume the device has no room for as it is is put there
-    /// halved as often as it takes, here and now; if there is no room for it at all,
-    /// nothing is left there to draw, and it is not tried again.
+    /// whole of it is there. A volume the device turns down is not halved here: it is noted
+    /// as refused, for a worker to make a smaller copy, and nothing of it is handed over
+    /// until one is offered.
     pub fn hold(
         &mut self,
         render: &RenderState,
@@ -174,12 +179,15 @@ impl SceneGpu {
         let (device, queue) = (&render.device, &render.queue);
         if !self.holds(volume) {
             let (held, halved) = card.unwrap_or_else(|| (Arc::clone(volume), 0));
+            if self.turned_down_before(volume, halved) {
+                return None;
+            }
             self.given = Arc::downgrade(volume);
             self.drawn = None;
             self.timing = Timing::default();
             self.halved = halved;
             if self.pipeline.start_upload(device, held, room).is_err() {
-                return self.halved_here(render, volume);
+                return self.turned_down(volume);
             }
         }
         match self
@@ -192,23 +200,12 @@ impl SceneGpu {
             }
             UploadState::Done => {
                 // The volume itself is drawn from now on.
-                (self.preview, self.drawn) = (None, None);
+                (self.preview, self.drawn, self.refused) = (None, None, None);
                 Some(self.halved)
             }
-            UploadState::Failed(RenderError::NoRoom) => self.halved_here(render, volume),
+            UploadState::Failed(RenderError::NoRoom) => self.turned_down(volume),
             UploadState::Failed(_) | UploadState::Idle => None,
         }
-    }
-
-    /// Put a volume on the device halved as often as it takes, from its values made here:
-    /// what is done only when the device turned down what it was offered.
-    fn halved_here(&mut self, render: &RenderState, volume: &Arc<HeldVolume>) -> Option<u32> {
-        let values = volume.to_volume(0..volume.dims()[2])?;
-        let (device, queue) = (&render.device, &render.queue);
-        let halved = self.pipeline.upload(device, queue, &values).ok()?;
-        // The volume itself is drawn from now on, not the preview before it.
-        (self.preview, self.drawn) = (None, None);
-        Some(halved)
     }
 
     /// Draw the scene into a picture of its own, `pixels` wide and high, and give it back as
