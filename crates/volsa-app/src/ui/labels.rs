@@ -274,9 +274,7 @@ impl VolsaApp {
         if let Some(waiting) = self.labels.waiting_notice(self.session.state()) {
             self.dispatch(Action::Post(waiting));
         }
-        // Not on a series shown early: the one to label is known when the reading ends.
-        let state = self.session.state();
-        if self.labels.waiting.is_none() || grid(state).is_none() || state.opening.underway {
+        if self.labels.waiting.is_none() || !can_take_labels(self.session.state()) {
             return;
         }
         if let Some(labels) = self.labels.waiting.take() {
@@ -284,6 +282,13 @@ impl VolsaApp {
             self.dispatch(open);
         }
     }
+}
+
+/// Whether labels that wait can be opened now: a volume is ready to put them on, and the
+/// export has been read through. Not on a series shown early: the one to label is known when
+/// the reading ends.
+fn can_take_labels(state: &AppState) -> bool {
+    grid(state).is_some() && !state.opening.underway
 }
 
 #[cfg(test)]

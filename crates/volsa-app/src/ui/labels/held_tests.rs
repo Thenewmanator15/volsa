@@ -80,3 +80,21 @@ fn another_set_takes_the_place_of_one_still_on_its_way() {
     assert_eq!(gone, Kept::default());
     assert!(held.on_device().is_none(), "with no labels, none are drawn");
 }
+
+#[test]
+fn labels_that_wait_are_not_opened_on_a_series_shown_before_the_export_is_read_through() {
+    let mut state = crate::testing::thick_scan_ready();
+    assert!(
+        can_take_labels(&state),
+        "a volume is ready and nothing is being read"
+    );
+    state.opening.underway = true;
+    assert!(
+        !can_take_labels(&state),
+        "the series may yet give way to another"
+    );
+    assert!(
+        !can_take_labels(&AppState::default()),
+        "nothing to put them on"
+    );
+}
