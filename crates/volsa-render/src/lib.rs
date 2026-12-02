@@ -48,7 +48,7 @@ pub use gpu::has_a_vulkan_card;
 pub use gpu::memory_hints;
 pub use gpu::render_state_without_a_window;
 pub use handle::{Handle, cut_handle, drag_to_mm, on_screen, slice_drag_to_scroll, slice_outline};
-pub use labels::{FILL, LabelsOnDevice, Overlay, PartLook};
+pub use labels::{FILL, LabelsOnDevice, LabelsUpload, LabelsUploadState, Overlay, PartLook};
 pub use lost::DeviceWatch;
 pub use offscreen::{Headless, render_to_rgba};
 pub use offscreen_scene::HeadlessScene;

@@ -358,6 +358,8 @@ mod haze_tests;
 #[cfg(test)]
 mod held_tests;
 #[cfg(test)]
+mod label_paced_tests;
+#[cfg(test)]
 mod label_tests;
 #[cfg(test)]
 mod lost_tests;

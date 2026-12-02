@@ -7,7 +7,7 @@ use std::sync::Arc;
 use egui_wgpu::RenderState;
 use volsa_core::HeldVolume;
 use volsa_labels::LabelSet;
-use volsa_render::VolumePipeline;
+use volsa_render::{UPLOAD_BYTES_A_FRAME, VolumePipeline};
 
 use super::{VolsaApp, document, labels, layout, planes, scene, strip, theme, viewport, welcome};
 use crate::action::Action;
@@ -84,9 +84,9 @@ impl VolsaApp {
         let areas = layout::areas(state.pictures.given(&state.scene.status), rest);
         // One copy of the labels on the device, for the planes and the scene to draw from.
         let set = self.session.labels();
-        if self.held.keep(render, state, set.as_ref()) {
-            actions.push(Action::Post(labels::no_room()));
-        }
+        let on_its_way = volume.as_ref().is_some_and(|it| self.scene.needs(it));
+        let given = (set.as_ref(), on_its_way || self.scene.is_uploading());
+        actions.extend(keep_labels(&mut self.held, render, state, given, ui.ctx()));
         let (on_device, stamp) = (self.held.on_device(), self.held.stamp());
         self.planes.label(on_device, state.labels.overlay);
         self.scene.label(render, on_device, stamp);
@@ -213,6 +213,28 @@ impl VolsaApp {
         let state = self.session.state();
         state.pictures.given(&state.scene.status).has_scene()
     }
+}
+
+/// Keep the labels open on the device, handing over a little of a set new to it: one frame's
+/// bytes, which a volume on its way there has first (`volume_first`), and another frame asked
+/// for while a set is on its way. Gives what to say when the device has no room for them.
+fn keep_labels(
+    held: &mut labels::Held,
+    render: Option<&RenderState>,
+    state: &AppState,
+    (set, volume_first): (Option<&Arc<LabelSet>>, bool),
+    ctx: &egui::Context,
+) -> Option<Action> {
+    let for_labels = if volume_first {
+        0
+    } else {
+        UPLOAD_BYTES_A_FRAME
+    };
+    let kept = held.keep(render, state, set, for_labels);
+    if kept.coming {
+        ctx.request_repaint();
+    }
+    kept.no_room.then(|| Action::Post(labels::no_room()))
 }
 
 /// What the graphics card holds for the slices to draw from: the labels open, and the scene's

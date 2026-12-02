@@ -15,6 +15,7 @@ mod hand;
 mod paced;
 mod slabs;
 
+pub(crate) use hand::write_slices;
 pub(crate) use paced::Upload;
 pub use paced::UploadState;
 pub(crate) use slabs::SlabPlan;

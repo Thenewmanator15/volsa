@@ -9,7 +9,11 @@ use egui_wgpu::wgpu;
 use volsa_core::{Affine, Patient, Voxel};
 use volsa_labels::LabelSet;
 
-use crate::volume_texture::{texture, write};
+use crate::volume_texture::texture;
+
+mod paced;
+
+pub use paced::{LabelsUpload, LabelsUploadState};
 
 /// How much of the way to a part's colour the scan is tinted inside it, when labels are
 /// drawn filled and the part is solid.
@@ -77,10 +81,10 @@ pub struct LabelsOnDevice {
 }
 
 impl LabelsOnDevice {
-    /// Put a label set on a graphics device, every part shown solid in its own colour. `None`
-    /// when the device has no room for it, a side of it is longer than the device holds, or
-    /// its placement cannot be turned round.
-    pub fn put(device: &wgpu::Device, queue: &wgpu::Queue, set: &LabelSet) -> Option<Self> {
+    /// Make room on a graphics device for a label set: its textures, with nothing in them
+    /// yet. `None` when the device has no room for it, a side of it is longer than the
+    /// device holds, or its placement cannot be turned round.
+    fn room_for(device: &wgpu::Device, set: &LabelSet) -> Option<Self> {
         let patient_to_voxel = set.placement.inverse()?;
         let longest = device.limits().max_texture_dimension_3d;
         if set.dims.iter().any(|side| *side == 0 || *side > longest) {
@@ -92,7 +96,6 @@ impl LabelsOnDevice {
         let room = crate::lost::RoomWatch::on(device);
         let kind = wgpu::TextureFormat::R16Uint;
         let parts = texture(device, "volsa label parts", set.dims, kind);
-        write(device, queue, &parts, set.dims, &set.numbers);
         let looks = device.create_texture(&wgpu::TextureDescriptor {
             label: Some("volsa label looks"),
             size: wgpu::Extent3d {
@@ -113,7 +116,7 @@ impl LabelsOnDevice {
             return None;
         }
         let whole = wgpu::TextureViewDescriptor::default();
-        let placed = Self {
+        Some(Self {
             held: Arc::new(Held {
                 parts_view: parts.create_view(&whole),
                 looks_view: looks.create_view(&whole),
@@ -127,15 +130,18 @@ impl LabelsOnDevice {
             finest_mm: set.finest_mm(),
             parts: set.parts.len(),
             number: PLACED.fetch_add(1, Ordering::Relaxed) + 1,
-        };
+        })
+    }
+
+    /// Show every part of `set` solid in its own colour: how a label set starts.
+    fn show_as_given(&self, queue: &wgpu::Queue, set: &LabelSet) {
         let solid = |part: &volsa_labels::Part| PartLook {
             colour: part.colour,
             opacity: 1.0,
             through: false,
         };
         let as_given: Vec<PartLook> = set.parts.iter().map(solid).collect();
-        placed.set_looks(queue, &as_given, None);
-        Some(placed)
+        self.set_looks(queue, &as_given, None);
     }
 
     /// Say how each part is to look, in the order of the set's parts, and which is selected.
@@ -191,6 +197,12 @@ impl LabelsOnDevice {
         } else {
             0
         }
+    }
+
+    /// The texture that holds the part at each voxel, for reading it back.
+    #[cfg(test)]
+    pub(crate) fn parts_texture(&self) -> &wgpu::Texture {
+        &self.held.parts
     }
 
     /// The part at each voxel, as a shader reads it.

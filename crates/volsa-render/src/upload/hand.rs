@@ -32,7 +32,7 @@ pub(crate) fn hand_texels(
 }
 
 /// Write whole slices of texels into a 3D texture of `dims`, the first at slice `first`.
-fn write_slices(
+pub(crate) fn write_slices(
     queue: &wgpu::Queue,
     texture: &wgpu::Texture,
     dims: [u32; 3],

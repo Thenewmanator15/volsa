@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use egui_wgpu::RenderState;
 use volsa_labels::LabelSet;
-use volsa_render::{LabelsOnDevice, PartLook};
+use volsa_render::{LabelsOnDevice, LabelsUpload, LabelsUploadState, PartLook};
 
 use super::scene::export::said;
 use super::{VolsaApp, parts, theme};
@@ -150,11 +150,23 @@ pub fn no_room() -> Notice {
     }
 }
 
+/// What came of keeping the labels on the device this frame.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Kept {
+    /// The device had no room for the labels: said once for each set.
+    pub no_room: bool,
+    /// A set is on its way to the device, and wants another frame.
+    pub coming: bool,
+}
+
 /// The labels on the graphics device as the window keeps them from one frame to the next:
 /// one copy, which the plane views and the 3D scene both draw from.
 #[derive(Default)]
 pub struct Held {
     placed: Option<(Arc<LabelSet>, LabelsOnDevice)>,
+    /// A set on its way to the device, a little each frame: nothing draws from it until
+    /// the whole of it is there.
+    coming: Option<(Arc<LabelSet>, LabelsUpload)>,
     /// A set the device had no room for, so that it is not tried again every frame.
     refused: Option<Arc<LabelSet>>,
     /// The looks last sent to the device.
@@ -167,30 +179,34 @@ pub struct Held {
 impl Held {
     /// Keep on the device the labels that are drawn on the series in the scene, and tell it
     /// how each part looks whenever that has changed. `set` is the label set a worker read;
-    /// labels of another study than the one shown are taken off the device. True when the
-    /// device had no room for the labels, said once for each set.
+    /// labels of another study than the one shown are taken off the device. A set new to
+    /// the device is handed over a little each frame, at most `at_most_bytes` in this one
+    /// (none with 0, when the frame's bytes are a volume's), and is drawn from only once
+    /// the whole of it is there. Says whether the device had no room for the labels, once
+    /// for each set, and whether a set is still on its way.
     pub fn keep(
         &mut self,
         render: Option<&RenderState>,
         state: &AppState,
         set: Option<&Arc<LabelSet>>,
-    ) -> bool {
+        at_most_bytes: u64,
+    ) -> Kept {
         let Some((set, render)) = set.filter(|_| on_this_series(state)).zip(render) else {
             self.stamp += u64::from(self.placed.is_some());
-            (self.placed, self.sent) = (None, None);
-            return false;
+            (self.placed, self.coming, self.sent) = (None, None, None);
+            return Kept::default();
         };
         let same = |held: &Arc<LabelSet>| Arc::ptr_eq(held, set);
         if self.placed.as_ref().is_some_and(|(held, _)| !same(held)) {
             (self.placed, self.sent) = (None, None);
         }
+        if self.coming.as_ref().is_some_and(|(held, _)| !same(held)) {
+            self.coming = None;
+        }
         let mut no_room = false;
         if self.placed.is_none() && !self.refused.as_ref().is_some_and(same) {
-            let placed = LabelsOnDevice::put(&render.device, &render.queue, set);
-            no_room = placed.is_none();
+            no_room = self.hand_over(render, set, at_most_bytes).is_none();
             self.refused = no_room.then(|| Arc::clone(set));
-            self.placed = placed.map(|placed| (Arc::clone(set), placed));
-            self.sent = None;
         }
         let looks = (state.labels.each_look(), state.labels.selected);
         if let Some((_, placed)) = &self.placed
@@ -200,7 +216,42 @@ impl Held {
             placed.set_looks(&render.queue, looks, *selected);
             self.stamp += 1;
         }
-        no_room
+        Kept {
+            no_room,
+            coming: self.coming.is_some(),
+        }
+    }
+
+    /// Hand the device more of a set it does not hold yet, beginning if it has not begun,
+    /// and keep the labels once the whole set is there. `None` when the device has no room
+    /// for it.
+    fn hand_over(
+        &mut self,
+        render: &RenderState,
+        set: &Arc<LabelSet>,
+        at_most_bytes: u64,
+    ) -> Option<()> {
+        let (device, queue) = (&render.device, &render.queue);
+        if self.coming.is_none() {
+            let begun = LabelsUpload::start(device, set)?;
+            self.coming = Some((Arc::clone(set), begun));
+        }
+        let (_, upload) = self.coming.as_mut()?;
+        if at_most_bytes == 0 {
+            return Some(());
+        }
+        match upload.carry_on(device, queue, set, at_most_bytes) {
+            LabelsUploadState::Going { .. } => {}
+            LabelsUploadState::Done(placed) => {
+                self.placed = Some((Arc::clone(set), placed));
+                (self.coming, self.sent) = (None, None);
+            }
+            LabelsUploadState::Failed => {
+                self.coming = None;
+                return None;
+            }
+        }
+        Some(())
     }
 
     /// A number that moves on whenever what the device holds of the labels changes.
@@ -231,6 +282,9 @@ impl VolsaApp {
         }
     }
 }
+
+#[cfg(test)]
+mod held_tests;
 
 #[cfg(test)]
 mod tests {
