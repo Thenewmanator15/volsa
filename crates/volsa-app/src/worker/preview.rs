@@ -8,7 +8,7 @@ use std::sync::Mutex;
 use rayon::prelude::*;
 use volsa_core::{Grid, HeldVolume, SeriesId};
 use volsa_dicom::IndexedSeries;
-use volsa_render::{MAX_VOLUME_BYTES, Prepared};
+use volsa_render::{Prepared, UPLOAD_BYTES_A_FRAME};
 
 use super::opened::batches;
 use super::volume::Build;
@@ -96,8 +96,7 @@ impl Shared {
         if !self.building(build) {
             return;
         }
-        let longest_side = lock(&self.card_room).longest_side;
-        let ready = Prepared::of(preview, longest_side, MAX_VOLUME_BYTES);
+        let ready = ready_for_card(preview, lock(&self.card_room).longest_side);
         // Checked with the store locked, so a newer build's preview is never overwritten.
         let mut store = lock(&self.volumes);
         if !self.building(build) {
@@ -113,9 +112,45 @@ impl Shared {
     }
 }
 
+/// A preview made ready for a graphics device whose longest side for a volume is
+/// `longest_side`: its values as the device holds them, and the largest in each block. It is
+/// handed over in one frame, so one that would take more than a frame's bytes (the preview of
+/// a series too long for the card to hold whole) is halved until it does not.
+fn ready_for_card(preview: &volsa_core::Volume, longest_side: u32) -> Prepared {
+    Prepared::of(preview, longest_side, UPLOAD_BYTES_A_FRAME)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_preview_is_made_ready_whole_unless_it_is_more_than_a_frame_hands_the_card() {
+        use volsa_core::{Affine, Volume};
+        let made_up = |dims: [u32; 3]| {
+            let count = dims.iter().map(|side| *side as usize).product();
+            Volume::new(dims, vec![1.0; count], Affine::identity()).expect("adds up")
+        };
+        // The preview of a 512 x 512 x 2000 series: 128 x 128 x 250, 8 MiB on the card.
+        let ready = ready_for_card(&made_up([128, 128, 250]), 2048);
+        assert_eq!((ready.dims(), ready.halved()), ([128, 128, 250], 0));
+        assert!(
+            ready.has_blocks(),
+            "blocks and all, so the window works none out"
+        );
+        // One of a series four times as long is 32 MiB: more than a frame hands over.
+        let long = ready_for_card(&made_up([128, 128, 1000]), 2048);
+        assert_eq!((long.dims(), long.halved()), ([64, 64, 500], 1));
+        let bytes = |ready: &Prepared| {
+            ready
+                .dims()
+                .iter()
+                .map(|side| u64::from(*side))
+                .product::<u64>()
+                * 2
+        };
+        assert!(bytes(&ready) <= UPLOAD_BYTES_A_FRAME && bytes(&long) <= UPLOAD_BYTES_A_FRAME);
+    }
 
     #[test]
     fn a_long_series_has_every_eighth_slice_decoded_first() {
