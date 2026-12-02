@@ -6,7 +6,7 @@ use std::path::Path;
 use volsa_dicom::{Index, index, open_source};
 
 use super::early::Reading;
-use super::{Shared, lock, post};
+use super::{Shared, post};
 use crate::action::Action;
 use crate::opening::OpeningAction;
 
@@ -15,6 +15,7 @@ impl Shared {
     /// series the index names as read first can be decoded from then on, before the rest
     /// has been read.
     pub(super) fn index_source(&self, path: &Path, mut reading: Reading) {
+        let export = reading.export;
         let outcome = open_source(path).and_then(|mut source| {
             reading.spare = source.another_reader();
             // Each report is handed over whole, to be kept as the state's index: no copy.
@@ -31,28 +32,22 @@ impl Shared {
                     (None, found)
                 };
                 self.say_of_the_opening(before);
-                self.report(Action::IndexProgress(so_far));
+                self.say_of(export, Action::IndexProgress(so_far));
                 self.say_of_the_opening(after);
             };
             let found = index(source.as_mut(), &mut report)?;
             Ok((source, found))
         });
-        // Checked with the source locked, so another source opened meanwhile is not overwritten.
-        let mut kept = lock(&self.source);
-        if !self.reading(&reading) {
-            return;
-        }
-        self.end_early();
-        match outcome {
+        let failed = |why: String| Action::Opening(OpeningAction::Failed(why));
+        let (source, said) = match outcome {
             Ok((source, found)) if !found.series.is_empty() || !found.documents.is_empty() => {
-                *kept = Some(source);
-                self.report(Action::IndexDone);
+                (Some(source), Action::IndexDone)
             }
-            Ok((_, found)) => {
-                let why = post::nothing_found(path, &found);
-                self.report(Action::Opening(OpeningAction::Failed(why)));
-            }
-            Err(error) => self.could_not_open(&error),
+            Ok((_, found)) => (None, failed(post::nothing_found(path, &found))),
+            Err(error) => (None, failed(post::could_not_open(&error))),
+        };
+        if self.end_reading(&reading, source) {
+            self.say_of(export, said);
         }
     }
 }

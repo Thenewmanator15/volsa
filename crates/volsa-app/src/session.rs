@@ -202,6 +202,10 @@ impl Session {
 
     /// Apply an action and hand the work it calls for to the workers.
     pub fn dispatch(&mut self, action: Action) {
+        // What a worker says of an export that has been left changes nothing.
+        let Some(action) = crate::opening::of_this_export(self.state.opened, action) else {
+            return;
+        };
         let (indexed, before) = (action == Action::IndexDone, self.state.notices.clone());
         let mut effects = reduce(&mut self.state, action);
         crate::log::what_changed(&before, &self.state, indexed);

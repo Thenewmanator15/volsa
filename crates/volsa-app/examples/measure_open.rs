@@ -187,7 +187,7 @@ fn measure(path: &Path) -> Result<(), String> {
     loop {
         match from_workers.recv_timeout(Duration::from_millis(1)) {
             Ok(report) => {
-                if report == Action::IndexDone {
+                if report.ends_a_reading() {
                     seen.indexed = Some(ms(opened));
                 }
                 let passed_on = to_session.send(report);

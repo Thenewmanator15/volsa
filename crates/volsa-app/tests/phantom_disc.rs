@@ -63,7 +63,7 @@ fn open(path: &Path) -> Shown {
         let Ok(report) = from_workers.recv_timeout(Duration::from_millis(50)) else {
             continue;
         };
-        done = report == Action::IndexDone;
+        done = report.ends_a_reading();
         let read_first = matches!(report, Action::Opening(OpeningAction::ReadFirst { .. }));
         to_session.send(report).expect("the session listens");
         session.pump();

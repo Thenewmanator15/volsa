@@ -126,6 +126,17 @@ The requirements are BL-01 to BL-15 and the times are in
   another export is opened could not be told from the new export's; the reducer would have
   opened a series of the export just left. `Index::read_first` is as designed, and it is the
   worker that reads it.
+- **Every report of an index carries the number of its export.** Found in checking the build:
+  the index so far, that it is finished and that it failed carried no number either, as
+  before this work, so the list of an export just left could be taken for the new one's and
+  a series of it opened. A worker now marks each with its export (`OpeningAction::Of`), and
+  the reducer takes in only what is said of the export being opened.
+- **The end of a reading is one step for the workers.** Found in checking the build, by tests
+  that failed now and then: a worker looked for the source, found none, and then looked for
+  the series read first; if the reading ended between the two looks it found neither, the
+  volume being built failed, and nothing asked for it again. The source is now held while
+  the series read first is looked for, and the end of a reading (`Shared::end_reading`)
+  swaps the one for the other while holding it.
 - **A series shown early that gains slices is let go of, not rebuilt.** The design left this
   to the rebuild at `IndexDone`, which was enough while nothing could be decoded before then.
   Now slices are decoded early, and a slice decoded under one listing must never be shown

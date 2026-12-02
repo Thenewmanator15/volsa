@@ -2,15 +2,17 @@
 //! still being read, it alone, and is let go of whole if it turns out to hold more.
 
 use std::sync::atomic::Ordering;
+use std::sync::{Arc, Mutex};
 
 use volsa_dicom::{Index, open_source};
 
 use super::Reading;
 use crate::action::{Action, Effect};
+use crate::cache::FrameCache;
 use crate::opening::OpeningAction;
 use crate::testing::{FINE_SCAN, THICK_SCAN, id, indexed, series_files, three_series_files};
 use crate::worker::tests::{Bench, ONE, folder_of};
-use crate::worker::{Shared, lock};
+use crate::worker::{Shared, Workers, lock};
 
 /// An export of the three made-up series being read, as its indexing thread knows it: with
 /// a reader to spare, and no source kept yet.
@@ -189,4 +191,70 @@ fn an_export_opened_on_disc_names_its_most_detailed_series_before_it_is_done() {
         "kept for decoding"
     );
     assert!(lock(&bench.workers.shared.early.held).is_none());
+}
+
+#[test]
+fn what_is_said_of_an_exports_index_carries_the_number_of_that_export() {
+    let (sender, reports) = std::sync::mpsc::channel();
+    let cache = Arc::new(Mutex::new(FrameCache::new(100 * ONE)));
+    let workers = Workers::new(sender, cache, Arc::default(), None, None);
+    // Two exports, one after the other: a few made-up files, then a folder that is not there.
+    let folder = folder_of(&series_files(THICK_SCAN, 1, 4, 4));
+    let missing = folder.path().join("not-there");
+    for (export, path) in [(1, folder.path().to_owned()), (2, missing)] {
+        workers.run(Effect::StartIndex(path), None);
+        loop {
+            let patience = std::time::Duration::from_secs(60);
+            let report = reports.recv_timeout(patience).expect("a worker reports");
+            let Action::Opening(OpeningAction::Of { opened, said }) = report else {
+                panic!("not marked as an export's: {report:?}");
+            };
+            assert_eq!(opened, export);
+            match *said {
+                Action::IndexProgress(_) => {}
+                Action::IndexDone => break assert_eq!(export, 1),
+                Action::Opening(OpeningAction::Failed(_)) => break assert_eq!(export, 2),
+                other => panic!("unexpected {other:?}"),
+            }
+        }
+    }
+}
+
+#[test]
+fn a_file_of_the_series_read_first_can_be_read_at_every_moment_as_the_reading_ends() {
+    use std::sync::atomic::{AtomicBool, AtomicU32};
+
+    let folder = folder_of(&three_series_files());
+    let bench = Bench::with_budget(100 * ONE);
+    let shared = &bench.workers.shared;
+    let fine = a_file_of(&fine_first(), FINE_SCAN);
+    // Many times over: workers read the file again and again while the reading ends, as
+    // the threads building a volume do. The source takes the place of what was read early
+    // in one step, so the file is never found to be in neither.
+    for round in 0..300 {
+        let mut reading = being_read(&bench, folder.path());
+        watched(shared, &fine_first(), &mut reading).expect("named as read first");
+        let (reads, ended) = (AtomicU32::new(0), AtomicBool::new(false));
+        let readable = || shared.can_read(&fine) && shared.read_entry(&fine).is_some();
+        let read_on = || {
+            let mut always = true;
+            while always && !ended.load(Ordering::SeqCst) {
+                always = readable();
+                reads.fetch_add(1, Ordering::SeqCst);
+            }
+            always && readable()
+        };
+        std::thread::scope(|scope| {
+            let workers: Vec<_> = (0..4).map(|_| scope.spawn(read_on)).collect();
+            while reads.load(Ordering::SeqCst) < 8 + round % 5 {
+                std::thread::yield_now();
+            }
+            let source = open_source(folder.path()).expect("opens");
+            assert!(shared.end_reading(&reading, Some(source)));
+            ended.store(true, Ordering::SeqCst);
+            for worker in workers {
+                assert!(worker.join().expect("it reads"), "round {round}");
+            }
+        });
+    }
 }

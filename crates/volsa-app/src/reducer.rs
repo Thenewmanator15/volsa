@@ -44,6 +44,10 @@ const VIEWS: &str = "views";
 /// position inside that scene's volume, the annotations with the series they were made on, and
 /// the linked viewports on the position.
 pub fn reduce(state: &mut AppState, action: Action) -> Vec<Effect> {
+    // What a worker says of an export that has been left changes nothing.
+    let Some(action) = crate::opening::of_this_export(state.opened, action) else {
+        return Vec::new();
+    };
     let indexed = action == Action::IndexDone;
     opening::note_a_touch(state, &action);
     let fit = matches!(action, Action::Fit { .. } | Action::ResetView(_));

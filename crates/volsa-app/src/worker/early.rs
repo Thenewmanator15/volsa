@@ -10,7 +10,7 @@
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use volsa_core::{SeriesId, VolsaError};
+use volsa_core::SeriesId;
 use volsa_dicom::{Index, SeriesSource, SliceRef};
 
 use super::{Shared, lock};
@@ -130,30 +130,56 @@ impl Shared {
         *lock(&self.wanted_volume) = None;
     }
 
-    /// The reading of an export has ended: nothing is read early any longer.
+    /// The reading of an export has ended: what was read early is given up, and `source` is
+    /// kept for decoding in its place if the export could be opened. Both with the source
+    /// held, so that no worker reading a file comes between the two. False, with nothing
+    /// changed, when another export has been opened meanwhile.
+    pub(super) fn end_reading(
+        &self,
+        reading: &Reading,
+        source: Option<Box<dyn SeriesSource>>,
+    ) -> bool {
+        let mut kept = lock(&self.source);
+        if !self.reading(reading) {
+            return false;
+        }
+        self.end_early();
+        *kept = source;
+        true
+    }
+
+    /// Nothing is read early any longer.
     pub(super) fn end_early(&self) {
         *lock(&self.early.held) = None;
     }
 
     /// Whether a file can be read now: an export is open, or the file is one of the series
     /// that was read first of the export being read.
+    ///
+    /// The source is held while the series read first is looked for. The end of a reading
+    /// holds it too, while it takes that series away and puts the source in its place: so
+    /// there is no moment between the two at which a file of that series cannot be read.
+    /// Looked at one after the other, a volume being built as the reading ended found
+    /// neither, and was never built.
     pub(super) fn can_read(&self, entry: &str) -> bool {
-        if lock(&self.source).is_some() {
-            return true;
-        }
-        let early = lock(&self.early.held);
-        early.as_ref().is_some_and(|early| early.holds(entry))
+        let source = lock(&self.source);
+        source.is_some() || self.early_reader(entry).is_some()
     }
 
-    /// Read one file of the series that was read first; `None` when it is not one of them,
-    /// or no series can be read early.
-    pub(super) fn read_early(&self, entry: &str) -> Option<Result<Vec<u8>, VolsaError>> {
+    /// A reader for one file of the series that was read first; `None` when it is not one
+    /// of them, or no series can be read early. A reader of its own, so that workers read at
+    /// the same time. Asked for with the source held: see [`Shared::can_read`].
+    pub(super) fn early_reader(&self, entry: &str) -> Option<Box<dyn SeriesSource>> {
         let early = lock(&self.early.held);
         let held = early.as_ref().filter(|early| early.holds(entry))?;
-        // Read through a reader of its own, so that workers read at the same time.
-        let mut reader = held.reader.another_reader()?;
-        drop(early);
-        Some(reader.read(entry))
+        held.reader.another_reader()
+    }
+
+    /// Say something of the `export`th export's index, marked as that export's: once another
+    /// is being opened it changes nothing, however late it arrives.
+    pub(super) fn say_of(&self, export: u64, said: Action) {
+        let (opened, said) = (export, Box::new(said));
+        self.report(Action::Opening(OpeningAction::Of { opened, said }));
     }
 
     /// Say what [`Shared::watch`] found, after the report it found it in.

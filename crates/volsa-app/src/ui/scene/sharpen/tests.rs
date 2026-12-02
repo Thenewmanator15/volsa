@@ -272,6 +272,28 @@ fn a_lit_picture_drawn_for_saving_is_the_sharpened_one() {
     );
 }
 
+/// Draw frames until one neither asks for another at once nor has drawn a picture, and
+/// give how many pictures had been drawn by then: `at_most`, or the test fails. The device
+/// is never waited for, so a time it has not yet given is taken in by a frame asked for at
+/// once, and a picture it was too busy to time is drawn again to be timed, a few times at
+/// most. On a quiet machine that is one frame; on a busy one it is a few more.
+fn until_quiet(mut frame: impl FnMut() -> (std::time::Duration, u32), at_most: u32) -> u32 {
+    let mut before = None;
+    for _ in 0..2000 {
+        let (again, drawn) = frame();
+        assert!(
+            drawn <= at_most,
+            "{drawn} pictures drawn, {at_most} at most"
+        );
+        if !again.is_zero() && before == Some(drawn) {
+            return drawn;
+        }
+        before = Some(drawn);
+        std::thread::sleep(std::time::Duration::from_millis(2));
+    }
+    panic!("frames were asked for at once without end");
+}
+
 #[test]
 fn the_window_is_asked_to_draw_again_while_a_still_view_sharpens_and_not_once_it_has() {
     use std::time::Duration;
@@ -321,15 +343,16 @@ fn the_window_is_asked_to_draw_again_while_a_still_view_sharpens_and_not_once_it
         );
     }
     // Sharpened: the window is drawn again only if something else asks, and then no
-    // picture of the scene is drawn.
-    let _ = frame(&mut view);
+    // picture of the scene is drawn: once the device has given its time for the last one.
+    let most = before + LIT_PICTURES - 1 + crate::ui::scene::pace::TIMING_TRIES;
+    let sharpened = until_quiet(|| frame(&mut view), most);
     for _ in 0..20 {
         let (again, drawn) = frame(&mut view);
         assert!(
             !again.is_zero(),
             "nothing asks for another frame: {again:?}"
         );
-        assert_eq!(drawn, before + LIT_PICTURES - 1);
+        assert_eq!(drawn, sharpened);
     }
 }
 

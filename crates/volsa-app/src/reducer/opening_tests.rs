@@ -307,3 +307,32 @@ fn an_export_that_cannot_be_read_through_leaves_nothing_of_it_on_show() {
     assert_eq!(state.opening, crate::opening::Opening::default());
     assert_eq!(state.notices.len(), 1);
 }
+
+/// A worker says something of the index of the `opened`th export.
+fn said_of(state: &mut AppState, opened: u64, said: Action) -> Vec<Effect> {
+    let said = Box::new(said);
+    reduce(state, Action::Opening(OpeningAction::Of { opened, said }))
+}
+
+#[test]
+fn what_is_said_of_the_index_of_an_export_that_was_left_changes_nothing() {
+    let mut state = asked();
+    let first = state.opened;
+    reduce(&mut state, Action::OpenPath(PathBuf::from("another")));
+    let left = state.clone();
+    // How far the first had got, that it is finished and that it failed all arrive late.
+    let failed = Action::Opening(OpeningAction::Failed("made up".to_owned()));
+    let progress = Action::IndexProgress(three_series());
+    for late in [progress, Action::IndexDone, failed] {
+        assert_eq!(said_of(&mut state, first, late), Vec::new());
+        assert_eq!(state, left, "nothing of the export that was left");
+    }
+    // What is said of the export being opened is taken in as it always was.
+    let second = state.opened;
+    said_of(&mut state, second, Action::IndexProgress(three_series()));
+    assert!(state.index.is_some() && state.opening.underway);
+    let effects = said_of(&mut state, second, Action::IndexDone);
+    assert!(effects.contains(&Effect::RequestThumbnails), "{effects:?}");
+    assert_eq!(state.viewports[0].series, Some(id(FINE_SCAN)));
+    assert!(!state.opening.underway);
+}

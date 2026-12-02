@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use volsa_dicom::Index;
 
-use super::{Shared, Workers, shielded};
+use super::{Workers, shielded};
 use crate::action::Action;
 use crate::state::Notice;
 
@@ -24,16 +24,12 @@ impl Workers {
     }
 }
 
-impl Shared {
-    /// Say that an export could not be opened, and log what kind of failure it was: the
-    /// reason goes to the window in full, where it may name the file, and to the log as its
-    /// kind alone.
-    pub(super) fn could_not_open(&self, error: &volsa_core::VolsaError) {
-        tracing::warn!("an export could not be opened: {}", error.kind());
-        self.report(Action::Opening(crate::opening::OpeningAction::Failed(
-            error.to_string(),
-        )));
-    }
+/// What to say when an export could not be opened, with the kind of failure it was logged:
+/// the reason goes to the window in full, where it may name the file, and to the log as its
+/// kind alone.
+pub(super) fn could_not_open(error: &volsa_core::VolsaError) -> String {
+    tracing::warn!("an export could not be opened: {}", error.kind());
+    error.to_string()
 }
 
 /// What to say when a source opened but held no images.

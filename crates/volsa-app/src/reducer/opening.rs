@@ -35,7 +35,10 @@ pub(super) fn reduce(state: &mut AppState, action: OpeningAction) -> Vec<Effect>
             return read_first(state, series);
         }
         OpeningAction::LetGo { opened } if opened == state.opened => let_go(state),
-        OpeningAction::ReadFirst { .. } | OpeningAction::LetGo { .. } => {}
+        // What is said of an export's index is taken apart before it comes here.
+        OpeningAction::ReadFirst { .. }
+        | OpeningAction::LetGo { .. }
+        | OpeningAction::Of { .. } => {}
     }
     Vec::new()
 }

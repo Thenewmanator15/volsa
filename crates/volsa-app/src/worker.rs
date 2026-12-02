@@ -275,7 +275,10 @@ impl Workers {
             if !finished && shared.is_reading(export) {
                 // Without this the window would wait for ever for the index.
                 let why = "This scan could not be read: the reader stopped on one of its files";
-                shared.report(Action::Opening(OpeningAction::Failed(why.to_owned())));
+                shared.say_of(
+                    export,
+                    Action::Opening(OpeningAction::Failed(why.to_owned())),
+                );
             }
         });
     }

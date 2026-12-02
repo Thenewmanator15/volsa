@@ -48,9 +48,8 @@ impl Bench {
     }
 
     pub(super) fn next(&self) -> Action {
-        self.reports
-            .recv_timeout(PATIENCE)
-            .expect("a worker reports")
+        let report = self.reports.recv_timeout(PATIENCE);
+        report.expect("a worker reports").said()
     }
 
     pub(super) fn is_quiet(&self) -> bool {
@@ -59,7 +58,8 @@ impl Bench {
 
     /// Everything reported from now until the workers have been quiet for a while.
     pub(super) fn drain(&self) -> Vec<Action> {
-        std::iter::from_fn(|| self.reports.recv_timeout(QUIET).ok()).collect()
+        let reports = std::iter::from_fn(|| self.reports.recv_timeout(QUIET).ok());
+        reports.map(Action::said).collect()
     }
 
     /// Take reports until one is the one `wanted`, however long the workers take over it.

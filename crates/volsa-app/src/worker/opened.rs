@@ -95,8 +95,11 @@ impl Shared {
     pub(super) fn read_entry(&self, entry: &str) -> Option<Result<Vec<u8>, VolsaError>> {
         let mut source = lock(&self.source);
         let Some(open) = source.as_ref() else {
+            // Looked for with the source still held, so that the end of the reading cannot
+            // come between the two.
+            let early = self.early_reader(entry);
             drop(source);
-            return self.read_early(entry);
+            return early.map(|mut reader| reader.read(entry));
         };
         let own = open.another_reader();
         match own {

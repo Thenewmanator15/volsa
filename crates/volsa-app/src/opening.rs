@@ -26,7 +26,7 @@ pub struct Opening {
 
 /// What a worker reports of an export being opened, besides its index. It is carried by
 /// [`Action::Opening`](crate::Action::Opening).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum OpeningAction {
     /// The source could not be opened or holds no images; the message says which.
     Failed(String),
@@ -45,6 +45,46 @@ pub enum OpeningAction {
         /// Which export it is of.
         opened: u64,
     },
+    /// What a worker says of an export's index: how far it has got, that it is finished, or that
+    /// it failed. It is taken in as `said` while that export is the one being opened, and
+    /// changes nothing once another is.
+    Of {
+        /// Which export it is of.
+        opened: u64,
+        /// What is said of it.
+        said: Box<Action>,
+    },
+}
+
+impl Action {
+    /// What a worker's report says, without the number of the export it is of.
+    #[must_use]
+    pub fn said(self) -> Action {
+        match self {
+            Action::Opening(OpeningAction::Of { said, .. }) => *said,
+            other => other,
+        }
+    }
+
+    /// Whether this is a worker saying an export has been read through, whichever export.
+    #[must_use]
+    pub fn ends_a_reading(&self) -> bool {
+        match self {
+            Action::Opening(OpeningAction::Of { said, .. }) => **said == Action::IndexDone,
+            other => *other == Action::IndexDone,
+        }
+    }
+}
+
+/// An action as it is to be applied: what a worker said of an export's index, if that export
+/// is the `opened`th and so the one being opened, and any other action as it is. `None` for
+/// what was said of an export that has been left, which is to change nothing: without this, a
+/// report still on its way when another export is opened would be taken for the new one's.
+pub(crate) fn of_this_export(opened: u64, action: Action) -> Option<Action> {
+    match action {
+        Action::Opening(OpeningAction::Of { opened: of, said }) => (of == opened).then_some(*said),
+        other => Some(other),
+    }
 }
 
 /// Whether an action is the person doing something to what is shown: to a viewport, the 3D
