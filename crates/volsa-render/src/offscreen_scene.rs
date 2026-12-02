@@ -276,6 +276,13 @@ impl HeadlessScene {
         let _ = crate::lost::poll(&self.gpu.device, wgpu::PollType::wait_indefinitely());
     }
 
+    /// Build what a window builds just after its first frame, before any scan is opened: what
+    /// the device works out for a volume and for labels. Each compiles a shader, once.
+    pub fn build_ahead(&self) {
+        while self.pipeline.build_ahead(&self.gpu.device) {}
+        self.parts.build_ahead(&self.gpu.device);
+    }
+
     /// Whether this device works out the largest value in each block of a volume itself.
     pub fn makes_blocks(&self) -> bool {
         self.pipeline.makes_blocks(&self.gpu.device)

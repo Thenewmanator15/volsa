@@ -296,6 +296,7 @@ fn settle_volume(
     (render, ctx): (Option<&RenderState>, &egui::Context),
     actions: &mut Vec<Action>,
 ) -> Option<Arc<HeldVolume>> {
+    scene.build_ahead(render, ctx);
     let volume = VolsaApp::offer_to_the_scene(session, scene);
     if session.state().document.is_some() {
         let held = volume.as_ref();

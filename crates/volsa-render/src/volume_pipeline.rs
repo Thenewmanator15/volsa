@@ -17,6 +17,8 @@ use crate::upload::Upload;
 use crate::volume_params::{Params, shader_params};
 use crate::volume_texture::{Placed, more_slabs_layout, placed_by_halving, shader_reading_slabs};
 
+mod ahead;
+
 /// The format of a picture read back with [`VolumePipeline::picture`]: 8-bit red, green, blue
 /// and alpha, with no gamma curve, so the grey read back is the grey the shader wrote.
 pub const PICTURE_FORMAT: wgpu::TextureFormat = crate::gpu::TARGET;

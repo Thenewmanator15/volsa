@@ -43,9 +43,12 @@ pub struct SceneGpu {
     timing: Timing,
     /// How often the volume being handed over was halved to fit.
     halved: u32,
-    /// A preview of the series being built, drawn until its volume is on the device, and
-    /// made only when there is one.
+    /// A preview of the series being built, drawn until its volume is on the device with
+    /// the volume's own shader, compiled once; made only when there is one.
     preview: Option<VolumePipeline>,
+    /// How far building what the first scan will need has got: nothing in the first
+    /// frame, then a piece a frame.
+    ahead: u8,
 }
 
 impl SceneGpu {
@@ -61,6 +64,7 @@ impl SceneGpu {
             timing: Timing::new(render),
             halved: 0,
             preview: None,
+            ahead: 0,
         }
     }
 
@@ -80,6 +84,24 @@ impl SceneGpu {
             .is_some_and(VolumePipeline::has_volume)
     }
 
+    /// Build what the first scan opened will need of the device, so that no shader is
+    /// compiled while it is being shown: nothing in the first frame, which is drawn as soon
+    /// as before, then a piece a frame (what finds the largest value in each block of a
+    /// volume, what makes the curve through it, what finds the blocks of labels that hold
+    /// no part). Whether any is still to be built.
+    pub fn build_ahead(&mut self, render: &RenderState) -> bool {
+        match self.ahead {
+            0 => {}
+            1 | 2 => {
+                self.pipeline.build_ahead(&render.device);
+            }
+            3 => self.parts.build_ahead(&render.device),
+            _ => return false,
+        }
+        self.ahead += 1;
+        true
+    }
+
     /// Whether a volume is on its way to the graphics device.
     pub fn is_uploading(&self) -> bool {
         self.pipeline.is_uploading()
@@ -90,14 +112,12 @@ impl SceneGpu {
     /// bytes over. Whether there is one to draw.
     pub fn preview(&mut self, render: &RenderState, offered: Option<Prepared>) -> bool {
         if let Some(preview) = offered {
-            let device = &render.device;
-            let pipeline = self
+            let (device, queue) = (&render.device, &render.queue);
+            // With the shader the volume itself is drawn with: nothing is compiled for it.
+            let shared = self
                 .preview
-                .get_or_insert_with(|| VolumePipeline::new(device, FORMAT));
-            if pipeline
-                .upload_prepared(device, &render.queue, &preview)
-                .is_ok()
-            {
+                .get_or_insert_with(|| self.pipeline.sharing(device));
+            if shared.upload_prepared(device, queue, &preview).is_ok() {
                 self.drawn = None;
             }
         }
@@ -301,45 +321,6 @@ impl SceneGpu {
         id
     }
 
-    /// A picture of a new size, under the name the old one had if there was one.
-    fn picture_of(
-        render: &RenderState,
-        [width, height]: [u32; 2],
-        named: Option<egui::TextureId>,
-    ) -> Picture {
-        let texture = render.device.create_texture(&wgpu::TextureDescriptor {
-            label: Some("volsa scene picture"),
-            size: wgpu::Extent3d {
-                width,
-                height,
-                depth_or_array_layers: 1,
-            },
-            mip_level_count: 1,
-            sample_count: 1,
-            dimension: wgpu::TextureDimension::D2,
-            format: FORMAT,
-            usage: wgpu::TextureUsages::RENDER_ATTACHMENT
-                | wgpu::TextureUsages::TEXTURE_BINDING
-                | wgpu::TextureUsages::COPY_SRC,
-            view_formats: &[],
-        });
-        let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
-        let smooth = wgpu::FilterMode::Linear;
-        let mut renderer = render.renderer.write();
-        let id = match named {
-            Some(id) => {
-                renderer.update_egui_texture_from_wgpu_texture(&render.device, &view, smooth, id);
-                id
-            }
-            None => renderer.register_native_texture(&render.device, &view, smooth),
-        };
-        Picture {
-            view,
-            size: [width, height],
-            id,
-        }
-    }
-
     /// One render pass that clears the picture to black and draws the volume over it, or
     /// the labelled parts. A pass that is `timed` has its start and end stamped by the
     /// device, where the device does that.
@@ -373,3 +354,8 @@ impl SceneGpu {
         }
     }
 }
+
+mod canvas;
+
+#[cfg(test)]
+mod tests;

@@ -105,6 +105,16 @@ impl SceneView {
         self.saving.take()
     }
 
+    /// Build, a piece a frame from the second frame on, what the first scan opened will need
+    /// of the device, asking for another frame while any is still to be built.
+    pub fn build_ahead(&mut self, render: Option<&RenderState>, ctx: &egui::Context) {
+        if let Some((gpu, render)) = self.gpu.as_mut().zip(render)
+            && gpu.build_ahead(render)
+        {
+            ctx.request_repaint();
+        }
+    }
+
     /// Whether this volume has still to be put on the graphics device.
     pub fn needs(&self, volume: &Arc<HeldVolume>) -> bool {
         self.gpu.as_ref().is_some_and(|gpu| !gpu.holds(volume))

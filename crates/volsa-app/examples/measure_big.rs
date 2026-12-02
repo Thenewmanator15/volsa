@@ -8,6 +8,9 @@
 //! cargo run --release -p volsa-app --example measure_big -- some/export [nodraw]
 //! ```
 //!
+//! With `VOLSA_MEASURE_LAZY` set, what the window builds on the device just after its first
+//! frame is left to be built when first needed, as it was before, to see what that costs.
+//!
 //! The largest series of the export is the one measured. Nothing about the patient is
 //! printed; use it with made-up studies from `write_phantom`.
 
@@ -88,6 +91,14 @@ fn measure(path: &Path, draw: bool, started: Instant) -> Result<(), String> {
         "device",
         &format!("{} (3D side {side})", gpu.device_name()),
     );
+    // As the window does just after its first frame, unless `VOLSA_MEASURE_LAZY` is set: then
+    // the shaders are compiled when first needed, in the first step of the hand-over.
+    if std::env::var_os("VOLSA_MEASURE_LAZY").is_none() {
+        let building = Instant::now();
+        gpu.build_ahead();
+        let said = format!("{:.1} ms, before any scan is opened", ms(building));
+        step(started, "built ahead", &said);
+    }
     let (sender, reports) = channel();
     let asked = std::env::var("VOLSA_BUDGET_MIB").ok();
     let budget = asked
