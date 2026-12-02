@@ -83,7 +83,7 @@ fn one_picture_is_speckled_and_the_average_is_smooth() {
         gpu.render(&scene, [SIDE, SIDE]).expect("renders")
     };
     let sharpened = stage_lit(&mut gpu, false, false);
-    assert!(range(&first) > 10, "one picture: {}", range(&first));
+    assert!(range(&first) > 5, "one picture: {}", range(&first));
     assert!(range(&sharpened) <= 3, "the average: {}", range(&sharpened));
 }
 

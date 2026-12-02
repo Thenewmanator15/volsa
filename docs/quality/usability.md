@@ -376,7 +376,7 @@ the 3D view, and draws something that is not in the scan: shadows.
   the one in use marked; **L** switches between them, and the key is in the help's list. In the
   looks the light leaves alone the two buttons are greyed and say "Only the Surface look is lit
   this way: the other looks are drawn as they always were." A lit picture has one more line
-  among the words at its top left: "Lit from the upper left: shadows are drawn, not measured."
+  among the words at its top left: "Lit from the upper left in one pale tone: shadows are drawn, not measured."
   The same line is written into a saved picture and each picture of a saved turntable. The
   sentence is among the texts of the wording test
   (`crates/volsa-app/src/ui/help/wording_tests.rs::no_text_suggests_a_finding`), and the help's

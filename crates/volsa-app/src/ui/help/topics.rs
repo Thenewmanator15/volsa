@@ -106,8 +106,8 @@ pub const TOPICS: [Topic; 8] = [
                measured in Hounsfield units, a standard scale of density, so they are greyed \
                out, with the reason, when a scan's numbers are not in that scale. A picture \
                in colour has no brightness to set; in 3D, the Surface look is lit from the \
-               upper left, and its shadows are drawn, not measured: L, or Even in the 3D \
-               tab, takes them away.",
+               upper left in one pale tone; its shadows are drawn, not measured: L, or \
+               Even in the 3D tab, takes both away.",
     },
     Topic {
         id: "colour",

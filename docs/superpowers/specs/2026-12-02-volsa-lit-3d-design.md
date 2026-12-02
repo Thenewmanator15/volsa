@@ -20,6 +20,9 @@ It needs no labels, no model and no set-up, so every scan a person opens gets it
 - The Surface look is lit from the upper left of the picture, a little in front. The light
   turns with the view, so a scan never falls into darkness as it is turned.
 - Parts throw soft shadows on what is behind them; folds and hollows are darker.
+- A lit surface is mostly one pale tone, as a cast of it would be, whatever grey the scan
+  has there. The face of a cut and the slice drawn in the scene still show the scan's own
+  greys, and so does Even.
 - While the view moves the picture is as it is now drawn while moving, with a rougher
   shadow. When it comes to rest it sharpens over about a second, then stops: nothing is
   drawn again until something changes.
@@ -57,6 +60,12 @@ out on the processor and nothing new is sent to the card but a few numbers.
    times lit pictures as it times any; a card that cannot draw a lit picture within the
    moving budget draws shadows with fewer steps while moving, then the picture smaller, as
    now. A device drawing in software starts on Even.
+7. **One tone.** Along the line of sight a lit surface gathers not the grey the window makes
+   of each value but a tone four fifths of the way from that grey to white. On a real scan
+   whose skin is dark, as it is in many kinds of MRI, the scan's own grey left the lit
+   picture dark and its shape hardly showed; the light is there to show shape, as it does
+   on a cast. The face of a cut and the slice drawn in the scene are not lit and keep the
+   window's greys, and even light is untouched.
 
 The Parts look (labelled solids) keeps its own lighting for now. It is the next to take the
 same light, and "peel the head" would be built on that.

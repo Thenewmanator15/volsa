@@ -9,11 +9,11 @@ use crate::testing::{SIDE, ball, headless_scene, scene_of};
 
 /// Pixels 12 mm up and to the left of the middle of a fitted picture of the ball, and as
 /// far down and to the right: both on the shell, the first facing the light.
-const TOWARDS_THE_LIGHT: (u32, u32) = (30, 30);
-const AWAY_FROM_IT: (u32, u32) = (66, 66);
+pub(super) const TOWARDS_THE_LIGHT: (u32, u32) = (30, 30);
+pub(super) const AWAY_FROM_IT: (u32, u32) = (66, 66);
 
 /// The ball seen from one side in the Surface look, in the light given.
-fn ball_in(gpu: &mut HeadlessScene, view: NamedView, light: Light) -> Vec<u8> {
+pub(super) fn ball_in(gpu: &mut HeadlessScene, view: NamedView, light: Light) -> Vec<u8> {
     let volume = ball();
     gpu.upload(&volume).expect("uploads");
     let scene = SceneParams {

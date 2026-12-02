@@ -37,7 +37,7 @@ front of what. The light turns with the view, so nothing falls into darkness as 
 scan. While you move the view its shadows are rougher; when it comes to rest the picture
 sharpens over about a second and is then left alone. A shadow is drawn, not measured: it is not
 in the scan, and a darker patch in a lit picture may be nothing but shade. So a lit picture says
-"Lit from the upper left: shadows are drawn, not measured." in its corner, on the screen and in
+"Lit from the upper left in one pale tone: shadows are drawn, not measured." in its corner, on the screen and in
 a picture or turntable you save, and **Even** under **Light** in the **3D** tab, or the **L**
 key, gives the picture with no shadows, lit from your own eye as it was before Volsa had this
 light. The other looks, the planes, the slices and every measurement are the same in either

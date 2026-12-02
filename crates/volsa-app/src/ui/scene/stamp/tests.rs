@@ -92,3 +92,27 @@ fn in_a_narrow_picture_the_words_are_broken_into_lines_and_nothing_falls_outside
         }
     }
 }
+
+#[test]
+fn the_words_are_whole_in_the_smallest_picture_the_scene_is_laid_out_at() {
+    // In the smallest window, 640 by 480 pixels with the interface at twice its size, the
+    // pictures keep 200 points across and have 136 down. The scene as one of four, beside
+    // the planes, has 98 by 66 of them: 196 by 132 pixels, with letters twice as large.
+    let ctx = a_context();
+    ctx.set_pixels_per_point(2.0);
+    let mut output = ctx.run_ui(egui::RawInput::default(), |_| {});
+    output.textures_delta.clear();
+    let [wide, high] = [196, 132];
+    // Written into a picture as wide and far higher, to see how far down the words go.
+    let room = [wide, 4 * high];
+    let lit = noted(&ctx, &scene(Light::SHARPENED), grey(90, room), room);
+    let ([_, right], [_, bottom]) = written(&lit, 90, room).expect("words");
+    assert!(
+        right <= wide as usize,
+        "no line runs past the edge: {right}"
+    );
+    assert!(
+        bottom <= high as usize,
+        "the last line ends {bottom} pixels down, in a picture of {high}"
+    );
+}

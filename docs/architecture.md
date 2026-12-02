@@ -142,7 +142,12 @@ The 3D scene follows the series of the active viewport:
    drawn: a light fixed to the camera, up, to the left and towards the viewer, with a
    weaker even
    light: along the line of sight the two are gathered apart, and the place where half the
-   light has been stopped is kept with the way the surface faces there. From that place,
+   light has been stopped is kept with the way the surface faces there. What is gathered is
+   not the grey the window makes of each value but mostly one pale tone (`toned`, four
+   fifths of the way from that grey to white), as a cast of the surface would be: a surface
+   that is dark in the scan would otherwise stay dark however it is lit, and the light is
+   there to show shape. The face of a cut and the slice drawn in the scene are not lit and
+   keep the window's own greys, as in even light. From that place,
    lifted a little off the surface, one line is followed towards a point of the light's
    disc, in steps that lengthen and step over empty blocks, and dims the side light by what
    it met; a few short lines spread about the way the surface faces dim the even light

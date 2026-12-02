@@ -156,7 +156,7 @@ pub fn preview_text(scene: &Scene) -> Option<String> {
 
 /// What a lit picture says of itself in its corner, on the screen and in a saved file: a
 /// shadow is drawn, and is not darker tissue.
-pub const LIT: &str = "Lit from the upper left: shadows are drawn, not measured.";
+pub const LIT: &str = "Lit from the upper left in one pale tone: shadows are drawn, not measured.";
 
 /// What the scene says of its light: that its picture is lit, when it is. `None` in even
 /// light, in the looks the light leaves alone, and with no picture to draw.

@@ -34,9 +34,13 @@ Volsa was earlier called Voxa: the entries before 0.7.0 keep that name.
 - **The 3D view's Surface look is lit from the side.** The light stands at the upper left of
   the picture, a little in front, and turns with the view. Parts throw soft shadows on what is
   behind them and folds and hollows are darker, so it is plainer what is in front of what.
+  A lit surface is drawn mostly in one pale tone, as a cast of it would be, so that the light
+  shows its shape even where the scan is dark; the scan's own greys are still on the face of
+  a cut, on the slice drawn in the 3D view, and in even light.
   While the view moves its shadows are rougher; at rest the picture sharpens over about a
   second and is then left alone. This changes what the Surface look shows as Volsa starts: a
-  shadow is drawn, not measured, and is not in the scan. A lit picture says so in its corner,
+  shadow is drawn, not measured, and is not in the scan, and the pale tone is not the scan's
+  own grey. A lit picture says so in its corner,
   on the screen and in a saved picture or turntable. **Even**, under **Light** in the 3D tab,
   or the **L** key, gives the picture as it was before, the same to the pixel. The other
   looks, the planes, the slices and every measurement are unchanged.

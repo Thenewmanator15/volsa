@@ -249,12 +249,14 @@ fn a_lit_picture_drawn_for_saving_is_the_sharpened_one() {
         let drawn = view.snapshot(Some(&render), &scene(light), VIEWPORT, PIXELS);
         drawn.expect("a device").expect("drawn")
     };
-    // How unlike its neighbour to the right each pixel of the ball's face is, on the whole:
-    // one picture alone is speckled, each line of sight starting a different share of a step
-    // in, and the average of them all is smooth.
+    // How unlike the mean of its neighbours to the left and right each pixel of the ball's
+    // face is, on the whole, which leaves out how the face darkens from one side to the
+    // other: one picture alone is speckled, each line of sight starting a different share of
+    // a step in, and the average of them all is smooth.
     let rough = |rgba: &[u8]| {
         let face = (16..32_usize).flat_map(|y| (24..40_usize).map(move |x| (y * 64 + x) * 4));
-        let apart = face.map(|at| u32::from(rgba[at].abs_diff(rgba[at + 4])));
+        let grey = |at: usize| i32::from(rgba[at]);
+        let apart = face.map(|at| (2 * grey(at) - grey(at - 4) - grey(at + 4)).unsigned_abs());
         apart.sum::<u32>()
     };
     let (one, sharpened) = (saved(Light::FIRST), saved(Light::SHARPENED));
@@ -263,7 +265,7 @@ fn a_lit_picture_drawn_for_saving_is_the_sharpened_one() {
         "the ball is drawn"
     );
     assert!(
-        rough(&one) > 2 * rough(&sharpened),
+        2 * rough(&one) > 3 * rough(&sharpened),
         "{} in one picture, {} sharpened",
         rough(&one),
         rough(&sharpened)

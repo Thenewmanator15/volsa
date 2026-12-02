@@ -14,6 +14,17 @@ const SIDE_LIGHT: f32 = 0.84;
 // quickly it falls away to either side: the higher, the smaller the highlight.
 const GLINT: f32 = 0.12;
 const GLINT_TIGHT: f32 = 24.0;
+// How far a lit surface is drawn in one pale tone, as a cast of it would be, and not in the
+// grey the window makes of its own values: 0 is the scan's greys, 1 the one tone. A surface
+// that is dark in the scan (skin, in many kinds of scan) would otherwise stay dark however it
+// is lit, and the light is there to show shape.
+const ONE_TONE: f32 = 0.8;
+
+// The tone of tissue of a texture value in the side light, 0 to 1.
+fn toned(value: f32) -> f32 {
+    return mix(windowed(value), 1.0, ONE_TONE);
+}
+
 // How far each picture of a still view moves its lines on from the picture before, as a
 // share of a step: far enough that no two pictures of the 48 fall together.
 const MOVED_ON: f32 = 0.61803399;
@@ -339,8 +350,9 @@ fn fragment_lit(corner: Corner) -> @location(0) vec4<f32> {
             side_shade = side_light(into);
         }
         let stops = 1.0 - exp(-scene.window.z * solid * stride);
-        even += (1.0 - stopped) * stops * windowed(value);
-        side += (1.0 - stopped) * stops * windowed(value) * side_shade;
+        let tone = toned(value);
+        even += (1.0 - stopped) * stops * tone;
+        side += (1.0 - stopped) * stops * tone * side_shade;
         stopped += (1.0 - stopped) * stops;
         if !halfway {
             placed = true;

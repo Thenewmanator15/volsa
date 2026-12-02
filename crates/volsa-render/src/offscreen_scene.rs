@@ -363,3 +363,5 @@ mod tests;
 mod through_tests;
 #[cfg(test)]
 mod timing_tests;
+#[cfg(test)]
+mod tone_tests;
