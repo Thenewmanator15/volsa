@@ -1,0 +1,115 @@
+# Open in a blink: a picture before the export has been read through
+
+2 December 2026. Asked for by the owner ("Build open in a blink next"), the second of the four
+"wow" candidates after [lit 3D](2026-12-02-volsa-lit-3d-design.md). The promise made for it:
+drop a disc or a zip, a picture in under a second, the best scan picked for you, sharpening as
+it loads.
+
+## Why
+
+A single series already shows its first slice 0.04 to 0.5 s after it is opened
+(`docs/measurements/2026-10-30-large-scans.md`). What a person brings from a hospital is not
+one series: it is a disc or a download of dozens of series in thousands of files. Volsa reads
+the header of every one of those files before it shows anything, because the series to open
+is chosen when indexing ends (`Action::IndexDone`, `open_best`). The wait grows with the
+export, and on a slow drive or a cold cache it is long. The window is free all that time, but
+it is empty.
+
+The series that will be chosen is nearly always knowable after reading a few dozen headers.
+So: find it first, read it first, show it, and read the rest behind the picture.
+
+## What a person sees
+
+- They drop a folder, a zip or a drive on the window. At once the window says what is being
+  opened.
+- Within a blink the most detailed scan is on the screen at its middle slice, and can be
+  scrolled, windowed and turned. The list of scans fills in beside it while the rest is read.
+- The 3D view comes as it does now: a rough volume first for a long series, then full detail.
+- If reading the rest turns up a more detailed scan after all, and the person has not yet
+  touched anything, the picture changes to it once, when reading ends. If they have touched
+  anything, what they see is left alone.
+- A scan they looked at last time (a kept place) still comes back as it does now, in place of
+  the early pick, by the same rule.
+
+## How it works
+
+Three changes, each small.
+
+1. **Likely best first** (`volsa-dicom`, `index`). Where a source can say its names and give
+   readers of its own (folders and zips do), indexing begins with a scouting pass: the header
+   of the first file of each folder, and of a few files spread evenly through any folder too
+   large to be one series. From the scouts it estimates each stretch of files (files in the
+   stretch x rows x columns, for stretches that could be a volume by the rule `best_series`
+   uses) and reads the largest stretch whole, on the threads indexing already uses. It says
+   progress as soon as that stretch is read, naming the series it read on purpose
+   (`Index::read_first`). Then it reads everything else in name order as now. A scout's
+   header is kept, not read twice. The number of scouts is bounded, so the pass costs a few
+   dozen small reads however large the export.
+2. **The same index whatever the order.** Today a series is described from the first of its
+   headers to arrive, and its files are listed in arrival order, so reading in another order
+   could change the index. The finished index is made independent of reading order (a
+   series' files are taken in name order when it is put together), and `read_first` is empty
+   in it. A test reads the same made-up exports in name order, reversed and shuffled and
+   asks for equal indexes.
+3. **Open early** (`volsa-app`, the reducer). On progress that names `read_first`, with the
+   first viewport free and that series one `first_to_open` would accept, the reducer selects
+   it as `IndexDone` does now, and remembers that it did (`opened_early`). Anything the
+   person does to a viewport forgets it. At `IndexDone`, what was shown last time, or a
+   better series, takes the first viewport only if `opened_early` is still remembered;
+   otherwise nothing changes. The series opened early may gain slices when indexing ends:
+   the rebuild that `IndexDone` already does covers that.
+
+Nothing is drawn differently and nothing new is held in memory. The window's thread does no
+new work: progress reports are paced as they are now.
+
+A source that cannot say its names (none of today's, but the trait allows it) is read in
+turn as now and opens its series at `IndexDone` as now.
+
+## Budgets
+
+Measured on a new made-up disc from `write_phantom` (about forty series in some eight
+thousand files, one plainly the most detailed, laid out three ways: a folder for each
+series, one flat folder, and a compressed zip), with `measure_big` and the stopwatch's
+rehearsal, on the machine of the earlier measurements, and recorded in `docs/measurements/`
+with the reading before the change beside it:
+
+- the first slice of the series finally chosen within 0.3 s of opening, warm, in all three
+  layouts; within 1 s with the files dropped from the file cache;
+- the early pick is the final pick in all three layouts and in every made-up study the
+  tests already hold;
+- reading the whole export takes no more than a twentieth longer than before;
+- no frame of the window's thread is longer for it (the rehearsal's opening stage).
+
+## Approaches considered
+
+- **Show whatever is best so far at every report.** Needs no scouting, but the picture
+  would jump from series to series as better ones arrived, and a series would be shown
+  while still a few slices long. Not chosen.
+- **Read the disc's own list (`DICOMDIR`).** One read tells every series and its files,
+  which is what it is for, and it is the only cheap answer for a flat folder on an optical
+  drive. But Volsa has never trusted or even read that file, it is often missing from
+  downloads and zips, and it can disagree with the files. Not now; it can later give the
+  scouting pass its stretches without changing anything else here.
+- **Scout, read the likely best first, open early (chosen).** Works for folders and zips
+  alike, reads only files Volsa already reads, and the worst a wrong guess costs is the
+  wait there is today.
+
+## Safety and quality
+
+- The early pick is a matter of order only. Every header is still read, the finished index
+  is the same as before to the byte, and the series open when reading ends is the one the
+  existing rule chooses unless the person has taken over. Tests hold each of those.
+- Requirements (numbered `BL`), each with its test: the finished index does not depend on
+  reading order; `read_first` names a series only when its stretch was read whole and is
+  empty in the finished index; the scouts are bounded; a scout is not read twice; a source
+  without names behaves as before; an early pick is opened only into a free first
+  viewport; a touch forgets the early pick; `IndexDone` replaces an untouched early pick
+  by a kept place or a better series and leaves a touched one; opening another export
+  while the first is being read shows nothing of the first.
+- Risk register: a picture that changes under the person (it changes once at most, and
+  never after a touch); a less detailed scan opened and taken for the best (replaced when
+  reading ends unless touched; the list of scans is complete either way); a series shown
+  before all its slices are known (the slice count and the 3D volume are rebuilt when
+  reading ends, as they already are).
+- Usability file: whether a first-timer sees the picture before they look for a button.
+- Made-up data only in tests, documents and measurements, as always.
