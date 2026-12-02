@@ -15,18 +15,21 @@ pub const PICTURES: u32 = 48;
 /// Where the light stands, seen from the middle of the picture: this far to the left, this
 /// far up and this far towards the viewer. A little in front, so that a surface facing the
 /// viewer is well lit, and well to the side, so that shadows fall across the picture.
-const TO_THE_LIGHT: [f64; 3] = [0.52, 0.52, 0.68];
+const TO_THE_LIGHT: [f64; 3] = [0.46, 0.46, 0.76];
 /// How wide the light is, as the radius of its disc at a distance of 1: what gives a shadow
 /// a soft edge, about a sixth as wide as the shadow is far from what throws it.
 const DISC: f32 = 0.08;
 /// How many steps a shadow's line is followed in, in full and while a slow device moves.
-const SHADOW_STEPS: [f32; 2] = [32.0, 12.0];
+const SHADOW_STEPS: [f32; 2] = [24.0, 10.0];
+/// How long the first step of a shadow's line is, in voxels: the line starts clear of the
+/// surface already, and what is this near throws a shadow too sharp to see a finer step in.
+const SHADOW_FIRST_VOXELS: f64 = 1.5;
 /// How far a shadow's line is followed, as a share of the volume's own diagonal.
 const SHADOW_REACH: f64 = 0.4;
 /// How many short lines look for a hollow about each pixel, and in how many steps each is
 /// followed, in full and while a slow device moves.
-const HOLLOW_LINES: [f32; 2] = [4.0, 2.0];
-const HOLLOW_STEPS: [f32; 2] = [4.0, 3.0];
+const HOLLOW_LINES: [f32; 2] = [3.0, 2.0];
+const HOLLOW_STEPS: [f32; 2] = [3.0, 3.0];
 /// How far those lines go, as a share of the volume's diagonal, and in voxels at the least.
 const HOLLOW_REACH: f64 = 0.035;
 const HOLLOW_LEAST_VOXELS: f64 = 8.0;
@@ -115,7 +118,8 @@ pub(crate) fn light_numbers(
     let diagonal = diagonal_mm(to_voxel, dims);
     let pick = |of: [f32; 2]| of.get(which).copied().unwrap_or_default();
     let steps = pick(SHADOW_STEPS);
-    let reach = (SHADOW_REACH * diagonal).max(finest_mm);
+    let first = SHADOW_FIRST_VOXELS * finest_mm;
+    let reach = (SHADOW_REACH * diagonal).max(first);
     let hollow_steps = pick(HOLLOW_STEPS);
     let hollow_reach = (HOLLOW_REACH * diagonal).max(HOLLOW_LEAST_VOXELS * finest_mm);
     let hollow_first = hollow_reach / steps_span(HOLLOW_GROWTH, f64::from(hollow_steps));
@@ -127,8 +131,8 @@ pub(crate) fn light_numbers(
         light: [lx, ly, lz, 1.0],
         mirror: [x, y, z, picture],
         shadow: [
-            single(finest_mm),
-            single(growth(finest_mm, reach, f64::from(steps))),
+            single(first),
+            single(growth(first, reach, f64::from(steps))),
             steps,
             DISC,
         ],

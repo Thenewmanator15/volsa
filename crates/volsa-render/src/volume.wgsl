@@ -40,8 +40,8 @@ struct Scene {
     // How the volume is cut into textures, as `value_in_slabs` in slabs.wgsl reads it.
     slabs: vec4<f32>,
     depths: vec4<f32>,
-    // The direction towards the light, of length 1, and 1 when the surface look is lit
-    // from the side: 0 for the even light of the viewer's own eye. See light.wgsl.
+    // What a picture lit from the side is drawn from; `fragment_lit` in light.wgsl reads
+    // these four and `fragment` none of them. The direction towards the light, of length 1.
     light: vec4<f32>,
     // The direction halfway between the light and the viewer, of length 1, and which
     // picture of a still view this is, counted from 0: each moves its lines by a different
@@ -266,32 +266,13 @@ fn fragment(corner: Corner) -> @location(0) vec4<f32> {
     let lit = scene.view.w > 1.5;
     // By the picture's own pixels, however large it is laid out, so the pattern is as fine
     // as the picture.
-    // Lit from the side, with shadows, and not from the viewer's own eye: see light.wgsl.
-    let lamp = lit && scene.light.w > 0.5;
-    var first = scattered(corner.position.xy);
-    if lamp {
-        first = moved_on(first);
-    }
+    let first = scattered(corner.position.xy);
     var brightest = 0.0;
     var light = 0.0;
     var stopped = 0.0;
     // How much light the surface last met is in: all of it facing the viewer, down to SHADOW
     // turned away. It carries on into the even tissue behind the surface.
     var shade = 1.0;
-    // In the side light, the even light and the side light the pixel is in are gathered
-    // apart, each as `light` is, and how brightly the side light falls on the surface last
-    // met is carried on as `shade` is.
-    var even = 0.0;
-    var side = 0.0;
-    var side_shade = side_light(scene.forward.xyz);
-    // The place the pixel shows: how far along the line half of the light has been stopped,
-    // or the last of the tissue if it never is, and which way the values rise there.
-    // Shadow and hollows are worked out once, at that place, and not at every step.
-    var placed = false;
-    var halfway = false;
-    var shows = 0.0;
-    var into = scene.forward.xyz;
-    var shows_into = into;
     // The steps to take: all of them, or, when empty space is stepped over, those from the
     // first block that may hold something to the last. A block's largest value takes in its
     // neighbours', so every value left out is blended from voxels too dark to draw. One
@@ -331,46 +312,18 @@ fn fragment(corner: Corner) -> @location(0) vec4<f32> {
             let slope = slope_at(at);
             let steep = length(slope);
             if steep > scene.window.y * LEAST_SLOPE {
-                if lamp {
-                    into = slope / steep;
-                    side_shade = side_light(into);
-                } else {
-                    let facing = max(dot(slope / steep, scene.forward.xyz), 0.0);
-                    shade = SHADOW + (1.0 - SHADOW) * facing;
-                }
+                let facing = max(dot(slope / steep, scene.forward.xyz), 0.0);
+                shade = SHADOW + (1.0 - SHADOW) * facing;
             }
         }
         // More solid tissue stops more of the light behind it. The share stopped follows the
         // length of the step, so the picture does not change with the step.
         let stops = 1.0 - exp(-scene.window.z * solid * stride);
-        if lamp {
-            even += (1.0 - stopped) * stops * windowed(value);
-            side += (1.0 - stopped) * stops * windowed(value) * side_shade;
-        } else {
-            light += (1.0 - stopped) * stops * windowed(value) * shade;
-        }
+        light += (1.0 - stopped) * stops * windowed(value) * shade;
         stopped += (1.0 - stopped) * stops;
-        if lamp && !halfway {
-            placed = true;
-            halfway = stopped >= HALF_STOPPED;
-            shows = along;
-            shows_into = into;
-        }
         if stopped > SOLID {
             break;
         }
-    }
-    if lamp {
-        var arrives = 1.0;
-        var open = 1.0;
-        if placed {
-            let place = on_plane + shows * scene.forward.xyz;
-            open = open_about(place, shows_into, corner.position.xy);
-            if side > 0.0 {
-                arrives = arriving(place, shows_into, corner.position.xy);
-            }
-        }
-        light = lit_from_the_side(even * in_a_hollow(open), side * arrives);
     }
     if brightest_value {
         if on_the_sheet {

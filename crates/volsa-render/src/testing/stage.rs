@@ -21,7 +21,7 @@ pub(crate) const BALL_AT: [f64; 3] = [-8.0, -6.0, 8.0];
 pub(crate) const BALL_RADIUS: f64 = 6.0;
 /// Where the pit is sunk into the wall, across and up, its radius and its depth.
 pub(crate) const PIT_AT: [f64; 2] = [-14.0, -16.0];
-pub(crate) const PIT_RADIUS: f64 = 8.0;
+pub(crate) const PIT_RADIUS: f64 = 6.0;
 pub(crate) const PIT_DEPTH: f64 = 5.0;
 
 /// The stage with or without the ball and the pit, on 64 voxels of 1 mm each way with its

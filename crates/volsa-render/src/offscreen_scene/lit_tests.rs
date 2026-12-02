@@ -73,3 +73,25 @@ fn nothing_the_side_light_misses_is_black() {
         "outside the volume is opaque black"
     );
 }
+
+#[test]
+fn a_point_picked_in_the_3d_view_is_the_same_in_either_light() {
+    // Picking reads the scan on the processor, along the line of sight, and no light.
+    let volume = crate::testing::stage();
+    let viewport = [SIDE as f32; 2];
+    let even = scene_of(&volume, NamedView::Anterior, Look::Surface);
+    let lit = SceneParams {
+        light: Light::SHARPENED,
+        ..even.clone()
+    };
+    let mut picked = 0;
+    for y in (2..SIDE).step_by(7) {
+        for x in (2..SIDE).step_by(7) {
+            let at = [x as f32 + 0.5, y as f32 + 0.5];
+            let in_even = crate::pick::pick(&volume, &even, viewport, at);
+            assert_eq!(crate::pick::pick(&volume, &lit, viewport, at), in_even);
+            picked += usize::from(in_even.is_some());
+        }
+    }
+    assert!(picked > 50, "points on the stage were picked: {picked}");
+}

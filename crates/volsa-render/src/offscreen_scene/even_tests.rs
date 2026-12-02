@@ -157,3 +157,18 @@ fn the_see_through_and_brightest_value_looks_are_as_they_were_whatever_the_light
     let differing = differing(&mut now, &mut before, lit_elsewhere);
     assert_eq!(differing, [], "pictures that differ, and by how many bytes");
 }
+
+#[test]
+fn the_function_that_draws_every_picture_but_a_lit_one_is_word_for_word_what_it_was() {
+    // From its `@fragment` to the end of the file, the shader as it stood is the function
+    // that drew every picture. The shader as it is has the same function, to the letter;
+    // what a lit picture needs is in a function of its own, in light.wgsl.
+    let function = |shader: &'static str| {
+        let from = shader.find("@fragment").expect("a fragment function");
+        shader[from..].replace("\r\n", "\n")
+    };
+    let now = include_str!("../volume.wgsl");
+    assert_eq!(function(now), function(BEFORE));
+    assert!(function(BEFORE).contains("fn fragment(corner: Corner)"));
+    assert_eq!(now.matches("@fragment").count(), 1, "and it has no other");
+}

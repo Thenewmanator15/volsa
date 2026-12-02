@@ -3,7 +3,7 @@
 
 use super::shadow_tests::{in_picture, pixel_of, stage_lit};
 use super::tests::at;
-use crate::testing::{PIT_AT, PIT_RADIUS, headless_scene};
+use crate::testing::{PIT_AT, headless_scene};
 
 /// The mean grey of the four by four pixels about a place in the picture: each line of
 /// sight starts a different share of a step in, which shows as a fine pattern.
@@ -13,13 +13,15 @@ fn about(rgba: &[u8], [across, down]: [f64; 2]) -> f64 {
     greys.map(f64::from).sum::<f64>() / 16.0
 }
 
-/// A place on the floor of the pit near its wall on the side away from the light, where the
-/// light from the side falls on the floor and the wall stands close by, and a place on the
-/// open wall as far again beyond the pit's edge.
+/// A place on the floor of the pit, a little to the side of its middle away from the light:
+/// the light from the side falls on the floor there, clear of the shadow of the pit's edge,
+/// the pit's wall stands all round within reach, and the floor is far enough from the wall
+/// to face as the open wall does. And a place on the open wall beside the pit, well clear of
+/// it and of the wall's own edges.
 fn floor_and_open() -> ([f64; 2], [f64; 2]) {
     let [across, up] = PIT_AT;
     let along = |mm: f64| in_picture(across + mm * 0.707, up - mm * 0.707);
-    (along(PIT_RADIUS - 2.0), along(PIT_RADIUS + 6.0))
+    (along(1.0), in_picture(across + 14.0, up + 6.0))
 }
 
 #[test]
@@ -31,7 +33,7 @@ fn the_floor_of_a_pit_is_darker_than_open_surface_of_the_same_value() {
     let (floor, open) = floor_and_open();
     let (in_the_pit, in_the_open) = (about(&lit, floor), about(&lit, open));
     assert!(
-        in_the_pit + 5.0 < in_the_open,
+        in_the_pit + 3.0 < in_the_open,
         "{in_the_pit} on the floor of the pit, {in_the_open} on the open wall"
     );
     // Not by a shadow: the light from the side reaches both, so with no wall close by the

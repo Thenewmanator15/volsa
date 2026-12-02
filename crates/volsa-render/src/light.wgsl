@@ -1,12 +1,15 @@
 // The surface look lit from the side: a light fixed to the camera, up, to the left and
 // towards the viewer, with a weaker even light so that nothing is black. Joined to
-// volume.wgsl, whose `scene`, textures and functions it uses.
+// volume.wgsl, whose `scene`, textures and functions it uses. `fragment_lit` at the end
+// draws a lit picture; `fragment` in volume.wgsl, which draws every other, is left word
+// for word as it was before there was a choice of light, so that even light is the same
+// picture to the pixel.
 
 // How bright the even light is, which falls on everything alike, and how bright the light
 // from the side is on a surface that faces it squarely. Together a little over 1, so that
 // the side towards the light is as bright as the whole picture is in even light.
-const EVEN_LIGHT: f32 = 0.36;
-const SIDE_LIGHT: f32 = 0.74;
+const EVEN_LIGHT: f32 = 0.34;
+const SIDE_LIGHT: f32 = 0.84;
 // How bright the highlight is where a surface mirrors the light to the eye, and how
 // quickly it falls away to either side: the higher, the smaller the highlight.
 const GLINT: f32 = 0.12;
@@ -202,4 +205,167 @@ fn open_about(place: vec3<f32>, into: vec3<f32>, pixel: vec2<f32>) -> f32 {
 // How much of the even light reaches a place that is this open.
 fn in_a_hollow(open: f32) -> f32 {
     return mix(HOLLOW_DARKEST, 1.0, open);
+}
+
+// How far to either side of a point, in voxels, the values are read that a lit surface's
+// facing is worked out from: twice as far as in even light. Lit from the side, the steps
+// between one voxel and the next and the noise in a scan would otherwise show as fine
+// lines, each step with a facing of its own.
+const FACING_OVER: f32 = 2.0;
+
+// Which way, in the patient, the values rise fastest about a point of the texture, and how
+// fast, as `slope_at` gives it, taken over `FACING_OVER` voxels to either side.
+fn wide_slope_at(at: vec3<f32>) -> vec3<f32> {
+    let reach = FACING_OVER * scene.voxel.xyz;
+    let u = vec3<f32>(reach.x, 0.0, 0.0);
+    let v = vec3<f32>(0.0, reach.y, 0.0);
+    let w = vec3<f32>(0.0, 0.0, reach.z);
+    return (value_at(at + u) - value_at(at - u)) / (2.0 * reach.x) * scene.to_u.xyz
+        + (value_at(at + v) - value_at(at - v)) / (2.0 * reach.y) * scene.to_v.xyz
+        + (value_at(at + w) - value_at(at - w)) / (2.0 * reach.z) * scene.to_w.xyz;
+}
+
+// Draws the surface look lit from the side for one pixel. It follows the line of sight as
+// `fragment` in volume.wgsl does, step for step: the same box, cuts, sheet, empty blocks and
+// solidity. What differs is the light. The even light and the light from the side are
+// gathered apart along the line; the place where half the light has been stopped is kept,
+// with the way the surface faces there; and shadow and hollows are worked out once, at that
+// place, and not at every step.
+@fragment
+fn fragment_lit(corner: Corner) -> @location(0) vec4<f32> {
+    let black = vec4<f32>(0.0, 0.0, 0.0, 1.0);
+    let pixel = corner.across * scene.view.xy;
+    let on_plane = scene.top_left.xyz + pixel.x * scene.across.xyz + pixel.y * scene.along.xyz;
+    let start = in_texture(on_plane);
+    let step = turned_into_texture(scene.forward.xyz);
+    let columns = between_faces(start.x, step.x);
+    let rows = between_faces(start.y, step.y);
+    let slices = between_faces(start.z, step.z);
+    var enter = max(max(columns.x, rows.x), slices.x);
+    var leave = min(min(columns.y, rows.y), slices.y);
+
+    // The line starts where it comes out of the removed side of the last cut it crosses.
+    var on_a_cut = false;
+    for (var c = 0; c < i32(scene.planes.x); c++) {
+        let cut = scene.cuts[c];
+        let removed_by = dot(cut.xyz, on_plane) - cut.w;
+        let leaning = dot(cut.xyz, scene.forward.xyz);
+        if abs(leaning) < ALONGSIDE {
+            if removed_by > 0.0 {
+                return black;
+            }
+            continue;
+        }
+        let meets = -removed_by / leaning;
+        if leaning > 0.0 {
+            leave = min(leave, meets);
+        } else if meets > enter {
+            enter = meets;
+            on_a_cut = true;
+        }
+    }
+    if leave <= enter {
+        return black;
+    }
+    if on_a_cut {
+        // A cut through tissue shows the scan on its face, as a 2D slice would: unlit, in no
+        // shadow, and hiding what is behind it.
+        let value = value_at(start + enter * step);
+        if solidity(value) > 0.0 {
+            let face = windowed(value);
+            return vec4<f32>(face, face, face, 1.0);
+        }
+    }
+
+    // The 2D slice is an opaque sheet: the line of sight ends on it.
+    var on_the_sheet = false;
+    var sheet_value = 0.0;
+    let leaning = dot(scene.sheet.xyz, scene.forward.xyz);
+    if scene.planes.y > 0.5 && abs(leaning) >= ALONGSIDE {
+        let meets = -(dot(scene.sheet.xyz, on_plane) - scene.sheet.w) / leaning;
+        if meets >= enter && meets <= leave {
+            leave = meets;
+            on_the_sheet = true;
+            sheet_value = value_at(start + meets * step);
+        }
+    }
+
+    let stride = max(scene.view.z, (leave - enter) / MAX_STEPS);
+    let steps = i32(ceil((leave - enter) / stride));
+    // Each picture of a still view starts its lines a different share of a step in.
+    let first = moved_on(scattered(corner.position.xy));
+    var first_step = 0;
+    var end_step = steps;
+    if scene.planes.z > 0.5 {
+        let block_start = start * scene.grid.xyz;
+        let block_step = step * scene.grid.xyz;
+        let nudge = 0.01 * stride;
+        let met = past_the_empty(block_start, block_step, enter, leave, nudge);
+        first_step = max(i32(ceil((met - enter) / stride - first)) - 1, 0);
+        if met < leave {
+            let left = past_the_empty(block_start, block_step, leave, enter, nudge);
+            end_step = min(i32(floor((left - enter) / stride - first)) + 2, steps);
+        } else {
+            end_step = 0;
+        }
+    }
+
+    var stopped = 0.0;
+    // What the even light and the light from the side would each show of the pixel at full
+    // strength, and how brightly the side light falls on the surface last met, which carries
+    // on into the even tissue behind it.
+    var even = 0.0;
+    var side = 0.0;
+    var into = scene.forward.xyz;
+    var side_shade = side_light(into);
+    // The place the pixel shows: how far along the line half of the light has been stopped,
+    // or the last of the tissue if it never is, and which way the values rise there.
+    var placed = false;
+    var halfway = false;
+    var shows = 0.0;
+    var shows_into = into;
+    for (var i = first_step; i < end_step; i++) {
+        let along = min(enter + (f32(i) + first) * stride, leave);
+        let at = start + along * step;
+        let value = value_at(at);
+        let solid = solidity(value);
+        if solid <= 0.0 {
+            continue;
+        }
+        let slope = wide_slope_at(at);
+        let steep = length(slope);
+        if steep > scene.window.y * LEAST_SLOPE {
+            into = slope / steep;
+            side_shade = side_light(into);
+        }
+        let stops = 1.0 - exp(-scene.window.z * solid * stride);
+        even += (1.0 - stopped) * stops * windowed(value);
+        side += (1.0 - stopped) * stops * windowed(value) * side_shade;
+        stopped += (1.0 - stopped) * stops;
+        if !halfway {
+            placed = true;
+            halfway = stopped >= HALF_STOPPED;
+            shows = along;
+            shows_into = into;
+        }
+        if stopped > SOLID {
+            break;
+        }
+    }
+
+    var arrives = 1.0;
+    var open = 1.0;
+    if placed {
+        let place = on_plane + shows * scene.forward.xyz;
+        open = open_about(place, shows_into, corner.position.xy);
+        if side > 0.0 {
+            arrives = arriving(place, shows_into, corner.position.xy);
+        }
+    }
+    var light = lit_from_the_side(even * in_a_hollow(open), side * arrives);
+    if on_the_sheet {
+        // What was in front of the sheet is drawn over it; the sheet itself is unlit.
+        light += (1.0 - stopped) * windowed(sheet_value);
+    }
+    return vec4<f32>(light, light, light, 1.0);
 }

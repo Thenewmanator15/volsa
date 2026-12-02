@@ -10,7 +10,7 @@ use crate::light::{Light, Lit};
 use crate::scene::SceneParams;
 use crate::slice_pipeline::RenderError;
 use crate::volume_pipeline::VolumePipeline;
-use crate::volume_shader::drawing;
+use crate::volume_shader::{FRAGMENT, FRAGMENT_LIT, drawing};
 
 /// The format the pictures are averaged in: 16-bit floats, which have room for the sums
 /// that 8 bits have not.
@@ -183,7 +183,7 @@ impl VolumePipeline {
         let (layout, shader) = &self.parts;
         let averaging = self
             .averaging
-            .get_or_init(|| drawing(device, (layout, shader), counted_in()));
+            .get_or_init(|| drawing(device, (layout, shader, FRAGMENT_LIT), counted_in()));
         pass.set_pipeline(averaging);
         pass.set_bind_group(0, &uploaded.bind_group, &[]);
         pass.draw(0..3, 0..1);
@@ -266,6 +266,6 @@ fn copying(
         bind_group_layouts: &[Some(&layout)],
         immediate_size: 0,
     });
-    let copy = drawing(device, (&pipeline_layout, &shader), shown.into());
+    let copy = drawing(device, (&pipeline_layout, &shader, FRAGMENT), shown.into());
     (copy, layout)
 }

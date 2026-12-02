@@ -109,17 +109,17 @@ fn a_lit_picture_says_which_it_is_and_how_far_its_lines_go() {
     assert_eq!(lit.light[3], 1.0, "lit");
     assert_eq!(lit.mirror[3], 7.0, "the eighth picture");
     let [first, growth, steps, disc] = lit.shadow;
-    assert_eq!((first, steps, disc), (1.0, 32.0, DISC));
+    assert_eq!((first, steps, disc), (1.5, 24.0, DISC));
     // 400 voxels of 1 mm each way: 693 mm corner to corner, and the shadow's line goes four
     // tenths of that.
-    let reach = f64::from(first) * steps_span(f64::from(growth), 32.0);
+    let reach = f64::from(first) * steps_span(f64::from(growth), 24.0);
     assert!(
         (reach - 0.4 * 300.0_f64.sqrt() * 40.0).abs() < 0.01,
         "{reach}"
     );
     let [first, lines, steps, _] = lit.hollow;
-    assert_eq!((lines, steps), (4.0, 4.0));
-    let reach = f64::from(first) * steps_span(HOLLOW_GROWTH, 4.0);
+    assert_eq!((lines, steps), (3.0, 3.0));
+    let reach = f64::from(first) * steps_span(HOLLOW_GROWTH, 3.0);
     assert!(
         (reach - 0.035 * 300.0_f64.sqrt() * 40.0).abs() < 0.01,
         "{reach}"
@@ -138,7 +138,7 @@ fn a_rough_picture_follows_fewer_steps_as_far() {
     );
     assert_eq!(
         (rough.shadow[2], rough.hollow[1], rough.hollow[2]),
-        (12.0, 2.0, 3.0)
+        (10.0, 2.0, 3.0)
     );
     let reach = |shadow: [f32; 4]| {
         f64::from(shadow[0]) * steps_span(f64::from(shadow[1]), f64::from(shadow[2]))
@@ -175,6 +175,6 @@ fn in_a_small_volume_the_lines_that_look_for_hollows_still_go_some_voxels() {
         [64, 64, 64],
         1.0,
     );
-    let reach = f64::from(small.hollow[0]) * steps_span(HOLLOW_GROWTH, 4.0);
+    let reach = f64::from(small.hollow[0]) * steps_span(HOLLOW_GROWTH, 3.0);
     assert!((reach - 8.0).abs() < 1e-4, "{reach}");
 }

@@ -16,7 +16,7 @@ use crate::slice_pipeline::RenderError;
 use crate::smoothed::SmoothedTexture;
 use crate::upload::Upload;
 use crate::volume_params::{Params, shader_params};
-use crate::volume_shader::{self, drawing};
+use crate::volume_shader::{self, FRAGMENT, drawing};
 use crate::volume_texture::{Placed, more_slabs_layout, placed_by_halving, shader_reading_slabs};
 
 /// The format of a picture read back with [`VolumePipeline::picture`]: 8-bit red, green, blue
@@ -73,7 +73,7 @@ impl VolumePipeline {
             bind_group_layouts: &[Some(&layout)],
             immediate_size: 0,
         });
-        let pipeline = drawing(device, (&pipeline_layout, &shader), target.into());
+        let pipeline = drawing(device, (&pipeline_layout, &shader, FRAGMENT), target.into());
         let params = device.create_buffer(&wgpu::BufferDescriptor {
             label: Some("volsa volume parameters"),
             size: size_of::<Params>() as wgpu::BufferAddress,
@@ -311,7 +311,9 @@ impl VolumePipeline {
         Gpu::on(device, queue).picture(size, |pass| self.draw(pass))
     }
 
-    /// Draw the uploaded volume over the whole of the pass's viewport. Draws nothing until a
+    /// Draw the uploaded volume over the whole of the pass's viewport, in even light whatever
+    /// the scene's light: a lit picture is drawn by way of [`Averaged`](crate::Averaged).
+    /// Draws nothing until a
     /// volume has been uploaded.
     pub fn draw(&self, pass: &mut wgpu::RenderPass<'_>) {
         let Some(uploaded) = &self.uploaded else {

@@ -116,25 +116,32 @@ fn a_shadow_has_a_soft_edge_once_it_has_sharpened() {
 }
 
 #[test]
-fn the_first_picture_of_the_average_is_the_picture_drawn_alone() {
+fn drawn_straight_into_a_pass_the_volume_is_in_even_light_whatever_the_scene_says() {
     let Some(mut gpu) = headless_scene() else {
         return;
     };
     let volume = stage();
     gpu.upload(&volume).expect("uploads");
-    let scene = SceneParams {
+    let even = scene_of(&volume, NamedView::Anterior, Look::Surface);
+    let lit = SceneParams {
         light: Light::FIRST,
-        ..scene_of(&volume, NamedView::Anterior, Look::Surface)
+        ..even.clone()
     };
-    let averaged = gpu.render(&scene, [SIDE, SIDE]).expect("renders");
-    // Drawn straight into a picture of 8 bits, as a caller may.
+    // Only the average draws a lit picture: a caller that draws into a pass of its own
+    // gets the picture every look has always had.
     let viewport = [SIDE as f32; 2];
-    gpu.pipeline.set_params(&gpu.gpu.queue, &scene, viewport);
-    let alone = gpu
+    gpu.pipeline.set_params(&gpu.gpu.queue, &lit, viewport);
+    let straight = gpu
         .gpu
         .picture([SIDE, SIDE], |pass| gpu.pipeline.draw(pass))
         .expect("renders");
-    assert!(most_apart(&averaged, &alone) <= 1, "to a grey level");
+    let in_even = gpu.render(&even, [SIDE, SIDE]).expect("renders");
+    assert_eq!(straight, in_even);
+    let averaged = gpu.render(&lit, [SIDE, SIDE]).expect("renders");
+    assert!(
+        mean_difference(&averaged, &in_even) > 2.0,
+        "which a lit one is not"
+    );
 }
 
 #[test]
@@ -199,5 +206,22 @@ fn a_lit_picture_with_nothing_uploaded_is_black() {
             .0
             .iter()
             .all(|px| *px == [0, 0, 0, 255])
+    );
+}
+
+#[test]
+fn a_device_emulated_in_software_draws_the_lit_picture_too() {
+    let (Some(mut own), Some(mut software)) = (headless_scene(), crate::testing::software_scene())
+    else {
+        return;
+    };
+    // Sixteen pictures are enough to tell: the two devices blend and round a little
+    // differently, and no more than that.
+    let (on_own, in_software) = (stage_after(&mut own, 16), stage_after(&mut software, 16));
+    let apart = mean_difference(&on_own, &in_software);
+    assert!(apart < 1.5, "a mean of {apart} grey levels between them");
+    assert!(
+        crate::testing::brightest(&in_software) > 100,
+        "and it is lit"
     );
 }
