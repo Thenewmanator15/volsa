@@ -84,8 +84,7 @@ impl VolsaApp {
         let areas = layout::areas(state.pictures.given(&state.scene.status), rest);
         // One copy of the labels on the device, for the planes and the scene to draw from.
         let set = self.session.labels();
-        let on_its_way = volume.as_ref().is_some_and(|it| self.scene.needs(it));
-        let given = (set.as_ref(), on_its_way || self.scene.is_uploading());
+        let given = (set.as_ref(), volume_first(&self.scene, volume.as_ref()));
         actions.extend(keep_labels(&mut self.held, render, state, given, ui.ctx()));
         let (on_device, stamp) = (self.held.on_device(), self.held.stamp());
         self.planes.label(on_device, state.labels.overlay);
@@ -220,6 +219,13 @@ impl VolsaApp {
         let state = self.session.state();
         state.pictures.given(&state.scene.status).has_scene()
     }
+}
+
+/// Whether this frame's bytes are a volume's and not the labels': the scene's volume is on its
+/// way to the card, or is handed over as the frame is drawn. A volume the card has turned
+/// down hands nothing over until a smaller copy of it is offered, and its frames are the labels'.
+fn volume_first(scene: &scene::SceneView, volume: Option<&Arc<HeldVolume>>) -> bool {
+    volume.is_some_and(|it| scene.takes_the_frame(it)) || scene.is_uploading()
 }
 
 /// Keep the labels open on the device, handing over a little of a set new to it: one frame's

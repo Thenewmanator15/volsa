@@ -72,6 +72,21 @@ impl SceneView {
         crate::stopwatch::handing(|| gpu.hold(render, volume, card, ctx))
     }
 
+    /// Whether this frame's bytes are `volume`'s: it is on its way to the device, or it has
+    /// still to go there and what is offered of it will be handed over as the frame is drawn.
+    /// Not so of a volume the device has turned down, until something smaller of it is
+    /// offered: it leaves its frames free for what else is handed over.
+    pub fn takes_the_frame(&self, volume: &Arc<HeldVolume>) -> bool {
+        let Some(gpu) = &self.gpu else {
+            return false;
+        };
+        if gpu.holds(volume) {
+            return gpu.is_uploading();
+        }
+        let halved = self.card.as_ref().map_or(0, |(_, halved)| *halved);
+        !gpu.turned_down_before(volume, halved)
+    }
+
     /// Whether what the device is to hold of a volume waits for the handing over to begin.
     #[cfg(test)]
     pub fn has_waiting(&self) -> bool {
@@ -84,3 +99,6 @@ impl SceneView {
         self.gpu.as_ref().map(gpu::SceneGpu::volume_pipeline)
     }
 }
+
+#[cfg(test)]
+mod tests;

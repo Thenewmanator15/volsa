@@ -35,7 +35,7 @@ impl SceneGpu {
 
     /// Whether what is offered of `volume`, halved `halved` times, is no smaller than what
     /// the device has already turned down of it, and so is not to be offered again.
-    pub(super) fn turned_down_before(&self, volume: &Arc<HeldVolume>, halved: u32) -> bool {
+    pub fn turned_down_before(&self, volume: &Arc<HeldVolume>, halved: u32) -> bool {
         let same = |refused: &&Refused| Weak::ptr_eq(&refused.of, &Arc::downgrade(volume));
         let refused = self.refused.as_ref().filter(same);
         refused.is_some_and(|refused| halved <= refused.halved)
