@@ -266,13 +266,24 @@ fn fragment(corner: Corner) -> @location(0) vec4<f32> {
     let lit = scene.view.w > 1.5;
     // By the picture's own pixels, however large it is laid out, so the pattern is as fine
     // as the picture.
-    let first = scattered(corner.position.xy);
+    // Lit from the side, with shadows, and not from the viewer's own eye: see light.wgsl.
+    let lamp = lit && scene.light.w > 0.5;
+    var first = scattered(corner.position.xy);
+    if lamp {
+        first = moved_on(first);
+    }
     var brightest = 0.0;
     var light = 0.0;
     var stopped = 0.0;
     // How much light the surface last met is in: all of it facing the viewer, down to SHADOW
     // turned away. It carries on into the even tissue behind the surface.
     var shade = 1.0;
+    // In the side light, the even light and the side light the pixel is in are gathered
+    // apart, each as `light` is, and how brightly the side light falls on the surface last
+    // met is carried on as `shade` is.
+    var even = 0.0;
+    var side = 0.0;
+    var side_shade = side_light(scene.forward.xyz);
     // The steps to take: all of them, or, when empty space is stepped over, those from the
     // first block that may hold something to the last. A block's largest value takes in its
     // neighbours', so every value left out is blended from voxels too dark to draw. One
@@ -312,18 +323,30 @@ fn fragment(corner: Corner) -> @location(0) vec4<f32> {
             let slope = slope_at(at);
             let steep = length(slope);
             if steep > scene.window.y * LEAST_SLOPE {
-                let facing = max(dot(slope / steep, scene.forward.xyz), 0.0);
-                shade = SHADOW + (1.0 - SHADOW) * facing;
+                if lamp {
+                    side_shade = side_light(slope / steep);
+                } else {
+                    let facing = max(dot(slope / steep, scene.forward.xyz), 0.0);
+                    shade = SHADOW + (1.0 - SHADOW) * facing;
+                }
             }
         }
         // More solid tissue stops more of the light behind it. The share stopped follows the
         // length of the step, so the picture does not change with the step.
         let stops = 1.0 - exp(-scene.window.z * solid * stride);
-        light += (1.0 - stopped) * stops * windowed(value) * shade;
+        if lamp {
+            even += (1.0 - stopped) * stops * windowed(value);
+            side += (1.0 - stopped) * stops * windowed(value) * side_shade;
+        } else {
+            light += (1.0 - stopped) * stops * windowed(value) * shade;
+        }
         stopped += (1.0 - stopped) * stops;
         if stopped > SOLID {
             break;
         }
+    }
+    if lamp {
+        light = lit_from_the_side(even, side);
     }
     if brightest_value {
         if on_the_sheet {
