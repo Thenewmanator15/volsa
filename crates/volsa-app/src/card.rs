@@ -6,6 +6,8 @@
 use volsa_models::{Card, CardId, CardKind};
 use volsa_render::CardRoom;
 
+use crate::action::Action;
+
 /// What is left free on a card for everything else the window draws.
 const MARGIN: u64 = 256 << 20;
 
@@ -17,6 +19,20 @@ pub(crate) fn room_on(render: &egui_wgpu::RenderState) -> CardRoom {
         shares_memory: shares_memory(info.device_type),
         ..CardRoom::of(&render.device, most)
     }
+}
+
+/// What a window on this graphics device asks of the 3D view's light as it starts; see
+/// [`light_to_start_in`].
+pub(crate) fn light_to_start_on(render: &egui_wgpu::RenderState) -> Option<Action> {
+    light_to_start_in(render.adapter.get_info().device_type)
+}
+
+/// What a window on graphics of this kind asks of the 3D view's light as it starts: even
+/// light where the pictures are drawn in software, which cannot keep up with a lit one, and
+/// nothing on a graphics card, where the light is as the person left it. Even is then only
+/// where the window starts: the person can still choose Lit.
+pub(crate) fn light_to_start_in(kind: egui_wgpu::wgpu::DeviceType) -> Option<Action> {
+    (kind == egui_wgpu::wgpu::DeviceType::Cpu).then_some(Action::SceneLit(false))
 }
 
 /// Whether graphics of this kind keep what they hold in the computer's own memory.
@@ -58,6 +74,23 @@ mod tests {
         assert!(shares_memory(DeviceType::IntegratedGpu));
         assert!(shares_memory(DeviceType::Cpu));
         assert!(!shares_memory(DeviceType::DiscreteGpu));
+    }
+
+    #[test]
+    fn software_graphics_start_in_even_light_and_a_card_as_the_person_left_it() {
+        use egui_wgpu::wgpu::DeviceType;
+        assert_eq!(
+            light_to_start_in(DeviceType::Cpu),
+            Some(Action::SceneLit(false))
+        );
+        for card in [
+            DeviceType::DiscreteGpu,
+            DeviceType::IntegratedGpu,
+            DeviceType::VirtualGpu,
+            DeviceType::Other,
+        ] {
+            assert_eq!(light_to_start_in(card), None, "{card:?}");
+        }
     }
 
     #[test]

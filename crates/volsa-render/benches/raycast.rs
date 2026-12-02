@@ -5,7 +5,8 @@
 //! The volume is a made-up head: 256 x 256 voxels in 64 slices, a ball with a brighter core.
 //! The picture is 1280 x 800, the size of a large viewport. A second set draws a 512 x 512 x
 //! 64 head as the window does, moving and still, against the target of 30 pictures a second,
-//! and still from above, along its slices.
+//! and still from above, along its slices. A third, in `raycast/lit.rs`, draws a made-up body
+//! of 512 x 512 x 600 lit from the side and evenly, as the window hands pictures over.
 
 use std::hint::black_box;
 use std::time::Duration;
@@ -16,6 +17,9 @@ use volsa_labels::{LabelSet, Part, Side, Trust};
 use volsa_render::{
     Camera, HeadlessScene, Look, MAX_VOLUME_BYTES, NamedView, Prepared, RenderError, SceneParams,
 };
+
+#[path = "raycast/lit.rs"]
+mod lit;
 
 const PICTURE: [u32; 2] = [1280, 800];
 
@@ -76,6 +80,7 @@ fn draw_a_head(c: &mut Criterion) {
         slice: None,
         quality: 1.0,
         skip_empty: false,
+        light: volsa_render::Light::Even,
     };
     let looks = [
         ("Surface", Look::Surface),
@@ -129,6 +134,7 @@ fn as_the_window_draws(c: &mut Criterion) {
             slice: None,
             quality: 1.0,
             skip_empty: true,
+            light: volsa_render::Light::Even,
         };
         c.bench_function(&format!("512 x 512 x 64, {name}, still"), |b| {
             b.iter(|| black_box(gpu.render(&still, PICTURE).expect("renders")));
@@ -299,6 +305,7 @@ fn draw_the_parts(c: &mut Criterion) {
         slice: None,
         quality,
         skip_empty: true,
+        light: volsa_render::Light::Even,
     };
     c.bench_function("200 x 230 x 150 parts, still", |b| {
         b.iter(|| black_box(gpu.render_parts(&scene(1.0), PICTURE).expect("renders")));
@@ -312,7 +319,7 @@ fn draw_the_parts(c: &mut Criterion) {
 criterion_group! {
     name = benches;
     config = Criterion::default().sample_size(20).measurement_time(Duration::from_secs(4));
-    targets = draw_a_head, as_the_window_draws, put_a_large_volume_on_the_device,
+    targets = draw_a_head, as_the_window_draws, lit::draw_lit, put_a_large_volume_on_the_device,
         work_out_the_curve, draw_the_parts
 }
 criterion_main!(benches);

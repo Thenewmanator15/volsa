@@ -9,6 +9,9 @@ use crate::scene::{Look, SceneParams};
 use crate::slice_pipeline::RenderError;
 
 pub(crate) mod held;
+mod stage;
+
+pub(crate) use stage::*;
 
 /// The side of every test picture, in pixels.
 pub(crate) const SIDE: u32 = 96;
@@ -149,6 +152,7 @@ pub(crate) fn scene_of(volume: &Volume, view: NamedView, look: Look) -> ScenePar
         slice: None,
         quality: 1.0,
         skip_empty: false,
+        light: crate::Light::Even,
     }
 }
 

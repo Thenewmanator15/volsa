@@ -263,7 +263,7 @@ mod tests {
         // No renderer is behind this pass to take the font texture.
         output.textures_delta.clear();
         assert!(open);
-        assert_eq!(keys_listed().len() + MOUSE.len(), 52);
+        assert_eq!(keys_listed().len() + MOUSE.len(), 53);
         let parts = MOUSE
             .iter()
             .find(|(input, _)| input.contains("labelled part"));

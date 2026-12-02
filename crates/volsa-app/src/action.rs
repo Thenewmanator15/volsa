@@ -198,6 +198,8 @@ pub enum Action {
     SceneCentre(Point<Patient>),
     /// Change how the volume is turned into a picture.
     SceneLook(Look),
+    /// Light the Surface look from the side, with shadows, or evenly.
+    SceneLit(bool),
     /// The volume is on the graphics device.
     SceneUploaded {
         /// How many times it had to be halved, each way, to fit.

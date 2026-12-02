@@ -66,6 +66,7 @@ mod tests {
             slice: None,
             quality: 1.0,
             skip_empty: true,
+            light: volsa_render::Light::Even,
         };
         let click = Click {
             scene,

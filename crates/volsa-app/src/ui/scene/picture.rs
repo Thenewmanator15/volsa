@@ -9,7 +9,7 @@ use egui_wgpu::RenderState;
 use volsa_core::HeldVolume;
 use volsa_render::SceneParams;
 
-use super::{SceneView, quality, scene_params, until_full_quality, whole};
+use super::{SceneView, scene_params, sharpen, until_full_quality, whole};
 use crate::action::Action;
 use crate::state::AppState;
 
@@ -98,10 +98,12 @@ impl SceneView {
         let size = [area.width(), area.height()];
         let per_point = ui.ctx().pixels_per_point();
         let in_full = size.map(|side| whole(side * per_point));
-        let quality = quality(since, gpu.full_took(in_full, &params));
+        // A lit view is drawn a picture at a time while it is still, until it has sharpened.
+        let (quality, moving) = sharpen::paced(&params, since, gpu.full_took(in_full, &params));
         let pixels = size.map(|side| whole(side * quality * per_point));
         let params = SceneParams { quality, ..params };
-        let picture = gpu.draw(render, &params, size, pixels);
+        let (drawing, laid_out) = ((&mut *gpu, render, ui.ctx()), (size, pixels));
+        let (picture, params) = self.sharpening.draw(drawing, params, laid_out, moving);
         if let Some(soon) = gpu.frame_for_timing(in_full, &params) {
             // To take in a time on its way from the device, or to time a picture again.
             ui.ctx().request_repaint_after(soon);

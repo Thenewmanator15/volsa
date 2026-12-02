@@ -352,6 +352,7 @@ fn draw(
         slice: None,
         quality: 1.0,
         skip_empty: true,
+        light: volsa_render::Light::Even,
     };
     let (solids_ms, solids) = timed(|| gpu.render_parts(&scene, [SIDE; 2]))?;
     let lit = |rgba: &[u8]| {

@@ -231,6 +231,7 @@ mod tests {
             slice: None,
             quality: 1.0,
             skip_empty: false,
+            light: volsa_render::Light::Even,
         };
         // A quarter of a millimetre to the point: the ball's edges are 64 points either side
         // of the middle. Clicked a little inside each, and once outside the ball altogether.

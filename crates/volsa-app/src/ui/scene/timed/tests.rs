@@ -4,7 +4,7 @@ use super::super::pace::moving_quality;
 use super::*;
 use crate::testing::a_render_state;
 
-const VR: Timed = ([64, 48], Look::Vr, false);
+const VR: Timed = ([64, 48], Look::Vr, false, false);
 
 /// A piece of work with nothing in it, for the device to be timed over.
 fn nothing(render: &RenderState) -> wgpu::CommandEncoder {
@@ -74,7 +74,7 @@ fn a_picture_in_full_is_timed_without_waiting_and_the_moving_scene_is_paced_by_i
         moving_quality(Some(took)),
         "the pace is chosen from the time, as it was when the device was waited for"
     );
-    assert_eq!(timing.full_took(&([64, 48], Look::Mip, false)), None);
+    assert_eq!(timing.full_took(&([64, 48], Look::Mip, false, false)), None);
     assert!(!timing.wants(&VR, 1.0), "timed: no need to draw it again");
 }
 
@@ -105,7 +105,7 @@ fn pictures_in_full_are_timed_again_every_so_often_and_after_a_coarser_one() {
         "the first in full after it is"
     );
     until_settled(&mut timing, &render);
-    let other = ([64, 48], Look::Mip, false);
+    let other = ([64, 48], Look::Mip, false, false);
     rest(&render);
     assert!(
         full_picture(&mut timing, &render, other),

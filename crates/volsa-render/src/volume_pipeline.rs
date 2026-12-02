@@ -8,6 +8,7 @@ use volsa_volume::halvings_needed;
 use std::sync::OnceLock;
 
 use crate::gpu::Gpu;
+use crate::light::drawn_lit;
 use crate::on_device::{BlocksMaker, CurveMaker};
 use crate::prepared::{MAX_VOLUME_BYTES, Prepared};
 use crate::scene::SceneParams;
@@ -15,6 +16,7 @@ use crate::slice_pipeline::RenderError;
 use crate::smoothed::SmoothedTexture;
 use crate::upload::Upload;
 use crate::volume_params::{Params, shader_params};
+use crate::volume_shader::{self, FRAGMENT, drawing};
 use crate::volume_texture::{Placed, more_slabs_layout, placed_by_halving, shader_reading_slabs};
 
 mod ahead;
@@ -26,7 +28,7 @@ pub const PICTURE_FORMAT: wgpu::TextureFormat = crate::gpu::TARGET;
 /// The volume now on the graphics device.
 pub(crate) struct Uploaded {
     placed: Placed,
-    bind_group: wgpu::BindGroup,
+    pub(crate) bind_group: wgpu::BindGroup,
 }
 
 /// Draws a volume. Its values are uploaded once as a 3D texture; the camera, window and look
@@ -34,6 +36,10 @@ pub(crate) struct Uploaded {
 /// again.
 pub struct VolumePipeline {
     pipeline: wgpu::RenderPipeline,
+    /// What the pipeline was made from, kept for the one that draws lit pictures into
+    /// their average, which is made when the first lit picture is drawn.
+    pub(crate) parts: (wgpu::PipelineLayout, wgpu::ShaderModule),
+    pub(crate) averaging: OnceLock<wgpu::RenderPipeline>,
     layout: wgpu::BindGroupLayout,
     params: wgpu::Buffer,
     blended: wgpu::Sampler,
@@ -53,34 +59,23 @@ pub struct VolumePipeline {
 impl VolumePipeline {
     /// Build the pipeline for drawing into a target of the given format.
     pub fn new(device: &wgpu::Device, target: wgpu::TextureFormat) -> Self {
-        let shader = shader_reading_slabs(device, "volsa volume", include_str!("volume.wgsl"));
+        Self::with_shader(device, target, &volume_shader::source())
+    }
+
+    /// As [`VolumePipeline::new`], drawing with the shader given.
+    pub(crate) fn with_shader(
+        device: &wgpu::Device,
+        target: wgpu::TextureFormat,
+        source: &str,
+    ) -> Self {
+        let shader = shader_reading_slabs(device, "volsa volume", source);
         let layout = bindings(device);
         let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
             label: Some("volsa volume"),
             bind_group_layouts: &[Some(&layout)],
             immediate_size: 0,
         });
-        let pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-            label: Some("volsa volume"),
-            layout: Some(&pipeline_layout),
-            vertex: wgpu::VertexState {
-                module: &shader,
-                entry_point: Some("vertex"),
-                compilation_options: wgpu::PipelineCompilationOptions::default(),
-                buffers: &[],
-            },
-            primitive: wgpu::PrimitiveState::default(),
-            depth_stencil: None,
-            multisample: wgpu::MultisampleState::default(),
-            fragment: Some(wgpu::FragmentState {
-                module: &shader,
-                entry_point: Some("fragment"),
-                compilation_options: wgpu::PipelineCompilationOptions::default(),
-                targets: &[Some(target.into())],
-            }),
-            multiview_mask: None,
-            cache: None,
-        });
+        let pipeline = drawing(device, (&pipeline_layout, &shader, FRAGMENT), target.into());
         let params = device.create_buffer(&wgpu::BufferDescriptor {
             label: Some("volsa volume parameters"),
             size: size_of::<Params>() as wgpu::BufferAddress,
@@ -97,6 +92,8 @@ impl VolumePipeline {
         });
         Self {
             pipeline,
+            parts: (pipeline_layout, shader),
+            averaging: OnceLock::new(),
             layout,
             params,
             blended,
@@ -314,11 +311,16 @@ impl VolumePipeline {
         viewport: [f32; 2],
         size: [u32; 2],
     ) -> Result<Vec<u8>, RenderError> {
+        if let Some(lit) = drawn_lit(params) {
+            return self.lit_picture((device, queue), params, lit, viewport, size);
+        }
         self.set_params(queue, params, viewport);
         Gpu::on(device, queue).picture(size, |pass| self.draw(pass))
     }
 
-    /// Draw the uploaded volume over the whole of the pass's viewport. Draws nothing until a
+    /// Draw the uploaded volume over the whole of the pass's viewport, in even light whatever
+    /// the scene's light: a lit picture is drawn by way of [`Averaged`](crate::Averaged).
+    /// Draws nothing until a
     /// volume has been uploaded.
     pub fn draw(&self, pass: &mut wgpu::RenderPass<'_>) {
         let Some(uploaded) = &self.uploaded else {

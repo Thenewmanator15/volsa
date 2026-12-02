@@ -12,9 +12,10 @@ use volsa_render::{
 };
 
 use super::pace::TIME_AGAIN;
-use super::timed::Timing;
+use super::timed::{Timed, Timing};
 
 mod refused;
+mod sharpen;
 
 /// The format of the scene's picture: 8-bit greys as they are to be seen, which is how the
 /// interface reads a picture it is handed, and the format a picture is read back in.
@@ -53,6 +54,8 @@ pub struct SceneGpu {
     /// How far building what the first scan will need has got: nothing in the first
     /// frame, then a piece a frame.
     ahead: u8,
+    /// The lit pictures of a still view, averaged on the device.
+    sharpened: sharpen::Sharpened,
 }
 
 impl SceneGpu {
@@ -70,6 +73,7 @@ impl SceneGpu {
             preview: None,
             refused: None,
             ahead: 0,
+            sharpened: sharpen::Sharpened::new(FORMAT),
         }
     }
 
@@ -241,15 +245,21 @@ impl SceneGpu {
     /// this scene is drawn. `None` when it has timed none since the volume, the size or
     /// the look changed.
     pub fn full_took(&self, pixels: [u32; 2], params: &SceneParams) -> Option<Duration> {
-        let wanted = (pixels, params.look, self.as_parts(params));
-        self.timing.full_took(&wanted)
+        self.timing.full_took(&self.timed(pixels, params))
     }
 
     /// Whether a picture in full has been drawn and not timed, the device having been
     /// busy, and it is worth drawing one again to time it.
     pub fn wants_timing(&self, pixels: [u32; 2], params: &SceneParams) -> bool {
-        let wanted = (pixels, params.look, self.as_parts(params));
-        self.timing.wants(&wanted, params.quality)
+        let wanted = self.timed(pixels, params);
+        self.timing.wants(&wanted, sharpen::timed_as(params))
+    }
+
+    /// What a timing of this scene's picture, `pixels` wide and high, is of: a lit picture
+    /// takes the device longer than an even one, and is timed apart from it.
+    fn timed(&self, pixels: [u32; 2], params: &SceneParams) -> Timed {
+        let (as_parts, lit) = (self.as_parts(params), sharpen::lit(params));
+        (pixels, params.look, as_parts, lit)
     }
 
     /// How soon another frame is wanted for timing a picture in full: at once while a time
@@ -305,52 +315,20 @@ impl SceneGpu {
             } else {
                 self.pipeline.set_params(&render.queue, params, viewport);
             }
-            let of = (pixels, params.look, as_parts);
+            let of = self.timed(pixels, params);
             // A picture that is due is timed, and the device is not waited for: its time
-            // is taken in at a later frame.
-            let due = self.timing.is_due(&of, params.quality);
+            // is taken in at a later frame. One with rough shadows is not one in full.
+            let due = self.timing.is_due(&of, sharpen::timed_as(params));
             let describe = wgpu::CommandEncoderDescriptor::default();
             let mut encoder = render.device.create_command_encoder(&describe);
-            self.draw_into(&mut encoder, &picture.view, as_parts, due);
+            let scene = (params, pixels, as_parts);
+            self.draw_into(render, &mut encoder, &picture.view, scene, due);
             self.timing.submit(render, encoder, of, due);
             self.drawn = Some(wanted);
         }
         let id = picture.id;
         self.picture = Some(picture);
         id
-    }
-
-    /// One render pass that clears the picture to black and draws the volume over it, or
-    /// the labelled parts. A pass that is `timed` has its start and end stamped by the
-    /// device, where the device does that.
-    fn draw_into(
-        &self,
-        encoder: &mut wgpu::CommandEncoder,
-        picture: &wgpu::TextureView,
-        as_parts: bool,
-        timed: bool,
-    ) {
-        let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-            label: Some("volsa scene"),
-            color_attachments: &[Some(wgpu::RenderPassColorAttachment {
-                view: picture,
-                depth_slice: None,
-                resolve_target: None,
-                ops: wgpu::Operations {
-                    load: wgpu::LoadOp::Clear(wgpu::Color::BLACK),
-                    store: wgpu::StoreOp::Store,
-                },
-            })],
-            depth_stencil_attachment: None,
-            timestamp_writes: self.timing.stamps().filter(|_| timed),
-            occlusion_query_set: None,
-            multiview_mask: None,
-        });
-        if as_parts {
-            self.parts.draw(&mut pass);
-        } else {
-            self.shown().draw(&mut pass);
-        }
     }
 }
 

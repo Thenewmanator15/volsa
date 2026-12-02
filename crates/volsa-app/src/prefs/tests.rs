@@ -36,6 +36,7 @@ fn changed() -> Prefs {
         radiological: false,
         linked: false,
         overlay: "filled".to_owned(),
+        light: "lit".to_owned(),
         memory_mib: None,
     }
 }

@@ -1,11 +1,12 @@
 //! The 3D scene: its looks, the sides the patient is seen from, the cuts, the slice drawn in
 //! it, saving the view, and saving it as a picture or a turntable.
 
+use egui::Key;
 use volsa_render::{Look, MAX_CUTS, NamedView};
 
 use super::super::{Command, Does, Place, Request, Tab, Why};
-use super::PLAIN;
 use super::pictures::no_3d_view;
+use super::{PLAIN, alone};
 use crate::action::Action;
 use crate::labels::{look_drawn, on_this_series};
 use crate::scene::SceneStatus;
@@ -17,6 +18,19 @@ use crate::views::ViewsAction;
 /// Why the slice shown in 2D cannot be drawn in the scene while it shows the Parts look.
 const NO_SLICE_AMONG_PARTS: &str =
     "The slice is a picture of the scan: it is not drawn among the labelled parts.";
+
+/// Why the light cannot be chosen while another look is shown.
+const LIGHT_IS_THE_SURFACES: &str =
+    "Only the Surface look is lit this way: the other looks are drawn as they always were.";
+
+/// The words each choice of light is found by.
+const LIGHT: &[&str] = &["light", "lighting", "shadow", "shadows", "shading"];
+
+/// Why the light cannot be chosen: there is no 3D view, or its look is not the Surface look.
+fn no_light(state: &AppState) -> Option<Why> {
+    let another = look_drawn(state) != Look::Surface;
+    no_3d_view(state).or_else(|| another.then_some(Why::Borrowed(LIGHT_IS_THE_SURFACES)))
+}
 
 /// The words each side the patient can be seen from is found by.
 const SIDE: &[&str] = &["side", "viewpoint", "orientation", "camera"];
@@ -87,6 +101,39 @@ pub(super) const COMMANDS: &[Command] = &[
                 .or_else(|| (!on_this_series(state)).then_some(Why::Borrowed(PARTS_NEED_LABELS)))
         },
         does: Does::Act(|_| Some(Action::SceneLook(Look::Parts))),
+        ..PLAIN
+    },
+    Command {
+        id: "scene.light.lit",
+        name: "Light the surface from the side, with shadows",
+        label: "Lit",
+        explains: "From the upper left, with soft shadows and darker hollows. Shadows are drawn, not measured",
+        words: LIGHT,
+        place: Place::Tab(Tab::Scene),
+        why_not: no_light,
+        does: Does::Act(|_| Some(Action::SceneLit(true))),
+        ..PLAIN
+    },
+    Command {
+        id: "scene.light.even",
+        name: "Light the surface evenly, with no shadows",
+        label: "Even",
+        explains: "From the viewer's own eye, as it always was: nothing is drawn that is not in the scan",
+        words: LIGHT,
+        place: Place::Tab(Tab::Scene),
+        why_not: no_light,
+        does: Does::Act(|_| Some(Action::SceneLit(false))),
+        ..PLAIN
+    },
+    Command {
+        id: "scene.light.switch",
+        name: "Switch the light between lit and even",
+        label: "Light",
+        words: LIGHT,
+        key: Some(alone(Key::L, "L")),
+        place: Place::Keys,
+        why_not: no_light,
+        does: Does::Act(|state| Some(Action::SceneLit(!state.scene.lit))),
         ..PLAIN
     },
     Command {

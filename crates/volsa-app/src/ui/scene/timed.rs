@@ -2,7 +2,9 @@
 //! the window's thread ever waiting for the device: a picture is handed over to be timed, and
 //! its time is taken in at a later frame, when the device has said. Which pictures are timed
 //! is as it was when the window waited: the first in full after a coarser one, any of a kind
-//! not timed yet, and every so often while the moving scene is drawn in full.
+//! not timed yet, and every so often while the moving scene is drawn in full. A picture lit
+//! from the side is a kind of its own, timed apart from an even one, and one drawn with rough
+//! shadows is not one in full (`gpu/sharpen.rs` says which a scene's picture is).
 
 use std::time::Duration;
 
@@ -11,9 +13,9 @@ use volsa_render::{CardTimer, Look};
 
 use super::pace::{TIME_EVERY, TIMING_TRIES};
 
-/// What a timing is of: the picture's size in pixels, the look, and whether it was drawn
-/// as labelled solids.
-pub(super) type Timed = ([u32; 2], Look, bool);
+/// What a timing is of: the picture's size in pixels, the look, whether it was drawn as
+/// labelled solids, and whether it was lit from the side, which takes longer.
+pub(super) type Timed = ([u32; 2], Look, bool, bool);
 
 /// How long the device takes over a picture drawn in full.
 pub(super) struct Timing {

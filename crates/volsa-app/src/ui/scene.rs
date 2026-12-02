@@ -28,12 +28,14 @@ mod input;
 mod pace;
 mod parts;
 mod picture;
+mod sharpen;
+pub mod stamp;
 mod timed;
 mod tools;
 pub mod views;
 
 pub use captions::{
-    captions, edge_letters, quality, scene_params, status_text, until_full_quality,
+    LIT, captions, edge_letters, quality, scene_params, status_text, until_full_quality,
 };
 pub use input::{SceneInput, scene_input_to_actions};
 
@@ -71,6 +73,8 @@ pub struct SceneView {
     /// A picture or a turntable asked for, and where to save it, until the whole of the
     /// volume is on the device to draw it from.
     saving: Option<(export::Asked, std::path::PathBuf)>,
+    /// How far a still, lit view has sharpened.
+    sharpening: sharpen::Sharpening,
 }
 
 impl SceneView {
@@ -89,6 +93,7 @@ impl SceneView {
             ruler_from: None,
             answered: 0,
             saving: None,
+            sharpening: sharpen::Sharpening::default(),
         }
     }
 
@@ -106,6 +111,11 @@ impl SceneView {
     /// Take what was asked to be saved, and where: its time has come.
     pub fn take_saving(&mut self) -> Option<(export::Asked, std::path::PathBuf)> {
         self.saving.take()
+    }
+
+    /// Whether a still, lit view has pictures yet to draw before it has sharpened.
+    pub fn is_sharpening(&self) -> bool {
+        self.sharpening.is_unfinished()
     }
 
     /// Whether a picture of a volume has been drawn, so there is something to see.
@@ -318,6 +328,8 @@ fn written_over(ui: &Ui, area: Rect, state: &AppState, device: Option<&str>) -> 
     // A map shown in place of the scan says so first.
     let map = crate::susceptibility::in_the_scene(state);
     said.splice(0..0, map.then(|| crate::susceptibility::NOTE.to_owned()));
+    // A lit picture says so: a shadow is drawn, and could be taken for darker tissue.
+    said.extend(captions::lit_text(state).map(str::to_owned));
     said.extend(tools::said(state).into_iter().map(str::to_owned));
     let said = said.join("\n");
     let (down, room) = captions::caption_room(inside.width());

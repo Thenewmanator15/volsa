@@ -61,6 +61,7 @@ pub(super) fn other_sentences() -> Vec<&'static str> {
         crate::ui::confirm::CLOSE_MADE,
         crate::ui::confirm::DELETE_KEPT,
         crate::ui::scene::UPLOADING,
+        crate::ui::scene::LIT,
         crate::planes::SMOOTHING_NEEDS_MORE,
     ]
 }

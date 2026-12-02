@@ -150,6 +150,27 @@ impl Gpu {
         })
     }
 
+    /// Whether a picture `size` (width, height) pixels large can be drawn on this device.
+    ///
+    /// # Errors
+    ///
+    /// [`RenderError::EmptyTarget`] when either side of `size` is zero, and
+    /// [`RenderError::TooLarge`] when it is more than the device can hold.
+    pub(crate) fn fits(&self, [width, height]: [u32; 2]) -> Result<(), RenderError> {
+        if width == 0 || height == 0 {
+            return Err(RenderError::EmptyTarget);
+        }
+        let limit = self.device.limits().max_texture_dimension_2d;
+        if width > limit || height > limit {
+            return Err(RenderError::TooLarge {
+                rows: height,
+                cols: width,
+                limit,
+            });
+        }
+        Ok(())
+    }
+
     /// Clear a picture `size` (width, height) pixels large to black, let `draw` draw over
     /// it, and return it as red, green, blue, alpha bytes, row by row from the top.
     ///
@@ -163,18 +184,8 @@ impl Gpu {
         size: [u32; 2],
         draw: impl FnOnce(&mut wgpu::RenderPass<'_>),
     ) -> Result<Vec<u8>, RenderError> {
+        self.fits(size)?;
         let [width, height] = size;
-        if width == 0 || height == 0 {
-            return Err(RenderError::EmptyTarget);
-        }
-        let limit = self.device.limits().max_texture_dimension_2d;
-        if width > limit || height > limit {
-            return Err(RenderError::TooLarge {
-                rows: height,
-                cols: width,
-                limit,
-            });
-        }
         let extent = wgpu::Extent3d {
             width,
             height,

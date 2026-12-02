@@ -15,6 +15,7 @@ pub fn pose(wanted: &str) -> Vec<Action> {
     let poses = [
         ("vr", Action::SceneLook(Look::Vr)),
         ("mip", Action::SceneLook(Look::Mip)),
+        ("even", Action::SceneLit(false)),
         ("turned", Action::SceneOrbit { by: [70.0, 35.0] }),
         ("cut", Action::CutAdd),
         ("slice", Action::ShowSliceInScene(true)),

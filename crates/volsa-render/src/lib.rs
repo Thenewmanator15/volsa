@@ -12,6 +12,7 @@
 )]
 #![cfg_attr(test, allow(clippy::float_cmp))] // tests compare against exactly representable values
 
+mod averaged;
 mod camera;
 mod colour;
 mod colour_bar;
@@ -19,6 +20,7 @@ mod colour_table;
 mod gpu;
 mod handle;
 mod labels;
+mod light;
 mod lost;
 mod offscreen;
 mod offscreen_scene;
@@ -42,8 +44,10 @@ mod vector;
 mod view;
 mod volume_params;
 mod volume_pipeline;
+mod volume_shader;
 mod volume_texture;
 
+pub use averaged::Averaged;
 pub use camera::{
     Camera, MAX_MM_PER_PX, MIN_MM_PER_PX, NamedView, ORBIT_DEGREES_PER_PX, turntable,
 };
@@ -56,6 +60,7 @@ pub use gpu::render_state_without_a_window;
 pub use gpu::wanted_features;
 pub use handle::{Handle, cut_handle, drag_to_mm, on_screen, slice_drag_to_scroll, slice_outline};
 pub use labels::{FILL, LabelsOnDevice, LabelsUpload, LabelsUploadState, Overlay, PartLook};
+pub use light::{Light, Lit, PICTURES as LIT_PICTURES, drawn_lit};
 pub use lost::DeviceWatch;
 pub use offscreen::{Headless, render_to_rgba};
 pub use offscreen_scene::HeadlessScene;

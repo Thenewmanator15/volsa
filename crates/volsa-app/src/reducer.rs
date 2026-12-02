@@ -8,7 +8,6 @@ use crate::naming::{Group, group_of};
 use crate::people::first_of;
 use crate::pictures::Pictures;
 use crate::planes::Planes;
-use crate::scene::Scene;
 use crate::state::{AppState, Notice, NoticeKind};
 
 mod annotations;
@@ -109,6 +108,7 @@ fn act(state: &mut AppState, action: Action) -> Vec<Effect> {
         | Action::SceneView(_)
         | Action::SceneCentre(_)
         | Action::SceneLook(_)
+        | Action::SceneLit(_)
         | Action::SceneUploaded { .. }
         | Action::CutAdd
         | Action::CutMove { .. }
@@ -218,10 +218,7 @@ fn emptied(state: &AppState) -> AppState {
         radiological: state.radiological,
         show_patient: state.show_patient,
         pictures: state.pictures,
-        scene: Scene {
-            viewport: state.scene.viewport,
-            ..Scene::default()
-        },
+        scene: scene::emptied(&state.scene),
         planes: Planes {
             linked: state.planes.linked,
             smooth: state.planes.smooth,

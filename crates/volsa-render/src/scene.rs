@@ -4,6 +4,7 @@
 use volsa_core::{Affine, Patient, Point, Voxel, WindowLevel};
 
 use crate::camera::{Camera, ORBIT_DEGREES_PER_PX};
+use crate::light::Light;
 use crate::vector::{cross, dot, moved, turned_about, unit};
 
 /// The most cut planes a scene can have.
@@ -139,6 +140,8 @@ pub struct SceneParams {
     pub quality: f32,
     /// Whether parts of the volume with nothing in them to draw are stepped over.
     pub skip_empty: bool,
+    /// How the Surface look is lit. The other looks are drawn the same whatever it is.
+    pub light: Light,
 }
 
 #[cfg(test)]

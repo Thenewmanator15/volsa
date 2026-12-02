@@ -20,6 +20,7 @@ fn making() -> Turntable {
         slice: None,
         quality: 0.5,
         skip_empty: true,
+        light: volsa_render::Light::Even,
     };
     Turntable::new(PathBuf::from("volsa-3d.gif"), &scene, [400.0, 300.0])
 }

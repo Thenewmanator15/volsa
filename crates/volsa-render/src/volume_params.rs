@@ -4,6 +4,7 @@
 use bytemuck::{Pod, Zeroable};
 use volsa_core::{Affine, Patient, Point, Voxel};
 
+use crate::light::light_numbers;
 use crate::scene::{Look, MAX_CUTS, SceneParams};
 use crate::vector::{dot, unit};
 use crate::volume_texture::{BLOCK, Placed};
@@ -53,6 +54,10 @@ pub(crate) struct Params {
     ramp: [f32; 4],
     slabs: [f32; 4],
     depths: [f32; 4],
+    light: [f32; 4],
+    mirror: [f32; 4],
+    shadow: [f32; 4],
+    hollow: [f32; 4],
 }
 
 /// The numbers the shader draws one picture from.
@@ -84,6 +89,7 @@ pub(crate) fn shader_params(placed: &Placed, scene: &SceneParams, viewport: [f32
     let black = (scene.window.low() - placed.smallest) / placed.span;
     let black_to_white = (scene.window.width / placed.span).max(MIN_WINDOW);
     let (slabs, depths) = placed.plan.uniforms();
+    let lit = light_numbers(scene, &to_voxel, placed.dims, placed.finest_mm);
     Params {
         across,
         along,
@@ -102,6 +108,10 @@ pub(crate) fn shader_params(placed: &Placed, scene: &SceneParams, viewport: [f32
         grid: [cols as f32, rows as f32, slices as f32, 0.0].map(|count| count / BLOCK as f32),
         slabs,
         depths,
+        light: lit.light,
+        mirror: lit.mirror,
+        shadow: lit.shadow,
+        hollow: lit.hollow,
     }
 }
 

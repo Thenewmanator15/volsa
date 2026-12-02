@@ -40,10 +40,32 @@ fn views() -> Vec<Action> {
 #[test]
 fn the_tab_offers_each_thing_once_from_top_to_bottom() {
     let looks = vec![Action::SceneLook(Look::Vr), Action::SceneLook(Look::Mip)];
+    // The light is lit as Volsa starts, so Even is what there is to ask for.
+    let light = vec![Action::SceneLit(false)];
     let rest = vec![Action::CutAdd, Action::ShowSliceInScene(true)];
     let (asked, requests) = sweep(&AppState::default());
-    assert_eq!(asked, [looks, views(), rest].concat());
+    assert_eq!(asked, [looks, light, views(), rest].concat());
     assert_eq!(requests, [], "the Export menu is closed");
+}
+
+#[test]
+fn the_light_in_use_is_not_asked_for_again_and_only_the_surface_look_is_offered_one() {
+    let mut state = AppState::default();
+    state.scene.lit = false;
+    let (asked, _) = sweep(&state);
+    assert!(
+        asked.contains(&Action::SceneLit(true)),
+        "Lit is offered in even light"
+    );
+    assert!(!asked.contains(&Action::SceneLit(false)));
+    for look in [Look::Vr, Look::Mip] {
+        state.scene.look = look;
+        let (asked, _) = sweep(&state);
+        let lights = asked
+            .iter()
+            .filter(|action| matches!(action, Action::SceneLit(_)));
+        assert_eq!(lights.count(), 0, "{look:?} is drawn as it always was");
+    }
 }
 
 #[test]

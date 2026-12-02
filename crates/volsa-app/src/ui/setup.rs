@@ -103,7 +103,7 @@ impl VolsaApp {
             card: lost::Card::watching(render, &creation.egui_ctx),
             watch: watch::Watch::new(started.rehearsal),
         };
-        app.recall();
+        app.recall(render);
         if let Some(render) = render {
             app.tell_the_workers_of(render);
         }

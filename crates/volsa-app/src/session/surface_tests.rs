@@ -25,6 +25,7 @@ fn click_in_the_middle(session: &Session, twice: bool) -> Click {
             slice: None,
             quality: 1.0,
             skip_empty: true,
+            light: volsa_render::Light::Even,
         },
         viewport: scene.viewport,
         at: [wide / 2.0, high / 2.0],

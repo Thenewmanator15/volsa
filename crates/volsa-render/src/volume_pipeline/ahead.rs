@@ -24,6 +24,8 @@ impl VolumePipeline {
         });
         Self {
             pipeline: self.pipeline.clone(),
+            parts: self.parts.clone(),
+            averaging: self.averaging.clone(),
             layout: self.layout.clone(),
             params,
             blended: self.blended.clone(),
