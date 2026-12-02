@@ -170,6 +170,13 @@ fn the_most_detailed_series_is_read_first_and_named_once_it_is_whole() {
         };
         assert_eq!(listed(first), listed(&found), "{layout:?}");
         assert_eq!(listed(first).info.slices, 120);
+        // And every series a scout met is listed in that first report, if with one image.
+        let met = if layout == Layout::Folders { 12 } else { 1 };
+        assert!(
+            first.series.len() >= met,
+            "{layout:?}: {}",
+            first.series.len()
+        );
     }
 }
 

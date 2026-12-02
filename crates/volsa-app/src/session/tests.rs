@@ -61,7 +61,8 @@ pub(super) fn zip_of(files: &[(String, Vec<u8>)]) -> (TempDir, PathBuf) {
 pub(super) fn open_until(session: &mut Session, path: &Path, done: impl Fn(&Session) -> bool) {
     session.dispatch(Action::OpenPath(path.to_owned()));
     let started = Instant::now();
-    while !done(session) {
+    // A series may be on show before the export is read through: the tests go on from the end.
+    while !done(session) || session.state().opening.underway {
         assert!(
             started.elapsed() < PATIENCE,
             "still waiting: {:?}",

@@ -84,7 +84,9 @@ impl Bench {
             match self.next() {
                 Action::IndexProgress(index) => latest = Some(index),
                 Action::IndexDone => return Ok(latest.expect("progress comes before done")),
-                Action::IndexFailed(why) => return Err(why),
+                Action::Opening(crate::opening::OpeningAction::Failed(why)) => return Err(why),
+                // That a series can be read before the end is of no concern here.
+                Action::Opening(_) => {}
                 other => panic!("unexpected {other:?}"),
             }
         }

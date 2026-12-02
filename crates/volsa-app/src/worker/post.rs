@@ -30,7 +30,9 @@ impl Shared {
     /// kind alone.
     pub(super) fn could_not_open(&self, error: &volsa_core::VolsaError) {
         tracing::warn!("an export could not be opened: {}", error.kind());
-        self.report(Action::IndexFailed(error.to_string()));
+        self.report(Action::Opening(crate::opening::OpeningAction::Failed(
+            error.to_string(),
+        )));
     }
 }
 

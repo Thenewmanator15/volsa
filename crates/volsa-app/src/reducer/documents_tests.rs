@@ -6,6 +6,7 @@ use std::path::PathBuf;
 use volsa_dicom::{Report, ReportLine};
 
 use super::*;
+use crate::action::DocumentAction;
 use crate::state::OpenDocument;
 use crate::testing::documents::{NOTE, PDF, REPORT, documents_alone, scans_and_documents};
 use crate::testing::{LOCALISER, THICK_SCAN, id, odd_series_files};

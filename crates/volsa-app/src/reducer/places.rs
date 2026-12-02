@@ -36,6 +36,9 @@ pub(super) struct Before {
     kind: Kind,
     /// How many exports had been opened.
     opened: u64,
+    /// Whether the first viewport showed what Volsa opened before the export had been read
+    /// through, with nothing done to it since.
+    own: bool,
     /// The series each viewport showed.
     shown: [Option<SeriesId>; VIEWPORTS],
     /// The place to keep for each of them if it leaves now: `None` where there is nothing to
@@ -58,6 +61,7 @@ impl Before {
         Self {
             kind,
             opened: state.opened,
+            own: seen && super::opening::is_own(state),
             shown: viewports.map(|shown| shown.series.clone().filter(|_| seen)),
             due: viewports.map(|shown| seen.then(|| due(state, shown)).flatten()),
         }
@@ -125,7 +129,8 @@ fn indexed(state: &mut AppState, before: &Before) -> Option<Effect> {
         .viewports
         .first()
         .and_then(|shown| shown.series.clone());
-    if was_free {
+    // A series Volsa opened early and the person left alone is its own choice still.
+    if was_free || before.own {
         state.places.automatic = chosen;
     }
     let index = state.index.as_ref()?;

@@ -1,14 +1,10 @@
 //! The one place the application's state changes.
 
-use volsa_core::SeriesInfo;
-use volsa_dicom::{Index, best_series};
-
-use crate::action::{Action, DocumentAction, Effect};
-use crate::naming::{Group, group_of};
-use crate::people::first_of;
+use crate::action::{Action, Effect};
+use crate::opening::Opening;
 use crate::pictures::Pictures;
 use crate::planes::Planes;
-use crate::state::{AppState, Notice, NoticeKind};
+use crate::state::{AppState, Notice};
 
 mod annotations;
 mod documents;
@@ -17,6 +13,7 @@ mod frame;
 mod labelling;
 mod labels;
 mod link;
+mod opening;
 mod places;
 mod planes;
 mod plugins;
@@ -47,8 +44,8 @@ const VIEWS: &str = "views";
 /// position inside that scene's volume, the annotations with the series they were made on, and
 /// the linked viewports on the position.
 pub fn reduce(state: &mut AppState, action: Action) -> Vec<Effect> {
-    // Indexing may have added slices to a series chosen before it ended.
-    let rebuild = action == Action::IndexDone;
+    let indexed = action == Action::IndexDone;
+    opening::note_a_touch(state, &action);
     let fit = matches!(action, Action::Fit { .. } | Action::ResetView(_));
     let was = state.scene.series.clone();
     let before = link::Before::of(state, &action);
@@ -60,6 +57,9 @@ pub fn reduce(state: &mut AppState, action: Action) -> Vec<Effect> {
         // 3D view is shown alone.
         scene::refit(state);
     }
+    // Indexing may have added slices to a series chosen before it ended; never to the one
+    // that was read first, whole, whose volume is left as it is.
+    let rebuild = indexed && !opening::scene_is_whole(state);
     effects.extend(if rebuild {
         scene::rebuild(state)
     } else {
@@ -82,10 +82,10 @@ fn act(state: &mut AppState, action: Action) -> Vec<Effect> {
     match action {
         Action::OpenPath(_)
         | Action::IndexProgress(_)
-        | Action::IndexFailed(_)
-        | Action::IndexDone
         | Action::FrameReady { .. }
         | Action::FrameFailed { .. } => source(state, action),
+        Action::IndexDone => opening::done(state),
+        Action::Opening(about_the_opening) => opening::reduce(state, about_the_opening),
         Action::SetLayout(_)
         | Action::SetActive(_)
         | Action::ToggleRadiological
@@ -166,23 +166,6 @@ fn source(state: &mut AppState, action: Action) -> Vec<Effect> {
             state.index = Some(index);
             state.index_changes += 1;
         }
-        Action::IndexFailed(why) => {
-            let notice = Notice {
-                kind: NoticeKind::Error,
-                text: why,
-                details: Vec::new(),
-                key: Some(OPENING),
-            };
-            post(state, OPENING, Some(notice));
-        }
-        Action::IndexDone => {
-            // Thumbnails first: the request for the whole of the series opened is then the
-            // newer one for that series, and is not set aside in favour of its thumbnail.
-            let mut effects = vec![Effect::RequestThumbnails];
-            effects.extend(shown_again(state));
-            effects.extend(open_best(state));
-            return effects;
-        }
         Action::FrameReady {
             series,
             slice,
@@ -213,6 +196,10 @@ fn emptied(state: &AppState) -> AppState {
     AppState {
         index_changes: state.index_changes + 1,
         opened: state.opened + 1,
+        opening: Opening {
+            underway: true,
+            ..Opening::default()
+        },
         layout: state.layout,
         active: state.active,
         radiological: state.radiological,
@@ -257,63 +244,6 @@ fn window(state: &mut AppState, action: Action) {
     }
 }
 
-/// Ask again for the slices of every series a viewport shows. A series chosen while the
-/// export was still being read was asked for before there was anything to read it from, and
-/// what was asked then was let go of without a word: left at that, its viewport would stay
-/// black until the person scrolled it.
-fn shown_again(state: &AppState) -> Vec<Effect> {
-    let shown = state.viewports.iter().filter_map(|viewport| {
-        let series = viewport.series.clone()?;
-        let around = viewport.slice;
-        Some(Effect::RequestFrames { series, around })
-    });
-    shown.collect()
-}
-
-/// Show the series to open first in the first viewport, unless that viewport is in use.
-fn open_best(state: &mut AppState) -> Vec<Effect> {
-    let free = state
-        .viewports
-        .first()
-        .is_some_and(|viewport| viewport.series.is_none());
-    let best = state
-        .index
-        .as_ref()
-        .and_then(first_to_open)
-        .map(|info| info.id.clone());
-    match best {
-        Some(series) if free => viewport::reduce(
-            state,
-            Action::SelectSeries {
-                viewport: 0,
-                series,
-            },
-        ),
-        // With no series at all, the first document is what there is to show.
-        None => {
-            let index = state.index.as_ref().filter(|index| index.series.is_empty());
-            let first = index.and_then(crate::documents::first);
-            let opened = first
-                .map(|document| Action::Document(DocumentAction::Open(document.entry.clone())));
-            opened.map_or_else(Vec::new, |open| documents::reduce(state, open))
-        }
-        Some(_) => Vec::new(),
-    }
-}
-
-/// The series to open first. The scans come first, always: the best of them as the index
-/// chooses it, the most detailed of the volumes; with none, the scan of the most pixels, the
-/// earlier of two as large; and with no scans at all, the first of the other files as the rail
-/// lists them.
-fn first_to_open(index: &Index) -> Option<&SeriesInfo> {
-    let all = || index.series.iter().map(|series| &series.info);
-    let scans = || all().filter(|info| group_of(info) == Group::Scans);
-    let best = best_series(index).map(|series| &series.info);
-    best.filter(|info| group_of(info) == Group::Scans)
-        .or_else(|| scans().rev().max_by_key(|info| info.voxel_count()))
-        .or_else(|| first_of(index, Group::Other))
-}
-
 /// Replace the notice with this key, or remove it when there is nothing to say.
 fn post(state: &mut AppState, key: &'static str, notice: Option<Notice>) {
     state.notices.retain(|notice| notice.key != Some(key));
@@ -352,6 +282,8 @@ mod labels_open_tests;
 mod labels_tests;
 #[cfg(test)]
 mod link_tests;
+#[cfg(test)]
+mod opening_tests;
 #[cfg(test)]
 mod pictures_tests;
 #[cfg(test)]

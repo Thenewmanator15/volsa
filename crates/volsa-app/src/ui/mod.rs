@@ -182,7 +182,9 @@ impl eframe::App for VolsaApp {
             self.ask(ui.ctx(), request);
         }
         if let Some(path) = top::dropped(ui.ctx()) {
-            actions.push(self.labels.opening(path));
+            // Taken in at once, before the middle is drawn: this very frame says it is opening.
+            let opening = self.labels.opening(path);
+            self.dispatch(opening);
         }
         let (list, asked) = self.list(ui, &mut actions);
         for request in asked {

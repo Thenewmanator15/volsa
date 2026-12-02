@@ -25,8 +25,8 @@ pub enum Action {
     OpenPath(PathBuf),
     /// The index of the source so far.
     IndexProgress(volsa_dicom::Index),
-    /// The source could not be opened or holds no images; the message says which.
-    IndexFailed(String),
+    /// Something a worker reports of the export being opened, besides its index.
+    Opening(crate::opening::OpeningAction),
     /// Indexing has finished.
     IndexDone,
     /// Show a series in a viewport.

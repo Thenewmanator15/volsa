@@ -274,7 +274,9 @@ impl VolsaApp {
         if let Some(waiting) = self.labels.waiting_notice(self.session.state()) {
             self.dispatch(Action::Post(waiting));
         }
-        if self.labels.waiting.is_none() || grid(self.session.state()).is_none() {
+        // Not on a series shown early: the one to label is known when the reading ends.
+        let state = self.session.state();
+        if self.labels.waiting.is_none() || grid(state).is_none() || state.opening.underway {
             return;
         }
         if let Some(labels) = self.labels.waiting.take() {

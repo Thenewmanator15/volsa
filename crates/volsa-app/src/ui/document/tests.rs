@@ -143,7 +143,8 @@ fn opening_a_report_reads_it_on_a_worker_and_shows_its_lines() {
     let mut session = Session::new(sender, reports, 1 << 24, None);
     session.dispatch(Action::OpenPath(folder.path().to_owned()));
     until(&mut session, |session| {
-        session.state().viewports[0].series.is_some()
+        let state = session.state();
+        state.viewports[0].series.is_some() && !state.opening.underway
     });
     session.dispatch(Action::Document(DocumentAction::Open(REPORT.to_owned())));
     // Asked for, not yet read: the window says it is reading, and has no lines to show.

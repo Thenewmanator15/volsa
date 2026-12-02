@@ -316,7 +316,7 @@ impl Shared {
         };
         let none_open = || "No scan is open.".to_owned();
         let file = if many {
-            if lock(&self.source).is_none() {
+            if !self.can_read(entry) {
                 return Err(none_open());
             }
             let export = self.opened.load(Ordering::SeqCst);

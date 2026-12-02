@@ -57,6 +57,7 @@ pub(super) fn other_sentences() -> Vec<&'static str> {
         document::CANNOT_SHOW,
         document::LEFT_OUT,
         crate::ui::welcome::BEGIN,
+        crate::ui::welcome::OPENING,
         crate::ui::confirm::CLOSE_LABELS,
         crate::ui::confirm::CLOSE_MADE,
         crate::ui::confirm::DELETE_KEPT,

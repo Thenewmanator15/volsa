@@ -89,10 +89,16 @@ impl Batch {
 impl Shared {
     /// Read one file of the source that is open; `None` when none is. A source that gives
     /// readers of their own is held only while one is made, and read through that, so that
-    /// workers read at the same time; any other is held while it reads.
+    /// workers read at the same time; any other is held while it reads. While an export is
+    /// still being read, the files of the series that was read first can be read, and no
+    /// others.
     pub(super) fn read_entry(&self, entry: &str) -> Option<Result<Vec<u8>, VolsaError>> {
         let mut source = lock(&self.source);
-        let own = source.as_ref()?.another_reader();
+        let Some(open) = source.as_ref() else {
+            drop(source);
+            return self.read_early(entry);
+        };
+        let own = open.another_reader();
         match own {
             Some(mut reader) => {
                 drop(source);
@@ -103,13 +109,16 @@ impl Shared {
     }
 
     /// The file a batch's slices are in, opened for decoding, or why it could not be. `None`
-    /// when no export is open. A file of many frames is kept for the next request.
+    /// when no export is open, or the one being read cannot give this file yet. A file of many
+    /// frames is kept for the next request.
     pub(super) fn file_of(
         &self,
         batch: &Batch,
         request: &Request,
     ) -> Option<Result<Arc<ImageFile>, String>> {
-        lock(&self.source).as_ref()?;
+        if !self.can_read(&batch.entry) {
+            return None;
+        }
         let open = || {
             let bytes = self
                 .read_entry(&batch.entry)

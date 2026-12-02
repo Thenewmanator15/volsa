@@ -53,7 +53,12 @@ fn opening_a_path_starts_indexing_and_clears_what_was_shown() {
     let mut state = showing(THICK_SCAN);
     reduce(&mut state, Action::SetLayout(Layout::TwoAcross));
     reduce(&mut state, Action::TogglePatient);
-    reduce(&mut state, Action::IndexFailed("an old message".to_owned()));
+    reduce(
+        &mut state,
+        Action::Opening(crate::opening::OpeningAction::Failed(
+            "an old message".to_owned(),
+        )),
+    );
     let path = PathBuf::from("C:/scans/export.zip");
     let effects = reduce(&mut state, Action::OpenPath(path.clone()));
     assert_eq!(effects, vec![Effect::StartIndex(path)]);
@@ -254,7 +259,9 @@ fn a_failed_index_is_an_error_notice_that_can_be_dismissed() {
     let mut state = AppState::default();
     reduce(
         &mut state,
-        Action::IndexFailed("That file is not a zip or DICOM export".to_owned()),
+        Action::Opening(crate::opening::OpeningAction::Failed(
+            "That file is not a zip or DICOM export".to_owned(),
+        )),
     );
     assert_eq!(state.notices.len(), 1);
     assert_eq!(state.notices[0].kind, NoticeKind::Error);

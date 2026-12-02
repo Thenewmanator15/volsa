@@ -11,6 +11,7 @@ use crate::annotations::{Annotations, Left, Tool};
 use crate::colours::Colours;
 use crate::labelling::Labelling;
 use crate::labels::Labels;
+use crate::opening::Opening;
 use crate::pictures::Pictures;
 use crate::places::Places;
 use crate::planes::Planes;
@@ -214,6 +215,8 @@ pub struct AppState {
     pub surfaces: crate::surface::Surfaces,
     /// The colours each scan is shown in, where they have been chosen.
     pub colours: Colours,
+    /// The export being opened, and what is shown of it before it has been read through.
+    pub opening: Opening,
 }
 
 impl Default for AppState {
@@ -245,6 +248,7 @@ impl Default for AppState {
             document: None,
             surfaces: crate::surface::Surfaces::default(),
             colours: Colours::default(),
+            opening: Opening::default(),
         }
     }
 }

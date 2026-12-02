@@ -12,6 +12,9 @@ use crate::state::AppState;
 /// What the middle says before anything is open.
 pub const BEGIN: &str = "Open a scan export to begin: a folder, a zip file or a DICOMDIR. You can \
                          also drop it on this window.";
+/// What the middle says from the moment something is chosen or dropped until the first of it
+/// has been read. It names nothing: a folder is often called after the patient.
+pub const OPENING: &str = "Opening your scans. The most detailed one is shown as soon as it has \n                           been found, while the rest are read.";
 /// The most the text is wide, in points; it wraps beyond that.
 const WIDEST: f32 = 460.0;
 
@@ -22,7 +25,8 @@ pub fn is_empty(state: &AppState) -> bool {
 }
 
 /// Draw how to begin in `area`, with the buttons that open a folder, and a zip file or a
-/// DICOMDIR, from the list of actions. Gives what the buttons asked of the window.
+/// DICOMDIR, from the list of actions. Gives what the buttons asked of the window. While an
+/// export is being opened it says that, and offers nothing: the answer is on its way.
 pub fn show(ui: &mut Ui, area: Rect, state: &AppState, actions: &mut Vec<Action>) -> Vec<Request> {
     let mut asked = Vec::new();
     ui.painter()
@@ -33,6 +37,10 @@ pub fn show(ui: &mut Ui, area: Rect, state: &AppState, actions: &mut Vec<Action>
     ui.scope_builder(UiBuilder::new().max_rect(room).layout(layout), |ui| {
         // About a third of the way down, where the eye comes to rest.
         ui.add_space((area.height() * 0.3).max(0.0));
+        if state.opening.underway {
+            ui.label(OPENING);
+            return;
+        }
         ui.label(BEGIN);
         ui.add_space(8.0);
         for id in ["open.folder", "open.file"] {
@@ -114,6 +122,45 @@ mod tests {
             let (_, asked) = drawn([700.0, 500.0], &state, Some(&name));
             assert_eq!(asked, [Request::Open(pick)], "{id}");
         }
+    }
+
+    #[test]
+    fn while_an_export_is_being_opened_the_middle_says_so_from_the_first_frame() {
+        // The state as it is the moment a drop has been taken in: nothing has been read.
+        let mut state = AppState::default();
+        let dropped = std::path::PathBuf::from("made-up-folder");
+        crate::reducer::reduce(&mut state, Action::OpenPath(dropped));
+        assert!(is_empty(&state), "nothing of it is listed yet");
+        let (seen, _) = drawn([700.0, 500.0], &state, None);
+        assert!(
+            seen.words.iter().any(|word| word == OPENING),
+            "{:?}",
+            seen.words
+        );
+        assert!(
+            !seen.words.iter().any(|word| word == BEGIN),
+            "{:?}",
+            seen.words
+        );
+        assert!(
+            !seen
+                .words
+                .iter()
+                .any(|word| word.contains("made-up-folder"))
+        );
+        let folder = commands::find("open.folder").expect("listed");
+        let button = seen.bounds_of(&commands::spoken(folder, folder.label));
+        assert_eq!(button, None, "nothing to press while it opens");
+        // Once the export is read through, or could not be, it is no longer said.
+        let why = "made up: it could not be read".to_owned();
+        let failed = crate::opening::OpeningAction::Failed(why);
+        crate::reducer::reduce(&mut state, Action::Opening(failed));
+        let (seen, _) = drawn([700.0, 500.0], &state, None);
+        assert!(
+            seen.words.iter().any(|word| word == BEGIN),
+            "{:?}",
+            seen.words
+        );
     }
 
     #[test]

@@ -42,19 +42,13 @@ pub(super) fn read_all(
     let plan = scouts.plan(&mut readers)?;
     let mut taken = vec![false; count];
     mark(&mut taken, scouts.kept.keys().copied());
+    // Every scout was read already: its header is kept, not read again. All are taken in
+    // before the first report, so that the list of scans names every series the scouts met.
+    for (at, read) in std::mem::take(&mut scouts.kept) {
+        let name = readers.names.get(at).cloned().unwrap_or_default();
+        saying.take_quietly(found, name, read);
+    }
     if let Some(plan) = &plan {
-        // A scout inside the stretch was read already: its header is kept, not read again.
-        let scouted: Vec<usize> = scouts
-            .kept
-            .range(plan.stretch.clone())
-            .map(|s| *s.0)
-            .collect();
-        for at in scouted {
-            let name = readers.names.get(at).cloned().unwrap_or_default();
-            if let Some(read) = scouts.kept.remove(&at) {
-                saying.take_quietly(found, name, read);
-            }
-        }
         let rest_of_it: Vec<usize> = (plan.stretch.clone())
             .filter(|at| !taken.get(*at).copied().unwrap_or(true))
             .collect();
@@ -64,10 +58,6 @@ pub(super) fn read_all(
         mark(&mut taken, plan.stretch.clone());
         let names = &readers.names;
         saying.say_first(found, |so_far| plan.named(so_far, found, names));
-    }
-    for (at, read) in std::mem::take(&mut scouts.kept) {
-        let name = readers.names.get(at).cloned().unwrap_or_default();
-        saying.take(found, name, read);
     }
     let rest: Vec<usize> = (0..count)
         .filter(|at| !taken.get(*at).copied().unwrap_or(true))

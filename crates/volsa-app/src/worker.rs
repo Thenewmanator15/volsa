@@ -14,11 +14,13 @@ use volsa_render::CardRoom;
 
 use crate::action::{Action, Effect};
 use crate::cache::FrameCache;
+use crate::opening::OpeningAction;
 use crate::volume_store::VolumeStore;
 
 mod annotations;
 mod card;
 mod documents;
+mod early;
 mod frames;
 mod held;
 mod indexing;
@@ -74,8 +76,11 @@ struct Shared {
     me: Weak<Shared>,
     /// The source that is open, once it has been indexed.
     source: Mutex<Option<Box<dyn SeriesSource>>>,
-    /// How many sources have been opened. Work begun for an earlier one stops.
+    /// How many sources have been opened, counting once more each time what was shown of one
+    /// before it was read through is let go. Work begun under an earlier count stops.
     opened: AtomicU64,
+    /// The series that can be read while its export is still being read.
+    early: early::Kit,
     /// The file of many frames opened last.
     kept: opened::Opened,
     /// The newest request for each series. Work begun for an earlier request stops.
@@ -167,6 +172,7 @@ impl Workers {
             me: me.clone(),
             source: Mutex::new(None),
             opened: AtomicU64::new(0),
+            early: early::Kit::default(),
             kept: opened::Opened::default(),
             newest: Mutex::new(HashMap::new()),
             requests: AtomicU64::new(0),
@@ -262,21 +268,14 @@ impl Workers {
     /// Open another source. Everything belonging to the one before is dropped at once; work
     /// still running for it finds itself out of date and stops.
     fn start_index(&self, path: PathBuf) {
-        let opened = self.shared.opened.fetch_add(1, Ordering::SeqCst) + 1;
-        *lock(&self.shared.source) = None;
-        self.shared.kept.clear();
-        lock(&self.shared.newest).clear();
-        lock(&self.shared.cache).clear();
-        lock(&self.shared.volumes).clear();
-        self.shared.share_the_budget();
-        *lock(&self.shared.wanted_volume) = None;
-        let shared = Arc::clone(&self.shared);
+        let reading = self.shared.begin_reading();
+        let (shared, export) = (Arc::clone(&self.shared), reading.export);
         self.spawn(move || {
-            let finished = shielded(|| shared.index_source(&path, opened));
-            if !finished && shared.opened.load(Ordering::SeqCst) == opened {
+            let finished = shielded(|| shared.index_source(&path, reading));
+            if !finished && shared.is_reading(export) {
                 // Without this the window would wait for ever for the index.
                 let why = "This scan could not be read: the reader stopped on one of its files";
-                shared.report(Action::IndexFailed(why.to_owned()));
+                shared.report(Action::Opening(OpeningAction::Failed(why.to_owned())));
             }
         });
     }

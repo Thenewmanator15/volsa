@@ -34,6 +34,7 @@ mod measurements;
 mod measuring;
 mod moved;
 mod naming;
+mod opening;
 mod parts_table;
 mod people;
 mod pictures;
@@ -77,6 +78,7 @@ pub use labels::{
 pub use measurements::{MEASUREMENTS_NAME, Row, measurements_csv, measurements_json, rows};
 pub use measuring::Scale;
 pub use naming::{Group, group_of, plain_name};
+pub use opening::{Opening, OpeningAction};
 pub use pictures::Pictures;
 pub use places::{MAX_PLACES, Place, Places, PlacesAction};
 pub use planes::{PlanePanel, Planes};
