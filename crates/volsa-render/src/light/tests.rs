@@ -31,7 +31,7 @@ fn grid(mm: [f64; 3]) -> Affine<Patient, Voxel> {
 }
 
 fn numbers(look: Look, light: Light) -> LightNumbers {
-    light_numbers(&scene(look, light), &grid([1.0; 3]), [100, 100, 100], 1.0)
+    light_numbers(&scene(look, light), &grid([1.0; 3]), [400, 400, 400], 1.0)
 }
 
 #[test]
@@ -110,18 +110,18 @@ fn a_lit_picture_says_which_it_is_and_how_far_its_lines_go() {
     assert_eq!(lit.mirror[3], 7.0, "the eighth picture");
     let [first, growth, steps, disc] = lit.shadow;
     assert_eq!((first, steps, disc), (1.0, 32.0, DISC));
-    // 100 voxels of 1 mm each way: 173 mm corner to corner, and the shadow's line goes four
+    // 400 voxels of 1 mm each way: 693 mm corner to corner, and the shadow's line goes four
     // tenths of that.
     let reach = f64::from(first) * steps_span(f64::from(growth), 32.0);
     assert!(
-        (reach - 0.4 * 300.0_f64.sqrt() * 10.0).abs() < 0.01,
+        (reach - 0.4 * 300.0_f64.sqrt() * 40.0).abs() < 0.01,
         "{reach}"
     );
     let [first, lines, steps, _] = lit.hollow;
     assert_eq!((lines, steps), (4.0, 4.0));
     let reach = f64::from(first) * steps_span(HOLLOW_GROWTH, 4.0);
     assert!(
-        (reach - 0.035 * 300.0_f64.sqrt() * 10.0).abs() < 0.01,
+        (reach - 0.035 * 300.0_f64.sqrt() * 40.0).abs() < 0.01,
         "{reach}"
     );
 }
@@ -165,4 +165,16 @@ fn a_volume_of_thick_slices_is_measured_as_it_lies() {
     assert!((diagonal - 30_000.0_f64.sqrt()).abs() < 1e-9, "{diagonal}");
     let flat = Affine::from_columns([0.0; 3], [0.0; 3], [0.0; 3], [0.0; 3]);
     assert_eq!(diagonal_mm(&flat, [10, 10, 10]), 0.0);
+}
+
+#[test]
+fn in_a_small_volume_the_lines_that_look_for_hollows_still_go_some_voxels() {
+    let small = light_numbers(
+        &scene(Look::Surface, Light::FIRST),
+        &grid([1.0; 3]),
+        [64, 64, 64],
+        1.0,
+    );
+    let reach = f64::from(small.hollow[0]) * steps_span(HOLLOW_GROWTH, 4.0);
+    assert!((reach - 8.0).abs() < 1e-4, "{reach}");
 }

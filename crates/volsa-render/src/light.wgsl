@@ -73,18 +73,20 @@ fn cut_away(point: vec3<f32>) -> bool {
     return false;
 }
 
-// Two numbers from 0 to 1 for this pixel and this picture of a still view, different for
-// each `which`: a fixed pattern over the pixels, moved on by a fixed amount each picture.
-fn spread(pixel: vec2<f32>, which: f32) -> vec2<f32> {
+// Two numbers from 0 to 1 for this pixel, different for each `which`: a fixed pattern over
+// the pixels, moved on by a fixed amount for each `nth` in turn, so that the numbers of
+// one pixel fill a square evenly as `nth` goes up.
+fn spread(pixel: vec2<f32>, which: f32, nth: f32) -> vec2<f32> {
     let one = scattered(pixel + vec2<f32>(31.0, 59.0) * which);
     let other = scattered(pixel + vec2<f32>(113.0, 7.0) * which);
-    return fract(vec2<f32>(one, other) + scene.mirror.w * SPREAD);
+    return fract(vec2<f32>(one, other) + nth * SPREAD);
 }
 
 // How much of the light gets along a line through the volume, from 1, all of it, to 0. The
 // line starts at `start` in the patient and goes `towards`, of length 1, in `steps` steps:
 // the first `first` millimetres long and each `growth` times the one before, so that what
-// is near is followed finely and what is far cheaply. It starts `part` of a step in.
+// is near is followed finely and what is far cheaply. Each step is read `part` of the way
+// along it, so that lines with different parts between them read all of the line.
 // Tissue stops the light as it does along a line of sight, and blocks with nothing in them
 // are stepped over as there.
 fn gets_along(
@@ -107,24 +109,25 @@ fn gets_along(
     let skipping = scene.planes.z > 0.5;
     let block_start = begin * scene.grid.xyz;
     let block_step = step * scene.grid.xyz;
-    var along = max(part * first, enter);
+    var along = max(enter, 0.0);
     var stride = first;
     var left = 1.0;
     for (var i = 0; i < steps; i++) {
-        if skipping && along < leave {
-            along = past_the_empty(block_start, block_step, along, leave, 0.01 * first);
+        var here = along + part * stride;
+        if skipping && here < leave {
+            here = past_the_empty(block_start, block_step, here, leave, 0.01 * first);
         }
-        if along >= leave {
+        if here >= leave {
             break;
         }
-        if !cut_away(start + along * towards) {
-            let solid = solidity(value_at(begin + along * step));
+        if !cut_away(start + here * towards) {
+            let solid = solidity(value_at(begin + here * step));
             left *= exp(-scene.window.z * solid * stride);
             if left < DARK {
                 return 0.0;
             }
         }
-        along += stride;
+        along = here + (1.0 - part) * stride;
         stride *= growth;
     }
     return left;
@@ -135,7 +138,7 @@ fn gets_along(
 fn to_the_light(pixel: vec2<f32>) -> vec3<f32> {
     let across = normalize(cross(scene.light.xyz, scene.forward.xyz));
     let up = cross(scene.light.xyz, across);
-    let spot = spread(pixel, 1.0);
+    let spot = spread(pixel, 1.0, scene.mirror.w);
     let out = scene.shadow.w * sqrt(spot.x);
     let turn = 6.2831853 * spot.y;
     return normalize(scene.light.xyz + out * (cos(turn) * across + sin(turn) * up));
@@ -155,4 +158,48 @@ fn arriving(place: vec3<f32>, into: vec3<f32>, pixel: vec2<f32>) -> f32 {
         i32(scene.shadow.z),
         part,
     );
+}
+
+// How much of the even light is left in the deepest hollow, as a share of what there is in
+// the open.
+const HOLLOW_DARKEST: f32 = 0.25;
+// How much longer each step of a short line is than the one before. The same as
+// HOLLOW_GROWTH in light.rs.
+const HOLLOW_GROWTH: f32 = 1.6;
+
+// How open the place a pixel shows is, from 1, with nothing near it, to 0, deep in a
+// hollow. A few short lines are followed outward from it, spread about the way the
+// surface faces, more of them near that way than far from it, and each a different way in
+// each picture; what stops them is near enough to keep the even light out.
+fn open_about(place: vec3<f32>, into: vec3<f32>, pixel: vec2<f32>) -> f32 {
+    let start = place - LIFTED * voxel_along(into) * into;
+    // Two directions across the way the surface faces.
+    let along_x = abs(into.x) > 0.7;
+    let aside = normalize(cross(into, select(vec3<f32>(1.0, 0.0, 0.0), vec3<f32>(0.0, 1.0, 0.0), along_x)));
+    let other = cross(into, aside);
+    let lines = i32(scene.hollow.y);
+    let part = scattered(pixel + vec2<f32>(7.0, 19.0));
+    var open = 0.0;
+    for (var line = 0; line < lines; line++) {
+        // Each line of each picture has a place of its own in the pattern.
+        let nth = scene.mirror.w * scene.hollow.y + f32(line);
+        let here = spread(pixel, 2.0, nth);
+        let out = sqrt(here.x);
+        let turn = 6.2831853 * here.y;
+        let towards = out * (cos(turn) * aside + sin(turn) * other) - sqrt(1.0 - here.x) * into;
+        open += gets_along(
+            start,
+            towards,
+            scene.hollow.x,
+            HOLLOW_GROWTH,
+            i32(scene.hollow.z),
+            fract(part + nth * MOVED_ON),
+        );
+    }
+    return open / max(scene.hollow.y, 1.0);
+}
+
+// How much of the even light reaches a place that is this open.
+fn in_a_hollow(open: f32) -> f32 {
+    return mix(HOLLOW_DARKEST, 1.0, open);
 }

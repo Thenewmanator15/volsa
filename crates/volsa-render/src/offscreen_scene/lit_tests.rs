@@ -59,8 +59,12 @@ fn nothing_the_side_light_misses_is_black() {
     for y in 0..SIDE {
         for x in 0..SIDE {
             let (lit, even) = (at(&lit, (x, y)), at(&even, (x, y)));
-            // Whatever even light shows clearly, the side light shows too.
-            assert!(even < 24 || lit >= 8, "at {x}, {y}: {lit} lit, {even} even");
+            // Whatever even light shows clearly, the side light shows too, if more darkly
+            // in a hollow: never less than a twelfth as bright.
+            assert!(
+                even < 24 || lit > even / 12,
+                "at {x}, {y}: {lit} lit, {even} even"
+            );
         }
     }
     assert_eq!(

@@ -362,11 +362,15 @@ fn fragment(corner: Corner) -> @location(0) vec4<f32> {
     }
     if lamp {
         var arrives = 1.0;
-        if placed && side > 0.0 {
+        var open = 1.0;
+        if placed {
             let place = on_plane + shows * scene.forward.xyz;
-            arrives = arriving(place, shows_into, corner.position.xy);
+            open = open_about(place, shows_into, corner.position.xy);
+            if side > 0.0 {
+                arrives = arriving(place, shows_into, corner.position.xy);
+            }
         }
-        light = lit_from_the_side(even, side * arrives);
+        light = lit_from_the_side(even * in_a_hollow(open), side * arrives);
     }
     if brightest_value {
         if on_the_sheet {

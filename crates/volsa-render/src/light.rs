@@ -29,7 +29,7 @@ const HOLLOW_LINES: [f32; 2] = [4.0, 2.0];
 const HOLLOW_STEPS: [f32; 2] = [4.0, 3.0];
 /// How far those lines go, as a share of the volume's diagonal, and in voxels at the least.
 const HOLLOW_REACH: f64 = 0.035;
-const HOLLOW_LEAST_VOXELS: f64 = 5.0;
+const HOLLOW_LEAST_VOXELS: f64 = 8.0;
 /// How much longer each step of a short line is than the one before. The same in
 /// `light.wgsl`.
 const HOLLOW_GROWTH: f64 = 1.6;
