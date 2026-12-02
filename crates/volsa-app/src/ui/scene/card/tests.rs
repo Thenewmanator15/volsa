@@ -1,5 +1,6 @@
-//! Which frames' bytes are a volume's, on a real device taken to have too little room for it:
-//! a volume the device turned down takes none until something smaller of it is offered.
+//! Which frames' bytes are a volume's, and whether more of it is to come, on a real device taken
+//! to have too little room for it: a volume the device turned down takes no frame until
+//! something smaller of it is offered, and is waited for only while that is being made.
 
 use super::*;
 use crate::testing::{a_render_state, cube};
@@ -84,5 +85,33 @@ fn a_volume_turned_down_for_good_takes_no_frame() {
     assert!(
         !view.takes_the_frame(&voxel),
         "labels are not kept waiting for it"
+    );
+}
+
+#[test]
+fn a_volume_is_waited_for_while_it_or_a_smaller_copy_is_coming_and_not_when_none_can() {
+    let Some(render) = a_render_state() else {
+        return;
+    };
+    let ctx = egui::Context::default();
+    let (mut view, volume) = (with_room_for(&render, 4), cube(8, 100.0));
+    view.offer(Some((Arc::clone(&volume), 0)));
+    assert_eq!(view.keep_on_card(Some(&render), Some(&volume), &ctx), None);
+    assert!(
+        view.awaits(&volume),
+        "turned down: a smaller copy is being made"
+    );
+    let copy = Arc::new(volsa_volume::halved_held(&volume).expect("halves"));
+    view.offer(Some((copy, 1)));
+    assert_eq!(until_on_the_card(&mut view, &render, &volume), Some(1));
+    assert!(!view.awaits(&volume), "the whole of the copy is there");
+    // A single voxel on a device with no room at all: nothing smaller can be made of it.
+    let (mut view, voxel) = (with_room_for(&render, 0), cube(1, 100.0));
+    view.offer(Some((Arc::clone(&voxel), 0)));
+    assert_eq!(view.keep_on_card(Some(&render), Some(&voxel), &ctx), None);
+    assert!(view.needs(&voxel), "it is not on the device");
+    assert!(
+        !view.awaits(&voxel),
+        "and a saved picture does not wait for it"
     );
 }

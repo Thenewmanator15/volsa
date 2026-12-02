@@ -107,7 +107,9 @@ impl VolsaApp {
     /// Whether the whole of the scene's volume is on the graphics device, for a picture of
     /// it to be drawn. The pictures put it there a little each frame; with nothing yet begun
     /// (no picture has been laid out since the volume was built) the handing over begins
-    /// here. A scene with no volume has nothing to wait for.
+    /// here. A scene with no volume has nothing to wait for, and neither has one whose volume
+    /// the device turned down for good: its picture is drawn from what the device holds, as
+    /// the 3D view is. One a worker is making a smaller copy of is waited for.
     fn scene_is_held(
         &mut self,
         render: Option<&RenderState>,
@@ -123,7 +125,7 @@ impl VolsaApp {
             let halved = self.scene.keep_on_card(render, Some(&volume), ctx);
             actions.extend(halved.map(|halved| Action::SceneUploaded { halved }));
         }
-        !self.scene.needs(&volume) && !self.scene.is_uploading()
+        !self.scene.awaits(&volume)
     }
 }
 

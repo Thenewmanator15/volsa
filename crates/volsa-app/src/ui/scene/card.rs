@@ -87,6 +87,14 @@ impl SceneView {
         !gpu.turned_down_before(volume, halved)
     }
 
+    /// Whether more of `volume` is to come to the device, once it has been offered there: it
+    /// is on its way, or the device turned it down and a worker is making a smaller copy of
+    /// it. Not so once the whole of it is there, nor of a volume the device turned down that
+    /// nothing smaller can be made of: there is nothing to wait for.
+    pub fn awaits(&self, volume: &Arc<HeldVolume>) -> bool {
+        self.is_uploading() || (self.needs(volume) && self.refused(volume).is_some())
+    }
+
     /// Whether what the device is to hold of a volume waits for the handing over to begin.
     #[cfg(test)]
     pub fn has_waiting(&self) -> bool {
