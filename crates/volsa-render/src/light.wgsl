@@ -36,3 +36,123 @@ fn side_light(into: vec3<f32>) -> f32 {
 fn lit_from_the_side(even: f32, side: f32) -> f32 {
     return min(EVEN_LIGHT * even + side, 1.0);
 }
+
+// How much of the light must be stopped along a line of sight for the place where that
+// happens to be the place the pixel shows.
+const HALF_STOPPED: f32 = 0.5;
+// How far off the surface a line towards the light starts, in voxels along the way the
+// surface faces, so that a surface does not shade itself: clear of the voxel or two over
+// which its own values rise.
+const LIFTED: f32 = 2.5;
+// The least of the light that counts as any arriving: below it the line is given up.
+const DARK: f32 = 0.02;
+// How far each picture of a still view moves the light across its disc, and the lines that
+// look for hollows about the way the surface faces: two amounts that fill a square evenly
+// when taken together, however many pictures there are.
+const SPREAD: vec2<f32> = vec2<f32>(0.75487767, 0.56984029);
+
+// A point of the patient as a place in the texture.
+fn in_texture(point: vec3<f32>) -> vec3<f32> {
+    return turned_into_texture(point) + vec3<f32>(scene.to_u.w, scene.to_v.w, scene.to_w.w);
+}
+
+// How long a voxel is along a direction of length 1 in the patient, in millimetres.
+fn voxel_along(direction: vec3<f32>) -> f32 {
+    let voxels_a_mm = length(turned_into_texture(direction) / scene.voxel.xyz);
+    return 1.0 / max(voxels_a_mm, 1.0e-6);
+}
+
+// Whether a point of the patient lies in what the cuts have removed. What is not drawn
+// throws no shadow.
+fn cut_away(point: vec3<f32>) -> bool {
+    for (var c = 0; c < i32(scene.planes.x); c++) {
+        if dot(scene.cuts[c].xyz, point) - scene.cuts[c].w > 0.0 {
+            return true;
+        }
+    }
+    return false;
+}
+
+// Two numbers from 0 to 1 for this pixel and this picture of a still view, different for
+// each `which`: a fixed pattern over the pixels, moved on by a fixed amount each picture.
+fn spread(pixel: vec2<f32>, which: f32) -> vec2<f32> {
+    let one = scattered(pixel + vec2<f32>(31.0, 59.0) * which);
+    let other = scattered(pixel + vec2<f32>(113.0, 7.0) * which);
+    return fract(vec2<f32>(one, other) + scene.mirror.w * SPREAD);
+}
+
+// How much of the light gets along a line through the volume, from 1, all of it, to 0. The
+// line starts at `start` in the patient and goes `towards`, of length 1, in `steps` steps:
+// the first `first` millimetres long and each `growth` times the one before, so that what
+// is near is followed finely and what is far cheaply. It starts `part` of a step in.
+// Tissue stops the light as it does along a line of sight, and blocks with nothing in them
+// are stepped over as there.
+fn gets_along(
+    start: vec3<f32>,
+    towards: vec3<f32>,
+    first: f32,
+    growth: f32,
+    steps: i32,
+    part: f32,
+) -> f32 {
+    let begin = in_texture(start);
+    let step = turned_into_texture(towards);
+    let columns = between_faces(begin.x, step.x);
+    let rows = between_faces(begin.y, step.y);
+    let slices = between_faces(begin.z, step.z);
+    // Where the line comes into the volume, if it starts outside, and where it leaves:
+    // nothing before or beyond can stop the light.
+    let enter = max(max(columns.x, rows.x), slices.x);
+    let leave = min(min(columns.y, rows.y), slices.y);
+    let skipping = scene.planes.z > 0.5;
+    let block_start = begin * scene.grid.xyz;
+    let block_step = step * scene.grid.xyz;
+    var along = max(part * first, enter);
+    var stride = first;
+    var left = 1.0;
+    for (var i = 0; i < steps; i++) {
+        if skipping && along < leave {
+            along = past_the_empty(block_start, block_step, along, leave, 0.01 * first);
+        }
+        if along >= leave {
+            break;
+        }
+        if !cut_away(start + along * towards) {
+            let solid = solidity(value_at(begin + along * step));
+            left *= exp(-scene.window.z * solid * stride);
+            if left < DARK {
+                return 0.0;
+            }
+        }
+        along += stride;
+        stride *= growth;
+    }
+    return left;
+}
+
+// The way to the light from this pixel in this picture: towards a point of the light's
+// disc, a different one each picture, which is what makes the edge of a shadow soft.
+fn to_the_light(pixel: vec2<f32>) -> vec3<f32> {
+    let across = normalize(cross(scene.light.xyz, scene.forward.xyz));
+    let up = cross(scene.light.xyz, across);
+    let spot = spread(pixel, 1.0);
+    let out = scene.shadow.w * sqrt(spot.x);
+    let turn = 6.2831853 * spot.y;
+    return normalize(scene.light.xyz + out * (cos(turn) * across + sin(turn) * up));
+}
+
+// How much of the light from the side arrives at the place a pixel shows, from 1, all of
+// it, to 0, in the shadow of something. `place` is in the patient and `into` the way the
+// values rise fastest there, of length 1.
+fn arriving(place: vec3<f32>, into: vec3<f32>, pixel: vec2<f32>) -> f32 {
+    let start = place - LIFTED * voxel_along(into) * into;
+    let part = fract(scattered(pixel + vec2<f32>(7.0, 19.0)) + scene.mirror.w * MOVED_ON);
+    return gets_along(
+        start,
+        to_the_light(pixel),
+        scene.shadow.x,
+        scene.shadow.y,
+        i32(scene.shadow.z),
+        part,
+    );
+}

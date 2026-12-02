@@ -284,6 +284,14 @@ fn fragment(corner: Corner) -> @location(0) vec4<f32> {
     var even = 0.0;
     var side = 0.0;
     var side_shade = side_light(scene.forward.xyz);
+    // The place the pixel shows: how far along the line half of the light has been stopped,
+    // or the last of the tissue if it never is, and which way the values rise there.
+    // Shadow and hollows are worked out once, at that place, and not at every step.
+    var placed = false;
+    var halfway = false;
+    var shows = 0.0;
+    var into = scene.forward.xyz;
+    var shows_into = into;
     // The steps to take: all of them, or, when empty space is stepped over, those from the
     // first block that may hold something to the last. A block's largest value takes in its
     // neighbours', so every value left out is blended from voxels too dark to draw. One
@@ -324,7 +332,8 @@ fn fragment(corner: Corner) -> @location(0) vec4<f32> {
             let steep = length(slope);
             if steep > scene.window.y * LEAST_SLOPE {
                 if lamp {
-                    side_shade = side_light(slope / steep);
+                    into = slope / steep;
+                    side_shade = side_light(into);
                 } else {
                     let facing = max(dot(slope / steep, scene.forward.xyz), 0.0);
                     shade = SHADOW + (1.0 - SHADOW) * facing;
@@ -341,12 +350,23 @@ fn fragment(corner: Corner) -> @location(0) vec4<f32> {
             light += (1.0 - stopped) * stops * windowed(value) * shade;
         }
         stopped += (1.0 - stopped) * stops;
+        if lamp && !halfway {
+            placed = true;
+            halfway = stopped >= HALF_STOPPED;
+            shows = along;
+            shows_into = into;
+        }
         if stopped > SOLID {
             break;
         }
     }
     if lamp {
-        light = lit_from_the_side(even, side);
+        var arrives = 1.0;
+        if placed && side > 0.0 {
+            let place = on_plane + shows * scene.forward.xyz;
+            arrives = arriving(place, shows_into, corner.position.xy);
+        }
+        light = lit_from_the_side(even, side * arrives);
     }
     if brightest_value {
         if on_the_sheet {
