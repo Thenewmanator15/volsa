@@ -421,8 +421,9 @@ export has been read through. It changes the first seconds a person has with Vol
   all three layouts, and was still the one shown at the end
   (`docs/measurements/2026-12-02-open-in-a-blink.md`). What the middle draws while an export
   is opened was laid out and read back by a test (BL-13), not looked at in the real window.
+  The real window opened the disc in six rehearsals, to time its frames; nobody watched it.
 - **What it does not show.** Nobody has watched the real window open a disc this way, the
-  builder included. Whether a first-timer sees the picture before they look for a button;
+  builder included: the rehearsals were timed, not seen. Whether a first-timer sees the picture before they look for a button;
   whether the sentence is read at all in the moment it shows; whether scans listed with one
   image while the rest is read are taken for scans of one image; and whether a picture that
   gives way once to another, for a person who only looked, is noticed or minded: none is
