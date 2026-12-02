@@ -337,7 +337,7 @@ holds no scan data of its own: the pictures read their slices and volumes from t
 
 The window's own thread brings no slab of a volume back from disk and does no work that grows
 with the scan, so that a frame never waits (the stage design of 2 December 2026, part 2;
-requirements NW-01 to NW-11). Where it needs a value it reads one number where it lies, and
+requirements NV-01 to NV-11). Where it needs a value it reads one number where it lies, and
 anything larger it asks of a worker, which answers with an `Action`:
 
 - **The value under the pointer**, on a slice and on a plane, is one voxel read with
