@@ -381,3 +381,5 @@ mod solid_tests;
 mod tests;
 #[cfg(test)]
 mod through_tests;
+#[cfg(test)]
+mod timing_tests;

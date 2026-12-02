@@ -8,10 +8,11 @@ use egui_wgpu::{RenderState, wgpu};
 use volsa_core::{Grid, HeldVolume};
 use volsa_render::{
     CardRoom, LabelsOnDevice, Look, PICTURE_FORMAT, PartsPipeline, Prepared, RenderError,
-    SceneParams, UPLOAD_BYTES_A_FRAME, UploadState, VolumePipeline, timed_submit,
+    SceneParams, UPLOAD_BYTES_A_FRAME, UploadState, VolumePipeline,
 };
 
-use super::pace::{TIME_EVERY, TIMING_TRIES};
+use super::pace::TIME_AGAIN;
+use super::timed::Timing;
 
 /// The format of the scene's picture: 8-bit greys as they are to be seen, which is how the
 /// interface reads a picture it is handed, and the format a picture is read back in.
@@ -27,23 +28,6 @@ struct Picture {
 /// What the picture was last drawn from: the scene, the size it is laid out at, and how
 /// the labels stood, so that it is drawn again only when one of them changes.
 type Drawn = (SceneParams, [f32; 2], u64);
-
-/// What a timing is of: the picture's size in pixels, the look, and whether it was drawn
-/// as labelled solids.
-type Timed = ([u32; 2], Look, bool);
-
-/// How long the device takes over a picture drawn in full.
-#[derive(Default)]
-struct Timing {
-    /// The last time measured, and what picture it was of.
-    took: Option<(Timed, Duration)>,
-    /// How many pictures in full have been drawn since one was timed, and how many
-    /// times a picture could not be timed because the device was busy.
-    untimed: u32,
-    tries: u32,
-    /// Whether the picture before this one was drawn in full.
-    was_full: bool,
-}
 
 /// What the scene keeps on the graphics device between frames.
 pub struct SceneGpu {
@@ -74,7 +58,7 @@ impl SceneGpu {
             picture: None,
             given: Weak::new(),
             drawn: None,
-            timing: Timing::default(),
+            timing: Timing::new(render),
             halved: 0,
             preview: None,
         }
@@ -180,7 +164,7 @@ impl SceneGpu {
             let (held, halved) = card.unwrap_or_else(|| (Arc::clone(volume), 0));
             self.given = Arc::downgrade(volume);
             self.drawn = None;
-            self.timing = Timing::default();
+            self.timing.forget();
             self.halved = halved;
             if self.pipeline.start_upload(device, held, room).is_err() {
                 return self.halved_here(render, volume);
@@ -239,15 +223,25 @@ impl SceneGpu {
     /// the look changed.
     pub fn full_took(&self, pixels: [u32; 2], params: &SceneParams) -> Option<Duration> {
         let wanted = (pixels, params.look, self.as_parts(params));
-        let (timed, took) = self.timing.took.as_ref()?;
-        (*timed == wanted).then_some(*took)
+        self.timing.full_took(&wanted)
     }
 
     /// Whether a picture in full has been drawn and not timed, the device having been
     /// busy, and it is worth drawing one again to time it.
     pub fn wants_timing(&self, pixels: [u32; 2], params: &SceneParams) -> bool {
-        let untimed = self.full_took(pixels, params).is_none();
-        params.quality >= 1.0 && untimed && self.timing.tries < TIMING_TRIES
+        let wanted = (pixels, params.look, self.as_parts(params));
+        self.timing.wants(&wanted, params.quality)
+    }
+
+    /// How soon another frame is wanted for timing a picture in full: at once while a time
+    /// is on its way from the device, to take it in, since the device is never waited for;
+    /// a moment later when a picture could not be timed, the device having been busy, to
+    /// draw one again. `None` when neither.
+    pub fn frame_for_timing(&self, pixels: [u32; 2], params: &SceneParams) -> Option<Duration> {
+        if self.timing.is_waiting() {
+            return Some(Duration::ZERO);
+        }
+        self.wants_timing(pixels, params).then_some(TIME_AGAIN)
     }
 
     /// Take what was drawn as no longer worth showing: the scene has moved on.
@@ -272,6 +266,7 @@ impl SceneGpu {
     ) -> egui::TextureId {
         let limit = render.device.limits().max_texture_dimension_2d;
         let pixels = pixels.map(|side| side.clamp(1, limit));
+        self.timing.settle(&render.device);
         let picture = match self.picture.take() {
             Some(picture) if picture.size == pixels => picture,
             old => {
@@ -291,45 +286,19 @@ impl SceneGpu {
             } else {
                 self.pipeline.set_params(&render.queue, params, viewport);
             }
+            let of = (pixels, params.look, as_parts);
+            // A picture that is due is timed, and the device is not waited for: its time
+            // is taken in at a later frame.
+            let due = self.timing.is_due(&of, params.quality);
             let describe = wgpu::CommandEncoderDescriptor::default();
             let mut encoder = render.device.create_command_encoder(&describe);
-            self.draw_into(&mut encoder, &picture.view, as_parts);
-            self.submit(
-                render,
-                encoder.finish(),
-                (pixels, params.look, as_parts),
-                params.quality,
-            );
+            self.draw_into(&mut encoder, &picture.view, as_parts, due);
+            self.timing.submit(render, encoder, of, due);
             self.drawn = Some(wanted);
         }
         let id = picture.id;
         self.picture = Some(picture);
         id
-    }
-
-    /// Hand a picture's drawing to the device. A picture in full is timed when it is the
-    /// first after a coarser one, when none of its kind has been timed, and every so
-    /// often while the moving scene is drawn in full: the device is waited for, which
-    /// costs nothing the picture would not have cost anyway.
-    fn submit(&mut self, render: &RenderState, work: wgpu::CommandBuffer, of: Timed, quality: f32) {
-        let full = quality >= 1.0;
-        let timing = &mut self.timing;
-        let stale = timing.took.as_ref().is_none_or(|(timed, _)| *timed != of);
-        let due = full && (stale || !timing.was_full || timing.untimed >= TIME_EVERY);
-        timing.was_full = full;
-        if !due {
-            timing.untimed += u32::from(full);
-            render.queue.submit([work]);
-            return;
-        }
-        match timed_submit(&render.device, &render.queue, work) {
-            Some(took) => {
-                timing.took = Some((of, took));
-                (timing.untimed, timing.tries) = (0, 0);
-            }
-            // The device was busy: this picture says nothing of how long one takes.
-            None => timing.tries += u32::from(stale),
-        }
     }
 
     /// A picture of a new size, under the name the old one had if there was one.
@@ -372,12 +341,14 @@ impl SceneGpu {
     }
 
     /// One render pass that clears the picture to black and draws the volume over it, or
-    /// the labelled parts.
+    /// the labelled parts. A pass that is `timed` has its start and end stamped by the
+    /// device, where the device does that.
     fn draw_into(
         &self,
         encoder: &mut wgpu::CommandEncoder,
         picture: &wgpu::TextureView,
         as_parts: bool,
+        timed: bool,
     ) {
         let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
             label: Some("volsa scene"),
@@ -391,7 +362,7 @@ impl SceneGpu {
                 },
             })],
             depth_stencil_attachment: None,
-            timestamp_writes: None,
+            timestamp_writes: self.timing.stamps().filter(|_| timed),
             occlusion_query_set: None,
             multiview_mask: None,
         });

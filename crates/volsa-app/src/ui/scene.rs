@@ -28,6 +28,7 @@ mod input;
 mod pace;
 mod parts;
 mod picture;
+mod timed;
 mod tools;
 pub mod views;
 

@@ -40,7 +40,8 @@ pub(crate) fn ask_for_what_volumes_need(options: &mut egui_wgpu::WgpuConfigurati
 }
 
 /// What is asked of a device on `adapter`: what egui asks for, with the card's own limits
-/// for volumes, its 16-bit normalised textures, and memory set aside as [`memory_hints`] says.
+/// for volumes, what [`features`] names of what it offers, and memory set aside as
+/// [`memory_hints`] says.
 fn descriptor(adapter: &wgpu::Adapter) -> wgpu::DeviceDescriptor<'static> {
     let base = if adapter.get_info().backend == wgpu::Backend::Gl {
         wgpu::Limits::downlevel_webgl2_defaults()
@@ -50,9 +51,22 @@ fn descriptor(adapter: &wgpu::Adapter) -> wgpu::DeviceDescriptor<'static> {
     wgpu::DeviceDescriptor {
         label: Some("egui wgpu device"),
         required_limits: limits(&base, &adapter.limits()),
-        required_features: adapter.features() & wgpu::Features::TEXTURE_FORMAT_16BIT_NORM,
+        required_features: adapter.features() & features(adapter.get_info().device_type),
         memory_hints: memory_hints(adapter.get_info().device_type),
         ..Default::default()
+    }
+}
+
+/// What the window's device on an adapter of `kind` is asked for, where the adapter offers it:
+/// 16-bit normalised textures, so that a volume is held as stored, and on a graphics card the
+/// stamps of the time at the start and end of a pass, by which the 3D picture is timed with
+/// nothing waiting for the card. With the system's software graphics the window asks for no
+/// more than it did in 0.8.0, and a picture there is timed by the clock.
+pub(crate) fn features(kind: wgpu::DeviceType) -> wgpu::Features {
+    if kind == wgpu::DeviceType::Cpu {
+        wgpu::Features::TEXTURE_FORMAT_16BIT_NORM
+    } else {
+        volsa_render::wanted_features()
     }
 }
 
@@ -104,6 +118,21 @@ mod tests {
             ),
             "software graphics keep wgpu's own way, as in 0.7.0"
         );
+    }
+
+    #[test]
+    fn a_card_is_asked_for_stamps_to_time_its_pictures_by_and_software_graphics_are_not() {
+        let stamps = wgpu::Features::TIMESTAMP_QUERY;
+        let as_stored = wgpu::Features::TEXTURE_FORMAT_16BIT_NORM;
+        for card in [
+            wgpu::DeviceType::DiscreteGpu,
+            wgpu::DeviceType::IntegratedGpu,
+            wgpu::DeviceType::VirtualGpu,
+            wgpu::DeviceType::Other,
+        ] {
+            assert_eq!(features(card), stamps | as_stored, "{card:?}");
+        }
+        assert_eq!(features(wgpu::DeviceType::Cpu), as_stored, "as in 0.8.0");
     }
 
     #[test]
