@@ -26,6 +26,7 @@ mod input;
 mod pace;
 mod parts;
 mod picture;
+mod sharpen;
 mod tools;
 pub mod views;
 
@@ -62,6 +63,8 @@ pub struct SceneView {
     preview_of: Option<SeriesId>,
     /// The first end of a ruler being clicked in the scene, once it has been placed.
     ruler_from: Option<Point<Patient>>,
+    /// How far a still, lit view has sharpened.
+    sharpening: sharpen::Sharpening,
 }
 
 impl SceneView {
@@ -78,6 +81,7 @@ impl SceneView {
             preview: None,
             preview_of: None,
             ruler_from: None,
+            sharpening: sharpen::Sharpening::default(),
         }
     }
 

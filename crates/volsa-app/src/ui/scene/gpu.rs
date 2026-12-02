@@ -13,6 +13,8 @@ use volsa_render::{
 
 use super::pace::{TIME_EVERY, TIMING_TRIES};
 
+mod sharpen;
+
 /// The format of the scene's picture: 8-bit greys as they are to be seen, which is how the
 /// interface reads a picture it is handed, and the format a picture is read back in.
 const FORMAT: wgpu::TextureFormat = PICTURE_FORMAT;
@@ -62,6 +64,8 @@ pub struct SceneGpu {
     /// A preview of the series being built, drawn until its volume is on the device, and
     /// made only when there is one.
     preview: Option<VolumePipeline>,
+    /// The lit pictures of a still view, averaged on the device.
+    sharpened: sharpen::Sharpened,
 }
 
 impl SceneGpu {
@@ -77,6 +81,7 @@ impl SceneGpu {
             timing: Timing::default(),
             halved: 0,
             preview: None,
+            sharpened: sharpen::Sharpened::new(FORMAT),
         }
     }
 
@@ -289,7 +294,12 @@ impl SceneGpu {
             }
             let describe = wgpu::CommandEncoderDescriptor::default();
             let mut encoder = render.device.create_command_encoder(&describe);
-            self.draw_into(&mut encoder, &picture.view, as_parts);
+            self.draw_into(
+                render,
+                &mut encoder,
+                &picture.view,
+                (params, pixels, as_parts),
+            );
             self.submit(
                 render,
                 encoder.finish(),
@@ -364,37 +374,6 @@ impl SceneGpu {
             view,
             size: [width, height],
             id,
-        }
-    }
-
-    /// One render pass that clears the picture to black and draws the volume over it, or
-    /// the labelled parts.
-    fn draw_into(
-        &self,
-        encoder: &mut wgpu::CommandEncoder,
-        picture: &wgpu::TextureView,
-        as_parts: bool,
-    ) {
-        let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-            label: Some("volsa scene"),
-            color_attachments: &[Some(wgpu::RenderPassColorAttachment {
-                view: picture,
-                depth_slice: None,
-                resolve_target: None,
-                ops: wgpu::Operations {
-                    load: wgpu::LoadOp::Clear(wgpu::Color::BLACK),
-                    store: wgpu::StoreOp::Store,
-                },
-            })],
-            depth_stencil_attachment: None,
-            timestamp_writes: None,
-            occlusion_query_set: None,
-            multiview_mask: None,
-        });
-        if as_parts {
-            self.parts.draw(&mut pass);
-        } else {
-            self.shown().draw(&mut pass);
         }
     }
 }

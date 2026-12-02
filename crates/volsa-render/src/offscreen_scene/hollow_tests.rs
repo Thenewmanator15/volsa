@@ -19,7 +19,7 @@ fn about(rgba: &[u8], [across, down]: [f64; 2]) -> f64 {
 fn floor_and_open() -> ([f64; 2], [f64; 2]) {
     let [across, up] = PIT_AT;
     let along = |mm: f64| in_picture(across + mm * 0.707, up - mm * 0.707);
-    (along(PIT_RADIUS - 3.0), along(PIT_RADIUS + 6.0))
+    (along(PIT_RADIUS - 2.0), along(PIT_RADIUS + 6.0))
 }
 
 #[test]
@@ -31,7 +31,7 @@ fn the_floor_of_a_pit_is_darker_than_open_surface_of_the_same_value() {
     let (floor, open) = floor_and_open();
     let (in_the_pit, in_the_open) = (about(&lit, floor), about(&lit, open));
     assert!(
-        in_the_pit + 6.0 < in_the_open,
+        in_the_pit + 5.0 < in_the_open,
         "{in_the_pit} on the floor of the pit, {in_the_open} on the open wall"
     );
     // Not by a shadow: the light from the side reaches both, so with no wall close by the

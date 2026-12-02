@@ -12,6 +12,7 @@
 )]
 #![cfg_attr(test, allow(clippy::float_cmp))] // tests compare against exactly representable values
 
+mod averaged;
 mod camera;
 mod gpu;
 mod handle;
@@ -43,6 +44,7 @@ mod volume_pipeline;
 mod volume_shader;
 mod volume_texture;
 
+pub use averaged::Averaged;
 pub use camera::{
     Camera, MAX_MM_PER_PX, MIN_MM_PER_PX, NamedView, ORBIT_DEGREES_PER_PX, turntable,
 };

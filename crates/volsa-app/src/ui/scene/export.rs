@@ -4,7 +4,7 @@
 use std::path::{Path, PathBuf};
 
 use egui::Ui;
-use volsa_render::{SceneParams, turntable};
+use volsa_render::{Light, Lit, SceneParams, turntable};
 
 use crate::export::{
     ExportError, SUGGESTED_NAME, TURNTABLE_FRAMES, TURNTABLE_SECONDS, gif, png, turntable_size,
@@ -17,6 +17,11 @@ use crate::worker::Workers;
 mod progress;
 
 pub use progress::{is_open as turntable_is_open, progress, stop as stop_turntable};
+
+/// How many pictures each picture of a lit turntable is the average of. A turntable's
+/// pictures are small and shown for a twelfth of a second each: a third of what a still
+/// view is given is enough, and keeps the window answering while they are drawn.
+const TURNTABLE_LIT_PICTURES: u32 = 16;
 
 /// The key of the notice that says how saving went.
 const SAVING: &str = "saving";
@@ -115,9 +120,18 @@ impl Turntable {
     /// A turntable of the scene as it is now, to be saved at `path`.
     pub fn new(path: PathBuf, scene: &SceneParams, viewport: [f32; 2]) -> Self {
         let cameras = turntable(&scene.camera, TURNTABLE_FRAMES);
+        // A lit scene is drawn lit, each picture sharpened as far as a turntable's are.
+        let light = match scene.light {
+            Light::Even => Light::Even,
+            Light::Lit(_) => Light::Lit(Lit {
+                picture: TURNTABLE_LIT_PICTURES - 1,
+                rough: false,
+            }),
+        };
         let full = |camera| SceneParams {
             camera,
             quality: 1.0,
+            light,
             ..scene.clone()
         };
         Self {
@@ -279,6 +293,22 @@ mod tests {
         let file = Cursor::new(std::fs::read(&path).expect("reads"));
         let frames = GifDecoder::new(file).expect("a gif").into_frames().count();
         assert_eq!(frames, 72);
+    }
+
+    #[test]
+    fn each_picture_of_a_lit_turntable_is_sharpened_and_an_even_one_is_left_even() {
+        let lit = SceneParams {
+            light: Light::SHARPENED,
+            ..scene()
+        };
+        let making = Turntable::new(PathBuf::from("volsa-3d.gif"), &lit, [200.0, 100.0]);
+        let sixteen = Light::Lit(Lit {
+            picture: 15,
+            rough: false,
+        });
+        assert!(making.scenes.iter().all(|scene| scene.light == sixteen));
+        let even = Turntable::new(PathBuf::from("volsa-3d.gif"), &scene(), [200.0, 100.0]);
+        assert!(even.scenes.iter().all(|scene| scene.light == Light::Even));
     }
 
     #[test]

@@ -371,6 +371,8 @@ mod plane_tests;
 #[cfg(test)]
 mod shadow_tests;
 #[cfg(test)]
+mod sharpen_tests;
+#[cfg(test)]
 mod skip_tests;
 #[cfg(test)]
 mod slab_tests;

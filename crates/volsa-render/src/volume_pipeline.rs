@@ -8,6 +8,7 @@ use volsa_volume::halvings_needed;
 use std::sync::OnceLock;
 
 use crate::gpu::Gpu;
+use crate::light::drawn_lit;
 use crate::on_device::{BlocksMaker, CurveMaker};
 use crate::prepared::{MAX_VOLUME_BYTES, Prepared};
 use crate::scene::SceneParams;
@@ -25,7 +26,7 @@ pub const PICTURE_FORMAT: wgpu::TextureFormat = crate::gpu::TARGET;
 /// The volume now on the graphics device.
 pub(crate) struct Uploaded {
     placed: Placed,
-    bind_group: wgpu::BindGroup,
+    pub(crate) bind_group: wgpu::BindGroup,
 }
 
 /// Draws a volume. Its values are uploaded once as a 3D texture; the camera, window and look
@@ -33,6 +34,10 @@ pub(crate) struct Uploaded {
 /// again.
 pub struct VolumePipeline {
     pipeline: wgpu::RenderPipeline,
+    /// What the pipeline was made from, kept for the one that draws lit pictures into
+    /// their average, which is made when the first lit picture is drawn.
+    pub(crate) parts: (wgpu::PipelineLayout, wgpu::ShaderModule),
+    pub(crate) averaging: OnceLock<wgpu::RenderPipeline>,
     layout: wgpu::BindGroupLayout,
     params: wgpu::Buffer,
     blended: wgpu::Sampler,
@@ -85,6 +90,8 @@ impl VolumePipeline {
         });
         Self {
             pipeline,
+            parts: (pipeline_layout, shader),
+            averaging: OnceLock::new(),
             layout,
             params,
             blended,
@@ -297,6 +304,9 @@ impl VolumePipeline {
         viewport: [f32; 2],
         size: [u32; 2],
     ) -> Result<Vec<u8>, RenderError> {
+        if let Some(lit) = drawn_lit(params) {
+            return self.lit_picture((device, queue), params, lit, viewport, size);
+        }
         self.set_params(queue, params, viewport);
         Gpu::on(device, queue).picture(size, |pass| self.draw(pass))
     }
