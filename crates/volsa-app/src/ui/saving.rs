@@ -40,9 +40,9 @@ impl VolsaApp {
         }
     }
 
-    /// Begin what was asked to be saved, now that the volume is on the device: a picture is
-    /// drawn and handed to a worker to be made into its file; a turntable is set going.
-    /// False when there is no device to draw with.
+    /// Begin what was asked to be saved, now that the volume is on the device: a turntable
+    /// is set going, and a picture is begun and gone on with (see
+    /// [`VolsaApp::draw_the_picture`]). False when there is no device to draw with.
     fn save_what_was_asked(
         &mut self,
         ctx: &egui::Context,
@@ -52,22 +52,68 @@ impl VolsaApp {
         let state = self.session.state();
         let viewport = state.scene.viewport;
         let asked = self.scene.take_saving();
-        let Some(((asked, path), scene)) = asked.zip(scene::scene_params(state, 1.0)) else {
+        if let Some(((asked, path), scene)) = asked.zip(scene::scene_params(state, 1.0)) {
+            if asked == export::Asked::Turntable {
+                self.turntable = Some(export::Turntable::new(path, &scene, viewport));
+                return true;
+            }
+            self.scene.draw_to_save(export::Picture {
+                path,
+                scene,
+                viewport,
+                pixels: scene::pixels(viewport, ctx.pixels_per_point()),
+                series: state.scene.series.clone(),
+                said: false,
+            });
+        }
+        self.draw_the_picture(ctx, render, actions)
+    }
+
+    /// Go on with the picture being drawn to be saved, if one is. One that is not lit is
+    /// drawn at once. A lit one is the average of 48 pictures, and is the sharpened picture
+    /// in the file as on the screen: one of the 48 is handed to the device at each frame, so
+    /// that the window answers meanwhile, and the person is told it is being saved. Once
+    /// drawn it is stamped with the words of a lit picture and handed to a worker to be made
+    /// into its file. With another series shown by then it is asked for again, as a picture
+    /// of that one once its volume is on the device. False when there is no device.
+    fn draw_the_picture(
+        &mut self,
+        ctx: &egui::Context,
+        render: Option<&RenderState>,
+        actions: &mut Vec<Action>,
+    ) -> bool {
+        let Some(mut picture) = self.scene.take_drawing() else {
             return true;
         };
-        if asked == export::Asked::Turntable {
-            self.turntable = Some(export::Turntable::new(path, &scene, viewport));
+        if picture.series != self.session.state().scene.series {
+            self.scene
+                .save_when_held(export::Asked::Picture, picture.path);
+            ctx.request_repaint();
             return true;
         }
-        let pixels = scene::pixels(viewport, ctx.pixels_per_point());
-        let notice = match self.scene.snapshot(render, &scene, viewport, pixels) {
-            Some(Ok(rgba)) => {
-                // A lit picture says so in the file as it does on the screen.
-                let rgba = scene::stamp::noted(ctx, &scene, rgba, pixels);
-                export::save_picture_on(self.session.workers(), path, rgba, pixels)
+        let (scene, viewport, pixels) = (&picture.scene, picture.viewport, picture.pixels);
+        let drawn = match self
+            .scene
+            .snapshot_in_frames(render, scene, viewport, pixels)
+        {
+            Some(scene::Snapshot::Drawn(drawn)) => drawn,
+            Some(scene::Snapshot::Drawing) => {
+                actions
+                    .extend((!picture.said).then(|| Action::Post(export::saving(&picture.path))));
+                picture.said = true;
+                self.scene.draw_to_save(picture);
+                ctx.request_repaint();
+                return true;
             }
-            Some(Err(why)) => export::not_drawn(&why),
             None => return false,
+        };
+        let notice = match drawn {
+            Ok(rgba) => {
+                // A lit picture says so in the file as it does on the screen.
+                let rgba = scene::stamp::noted(ctx, scene, rgba, pixels);
+                export::save_picture_on(self.session.workers(), picture.path, rgba, pixels)
+            }
+            Err(why) => export::not_drawn(&why),
         };
         actions.push(Action::Post(notice));
         true

@@ -5,6 +5,7 @@
 use std::path::{Path, PathBuf};
 
 use egui::Ui;
+use volsa_core::SeriesId;
 use volsa_render::{Light, Lit, SceneParams, turntable};
 
 use crate::export::{
@@ -70,8 +71,7 @@ pub fn save_picture(path: &Path, rgba: &[u8], size: [u32; 2]) -> Notice {
 /// meanwhile. What to say until then is given back; the worker posts how it went when it is
 /// done.
 pub fn save_picture_on(workers: &Workers, path: PathBuf, rgba: Vec<u8>, size: [u32; 2]) -> Notice {
-    let name = name_of(&path);
-    let meanwhile = about(NoticeKind::Info, format!("Saving {name}…"));
+    let (name, meanwhile) = (name_of(&path), saving(&path));
     let why = "writing it stopped part-way";
     let otherwise = about(
         NoticeKind::Error,
@@ -104,6 +104,27 @@ fn name_of(path: &Path) -> String {
     let name = path.file_name();
     name.map(|name| name.to_string_lossy().into_owned())
         .unwrap_or_default()
+}
+
+/// A picture of the scene being drawn to be saved: where it goes and what it is of, kept
+/// from frame to frame while a lit picture, the average of 48, is drawn a picture a frame.
+pub struct Picture {
+    /// Where the person chose to save it.
+    pub path: PathBuf,
+    /// The scene as it stood when the drawing began, the size it is laid out at, and the
+    /// picture's size in pixels.
+    pub scene: SceneParams,
+    pub viewport: [f32; 2],
+    pub pixels: [u32; 2],
+    /// The series it is of: with another shown, it is begun again as a picture of that.
+    pub series: Option<SeriesId>,
+    /// Whether the person has been told that it is being saved.
+    pub said: bool,
+}
+
+/// What to say while a picture is drawn and made into its file.
+pub fn saving(path: &Path) -> Notice {
+    about(NoticeKind::Info, format!("Saving {}…", name_of(path)))
 }
 
 /// A notice that a picture could not be drawn for saving.

@@ -8,7 +8,7 @@ use egui::{Align2, Color32, Rect, Sense, Ui, pos2};
 use egui_wgpu::RenderState;
 use volsa_core::{HeldVolume, Patient, Point, SeriesId};
 use volsa_labels::LabelSet;
-use volsa_render::{CardRoom, LabelsOnDevice, Prepared, RenderError, SceneParams};
+use volsa_render::{CardRoom, LabelsOnDevice, Prepared, SceneParams};
 
 use super::pen::{self, Pen};
 use super::{overlay, theme};
@@ -28,6 +28,7 @@ mod input;
 mod pace;
 mod parts;
 mod picture;
+mod saved;
 mod sharpen;
 pub mod stamp;
 mod timed;
@@ -37,6 +38,7 @@ pub mod views;
 pub use captions::{
     LIT, captions, edge_letters, quality, scene_params, status_text, until_full_quality,
 };
+pub use gpu::Snapshot;
 pub use input::{SceneInput, scene_input_to_actions};
 
 /// What to say when the volume is ready and this computer cannot draw it.
@@ -73,6 +75,8 @@ pub struct SceneView {
     /// A picture or a turntable asked for, and where to save it, until the whole of the
     /// volume is on the device to draw it from.
     saving: Option<(export::Asked, std::path::PathBuf)>,
+    /// A picture being drawn to be saved: a lit one takes some frames.
+    picturing: Option<export::Picture>,
     /// How far a still, lit view has sharpened.
     sharpening: sharpen::Sharpening,
 }
@@ -93,24 +97,9 @@ impl SceneView {
             ruler_from: None,
             answered: 0,
             saving: None,
+            picturing: None,
             sharpening: sharpen::Sharpening::default(),
         }
-    }
-
-    /// Save what was asked for at `path` once the whole of the volume is on the device: the
-    /// device is not hurried, and not waited for.
-    pub fn save_when_held(&mut self, asked: export::Asked, path: std::path::PathBuf) {
-        self.saving = Some((asked, path));
-    }
-
-    /// Whether something asked for has still to be saved.
-    pub fn has_saving(&self) -> bool {
-        self.saving.is_some()
-    }
-
-    /// Take what was asked to be saved, and where: its time has come.
-    pub fn take_saving(&mut self) -> Option<(export::Asked, std::path::PathBuf)> {
-        self.saving.take()
     }
 
     /// Whether a still, lit view has pictures yet to draw before it has sharpened.
@@ -134,19 +123,6 @@ impl SceneView {
         if let Some((gpu, render)) = self.gpu.as_mut().zip(render) {
             gpu.label(render, with, stamp);
         }
-    }
-
-    /// Draw the scene into a picture for saving: `pixels` wide and high, laid out as at
-    /// `viewport`. `None` when there is no graphics device to draw with.
-    pub fn snapshot(
-        &mut self,
-        render: Option<&RenderState>,
-        params: &SceneParams,
-        viewport: [f32; 2],
-        pixels: [u32; 2],
-    ) -> Option<Result<Vec<u8>, RenderError>> {
-        let (gpu, render) = (self.gpu.as_mut()?, render?);
-        Some(gpu.snapshot(render, params, viewport, pixels))
     }
 }
 

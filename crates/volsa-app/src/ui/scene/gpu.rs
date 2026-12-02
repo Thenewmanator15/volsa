@@ -15,7 +15,10 @@ use super::pace::TIME_AGAIN;
 use super::timed::{Timed, Timing};
 
 mod refused;
+mod saved;
 mod sharpen;
+
+pub use saved::Snapshot;
 
 /// The format of the scene's picture: 8-bit greys as they are to be seen, which is how the
 /// interface reads a picture it is handed, and the format a picture is read back in.
@@ -56,6 +59,8 @@ pub struct SceneGpu {
     ahead: u8,
     /// The lit pictures of a still view, averaged on the device.
     sharpened: sharpen::Sharpened,
+    /// A lit picture being drawn for saving, a picture of its average a frame.
+    saving: Option<saved::Saving>,
 }
 
 impl SceneGpu {
@@ -74,6 +79,7 @@ impl SceneGpu {
             refused: None,
             ahead: 0,
             sharpened: sharpen::Sharpened::new(FORMAT),
+            saving: None,
         }
     }
 

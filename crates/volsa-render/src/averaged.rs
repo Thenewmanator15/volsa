@@ -5,8 +5,8 @@
 
 use egui_wgpu::wgpu;
 
-use crate::gpu::Gpu;
-use crate::light::{Light, Lit};
+use crate::light::Lit;
+use crate::lit_picture::LitPicture;
 use crate::scene::SceneParams;
 use crate::slice_pipeline::RenderError;
 use crate::volume_pipeline::VolumePipeline;
@@ -232,23 +232,9 @@ impl VolumePipeline {
         viewport: [f32; 2],
         size: [u32; 2],
     ) -> Result<Vec<u8>, RenderError> {
-        let gpu = Gpu::on(device, queue);
-        gpu.fits(size)?;
-        let mut averaged = Averaged::new(crate::gpu::TARGET);
-        for picture in 0..=lit.picture {
-            let one = SceneParams {
-                light: Light::Lit(Lit { picture, ..lit }),
-                ..params.clone()
-            };
-            self.set_params(queue, &one, viewport);
-            let mut encoder =
-                device.create_command_encoder(&wgpu::CommandEncoderDescriptor::default());
-            averaged.add(device, &mut encoder, self, picture, size);
-            // Each picture is handed over with its own numbers: the next would write over
-            // them.
-            queue.submit([encoder.finish()]);
-        }
-        gpu.picture(size, |pass| averaged.copy(pass))
+        let mut picture = LitPicture::of(params, lit, viewport, size);
+        picture.draw_more((device, queue), self, u32::MAX)?;
+        picture.read(device, queue)
     }
 }
 
