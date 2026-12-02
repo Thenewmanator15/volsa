@@ -67,8 +67,8 @@ pub const VARIABLE: &str = "VOLSA_CAPTURE";
 ///   highlighted and `susceptibility` for a susceptibility map of the phase shown (likewise).
 /// - The window: `nolist` for the rail of scans folded however wide the window is, `other` for
 ///   the other files open in the rail, `light` for the light theme in place of the dark one,
-///   and `fitted` for the window fitted to the screen as it is when Volsa starts with no size
-///   remembered, in place of the size asked for.
+///   `speed` for the speed line in the bottom line, and `fitted` for the window fitted to the
+///   screen as it is when Volsa starts with no size remembered, in place of the size asked for.
 pub const SHOW_VARIABLE: &str = "VOLSA_CAPTURE_SHOW";
 /// The environment variable giving words from the description of the series to show in
 /// place of the one Volsa opens itself: the first listed whose description holds them.

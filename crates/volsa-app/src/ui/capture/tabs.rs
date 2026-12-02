@@ -41,6 +41,8 @@ pub struct Opens {
     pub search: bool,
     /// The other files in the rail of scans, for `other`.
     pub other: bool,
+    /// The speed line in the line along the bottom, for `speed`.
+    pub speed: bool,
 }
 
 /// The windows and lists a picture asks for by the words in `wanted`.
@@ -52,5 +54,6 @@ pub fn opens(wanted: &str) -> Opens {
         about: asked("about"),
         search: asked("search"),
         other: asked("other"),
+        speed: asked("speed"),
     }
 }

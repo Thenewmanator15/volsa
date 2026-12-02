@@ -25,6 +25,9 @@ impl VolsaApp {
         let opens = capture::opens(&wanted);
         self.tags.open = opens.tags;
         self.rail.other_open = opens.other;
+        if opens.speed {
+            self.watch.toggle_line();
+        }
         if opens.search {
             self.search.open();
         }
