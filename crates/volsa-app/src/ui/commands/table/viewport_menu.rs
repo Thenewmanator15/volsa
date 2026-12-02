@@ -11,7 +11,7 @@ pub(super) const COMMANDS: &[Command] = &[
         id: "view.reset",
         name: "Put the picture back as it was first shown",
         label: "Reset view",
-        explains: "Fitted, not mirrored, not turned, and with Auto brightness",
+        explains: "Fitted, not mirrored, not turned, with Auto brightness and in grey",
         words: &["reset view", "restore", "original view", "as first shown"],
         place: Place::Slice,
         why_not: no_picture,
