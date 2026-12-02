@@ -44,8 +44,34 @@ coordinates lives below it, where it can be tested without a window.
    volume.
 4. `volsa-render` uploads the current frame once as a single-channel floating-point texture. A
    shader applies window/level, so changing contrast never decodes or uploads again.
+   The shader then gives the value's share of the window a colour: grey, written as the share
+   itself, or a row of the colour table (below), backwards when the scan is inverted. The map
+   and the way round are two numbers beside the window, so changing them uploads nothing.
 5. The app draws overlays (orientation letters, scale bar, corner text) with `egui` above the GPU
    viewport.
+
+### The colour table
+
+`volsa-render` works out a few colour maps (`colour.rs`, `colour/maps.rs`): grey, three whose
+lightness rises by the same step from one entry to the next (Warm, Dusk, Sea), and one of two
+ends about a pale middle (Blue to red), each from a few stated numbers in the Oklab colour
+space and none from a published table. `ColourTable` puts them on the device once, as one small
+texture of 256 colours to a row and a row to each map, with a bind group of its own; it belongs
+to no one pipeline. A shader that colours values has `colours.wgsl` put before it, binds the
+table as a group, and calls `coloured(share, how)`, where `how` is the row and whether to read
+it backwards (`Colour::numbers`). The slice shader, the plane shader and the colour bar
+(`colour_bar.rs`, a pass of its own that draws one row along a rectangle) all read it so, and a
+second scan laid over the first is to read it the same way. Row 0 is grey, for which `coloured`
+writes the share itself: a grey picture is, to the bit, what was drawn before there was a
+table. The 3D looks do not read the table and stay grey.
+
+In the app the choice is the scan's, not a viewport's (`colours.rs`, `Action::Colour`): every
+viewport that shows the scan and the three planes hand its `Colour` to their pipelines, so one
+scan is never shown two ways. A picture not in plain grey has a legend written over it
+(`ui/legend.rs`): the bar, drawn on the card, with the ends of the window beside it and the
+map's name. A slice saved as a picture is made on the processor from the same rows
+(`Colour::bytes`), with the legend as a band of pixels beneath it (`ui/viewport/picture/band.rs`).
+The map, as a number, and whether it is inverted are kept with the place a scan was left at.
 
 The 3D scene follows the series of the active viewport:
 
@@ -109,7 +135,8 @@ The plane views and measuring hang on one point, the position:
    slices are never resampled and a tilted scan is shown tilted.
 3. Each plane is drawn by a small fragment shader that reads the scene's own 3D texture: for
    every pixel of the panel, the point of the patient it shows, then the value there, through
-   the window. A plane view therefore costs no second copy of the volume. With Smooth on,
+   the window. The value's share of the window is coloured as a slice's is, from the colour
+   table, in the colours of the scene's scan. A plane view therefore costs no second copy of the volume. With Smooth on,
    the device turns the volume it holds into the coefficients of the cubic B-spline through
    its values: compute shaders run the spline's filter along every line of voxels, each way
    in turn, in a texture they read and write in place, and the result is copied into a

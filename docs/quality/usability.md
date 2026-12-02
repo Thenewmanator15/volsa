@@ -28,14 +28,16 @@ pictures or counts. Write what the person did and said about Volsa, not about th
 
 - Orientation: the letters at each edge, and the radiological or neurological convention.
 - Scale: the scale bar, and where measurements get their millimetres from.
-- Values: the window, the value under the pointer and its unit.
+- Values: the window, the value under the pointer and its unit; the colours a scan is shown in,
+  with the bar that says which value each stands for.
 - Labels: who made them and the model's own check.
 - Which scan and whose: the scan's name and description; patient details when shown.
 - The disclaimer.
 
 The risk register (`risk-register.md`) holds what could go wrong with each: orientation in
-R-UI-13 and R-UI-09, scale in R-UI-03, values in R-UI-02, labels in R-UI-08, R-UI-12 and
-R-UI-14, which scan and whose in R-UI-01 and R-UI-05, and the disclaimer in R-UI-15.
+R-UI-13 and R-UI-09, scale in R-UI-03, values in R-UI-02 and R-CM-01 to R-CM-07, labels in
+R-UI-08, R-UI-12 and R-UI-14, which scan and whose in R-UI-01 and R-UI-05, and the disclaimer
+in R-UI-15.
 
 ## 3. Problems seen in 0.6.0
 
@@ -289,6 +291,47 @@ figures in them were read by the builder of the merge, and say nothing of a find
 Captures of the made-up CT's preview and of its full detail were looked at during the
 large-scans work (`docs/measurements/2026-10-30-large-scans.md`); neither has been seen with a
 person.
+
+### Recorded check: colour and invert (2026-12-02)
+
+What a person sees of the colour work (requirements CM-01 to CM-11):
+
+- In the **View** tab, under Brightness, a part headed **Colour**: the buttons **Grey**,
+  **Warm**, **Dusk**, **Sea** and **Blue to red**, the one in use drawn pressed, and the switch
+  **Invert the colours** (key I). Each says, when pointed at, the colours it runs through and
+  "A way of looking at the same values: the bar in the picture says which value each colour
+  stands for." For a picture stored in colour they are greyed and say "This picture is stored
+  in its own colours, so no colour map fits it."
+- On every slice and plane not in plain grey, in the bottom right corner: the map's name, with
+  ", inverted" when it is, and beneath it the value at the low end of the window, the bar, and
+  the value at the high end with the scan's unit. A scan in plain grey looks as it always has.
+- A slice saved as a picture in colour has the bar, the two values and the map's name in a
+  band beneath it, in the file's own pixels.
+- The 3D view, the slice drawn inside it and the small pictures in the rail stay grey.
+- In the help, a topic "Colour and invert".
+
+The fixed sentences are among the texts of the wording test
+(`crates/volsa-app/src/ui/help/wording_tests.rs::no_text_suggests_a_finding`), as every
+action's name, hint and reason is.
+
+Pictures of the window were taken with `VOLSA_CAPTURE` on the made-up study
+(`write_phantom`), with its made-up labels open and one of each kind of measurement made, and
+looked at by the builder, not a participant:
+
+| Asked for | Looked at |
+|---|---|
+| `tab-view,warm` | The Colour part of the tab with Warm pressed; the legend "Warm", 20.1 to 611, above "W 591 L 316"; the edge letters, the scale bar and the position's mark over the map. |
+| `planes,dusk,measured` | The three planes in Dusk, each with its legend above its scale bar; the ruler, angle, region and marker with their words; the 3D view grey beside them. |
+| `bluered,measured` with labels | A slice in Blue to red with the labels' outlines in their own colours and the measurements over it. |
+| `inverted,measured` with labels | A slice in grey, inverted: the ground white. The corner words, the edge letters and the scale bar were white on white with a thin shadow and hard to read; the legend's bar had no edge at its light end. |
+| `planes,sea,inverted,measured,filled` with labels | The planes in Sea, inverted: the ground pale yellow, the same fault, and the measurements' blue lines faint where the map is blue. |
+
+The fault seen in the last two was mended in the same work (CM-11): words over a picture are
+written over dark copies all round them, and scale bars, the legend's bar and measurements
+have a dark line beneath. The two pictures were taken again and the words, letters, bars and
+measurements could be read on the white and on the pale yellow ground. Still faint on a light
+ground, and left as they were: the thin lines of the planes' cross and the mark of the
+position (R-CM-07). None of this has been seen with a person.
 
 ### Summative: the redesign
 
