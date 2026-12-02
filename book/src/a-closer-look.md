@@ -21,7 +21,20 @@ and the search box at the top finds an action by its name.
 
 The same ball turned and cut open in the 3D view, with **Slices + 3D** chosen so that a slice is
 beside it and the slice drawn inside the 3D view. The **3D** tab at the right holds the looks,
-the sides to see it from, the cuts and the saved views.
+the light, the sides to see it from, the cuts and the saved views.
+
+The **Surface** look is lit from the upper left of the picture, a little in front: parts throw
+soft shadows on what is behind them, and folds and hollows are darker, which shows what is in
+front of what. The light turns with the view, so nothing falls into darkness as you turn the
+scan. While you move the view its shadows are rougher; when it comes to rest the picture
+sharpens over about a second and is then left alone. A shadow is drawn, not measured: it is not
+in the scan, and a darker patch in a lit picture may be nothing but shade. So a lit picture says
+"Lit from the upper left: shadows are drawn, not measured." in its corner, on the screen and in
+a picture or turntable you save, and **Even** under **Light** in the **3D** tab, or the **L**
+key, gives the picture with no shadows, lit from your own eye as it was before Volsa had this
+light. The other looks, the planes, the slices and every measurement are the same in either
+light. Volsa remembers which you chose; on a computer that draws with software graphics it
+starts in even light each time, since a lit picture is slow there.
 
 ![Volsa showing the made-up study with made-up labels of its parts, over the planes and as solids, and the Labels tab at the right](https://raw.githubusercontent.com/Thenewmanator15/volsa/main/docs/images/volsa-phantom-labels.png)
 

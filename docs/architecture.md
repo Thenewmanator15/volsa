@@ -88,12 +88,38 @@ The 3D scene follows the series of the active viewport:
    is half the least distance between voxels from every side.
    Surface and VR draw nothing fainter than a tenth of the window, so the noise in the air
    about a patient is neither shown nor allowed to dim what is behind it.
+   The Surface look is lit in one of two ways (`light.rs`, `light.wgsl`). Even is the light
+   of the viewer's own eye: the shader's `fragment` function, which is left word for word
+   as it stood before there was a choice, and is held to that by its text and by drawing
+   with a kept copy of the old shader on the same device, pixel for pixel. Lit has a
+   function of its own, `fragment_lit`, in a pipeline made when the first lit picture is
+   drawn: a light fixed to the camera, up, to the left and towards the viewer, with a
+   weaker even
+   light: along the line of sight the two are gathered apart, and the place where half the
+   light has been stopped is kept with the way the surface faces there. From that place,
+   lifted a little off the surface, one line is followed towards a point of the light's
+   disc, in steps that lengthen and step over empty blocks, and dims the side light by what
+   it met; a few short lines spread about the way the surface faces dim the even light
+   where they are stopped nearby. All of it reads the textures the device already holds
+   and a few more numbers in the scene's uniform; nothing is worked out on the processor.
 4. The picture is drawn off the screen and shown by `egui` as an image. While the camera
    moves it is drawn as finely as the device keeps up with: the device is timed on the
    pictures it draws in full, by handing it one when it has nothing else in hand and waiting
    for it, and the moving picture is drawn in full, at three quarters or at a half of the
-   size and fineness, whichever is the finest expected to fit in 8 ms. The same path draws
-   the pictures that are saved; a turntable's pictures are put together into its file on a
+   size and fineness, whichever is the finest expected to fit in 8 ms. A lit picture is
+   timed apart from an even one, and gives up fine shadows (fewer, longer steps) before it
+   is drawn smaller. Each picture of a lit view moves the start of its lines, the point of
+   the light's disc and the short lines by a different fixed amount; while the view is
+   still the device averages them in one texture of 16-bit floats the size of the picture
+   (`averaged.rs`), each counting for one part in as many as have been drawn, and a small
+   shader copies the average into the 8-bit picture that is shown. `scene/sharpen.rs`
+   keeps the count: after the 48th picture nothing asks for another frame, and any change
+   to the scene, its size or the picture on the device starts again from the first. Each
+   still picture is drawn as finely as fits 16 ms, so a slow device sharpens a smaller
+   picture. The same path draws
+   the pictures that are saved: a lit one is the average of all 48, drawn one after
+   another, and each picture of a turntable the average of 16; a turntable's pictures are
+   put together into its file on a
    worker.
 5. The camera has no perspective and lives in patient space, so nothing is mirrored, a scale bar
    holds across the picture, and the letters at the edges come from the same rule as in 2D.

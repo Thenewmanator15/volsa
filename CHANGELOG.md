@@ -10,6 +10,15 @@ Volsa was earlier called Voxa: the entries before 0.7.0 keep that name.
 
 ### Changed
 
+- **The 3D view's Surface look is lit from the side.** The light stands at the upper left of
+  the picture, a little in front, and turns with the view. Parts throw soft shadows on what is
+  behind them and folds and hollows are darker, so it is plainer what is in front of what.
+  While the view moves its shadows are rougher; at rest the picture sharpens over about a
+  second and is then left alone. This changes what the Surface look shows as Volsa starts: a
+  shadow is drawn, not measured, and is not in the scan. A lit picture says so in its corner,
+  on the screen and in a saved picture or turntable. **Even**, under **Light** in the 3D tab,
+  or the **L** key, gives the picture as it was before, the same to the pixel. The other
+  looks, the planes, the slices and every measurement are unchanged.
 - **Stepping through slices costs almost nothing once the 3D view is ready.** A slice of the
   series in the 3D view is drawn from the copy of the scan already on the graphics card, as the
   plane views are: nothing is decoded, copied or sent to the card for each slice.
@@ -26,6 +35,10 @@ Volsa was earlier called Voxa: the entries before 0.7.0 keep that name.
 
 ### Added
 
+- **Light** in the 3D tab: **Lit** or **Even**, with **L** to switch between them. The choice
+  is kept between runs. A computer that draws with software graphics starts in even light
+  each time. The shadows and hollows are worked out by the graphics card from the scan it
+  already holds and take no more memory than one picture.
 - A plugin's entry in the Tools tab now has a **Show on the scan** switch and a **Strength** slider while
   the labels it made are open, as the veins have. A plugin can ask in its `plugin.json` for what it
   finds to be drawn through the brain in 3D (`"see_through": true` in its `output`), for thin

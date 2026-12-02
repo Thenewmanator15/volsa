@@ -62,7 +62,8 @@ the theme, the interface size and which side the patient's left is drawn on.
 An export opens on its slices. The strip above the pictures arranges them: **Slices** (with one,
 two or four viewports), **Slices + 3D**, **Planes** (the three planes and the 3D view, two by
 two) or **3D** alone; **S**, **T** and **D** choose the slices, the planes and 3D alone from the
-keyboard, and Ctrl+1 to Ctrl+5 show the tabs in their order. A scan can be dragged from the rail
+keyboard, Ctrl+1 to Ctrl+5 show the tabs in their order, and **L** switches the 3D view's light
+between lit and even. A scan can be dragged from the rail
 onto any view to show it there. **B** folds the rail of scans to a strip, and **P** the tab
 panel, as do the **«** at the top of the rail and the **»** at the top of the panel; a click on
 a strip opens it again. The rail starts folded in a window under 960 points across; under 760
@@ -72,7 +73,8 @@ edge of the rail and the edge of the panel can be dragged to give either more of
 larger or smaller, as do Ctrl+= and Ctrl+- (Ctrl+0 puts them back).
 
 Volsa remembers the window's size, the size of the words and buttons, how wide you dragged the
-rail and the panel, which of them you folded, which tab is open and the theme (light, dark or
+rail and the panel, which of them you folded, which tab is open, how the 3D view is lit and the
+theme (light, dark or
 the system's). Full screen, which scans you opened, what you typed in the search box and whether
 patient details are shown start afresh each time.
 

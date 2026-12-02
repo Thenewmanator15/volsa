@@ -88,6 +88,9 @@ pub const TOPICS: [Topic; 7] = [
             "light",
             "grey",
             "preset",
+            "shadow",
+            "shadows",
+            "lit",
             "hounsfield",
             "ct",
             "mri",
@@ -102,7 +105,9 @@ pub const TOPICS: [Topic; 7] = [
                L, the level, is the number drawn as middle grey. The CT buttons suit CT scans \
                measured in Hounsfield units, a standard scale of density, so they are greyed \
                out, with the reason, when a scan's numbers are not in that scale. A picture \
-               in colour, such as a scanned page, has no brightness to set.",
+               in colour has no brightness to set; in 3D, the Surface look is lit from the \
+               upper left, and its shadows are drawn, not measured: L, or Even in the 3D \
+               tab, takes them away.",
     },
     Topic {
         id: "measure",

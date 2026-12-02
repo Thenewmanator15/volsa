@@ -31,11 +31,14 @@ pictures or counts. Write what the person did and said about Volsa, not about th
 - Values: the window, the value under the pointer and its unit.
 - Labels: who made them and the model's own check.
 - Which scan and whose: the scan's name and description; patient details when shown.
+- Light: whether the 3D view's Surface look is lit from the side, whose shadows are drawn and
+  are not in the scan.
 - The disclaimer.
 
 The risk register (`risk-register.md`) holds what could go wrong with each: orientation in
 R-UI-13 and R-UI-09, scale in R-UI-03, values in R-UI-02, labels in R-UI-08, R-UI-12 and
-R-UI-14, which scan and whose in R-UI-01 and R-UI-05, and the disclaimer in R-UI-15.
+R-UI-14, which scan and whose in R-UI-01 and R-UI-05, light in R-LT-01 and R-LT-02, and the
+disclaimer in R-UI-15.
 
 ## 3. Problems seen in 0.6.0
 
@@ -289,6 +292,41 @@ figures in them were read by the builder of the merge, and say nothing of a find
 Captures of the made-up CT's preview and of its full detail were looked at during the
 large-scans work (`docs/measurements/2026-10-30-large-scans.md`); neither has been seen with a
 person.
+
+### Recorded check: lit 3D, by the builder (2026-12-02)
+
+The lit Surface look (requirements LT-01 to LT-14) changes the first thing a person sees in
+the 3D view, and draws something that is not in the scan: shadows.
+
+- **What is on screen.** Under **Look** in the 3D tab is **Light**, with **Lit** and **Even**,
+  the one in use marked; **L** switches between them, and the key is in the help's list. In the
+  looks the light leaves alone the two buttons are greyed and say "Only the Surface look is lit
+  this way: the other looks are drawn as they always were." A lit picture has one more line
+  among the words at its top left: "Lit from the upper left: shadows are drawn, not measured."
+  The same line is written into a saved picture and each picture of a saved turntable. The
+  sentence is among the texts of the wording test
+  (`crates/volsa-app/src/ui/help/wording_tests.rs::no_text_suggests_a_finding`), and the help's
+  topic on brightness and contrast now ends by saying that the Surface look is lit and how to
+  take the shadows away.
+- **What was looked at.** Pictures of the real window, taken with `VOLSA_CAPTURE` on the made-up
+  CT of 512 x 512 x 600 (`write_phantom ct`), from the front and turned, lit and even at the
+  same view, on the discrete card and, lit from the front, on the integrated one. They are not
+  kept in the repository. From the front the lit picture shows at once that the body stands
+  before the table: the head and the trunk throw a soft-edged shadow on the table to their
+  right, the head darkens the shoulder beneath it, and the joins between the parts of the body
+  are darker. The even picture of the same view shows none of that and is covered in the fine
+  pattern each line of sight's start leaves; the lit one, once sharpened, is smooth. Turned,
+  the lit picture reads as a solid more plainly than the even one, with less to show for its
+  shadows, which fall behind the body from there. No speckle was seen on the open table and
+  no stripes in a shadow's edge. What does show, lit, is every step between one voxel and the
+  next on the made-up body, which has hard edges and slices 2.1 mm apart: fine dark lines down
+  the trunk and rings on the head, where even light shows broad bands. On the integrated card
+  the lit picture is a little softer, being sharpened at a smaller size.
+- **What it does not show.** No person other than the builder has seen it. Whether a
+  first-timer notices the light at all, reads the line in the corner, and finds **Even** or
+  **L** when a shadow puzzles them is not known, nor whether the steps of a real scan's voxels
+  show as the made-up body's do. Both are for the next formative session: the script gains
+  "say what the dark patch beside the head is" and "show the same picture with no shadows".
 
 ### Summative: the redesign
 
