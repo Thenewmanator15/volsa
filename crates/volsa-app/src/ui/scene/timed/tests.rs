@@ -1,0 +1,131 @@
+use volsa_render::Look;
+
+use super::super::pace::moving_quality;
+use super::*;
+use crate::testing::a_render_state;
+
+const VR: Timed = ([64, 48], Look::Vr, false);
+
+/// A piece of work with nothing in it, for the device to be timed over.
+fn nothing(render: &RenderState) -> wgpu::CommandEncoder {
+    let describe = wgpu::CommandEncoderDescriptor::default();
+    render.device.create_command_encoder(&describe)
+}
+
+/// Let the device finish what it has in hand, as the frames of a window give it time to.
+fn rest(render: &RenderState) {
+    let _ = render.device.poll(wgpu::PollType::wait_indefinitely());
+}
+
+/// Hand over a picture in full like `of`, to be timed if it is due; whether it was due.
+fn full_picture(timing: &mut Timing, render: &RenderState, of: Timed) -> bool {
+    let due = timing.is_due(&of, 1.0);
+    timing.submit(render, nothing(render), of, due);
+    due
+}
+
+/// Take in the time on its way, asking as each frame would: the asking never waits.
+fn until_settled(timing: &mut Timing, render: &RenderState) {
+    for _ in 0..100_000 {
+        timing.settle(&render.device);
+        if !timing.is_waiting() {
+            return;
+        }
+        std::thread::yield_now();
+    }
+    panic!("the time never came");
+}
+
+#[test]
+fn a_picture_in_full_is_timed_without_waiting_and_the_moving_scene_is_paced_by_its_time() {
+    let Some(render) = a_render_state() else {
+        return;
+    };
+    let mut timing = Timing::new(&render);
+    assert!(!timing.is_due(&VR, 0.5), "a coarse picture is not timed");
+    rest(&render);
+    assert!(
+        full_picture(&mut timing, &render, VR),
+        "the first in full is"
+    );
+    assert!(timing.is_waiting(), "its time is on its way");
+    assert_eq!(
+        timing.full_took(&VR),
+        None,
+        "and is not known yet: nothing waited"
+    );
+    assert_eq!(
+        moving_quality(timing.full_took(&VR)),
+        0.5,
+        "so the moving scene is drawn as if nothing had been timed"
+    );
+    assert!(
+        !timing.wants(&VR, 1.0),
+        "no picture is drawn again to be timed while one is"
+    );
+    assert!(
+        !full_picture(&mut timing, &render, VR),
+        "and none is timed meanwhile"
+    );
+    until_settled(&mut timing, &render);
+    let took = timing.full_took(&VR).expect("taken in at a later frame");
+    assert_eq!(
+        moving_quality(timing.full_took(&VR)),
+        moving_quality(Some(took)),
+        "the pace is chosen from the time, as it was when the device was waited for"
+    );
+    assert_eq!(timing.full_took(&([64, 48], Look::Mip, false)), None);
+    assert!(!timing.wants(&VR, 1.0), "timed: no need to draw it again");
+}
+
+#[test]
+fn pictures_in_full_are_timed_again_every_so_often_and_after_a_coarser_one() {
+    let Some(render) = a_render_state() else {
+        return;
+    };
+    let mut timing = Timing::new(&render);
+    rest(&render);
+    assert!(full_picture(&mut timing, &render, VR));
+    until_settled(&mut timing, &render);
+    assert!(timing.full_took(&VR).is_some());
+    for picture in 0..TIME_EVERY {
+        assert!(!full_picture(&mut timing, &render, VR), "picture {picture}");
+    }
+    rest(&render);
+    assert!(
+        full_picture(&mut timing, &render, VR),
+        "one in every so many is timed"
+    );
+    until_settled(&mut timing, &render);
+    assert!(!full_picture(&mut timing, &render, VR));
+    assert!(!timing.is_due(&VR, 0.75), "a coarser one is never timed");
+    rest(&render);
+    assert!(
+        full_picture(&mut timing, &render, VR),
+        "the first in full after it is"
+    );
+    until_settled(&mut timing, &render);
+    let other = ([64, 48], Look::Mip, false);
+    rest(&render);
+    assert!(
+        full_picture(&mut timing, &render, other),
+        "and one of another kind"
+    );
+}
+
+#[test]
+fn a_time_on_its_way_when_the_volume_changes_is_dropped_when_it_comes() {
+    let Some(render) = a_render_state() else {
+        return;
+    };
+    let mut timing = Timing::new(&render);
+    rest(&render);
+    assert!(full_picture(&mut timing, &render, VR));
+    timing.forget();
+    until_settled(&mut timing, &render);
+    assert_eq!(timing.full_took(&VR), None, "it was of the volume before");
+    assert!(
+        timing.wants(&VR, 1.0),
+        "a picture of this one is still to be timed"
+    );
+}

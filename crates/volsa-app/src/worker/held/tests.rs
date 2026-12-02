@@ -135,6 +135,10 @@ fn a_preview_is_kept_for_the_window_until_the_volume_is() {
             [1, 1, 38],
             "4 x 4 slices in blocks of 4, every 8th of 300"
         );
+        assert!(
+            preview.has_blocks() && preview.halved() == 0,
+            "made ready for the device here, blocks and all, not by the window"
+        );
     }
     until_the_volume_ends(&bench);
     let whole = stored(&bench, THICK_SCAN).expect("kept");

@@ -1,7 +1,8 @@
-//! A held volume handed to the graphics device by the window's own thread, a slab at a time
-//! and a little each frame, so that no other thread hands the device work while the window
-//! may be setting itself up, and the window never stalls on a large volume. And how much of
-//! a volume a device can hold.
+//! A held volume handed to the graphics device by the window's own thread, a little each
+//! frame, so that no other thread hands the device work while the window may be setting
+//! itself up, and the window never stalls on a large volume: its slabs are read, converted
+//! and searched for their smallest and largest values on a thread of their own, and the
+//! window's thread passes on bytes that are ready. And how much of a volume a device can hold.
 
 use egui_wgpu::wgpu;
 use half::f16;
@@ -9,16 +10,23 @@ use volsa_core::{HeldVolume, SlabRaw, Stored};
 
 use crate::prepared::as_half;
 
+mod feed;
+mod hand;
 mod paced;
 mod slabs;
 
+pub(crate) use hand::write_slices;
 pub(crate) use paced::Upload;
 pub use paced::UploadState;
 pub(crate) use slabs::SlabPlan;
 
-/// The most bytes handed to the device in one frame: one slab of a held volume, which takes
-/// about 11 ms on the RTX, inside a frame of 16 ms (64 MiB took 21 ms).
-pub const UPLOAD_BYTES_A_FRAME: u64 = 32 << 20;
+/// The most bytes the window's thread hands to the device in one frame, of a volume and of
+/// labels together: whole slices that are ready, and one slice at least. Handing bytes over
+/// is all that thread does to them, and it costs by the byte (the device's staging memory
+/// is made and filled for each): 16 MiB is half of what a frame was given before, when a
+/// slab of 32 MiB took about 11 ms of a frame of 16 on the RTX, and takes about 6 ms there
+/// (`docs/measurements/2026-12-02-uploads.md`).
+pub const UPLOAD_BYTES_A_FRAME: u64 = 16 << 20;
 /// The most one texture of a volume may take.
 pub(crate) const MAX_TEXTURE_BYTES: u64 = 512 << 20;
 /// What the stored number of a signed value is moved up by, so that it is held as unsigned.

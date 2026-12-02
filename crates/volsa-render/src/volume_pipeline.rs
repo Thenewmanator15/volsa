@@ -17,6 +17,8 @@ use crate::upload::Upload;
 use crate::volume_params::{Params, shader_params};
 use crate::volume_texture::{Placed, more_slabs_layout, placed_by_halving, shader_reading_slabs};
 
+mod ahead;
+
 /// The format of a picture read back with [`VolumePipeline::picture`]: 8-bit red, green, blue
 /// and alpha, with no gamma curve, so the grey read back is the grey the shader wrote.
 pub const PICTURE_FORMAT: wgpu::TextureFormat = crate::gpu::TARGET;
@@ -171,7 +173,12 @@ impl VolumePipeline {
         // The volume there now goes first, so that the device has its room for this one.
         self.uploaded = None;
         self.upload = None;
-        let blocks = self.blocks_maker(device);
+        // The device works out the largest value in each block only where that was left to it.
+        let blocks = if ready.has_blocks() {
+            None
+        } else {
+            self.blocks_maker(device)
+        };
         let placed =
             Placed::from_prepared(device, queue, ready, blocks).ok_or(RenderError::NoRoom)?;
         self.show(device, placed);

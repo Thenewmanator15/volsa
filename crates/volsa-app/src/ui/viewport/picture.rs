@@ -3,7 +3,7 @@
 //! the slice. Nothing about the patient is written: no words over it, no text in the file, only
 //! the pixels.
 
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use volsa_core::{Point, Rescale, WindowLevel};
 use volsa_dicom::{Frame, StoredSamples, Values};
@@ -13,6 +13,7 @@ use super::super::overlay;
 use super::super::scene::export;
 use super::Frames;
 use crate::state::{AppState, Notice};
+use crate::worker::Workers;
 
 /// The name offered for the picture, which says nothing of the scan or the patient.
 pub const SLICE_NAME: &str = "volsa-slice";
@@ -70,8 +71,9 @@ pub fn shown(state: &AppState, frames: &Frames<'_>) -> Option<Picture> {
 }
 
 /// Save the slice the active viewport shows at `path`, as a PNG file of its pixels alone, and
-/// say how it went.
-pub fn save_to(path: &Path, state: &AppState, frames: &Frames<'_>) -> Notice {
+/// say how it went: what [`save`] has a worker do, done here and now.
+#[cfg(test)]
+pub fn save_to(path: &std::path::Path, state: &AppState, frames: &Frames<'_>) -> Notice {
     match shown(state, frames) {
         Some((rgba, size)) => export::save_picture(path, &rgba, size),
         None => export::not_drawn(&NOTHING_SHOWN),
@@ -82,13 +84,15 @@ pub fn save_to(path: &Path, state: &AppState, frames: &Frames<'_>) -> Notice {
 const NOTHING_SHOWN: &str = "There is no slice shown to save yet.";
 
 /// Ask where to save the slice the active viewport shows, offering a name that says nothing of
-/// the scan, and save it there. `None` when the person chose nowhere; otherwise how it went.
-pub fn save(state: &AppState, frames: &Frames<'_>) -> Option<Notice> {
-    if shown(state, frames).is_none() {
+/// the scan, and have a worker make its PNG file of its pixels alone and write it there.
+/// `None` when the person chose nowhere; otherwise what to say meanwhile, the worker saying
+/// how it went.
+pub fn save(state: &AppState, frames: &Frames<'_>, workers: &Workers) -> Option<Notice> {
+    let Some((rgba, size)) = shown(state, frames) else {
         return Some(export::not_drawn(&NOTHING_SHOWN));
-    }
+    };
     let path = choose()?;
-    Some(save_to(&path, state, frames))
+    Some(export::save_picture_on(workers, path, rgba, size))
 }
 
 /// Ask the person where to save the picture.

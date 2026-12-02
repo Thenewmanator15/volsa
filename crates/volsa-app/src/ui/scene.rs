@@ -6,9 +6,9 @@ use std::time::Instant;
 
 use egui::{Align2, Color32, Rect, Sense, Ui, pos2};
 use egui_wgpu::RenderState;
-use volsa_core::{HeldVolume, Patient, Point, SeriesId, Volume};
+use volsa_core::{HeldVolume, Patient, Point, SeriesId};
 use volsa_labels::LabelSet;
-use volsa_render::{CardRoom, LabelsOnDevice, RenderError, SceneParams, VolumePipeline};
+use volsa_render::{CardRoom, LabelsOnDevice, Prepared, RenderError, SceneParams};
 
 use super::pen::{self, Pen};
 use super::{overlay, theme};
@@ -20,6 +20,7 @@ use crate::state::AppState;
 use crate::surface::{Click, SurfaceAction};
 
 mod captions;
+mod card;
 pub mod export;
 mod gpu;
 mod handles;
@@ -27,6 +28,7 @@ mod input;
 mod pace;
 mod parts;
 mod picture;
+mod timed;
 mod tools;
 pub mod views;
 
@@ -58,13 +60,17 @@ pub struct SceneView {
     card: Option<(Arc<HeldVolume>, u32)>,
     /// What the device can hold of a volume, and how.
     room: CardRoom,
-    /// A preview of the series being built, and the series the one on the device is of.
-    preview: Option<(SeriesId, Volume)>,
+    /// A preview of the series being built, as a worker made it ready for the device, and
+    /// the series the one on the device is of.
+    preview: Option<(SeriesId, Prepared)>,
     preview_of: Option<SeriesId>,
     /// The first end of a ruler being clicked in the scene, once it has been placed.
     ruler_from: Option<Point<Patient>>,
     /// The newest click in the scene whose answer from a worker has been acted on.
     answered: u64,
+    /// A picture or a turntable asked for, and where to save it, until the whole of the
+    /// volume is on the device to draw it from.
+    saving: Option<(export::Asked, std::path::PathBuf)>,
 }
 
 impl SceneView {
@@ -82,75 +88,29 @@ impl SceneView {
             preview_of: None,
             ruler_from: None,
             answered: 0,
+            saving: None,
         }
     }
 
-    /// Whether this volume has still to be put on the graphics device.
-    pub fn needs(&self, volume: &Arc<HeldVolume>) -> bool {
-        self.gpu.as_ref().is_some_and(|gpu| !gpu.holds(volume))
+    /// Save what was asked for at `path` once the whole of the volume is on the device: the
+    /// device is not hurried, and not waited for.
+    pub fn save_when_held(&mut self, asked: export::Asked, path: std::path::PathBuf) {
+        self.saving = Some((asked, path));
     }
 
-    /// Give the viewport what the device is to hold of its volume, handed over a slab a frame.
-    pub fn offer(&mut self, card: Option<(Arc<HeldVolume>, u32)>) {
-        if card.is_some() {
-            self.card = card;
-        }
+    /// Whether something asked for has still to be saved.
+    pub fn has_saving(&self) -> bool {
+        self.saving.is_some()
     }
 
-    /// Give the viewport a preview of its series, to draw until the volume is on the device.
-    pub fn offer_preview(&mut self, preview: Option<(SeriesId, Volume)>) {
-        if preview.is_some() {
-            self.preview = preview;
-        }
-    }
-
-    /// Whether a volume is on its way to the graphics device.
-    pub fn is_uploading(&self) -> bool {
-        self.gpu.as_ref().is_some_and(gpu::SceneGpu::is_uploading)
-    }
-
-    /// What the window's graphics device can hold of a volume, and how.
-    pub fn card_room(&self) -> CardRoom {
-        self.room
-    }
-
-    /// Go on handing the scene's volume to the graphics device, a slab a frame, as drawing
-    /// the scene does, while no 3D view is drawn: in the slices alone that Volsa opens on, and
-    /// with a document in the middle of the window. The planes draw from what the device holds,
-    /// and saving a picture of the scene needs it there too. With no volume, a hand-over of
-    /// another series is given up. Gives how many times it had to be halved, once the whole of
-    /// it is there.
-    pub fn keep_on_card(
-        &mut self,
-        render: Option<&RenderState>,
-        volume: Option<&Arc<HeldVolume>>,
-        ctx: &egui::Context,
-    ) -> Option<u32> {
-        let (gpu, render) = (self.gpu.as_mut()?, render?);
-        let Some(volume) = volume else {
-            gpu.give_up_upload();
-            self.card = None;
-            return None;
-        };
-        let card = (self.card.take(), self.room);
-        crate::stopwatch::handing(|| gpu.hold(render, volume, card, ctx))
-    }
-
-    /// Whether what the device is to hold of a volume waits for the handing over to begin.
-    #[cfg(test)]
-    pub fn has_waiting(&self) -> bool {
-        self.card.is_some()
+    /// Take what was asked to be saved, and where: its time has come.
+    pub fn take_saving(&mut self) -> Option<(export::Asked, std::path::PathBuf)> {
+        self.saving.take()
     }
 
     /// Whether a picture of a volume has been drawn, so there is something to see.
     pub fn has_picture(&self) -> bool {
         self.gpu.as_ref().is_some_and(gpu::SceneGpu::has_picture)
-    }
-
-    /// The pipeline that holds the scene's volume on the graphics device, for what else
-    /// draws from the same volume.
-    pub fn volume_pipeline(&self) -> Option<&VolumePipeline> {
-        self.gpu.as_ref().map(gpu::SceneGpu::volume_pipeline)
     }
 
     /// Draw the Parts look from these labels, or have none to draw it from. `stamp` moves

@@ -1,0 +1,86 @@
+//! The 3D viewport and the graphics card: what the card is to hold of the scene's volume,
+//! offered by the window and handed over a little each frame, with a 3D view drawn or not,
+//! and what the first scan opened will need built there ahead of it.
+
+use std::sync::Arc;
+
+use egui_wgpu::RenderState;
+use volsa_core::{HeldVolume, SeriesId};
+use volsa_render::{CardRoom, Prepared, VolumePipeline};
+
+use super::{SceneView, gpu};
+
+impl SceneView {
+    /// Build, a piece a frame from the second frame on, what the first scan opened will need
+    /// of the device, asking for another frame while any is still to be built.
+    pub fn build_ahead(&mut self, render: Option<&RenderState>, ctx: &egui::Context) {
+        if let Some((gpu, render)) = self.gpu.as_mut().zip(render)
+            && gpu.build_ahead(render)
+        {
+            ctx.request_repaint();
+        }
+    }
+
+    /// Whether this volume has still to be put on the graphics device.
+    pub fn needs(&self, volume: &Arc<HeldVolume>) -> bool {
+        self.gpu.as_ref().is_some_and(|gpu| !gpu.holds(volume))
+    }
+
+    /// Give the viewport what the device is to hold of its volume, handed over a little each frame.
+    pub fn offer(&mut self, card: Option<(Arc<HeldVolume>, u32)>) {
+        if card.is_some() {
+            self.card = card;
+        }
+    }
+
+    /// Give the viewport a preview of its series, to draw until the volume is on the device.
+    pub fn offer_preview(&mut self, preview: Option<(SeriesId, Prepared)>) {
+        if preview.is_some() {
+            self.preview = preview;
+        }
+    }
+
+    /// Whether a volume is on its way to the graphics device.
+    pub fn is_uploading(&self) -> bool {
+        self.gpu.as_ref().is_some_and(gpu::SceneGpu::is_uploading)
+    }
+
+    /// What the window's graphics device can hold of a volume, and how.
+    pub fn card_room(&self) -> CardRoom {
+        self.room
+    }
+
+    /// Go on handing the scene's volume to the graphics device, a little each frame, as drawing
+    /// the scene does, while no 3D view is drawn: in the slices alone that Volsa opens on, and
+    /// with a document in the middle of the window. The planes draw from what the device holds,
+    /// and saving a picture of the scene needs it there too. With no volume, a hand-over of
+    /// another series is given up. Gives how many times it had to be halved, once the whole of
+    /// it is there.
+    pub fn keep_on_card(
+        &mut self,
+        render: Option<&RenderState>,
+        volume: Option<&Arc<HeldVolume>>,
+        ctx: &egui::Context,
+    ) -> Option<u32> {
+        let (gpu, render) = (self.gpu.as_mut()?, render?);
+        let Some(volume) = volume else {
+            gpu.give_up_upload();
+            self.card = None;
+            return None;
+        };
+        let card = (self.card.take(), self.room);
+        crate::stopwatch::handing(|| gpu.hold(render, volume, card, ctx))
+    }
+
+    /// Whether what the device is to hold of a volume waits for the handing over to begin.
+    #[cfg(test)]
+    pub fn has_waiting(&self) -> bool {
+        self.card.is_some()
+    }
+
+    /// The pipeline that holds the scene's volume on the graphics device, for what else
+    /// draws from the same volume.
+    pub fn volume_pipeline(&self) -> Option<&VolumePipeline> {
+        self.gpu.as_ref().map(gpu::SceneGpu::volume_pipeline)
+    }
+}

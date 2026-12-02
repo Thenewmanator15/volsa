@@ -31,8 +31,7 @@ impl Found {
         let wanted = wgpu::DeviceDescriptor {
             label: Some("volsa headless"),
             required_limits: self.adapter.limits(),
-            // Volumes of 16-bit whole numbers are held exactly as stored where it can.
-            required_features: self.adapter.features() & wgpu::Features::TEXTURE_FORMAT_16BIT_NORM,
+            required_features: self.adapter.features() & super::wanted_features(),
             memory_hints: super::memory_hints(),
             ..Default::default()
         };

@@ -7,7 +7,7 @@ use std::sync::Arc;
 use egui_wgpu::RenderState;
 use volsa_core::HeldVolume;
 use volsa_labels::LabelSet;
-use volsa_render::VolumePipeline;
+use volsa_render::{UPLOAD_BYTES_A_FRAME, VolumePipeline};
 
 use super::{VolsaApp, document, labels, layout, planes, scene, strip, theme, viewport, welcome};
 use crate::action::Action;
@@ -84,9 +84,9 @@ impl VolsaApp {
         let areas = layout::areas(state.pictures.given(&state.scene.status), rest);
         // One copy of the labels on the device, for the planes and the scene to draw from.
         let set = self.session.labels();
-        if self.held.keep(render, state, set.as_ref()) {
-            actions.push(Action::Post(labels::no_room()));
-        }
+        let on_its_way = volume.as_ref().is_some_and(|it| self.scene.needs(it));
+        let given = (set.as_ref(), on_its_way || self.scene.is_uploading());
+        actions.extend(keep_labels(&mut self.held, render, state, given, ui.ctx()));
         let (on_device, stamp) = (self.held.on_device(), self.held.stamp());
         self.planes.label(on_device, state.labels.overlay);
         self.scene.label(render, on_device, stamp);
@@ -222,6 +222,28 @@ impl VolsaApp {
     }
 }
 
+/// Keep the labels open on the device, handing over a little of a set new to it: one frame's
+/// bytes, which a volume on its way there has first (`volume_first`), and another frame asked
+/// for while a set is on its way. Gives what to say when the device has no room for them.
+fn keep_labels(
+    held: &mut labels::Held,
+    render: Option<&RenderState>,
+    state: &AppState,
+    (set, volume_first): (Option<&Arc<LabelSet>>, bool),
+    ctx: &egui::Context,
+) -> Option<Action> {
+    let for_labels = if volume_first {
+        0
+    } else {
+        UPLOAD_BYTES_A_FRAME
+    };
+    let kept = held.keep(render, state, set, for_labels);
+    if kept.coming {
+        ctx.request_repaint();
+    }
+    kept.no_room.then(|| Action::Post(labels::no_room()))
+}
+
 /// What the graphics card holds for the slices to draw from: the labels open, and the scene's
 /// volume once the whole of it is there.
 type OnCard<'a> = (
@@ -271,16 +293,18 @@ fn slices(
 }
 
 /// The volume of the scene's series, with what the graphics device is to hold of it (and, while
-/// it builds, its preview) offered to the scene, which hands it over a slab a frame as it is
+/// it builds, its preview) offered to the scene, which hands it over a little each frame as it is
 /// drawn. This is the first thing the middle of the window does, whatever it then shows: with
 /// a document in the place of the pictures nothing is drawn to hand the volume over, so it goes
-/// on being handed over here, and a smooth curve nobody draws is let go.
+/// on being handed over here, and a smooth curve nobody draws is let go. What the first scan
+/// will need built on the device is built here too, a piece a frame, before any is opened.
 fn settle_volume(
     session: &Session,
     (scene, planes): (&mut scene::SceneView, &mut planes::PlanesView),
     (render, ctx): (Option<&RenderState>, &egui::Context),
     actions: &mut Vec<Action>,
 ) -> Option<Arc<HeldVolume>> {
+    scene.build_ahead(render, ctx);
     let volume = VolsaApp::offer_to_the_scene(session, scene);
     if session.state().document.is_some() {
         let held = volume.as_ref();
@@ -290,7 +314,7 @@ fn settle_volume(
     volume
 }
 
-/// Go on putting the scene's volume on the graphics card, a slab a frame, with no 3D view
+/// Go on putting the scene's volume on the graphics card, a little each frame, with no 3D view
 /// drawn to do it, and say how often it had to be halved, once the whole of it is there.
 fn keep_on_card(
     view: &mut scene::SceneView,

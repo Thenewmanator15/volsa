@@ -3,8 +3,8 @@
 
 use std::sync::Arc;
 
-use volsa_core::{Grid, HeldVolume, SeriesId, Volume};
-use volsa_render::Smoothed;
+use volsa_core::{Grid, HeldVolume, SeriesId};
+use volsa_render::{Prepared, Smoothed};
 
 /// The one volume in use. A volume is large, so only the newest is kept.
 #[derive(Debug, Default)]
@@ -17,9 +17,10 @@ pub struct VolumeStore {
     curve: Option<Smoothed>,
     /// Whether such a curve is wanted: one that arrives when it is not is not kept.
     curve_wanted: bool,
-    /// A small, rough volume of a long series being built, for the window to take and draw
-    /// until the volume itself is kept.
-    preview: Option<(SeriesId, Volume)>,
+    /// A small, rough volume of a long series being built, made ready for the graphics
+    /// device by the worker that made it, for the window to take and draw until the volume
+    /// itself is kept.
+    preview: Option<(SeriesId, Prepared)>,
     /// True when the volume kept is a susceptibility map worked out from its series, held in
     /// place of the series' own values.
     map: bool,
@@ -130,12 +131,12 @@ impl VolumeStore {
     }
 
     /// Keep the preview of a series being built, in place of any kept before.
-    pub fn put_preview(&mut self, series: SeriesId, preview: Volume) {
+    pub fn put_preview(&mut self, series: SeriesId, preview: Prepared) {
         self.preview = Some((series, preview));
     }
 
     /// Take the preview of a series, if that is the one kept. It is handed over once.
-    pub fn take_preview(&mut self, series: &SeriesId) -> Option<Volume> {
+    pub fn take_preview(&mut self, series: &SeriesId) -> Option<Prepared> {
         let (of, _) = self.preview.as_ref()?;
         if of != series {
             return None;

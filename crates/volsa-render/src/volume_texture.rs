@@ -160,6 +160,12 @@ impl Placed {
         &self.largest
     }
 
+    /// The textures that hold the values, for reading them back.
+    #[cfg(test)]
+    pub(crate) fn values(&self) -> &[wgpu::Texture] {
+        &self.values
+    }
+
     /// The first texture of values as a shader reads it: the whole volume when it is held in
     /// one.
     pub(crate) fn view(&self) -> &wgpu::TextureView {

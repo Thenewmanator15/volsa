@@ -215,29 +215,6 @@ fn with_no_volume_on_the_device_there_is_no_curve_to_make() {
 }
 
 #[test]
-fn a_device_with_nothing_else_in_hand_is_timed_over_a_piece_of_work() {
-    let Some(mut gpu) = headless_scene() else {
-        return;
-    };
-    let nothing = |gpu: &crate::offscreen_scene::HeadlessScene| {
-        let describe = egui_wgpu::wgpu::CommandEncoderDescriptor::default();
-        gpu.gpu.device.create_command_encoder(&describe).finish()
-    };
-    let timed = |gpu: &crate::offscreen_scene::HeadlessScene| {
-        crate::timed_submit(&gpu.gpu.device, &gpu.gpu.queue, nothing(gpu))
-    };
-    gpu.settle();
-    assert!(timed(&gpu).is_some(), "idle: timed");
-    // After a volume and the curve through it have been handed over and waited for.
-    let values = (0..48 * 48 * 48).map(|at| (at % 251) as f32).collect();
-    let volume = Volume::new([48; 3], values, Affine::identity()).expect("adds up");
-    gpu.upload(&volume).expect("uploads");
-    assert!(gpu.smooth_planes_on_device());
-    gpu.settle();
-    assert!(timed(&gpu).is_some(), "idle again");
-}
-
-#[test]
 fn a_volume_handed_to_the_device_beforehand_from_another_thread_is_drawn_the_same() {
     let Some(mut gpu) = headless_scene() else {
         return;

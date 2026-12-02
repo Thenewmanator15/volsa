@@ -10,6 +10,21 @@ Volsa was earlier called Voxa: the entries before 0.7.0 keep that name.
 
 ### Changed
 
+- **The window stays quick while a scan goes to the graphics card.** Reading the scan back
+  from disk, turning its numbers into what the card holds and finding its smallest and largest
+  value are done away from the window, which now only passes on what is ready, 16 MB a frame
+  at most. A large scan takes a little longer to reach full detail in 3D than before; the
+  window answers throughout.
+- **Opening labels no longer makes the window pause.** Labels go to the graphics card a little
+  each frame, as a scan does, and are drawn once all of them are there, never in part.
+- **The 3D view no longer waits for the graphics card to see how fast it is.** How long a
+  picture takes is read from the card a frame or two later, and until then the view is drawn
+  a little coarser while it moves.
+- **The first scan opened does not pause to set up the graphics card.** What a scan and its
+  labels need there is set up just after Volsa starts, and the rough 3D picture of a long scan
+  needs nothing set up at all.
+- **Saving a picture does not hold the window up.** The file is made and written in the
+  background, and a notice says when it is saved.
 - **Stepping through slices costs almost nothing once the 3D view is ready.** A slice of the
   series in the 3D view is drawn from the copy of the scan already on the graphics card, as the
   plane views are: nothing is decoded, copied or sent to the card for each slice.

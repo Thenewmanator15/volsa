@@ -31,6 +31,13 @@ pub const fn memory_hints() -> wgpu::MemoryHints {
     wgpu::MemoryHints::MemoryUsage
 }
 
+/// What a device is asked for where its adapter offers it: 16-bit normalised textures, so that
+/// a volume of 16-bit whole numbers is held exactly as stored, and stamps of the time at the
+/// start and end of a pass, so that a picture is timed without anything waiting for it.
+pub fn wanted_features() -> wgpu::Features {
+    wgpu::Features::TEXTURE_FORMAT_16BIT_NORM | wgpu::Features::TIMESTAMP_QUERY
+}
+
 /// Devices started without a window all come from one adapter (the tests' software one
 /// aside), and start one at a time. A run of the tests on many threads, each looking for an
 /// adapter of its own and starting a device on it, stopped for good on one machine's

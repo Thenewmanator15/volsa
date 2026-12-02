@@ -157,6 +157,18 @@ impl PartsPipeline {
         });
     }
 
+    /// Build what finds, on the device, the blocks of a label volume that hold no part, if
+    /// it has not been built: a shader is compiled, once, which is better done before
+    /// labels are opened than while they are first shown.
+    pub fn build_ahead(&self, device: &wgpu::Device) {
+        let _ = self.filler.get_or_init(|| FilledMaker::new(device));
+    }
+
+    /// Whether it has been built (or found to be beyond this device).
+    pub fn is_built_ahead(&self) -> bool {
+        self.filler.get().is_some()
+    }
+
     /// The texture that says which blocks of the label volume hold a part, for reading
     /// it back.
     #[cfg(test)]

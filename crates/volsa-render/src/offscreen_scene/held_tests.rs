@@ -115,11 +115,12 @@ fn paced_hand_over_finishes_in_steps() {
         .start_upload(device, Arc::clone(&held), room)
         .expect("room");
     assert!(gpu.pipeline.is_uploading());
+    let one_slab = 48 * 48 * 2 * 8;
     let mut steps = Vec::new();
     loop {
-        let state = gpu
-            .pipeline
-            .continue_upload(device, queue, 2 * 48 * 48 * 2 * 8);
+        // Each slab is waited for here, as no window does, so that the steps are known.
+        gpu.pipeline.await_upload();
+        let state = gpu.pipeline.continue_upload(device, queue, one_slab);
         let done = state == UploadState::Done;
         steps.push(state);
         if done || steps.len() > 10 {
@@ -127,9 +128,19 @@ fn paced_hand_over_finishes_in_steps() {
         }
     }
     let of = 48 * 48 * 48 * 2;
-    let going = |done: u64| UploadState::Going { done, of };
-    let third = of / 3;
-    assert_eq!(steps, [going(third), going(2 * third), UploadState::Done]);
+    let going = |slabs: u64| UploadState::Going {
+        done: slabs * one_slab,
+        of,
+    };
+    let expected = [
+        going(1),
+        going(2),
+        going(3),
+        going(4),
+        going(5),
+        UploadState::Done,
+    ];
+    assert_eq!(steps, expected, "a slab a step, and no more");
     assert!(gpu.pipeline.has_volume());
     assert!(!gpu.pipeline.is_uploading(), "nothing more on its way");
 }
@@ -159,10 +170,14 @@ fn a_new_upload_drops_the_one_in_hand() {
         !gpu.pipeline.has_volume(),
         "nothing half handed over is drawn"
     );
-    assert_eq!(
-        gpu.pipeline.continue_upload(device, queue, u64::MAX),
-        UploadState::Done
-    );
+    loop {
+        gpu.pipeline.await_upload();
+        match gpu.pipeline.continue_upload(device, queue, u64::MAX) {
+            UploadState::Done => break,
+            UploadState::Going { .. } => {}
+            other => panic!("the second never got there: {other:?}"),
+        }
+    }
     let drawn = pictures(&mut gpu, &plain);
     gpu.upload_held(&held_ball(Stored::Signed16, 1 << 20))
         .expect("uploads");
@@ -193,9 +208,18 @@ fn a_hand_over_given_up_lets_its_volume_go() {
         .expect("room");
     let one_slab = 48 * 48 * 2 * 8;
     gpu.pipeline.continue_upload(device, queue, one_slab);
-    assert_eq!(Arc::strong_count(&held), 2, "held by the hand-over");
+    assert_eq!(
+        Arc::strong_count(&held),
+        2,
+        "held by the thread that makes its slabs ready"
+    );
     gpu.pipeline.give_up_upload();
-    assert_eq!(Arc::strong_count(&held), 1, "let go");
+    // That thread lets go once it has finished the slab it is on: soon, not at once.
+    let began = std::time::Instant::now();
+    while Arc::strong_count(&held) > 1 {
+        assert!(began.elapsed().as_secs() < 60, "never let go");
+        std::thread::yield_now();
+    }
     assert!(!gpu.pipeline.is_uploading());
     assert!(!gpu.pipeline.has_volume());
 }

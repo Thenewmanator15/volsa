@@ -141,6 +141,9 @@ impl HeadlessScene {
         self.pipeline.start_upload(device, Arc::clone(held), room)?;
         self.longest_step = Duration::ZERO;
         loop {
+            // A window draws its frames meanwhile; here the next slab is waited for, and the
+            // wait is no part of the step.
+            self.pipeline.await_upload();
             let began = Instant::now();
             let state = self
                 .pipeline
@@ -273,6 +276,13 @@ impl HeadlessScene {
         let _ = crate::lost::poll(&self.gpu.device, wgpu::PollType::wait_indefinitely());
     }
 
+    /// Build what a window builds just after its first frame, before any scan is opened: what
+    /// the device works out for a volume and for labels. Each compiles a shader, once.
+    pub fn build_ahead(&self) {
+        while self.pipeline.build_ahead(&self.gpu.device) {}
+        self.parts.build_ahead(&self.gpu.device);
+    }
+
     /// Whether this device works out the largest value in each block of a volume itself.
     pub fn makes_blocks(&self) -> bool {
         self.pipeline.makes_blocks(&self.gpu.device)
@@ -355,9 +365,13 @@ mod haze_tests;
 #[cfg(test)]
 mod held_tests;
 #[cfg(test)]
+mod label_paced_tests;
+#[cfg(test)]
 mod label_tests;
 #[cfg(test)]
 mod lost_tests;
+#[cfg(test)]
+mod paced_tests;
 #[cfg(test)]
 mod parts_tests;
 #[cfg(test)]
@@ -374,3 +388,5 @@ mod solid_tests;
 mod tests;
 #[cfg(test)]
 mod through_tests;
+#[cfg(test)]
+mod timing_tests;

@@ -131,8 +131,21 @@ fn a_saved_picture_of_the_scene_is_the_same_whether_patient_details_are_shown_or
         return;
     };
     let (mut view, volume) = (scene::SceneView::new(Some(&render)), cube(8, 1.0));
-    let _ = view.keep_on_card(Some(&render), Some(&volume), &egui::Context::default());
-    assert!(!view.needs(&volume), "the card holds the volume");
+    let ctx = egui::Context::default();
+    let mut frames = 0;
+    // No frame waits for the volume's slabs to be made ready: a few frames, and it is there.
+    while view
+        .keep_on_card(Some(&render), Some(&volume), &ctx)
+        .is_none()
+    {
+        frames += 1;
+        assert!(frames < 10_000, "the volume never reached the card");
+        std::thread::yield_now();
+    }
+    assert!(
+        !view.needs(&volume) && !view.is_uploading(),
+        "the card holds the volume"
+    );
     let viewport = [64.0, 48.0];
     let pixels = [64, 48];
     let mut pictures = Vec::new();

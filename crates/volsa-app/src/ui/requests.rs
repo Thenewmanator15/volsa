@@ -114,7 +114,8 @@ impl VolsaApp {
     fn save_slice(&mut self) {
         let session = &self.session;
         let frames = |series: &_, slice| session.cached(series, slice);
-        if let Some(notice) = viewport::save_slice(session.state(), &frames) {
+        let saved = viewport::save_slice(session.state(), &frames, session.workers());
+        if let Some(notice) = saved {
             self.dispatch(Action::Post(notice));
         }
     }
