@@ -370,7 +370,9 @@ not changed here:
   ends: the two longest steps of B11, measured again in the record named above.
 - A picture saved, and each picture of a turntable, is drawn and read back by waiting for
   the card.
-- The curve for smooth planes, where a worker works it out, and a volume the card refused
-  and the window halves (R-LS-09), still go to the card in one piece.
+- The curve for smooth planes, where a worker works it out, still goes to the card in one
+  piece. (A volume the card refused did too, halved by the window, when this was written; a
+  worker now makes the smaller copy, NV-11, and it is handed over a little each frame as any
+  volume is.)
 - The parts of a label set and the measurements saved as a table are written to their small
   files on the window's thread.
