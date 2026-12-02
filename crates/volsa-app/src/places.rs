@@ -1,16 +1,18 @@
 //! Where a person left each scan, so that it opens there the next time: the slice shown, the
-//! window if they set one themselves, and how the picture was zoomed, moved, flipped and
-//! turned; and, for a study, the series last shown in the first viewport. A place holds
-//! numbers alone, and nothing from the scan's files.
+//! window if they set one themselves, the colour map if they chose one, and how the picture
+//! was zoomed, moved, flipped and turned; and, for a study, the series last shown in the
+//! first viewport. A place holds numbers alone, the map as its number, and nothing from the
+//! scan's files.
 
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 use volsa_core::{SeriesId, WindowLevel};
-use volsa_render::{MAX_ZOOM, MIN_ZOOM, ViewTransform};
+use volsa_render::{Colour, ColourMap, MAX_ZOOM, MIN_ZOOM, ViewTransform};
 
 use crate::state::ViewportState;
 
+mod colour;
 mod kept;
 
 pub(crate) use kept::{load, save};
@@ -58,6 +60,13 @@ pub struct Place {
     pub flip_v: bool,
     /// Quarter turns clockwise, 0 to 3.
     pub turns: u8,
+    /// The colour map its values were shown in, written as its number. Grey in a file kept
+    /// before there were maps, and for a number this Volsa does not know.
+    #[serde(default, with = "colour")]
+    pub map: ColourMap,
+    /// Whether the map was read backwards: low values light and high values dark.
+    #[serde(default)]
+    pub inverted: bool,
 }
 
 impl Place {
@@ -76,6 +85,8 @@ impl Place {
             flip_h: view.flip_h,
             flip_v: view.flip_v,
             turns: view.quarter_turns % 4,
+            map: ColourMap::Grey,
+            inverted: false,
         }
     }
 
@@ -123,6 +134,25 @@ impl Place {
             flip_h: self.flip_h,
             flip_v: self.flip_v,
             quarter_turns: self.turns,
+        }
+    }
+
+    /// This place with its scan coloured as `colour` says. The colour belongs to the scan, not
+    /// to a viewport, so a place taken from a viewport is given it here.
+    #[must_use]
+    pub fn coloured(self, colour: Colour) -> Self {
+        Self {
+            map: colour.map,
+            inverted: colour.inverted,
+            ..self
+        }
+    }
+
+    /// How the scan was coloured.
+    pub fn colour(&self) -> Colour {
+        Colour {
+            map: self.map,
+            inverted: self.inverted,
         }
     }
 

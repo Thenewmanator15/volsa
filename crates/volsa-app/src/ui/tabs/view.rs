@@ -1,6 +1,6 @@
-//! The View tab: brightness, which way round the patient is drawn, playing through the slices
-//! and stepping between volumes, mirroring, turning and fitting the picture, and showing the
-//! patient's details; under More, the window as numbers to type and the switches for smoothing
+//! The View tab: brightness, colour, which way round the patient is drawn, playing through the
+//! slices and stepping between volumes, mirroring, turning and fitting the picture, and showing
+//! the patient's details; under More, the window as numbers to type and the switches for smoothing
 //! the planes and linking the views; and last a few plain sentences about the kind of scan in
 //! the active viewport.
 
@@ -57,14 +57,16 @@ const PICTURE_IDS: [&str; 4] = [
     "view.fit",
 ];
 
-/// Draw the View tab: the brightness, the orientation, the slices, mirroring, turning and
-/// fitting the picture, and showing the patient's details; under More, the window as numbers
-/// and the switches that smooth the planes and link the views. Changes of state go onto
-/// `actions`; what its buttons ask of the window is given back.
+/// Draw the View tab: the brightness, the colours, the orientation, the slices, mirroring,
+/// turning and fitting the picture, and showing the patient's details; under More, the window
+/// as numbers and the switches that smooth the planes and link the views. Changes of state go
+/// onto `actions`; what its buttons ask of the window is given back.
 pub fn show(ui: &mut Ui, state: &AppState, actions: &mut Vec<Action>) -> Vec<Request> {
     let mut asked = Vec::new();
     section(ui, "Brightness");
     brightness(ui, state, actions, &mut asked);
+    section(ui, "Colour");
+    colour::show(ui, state, actions, &mut asked);
     section(ui, "Orientation");
     let radiological = state.radiological;
     switch(
@@ -260,6 +262,7 @@ fn slices(ui: &mut Ui, state: &AppState, actions: &mut Vec<Action>, asked: &mut 
     asked.extend(volumes::stepper(ui, state, actions));
 }
 
+mod colour;
 mod sliders;
 
 #[cfg(test)]

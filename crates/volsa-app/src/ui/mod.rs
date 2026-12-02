@@ -30,6 +30,7 @@ mod keys;
 mod labels;
 mod labels_placed;
 mod layout;
+mod legend;
 pub(crate) mod lost;
 mod notices;
 mod overlay;

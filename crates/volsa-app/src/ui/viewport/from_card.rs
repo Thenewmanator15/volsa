@@ -68,6 +68,6 @@ pub(super) fn draw(
         (render, volume),
         [cols, rows, slices],
         (corner, sides),
-        view.wl,
+        (view.wl, state.colour_in(pane.at)),
     )
 }

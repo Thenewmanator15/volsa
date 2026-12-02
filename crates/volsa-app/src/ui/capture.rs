@@ -60,6 +60,8 @@ pub const VARIABLE: &str = "VOLSA_CAPTURE";
 ///   (labels filled over the planes), `faded` and `chosen` (the first part faded or selected),
 ///   `moving` for a picture taken while the scene is kept moving, and `preview` for the preview
 ///   of a long series while the rest of it is decoded, in place of waiting for full detail.
+/// - The colours of the scan shown: `warm`, `dusk`, `sea` or `bluered` for a colour map, and
+///   `inverted` for the map read backwards.
 /// - What is measured and shown: `measured` for one of each kind of annotation in the axial
 ///   plane, `first` for the first series listed in place of the one Volsa opens itself, `stepped`
 ///   for the next volume of a series that holds several, `labelled` for a result that Volsa

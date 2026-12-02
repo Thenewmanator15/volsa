@@ -4,7 +4,7 @@
 use std::sync::{Arc, Mutex, PoisonError};
 
 use egui::{Align2, Color32, Rect, Sense, Stroke, StrokeKind, Ui, vec2};
-use egui_wgpu::{CallbackResources, CallbackTrait, RenderState, wgpu};
+use egui_wgpu::RenderState;
 use volsa_core::{SeriesId, SeriesInfo, StudyInfo};
 use volsa_dicom::Frame;
 use volsa_render::{LabelsOnDevice, SlicePipeline, ViewTransform};
@@ -20,6 +20,7 @@ pub use dropped::Carried;
 mod annotate;
 mod by_keys;
 mod colour;
+mod drawn;
 mod dropped;
 mod from_card;
 mod menu;
@@ -101,23 +102,6 @@ impl Gpu {
     /// Whether a slice has been uploaded, so there is something to see.
     pub fn has_picture(&self) -> bool {
         self.from_card || self.uploaded.is_some()
-    }
-}
-
-/// Draws a viewport's slice inside egui's own render pass.
-struct DrawSlice(Arc<Mutex<SlicePipeline>>);
-
-impl CallbackTrait for DrawSlice {
-    fn paint(
-        &self,
-        _info: egui::PaintCallbackInfo,
-        pass: &mut wgpu::RenderPass<'static>,
-        _resources: &CallbackResources,
-    ) {
-        self.0
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .draw(pass);
     }
 }
 
@@ -248,7 +232,8 @@ pub fn show(
         };
         if drawn {
             let value = value::under_pointer(&pane, slices.value, response.hover_pos());
-            let taken = annotate::overlays(ui, &pane, value);
+            let bar = gpu.as_deref().map(|gpu| gpu.plane.bar()).zip(render);
+            let taken = annotate::overlays(ui, &pane, value, bar);
             let held = (&mut *drafts, slices.read);
             actions.extend(tools::measure(ui, &pane, &response, held, (&taken, &keyed)));
         }
@@ -372,8 +357,9 @@ fn slice(
         .and_then(|(info, _)| info.voxel_to_patient.as_ref());
     let place = place.map(|place| (place, viewport.slice));
     pipeline.labels(&render.device, labels, pane.state.labels.overlay, place);
+    pipeline.colour(pane.state.colour_in(pane.at));
     pipeline.set_params(&render.queue, viewport.wl, &pane.shown, size, aspect);
-    let draw = DrawSlice(Arc::clone(&gpu.pipeline));
+    let draw = drawn::DrawSlice(Arc::clone(&gpu.pipeline));
     ui.painter()
         .add(egui_wgpu::Callback::new_paint_callback(pane.cell, draw));
     true

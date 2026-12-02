@@ -58,7 +58,7 @@ fn measurements_on_a_slice_are_written_apart_and_clear_of_the_writing_in_its_cor
         let id = ui.id().with(("viewport", 0));
         let response = ui.interact(cell, id, Sense::click_and_drag());
         let pane = super::pane(&state, 0, cell);
-        corners = annotate::overlays(ui, &pane, None);
+        corners = annotate::overlays(ui, &pane, None, None);
         let _ = tools::measure(
             ui,
             &pane,

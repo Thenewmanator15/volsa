@@ -80,3 +80,21 @@ fn a_picture_can_ask_for_the_list_of_notices_and_it_opens_once_there_is_a_notice
     // A word is read whole.
     assert!(ask("noticed").has_opened_notices());
 }
+
+#[test]
+fn a_picture_can_ask_for_a_colour_map_and_for_it_inverted() {
+    use crate::colours::{ColourAction, ColourMap};
+    let viewport = 0;
+    let map = |map| Action::Colour(ColourAction::Map { viewport, map });
+    assert_eq!(pose("warm"), [map(ColourMap::Warm)]);
+    assert_eq!(pose("dusk"), [map(ColourMap::Dusk)]);
+    assert_eq!(pose("sea"), [map(ColourMap::Sea)]);
+    assert_eq!(pose("bluered"), [map(ColourMap::BlueToRed)]);
+    let inverted = Action::Colour(ColourAction::Invert { viewport });
+    assert_eq!(
+        pose("planes, sea, inverted"),
+        [map(ColourMap::Sea), inverted]
+    );
+    // Whole words, and nothing for grey, which is how a scan is shown anyway.
+    assert_eq!(pose("seaside, warmth, grey"), []);
+}

@@ -16,6 +16,8 @@ fn place(slice: usize) -> Place {
         flip_h: true,
         flip_v: false,
         turns: 2,
+        map: volsa_render::ColourMap::Grey,
+        inverted: false,
     }
 }
 
@@ -67,7 +69,7 @@ fn the_file_holds_keys_and_numbers_and_nothing_else() {
         "written": 2,
         "series": { key.clone(): { "number": 1, "place": {
             "slice": 5, "window": [40.0, 400.0], "zoom": 2.0, "pan": [3.0, -4.0],
-            "flip_h": true, "flip_v": false, "turns": 2,
+            "flip_h": true, "flip_v": false, "turns": 2, "map": 0, "inverted": false,
         } } },
         "studies": { study: { "number": 2, "series": key } },
     });

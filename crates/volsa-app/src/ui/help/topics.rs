@@ -22,7 +22,7 @@ pub struct Topic {
 }
 
 /// The topics, in the order the help lists them.
-pub const TOPICS: [Topic; 7] = [
+pub const TOPICS: [Topic; 8] = [
     Topic {
         id: "open",
         title: "Opening your scans",
@@ -103,6 +103,33 @@ pub const TOPICS: [Topic; 7] = [
                measured in Hounsfield units, a standard scale of density, so they are greyed \
                out, with the reason, when a scan's numbers are not in that scale. A picture \
                in colour, such as a scanned page, has no brightness to set.",
+    },
+    Topic {
+        id: "colour",
+        title: "Colour and invert",
+        words: &[
+            "colour",
+            "color",
+            "colour map",
+            "palette",
+            "invert",
+            "inverted",
+            "negative",
+            "grey",
+            "colour bar",
+            "legend",
+        ],
+        body: "Colour is a way of looking at the same numbers: it changes how the picture is \
+               drawn, not the scan itself. Under Colour in the View tab, choose Grey, Warm, \
+               Dusk, Sea or Blue to red, and switch on Invert the colours to draw low numbers \
+               light and high numbers dark.\n\n\
+               A picture in anything but plain grey has a small bar of its colours in its \
+               corner, with the numbers at its two ends, and a slice saved as a picture \
+               carries the same bar beneath it. The colours change in even steps of \
+               lightness, so no colour marks an edge that the numbers do not have. Blue to \
+               red is for numbers that go below and above a middle value: set the level, in \
+               More, to that value. The 3D view stays in grey, and a picture stored in \
+               colour, such as a scanned page, has no colours to choose.",
     },
     Topic {
         id: "measure",

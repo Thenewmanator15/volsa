@@ -1,8 +1,11 @@
-//! What is written over a slice: corner text, a letter at each edge, and a scale bar.
+//! What is written over a slice: corner text, a letter at each edge, a scale bar, and the
+//! legend of its colours while it is shown in anything but plain grey.
 
-use egui::{Align2, Rect, Stroke, Ui, vec2};
+use egui::{Align2, Rect, Stroke, Ui, pos2, vec2};
+use egui_wgpu::RenderState;
 use volsa_core::{Point, SeriesInfo, StudyInfo};
 
+use super::super::legend::{BarGpu, Legend, legend};
 use super::super::pen::{self, Pen};
 use super::super::{overlay, theme};
 use super::{Pane, narrowed, pixel_aspect};
@@ -14,12 +17,19 @@ const CLEAR: f32 = 4.0;
 const ARM: f32 = 8.0;
 
 /// Write over a slice: what it is in the corners, with the `value` under the pointer if there
-/// is one, and, when the files say where the slice lies, a letter at each edge and a scale bar.
+/// is one, and, when the files say where the slice lies, a letter at each edge and a scale bar;
+/// and, for a slice in colour, the legend of its colours above the window in the bottom right
+/// corner, its bar drawn by `bar` where there is a graphics device.
 /// Says where the corners' writing and the scale bar stand, for what is measured on the slice
 /// to be written clear of them. The corner with the value under the pointer is kept for it
 /// whether or not the pointer is over the slice, so that what is measured does not jump aside
 /// as the pointer comes and goes.
-pub(super) fn overlays(ui: &Ui, pane: &Pane<'_>, value: Option<f32>) -> Vec<Rect> {
+pub(super) fn overlays(
+    ui: &Ui,
+    pane: &Pane<'_>,
+    value: Option<f32>,
+    bar: Option<(&BarGpu, &RenderState)>,
+) -> Vec<Rect> {
     let Some((info, study)) = pane.series() else {
         return Vec::new();
     };
@@ -47,6 +57,11 @@ pub(super) fn overlays(ui: &Ui, pane: &Pane<'_>, value: Option<f32>) -> Vec<Rect
         .zip(anchors)
         .map(|(lines, (at, anchor))| pen.lines_rect(at, anchor, lines, room))
         .collect();
+    if let Some(legend) = legend_of(pane, info) {
+        // Above the window's numbers, which are the last of the four corners.
+        let under = taken.last().map_or(inside.bottom(), Rect::top);
+        taken.push(legend.draw(&pen, pos2(inside.right(), under - 2.0), bar));
+    }
     if let Some(placement) = placement {
         let radiological = pane.state.radiological;
         let labels = overlay::orientation_labels(placement, &viewport.view, radiological);
@@ -55,6 +70,16 @@ pub(super) fn overlays(ui: &Ui, pane: &Pane<'_>, value: Option<f32>) -> Vec<Rect
     }
     mark_position(&pen, pane, info);
     taken
+}
+
+/// The legend of the colours a viewport's slice is shown in, with the values at the ends of its
+/// window in the unit its values are read in; `None` for a slice in plain grey, or stored in
+/// colour.
+pub(super) fn legend_of(pane: &Pane<'_>, info: &SeriesInfo) -> Option<Legend> {
+    let viewport = pane.state.viewports.get(pane.at)?;
+    let series = viewport.series.as_ref()?;
+    let unit = crate::susceptibility::unit(pane.state, series, info);
+    legend(pane.state.colour_in(pane.at), viewport.wl, &unit)
 }
 
 /// The lines written in the four corners of a viewport. The last line of the bottom left corner

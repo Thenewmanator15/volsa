@@ -3,6 +3,7 @@
 use super::super::super::commands::Request;
 use super::super::super::hand::Hand;
 use super::*;
+use crate::colours::{ColourAction, ColourMap};
 use crate::profile::CT_WINDOWS;
 use crate::state::Layout;
 use crate::testing::{COLOUR, KIND_SCAN, colour_files, id, indexed, showing_a_scan_of};
@@ -47,10 +48,17 @@ fn the_tab_offers_each_thing_once_from_top_to_bottom() {
         viewport: 0,
         preset,
     };
+    let map = |map| Action::Colour(ColourAction::Map { viewport: 0, map });
     let expected = vec![
         preset(0),
         preset(1),
         preset(2),
+        map(ColourMap::Grey),
+        map(ColourMap::Warm),
+        map(ColourMap::Dusk),
+        map(ColourMap::Sea),
+        map(ColourMap::BlueToRed),
+        Action::Colour(ColourAction::Invert { viewport: 0 }),
         Action::ToggleRadiological,
         Action::CineToggle { viewport: 0 },
         Action::CineSet {

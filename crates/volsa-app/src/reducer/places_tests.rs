@@ -39,6 +39,8 @@ fn a_place() -> Place {
         flip_h: true,
         flip_v: false,
         turns: 1,
+        map: volsa_render::ColourMap::Grey,
+        inverted: false,
     }
 }
 

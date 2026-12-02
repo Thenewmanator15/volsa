@@ -21,6 +21,7 @@ use crate::state::{AppState, Notice, NoticeKind};
 
 mod curve;
 mod gpu;
+mod legend;
 mod mouse;
 mod overlay;
 mod parts;
@@ -181,11 +182,15 @@ fn panel(
         });
     let drawn = shown.as_ref().zip(on_device).is_some_and(|(view, device)| {
         let (gpu, (volume, render)) = device;
-        gpu.draw(ui, cell, render, volume, view, window(state))
+        let through = (window(state), state.colour_of_scene());
+        gpu.draw(ui, cell, render, volume, view, through)
     });
     let smooth = on_device.is_some_and(|(gpu, _)| gpu.is_smooth());
     match &shown {
-        Some(view) if drawn => written_over(ui, cell, state, (kind, view, smooth), drawing),
+        Some(view) if drawn => {
+            let legend = legend::show(ui, cell, state, on_device);
+            written_over(ui, cell, state, (kind, view, smooth), (drawing, legend));
+        }
         _ => {
             let none = || super::scene::CANNOT_DRAW.to_owned();
             let why = status_text(&state.scene).unwrap_or_else(none);
@@ -262,14 +267,14 @@ fn measured_on(shape: Shape, plane: &Plane, scan: Option<&HeldVolume>) -> Shape 
 }
 
 /// Write over a plane's picture: the cross through the position, a letter at each edge, a
-/// scale bar, the plane's name and place, and what the picture cannot show. `smooth` is
-/// whether the picture was drawn from the curve through the values.
+/// scale bar, the plane's name and place, and what the picture cannot show. `smooth`: whether
+/// it was drawn from the curve through the values; `legend`: where its colours' legend stands.
 fn written_over(
     ui: &Ui,
     cell: Rect,
     state: &AppState,
     (kind, view, smooth): (PlaneKind, &PlaneView, bool),
-    drawing: &tools::Drawing,
+    (drawing, legend): (&tools::Drawing, Option<Rect>),
 ) {
     let pen = Pen::over(ui, cell);
     let size = [cell.width(), cell.height()];
@@ -290,6 +295,7 @@ fn written_over(
     let letters = pen::letters(&pen, inside, &plane_letters(&view.plane));
     let mut taken = corner_text(&pen, cell, state, (kind, view, smooth));
     taken.extend(letters);
+    taken.extend(legend);
     let so_far = drawing.so_far(kind, &view.plane);
     annotations(&pen, cell, (state, view), so_far, &taken);
 }

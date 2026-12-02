@@ -18,7 +18,7 @@ use crate::ui::theme::ThemeChoice;
 use crate::ui::{rail, tabs, top};
 
 /// What each topic says of the window, by name: every one is drawn, word for word.
-const DRAWN: [(&str, &[&str]); 6] = [
+const DRAWN: [(&str, &[&str]); 7] = [
     ("open", &["Open", "Folder…", "Zip file or DICOMDIR…"]),
     ("find", &["Other files"]),
     (
@@ -34,6 +34,20 @@ const DRAWN: [(&str, &[&str]); 6] = [
             "Hard",
             "Brightness",
             "Contrast",
+            "More",
+        ],
+    ),
+    (
+        "colour",
+        &[
+            "View tab",
+            "Colour",
+            "Grey",
+            "Warm",
+            "Dusk",
+            "Sea",
+            "Blue to red",
+            "Invert the colours",
             "More",
         ],
     ),

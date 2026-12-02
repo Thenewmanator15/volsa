@@ -11,6 +11,7 @@ use volsa_core::{SeriesId, StudyId};
 
 use super::{link, viewport};
 use crate::action::{Action, Effect};
+use crate::colours::Colour;
 use crate::labels::study_of;
 use crate::places::{Place, PlacesAction};
 use crate::state::{AppState, VIEWPORTS, ViewportState};
@@ -138,9 +139,9 @@ fn indexed(state: &mut AppState, before: &Before) -> Option<Effect> {
 }
 
 /// Take in what was kept for the open export. Each place is held to what its series can
-/// show, and one that cannot be a place of it is left out. Then the series kept as the
-/// study's first takes the place of the one Volsa chose, and every viewport still as choosing
-/// its series left it is put back as that series was left.
+/// show, and one that cannot be a place of it is left out; each scan is coloured as it was
+/// left. Then the series kept as the study's first takes the place of the one Volsa chose, and
+/// every viewport still as choosing its series left it is put back as that series was left.
 fn loaded(
     state: &mut AppState,
     places: Vec<(SeriesId, Place)>,
@@ -153,11 +154,34 @@ fn loaded(
     state.places.kept = places.into_iter().filter_map(fitted).collect();
     state.places.first = first.filter(|series| state.series(series).is_some());
     state.places.read = true;
+    take_colours(state);
     let mut effects = open_first(state);
     for at in 0..VIEWPORTS {
         effects.extend(put_back(state, at));
     }
     effects
+}
+
+/// Colour each scan as its kept place says it was left, unless its colours have been chosen
+/// in this run already: what the person has done is not undone by what was kept. A picture
+/// stored in colour has none to take.
+fn take_colours(state: &mut AppState) {
+    let left: Vec<(SeriesId, Colour)> = state
+        .places
+        .kept
+        .iter()
+        .filter(|(_, place)| !place.colour().is_plain_grey())
+        .filter(|(series, _)| !state.colours.is_chosen(series))
+        .filter(|(series, _)| {
+            state
+                .series(series)
+                .is_some_and(|listed| !listed.info.colour)
+        })
+        .map(|(series, place)| (series.clone(), place.colour()))
+        .collect();
+    for (series, colour) in left {
+        state.colours.set(series, colour);
+    }
 }
 
 /// Show the series kept as the study's first in the first viewport, if what that viewport
@@ -229,7 +253,7 @@ fn due(state: &AppState, shown: &ViewportState) -> Option<Place> {
     }
     let series = shown.series.as_ref()?;
     let slices = state.series(series)?.slices.len();
-    let now = Place::of(shown);
+    let now = Place::of(shown).coloured(state.colours.of(series));
     let kept = state.places.kept.get(series).copied();
     (now != kept.unwrap_or_else(|| Place::fresh(slices))).then_some(now)
 }
