@@ -85,6 +85,21 @@ impl SceneGpu {
         }
     }
 
+    /// Build one of the two things a lit picture needs of the device that has not been
+    /// built yet: what draws it into the average, then what copies the average into the
+    /// picture shown. Each compiles a shader, once; done a piece a frame before a scan is
+    /// opened, neither is compiled at its first lit picture. Whether one was built now.
+    pub fn light_ahead(&mut self, render: &RenderState) -> bool {
+        let device = &render.device;
+        self.pipeline.build_lit_ahead(device) || self.sharpened.averaged.build_ahead(device)
+    }
+
+    /// Whether both have been built.
+    #[cfg(test)]
+    pub(in crate::ui::scene) fn is_light_built_ahead(&self) -> bool {
+        self.pipeline.is_lit_built_ahead() && self.sharpened.averaged.is_built_ahead()
+    }
+
     /// How many pictures have been drawn into the scene's picture, and how many bytes of the
     /// device's memory the average of lit pictures takes.
     #[cfg(test)]

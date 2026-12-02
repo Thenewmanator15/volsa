@@ -115,3 +115,49 @@ fn a_volume_is_waited_for_while_it_or_a_smaller_copy_is_coming_and_not_when_none
         "and a saved picture does not wait for it"
     );
 }
+
+#[test]
+fn building_ahead_asks_for_frames_until_all_is_built_and_for_the_light_only_while_lit() {
+    let Some(render) = a_render_state() else {
+        return;
+    };
+    let (mut view, ctx) = (SceneView::new(Some(&render)), egui::Context::default());
+    // One frame of a window that does nothing but build ahead: whether it asks for another.
+    let frame = |view: &mut SceneView, lit: bool| {
+        let mut output = ctx.run_ui(egui::RawInput::default(), |ui| {
+            view.build_ahead(Some(&render), ui.ctx(), lit);
+        });
+        output.textures_delta.clear();
+        output.viewport_output[&egui::ViewportId::ROOT]
+            .repaint_delay
+            .is_zero()
+    };
+    // Frames until one asks for no other, and then that the window stays at rest.
+    let until_at_rest = |view: &mut SceneView, lit: bool| {
+        let mut frames = 0;
+        while frame(view, lit) {
+            frames += 1;
+            assert!(frames < 100, "building ahead never came to an end");
+        }
+        for _ in 0..20 {
+            assert!(!frame(view, lit), "at rest, it asks for no frame");
+        }
+        frames
+    };
+    let built = |view: &SceneView| {
+        let gpu = view.gpu.as_ref().expect("a device");
+        (
+            gpu.volume_pipeline().is_built_ahead(),
+            gpu.is_light_built_ahead(),
+        )
+    };
+    assert!(until_at_rest(&mut view, false) >= 4, "a piece a frame");
+    assert_eq!(
+        built(&view),
+        (true, false),
+        "in even light what a lit picture needs is left alone"
+    );
+    assert!(until_at_rest(&mut view, true) >= 2, "a piece a frame");
+    assert_eq!(built(&view), (true, true), "lit, it is built as well");
+    assert_eq!(until_at_rest(&mut view, true), 0, "and then nothing is");
+}

@@ -141,6 +141,21 @@ impl Averaged {
         self.held = None;
     }
 
+    /// Build what copies the average into the picture shown, unless it has been built: a
+    /// small shader, compiled once, which is better done before a scan is opened than at
+    /// its first lit picture. It holds no texture. Whether it was built here and now.
+    pub fn build_ahead(&mut self, device: &wgpu::Device) -> bool {
+        let built_before = self.is_built_ahead();
+        let shown = self.shown;
+        let _ = self.copy.get_or_insert_with(|| copying(device, shown));
+        !built_before
+    }
+
+    /// Whether what copies the average into the picture shown has been built.
+    pub fn is_built_ahead(&self) -> bool {
+        self.copy.is_some()
+    }
+
     /// How many bytes of the device's memory the average takes: eight for each pixel of the
     /// picture, and none when no lit picture is drawn.
     pub fn bytes(&self) -> u64 {
@@ -194,13 +209,16 @@ impl VolumePipeline {
         let Some(uploaded) = &self.uploaded else {
             return;
         };
-        let (layout, shader) = &self.parts;
-        let averaging = self
-            .averaging
-            .get_or_init(|| drawing(device, (layout, shader, FRAGMENT_LIT), counted_in()));
-        pass.set_pipeline(averaging);
+        pass.set_pipeline(self.averaging(device));
         pass.set_bind_group(0, &uploaded.bind_group, &[]);
         pass.draw(0..3, 0..1);
+    }
+
+    /// What draws a lit picture into the average, made the first time it is asked for.
+    pub(crate) fn averaging(&self, device: &wgpu::Device) -> &wgpu::RenderPipeline {
+        let (layout, shader) = &self.parts;
+        self.averaging
+            .get_or_init(|| drawing(device, (layout, shader, FRAGMENT_LIT), counted_in()))
     }
 
     /// A lit picture of the uploaded volume, read back: the average of every picture of the

@@ -2,7 +2,7 @@
 //! does not wait, in the middle of being shown, for a shader to be compiled: the two things
 //! the device works out for a volume, and a second pipeline that shares this one's shader.
 
-use std::sync::OnceLock;
+use std::sync::{Arc, OnceLock};
 
 use egui_wgpu::wgpu;
 
@@ -25,7 +25,7 @@ impl VolumePipeline {
         Self {
             pipeline: self.pipeline.clone(),
             parts: self.parts.clone(),
-            averaging: self.averaging.clone(),
+            averaging: Arc::clone(&self.averaging),
             layout: self.layout.clone(),
             params,
             blended: self.blended.clone(),
@@ -61,6 +61,21 @@ impl VolumePipeline {
     /// compiled when a volume first needs them.
     pub fn is_built_ahead(&self) -> bool {
         self.blocks.get().is_some() && self.curves.get().is_some()
+    }
+
+    /// Build what draws a lit picture into the average of its still view, unless it has
+    /// been built: it compiles the shader's lit function, once, which is better done before
+    /// a scan is opened than at its first lit picture. Whether it was built here and now.
+    pub fn build_lit_ahead(&self, device: &wgpu::Device) -> bool {
+        let built_before = self.is_lit_built_ahead();
+        let _ = self.averaging(device);
+        !built_before
+    }
+
+    /// Whether what draws a lit picture has been built, here or by a pipeline this one
+    /// shares its shader with, so that nothing is compiled when the first is drawn.
+    pub fn is_lit_built_ahead(&self) -> bool {
+        self.averaging.get().is_some()
     }
 }
 
@@ -99,6 +114,40 @@ mod tests {
         assert!(!parts.is_built_ahead());
         parts.build_ahead(&device);
         assert!(parts.is_built_ahead());
+    }
+
+    #[test]
+    fn what_a_lit_picture_needs_is_built_once_ahead_and_shared_with_the_shader() {
+        let Some(gpu) = headless_scene() else {
+            return;
+        };
+        let (device, _) = gpu.device();
+        let first = VolumePipeline::new(&device, TARGET);
+        let second = first.sharing(&device);
+        assert!(!first.is_lit_built_ahead() && !second.is_lit_built_ahead());
+        assert!(!first.is_built_ahead(), "nothing is built with it");
+        assert!(first.build_lit_ahead(&device), "built here and now");
+        assert!(first.is_lit_built_ahead());
+        assert!(
+            second.is_lit_built_ahead(),
+            "and not again for the pipeline that shares the shader"
+        );
+        assert!(!second.build_lit_ahead(&device) && !first.build_lit_ahead(&device));
+        assert!(!first.is_built_ahead(), "the rest is built in its own time");
+        // What copies the average into the picture shown, too, and it holds no texture.
+        let mut averaged = crate::Averaged::new(TARGET);
+        assert!(!averaged.is_built_ahead());
+        assert!(averaged.build_ahead(&device), "built here and now");
+        assert!(averaged.is_built_ahead());
+        assert_eq!(
+            averaged.bytes(),
+            0,
+            "no memory until a lit picture is drawn"
+        );
+        assert!(
+            !averaged.build_ahead(&device),
+            "asked again, it builds nothing"
+        );
     }
 
     #[test]

@@ -5,7 +5,7 @@ use egui_wgpu::wgpu;
 use volsa_core::Volume;
 use volsa_volume::halvings_needed;
 
-use std::sync::OnceLock;
+use std::sync::{Arc, OnceLock};
 
 use crate::gpu::Gpu;
 use crate::light::drawn_lit;
@@ -37,9 +37,10 @@ pub(crate) struct Uploaded {
 pub struct VolumePipeline {
     pipeline: wgpu::RenderPipeline,
     /// What the pipeline was made from, kept for the one that draws lit pictures into
-    /// their average, which is made when the first lit picture is drawn.
+    /// their average: made once, ahead of the first lit picture or when it is drawn, and
+    /// shared with every pipeline that shares this one's shader.
     pub(crate) parts: (wgpu::PipelineLayout, wgpu::ShaderModule),
-    pub(crate) averaging: OnceLock<wgpu::RenderPipeline>,
+    pub(crate) averaging: Arc<OnceLock<wgpu::RenderPipeline>>,
     layout: wgpu::BindGroupLayout,
     params: wgpu::Buffer,
     blended: wgpu::Sampler,
@@ -93,7 +94,7 @@ impl VolumePipeline {
         Self {
             pipeline,
             parts: (pipeline_layout, shader),
-            averaging: OnceLock::new(),
+            averaging: Arc::new(OnceLock::new()),
             layout,
             params,
             blended,

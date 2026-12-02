@@ -12,10 +12,12 @@ use super::{SceneView, gpu};
 
 impl SceneView {
     /// Build, a piece a frame from the second frame on, what the first scan opened will need
-    /// of the device, asking for another frame while any is still to be built.
-    pub fn build_ahead(&mut self, render: Option<&RenderState>, ctx: &egui::Context) {
+    /// of the device, asking for another frame while any is still to be built. With the
+    /// Surface look `lit`, what a lit picture needs is built after the rest; in even light
+    /// it is left until the light is chosen. Once all is built this asks for nothing.
+    pub fn build_ahead(&mut self, render: Option<&RenderState>, ctx: &egui::Context, lit: bool) {
         if let Some((gpu, render)) = self.gpu.as_mut().zip(render)
-            && gpu.build_ahead(render)
+            && (gpu.build_ahead(render) || (lit && gpu.light_ahead(render)))
         {
             ctx.request_repaint();
         }

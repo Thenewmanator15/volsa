@@ -303,14 +303,15 @@ fn slices(
 /// drawn. This is the first thing the middle of the window does, whatever it then shows: with
 /// a document in the place of the pictures nothing is drawn to hand the volume over, so it goes
 /// on being handed over here, and a smooth curve nobody draws is let go. What the first scan
-/// will need built on the device is built here too, a piece a frame, before any is opened.
+/// will need built on the device is built here too, a piece a frame, before any is opened:
+/// what a lit picture needs with it, while the light is lit.
 fn settle_volume(
     session: &Session,
     (scene, planes): (&mut scene::SceneView, &mut planes::PlanesView),
     (render, ctx): (Option<&RenderState>, &egui::Context),
     actions: &mut Vec<Action>,
 ) -> Option<Arc<HeldVolume>> {
-    scene.build_ahead(render, ctx);
+    scene.build_ahead(render, ctx, session.state().scene.lit);
     let volume = VolsaApp::offer_to_the_scene(session, scene);
     if session.state().document.is_some() {
         let held = volume.as_ref();

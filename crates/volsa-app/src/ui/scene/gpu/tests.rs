@@ -35,6 +35,36 @@ fn what_the_first_scan_needs_is_built_a_piece_a_frame_after_the_first_frame() {
 }
 
 #[test]
+fn what_a_lit_picture_needs_is_built_a_piece_at_a_time_apart_from_the_rest() {
+    let Some(render) = a_render_state() else {
+        return;
+    };
+    let mut gpu = SceneGpu::new(&render);
+    assert!(
+        !gpu.is_light_built_ahead(),
+        "nothing is built with the window"
+    );
+    while gpu.build_ahead(&render) {}
+    assert!(
+        !gpu.is_light_built_ahead(),
+        "nor with what every scan needs: even light needs none of it"
+    );
+    assert!(
+        gpu.light_ahead(&render),
+        "what draws a lit picture into its average"
+    );
+    assert!(!gpu.is_light_built_ahead(), "a piece at a time");
+    assert!(
+        gpu.light_ahead(&render),
+        "then what copies the average into the picture"
+    );
+    assert!(gpu.is_light_built_ahead());
+    assert!(!gpu.light_ahead(&render), "and nothing is left to build");
+    let (_, averaged) = gpu.drawn_and_averaged();
+    assert_eq!(averaged, 0, "none of it takes a picture's memory");
+}
+
+#[test]
 fn a_preview_a_worker_made_ready_is_drawn_until_it_is_given_up() {
     let Some(render) = a_render_state() else {
         return;
