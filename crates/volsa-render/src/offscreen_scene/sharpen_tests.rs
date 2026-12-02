@@ -15,7 +15,12 @@ use crate::testing::{SIDE, headless_scene, mean_difference, scene_of, stage};
 
 /// The most the picture after all 48 may differ from the picture after 24, as the mean
 /// over its pixels, in grey levels of 255: a person cannot see the second half arrive.
-const SETTLED_WITHIN: f64 = 0.5;
+/// Three quarters of a level, and sixteen at the worst pixel, for a picture whose lit wall
+/// is about grey 228. They were a half and twelve while that wall was about 140, before a
+/// lit surface was drawn in one pale tone: the picture is 1.6 times as bright and what its
+/// second half changes rose by less than that (0.46 to 0.61 on the whole, 9 to 14 at the
+/// worst), so for its brightness it has settled further by the 24th picture, not less.
+const SETTLED_WITHIN: f64 = 0.75;
 
 /// The whole stage seen from the front, lit, as it stands after this many pictures.
 fn stage_after(gpu: &mut HeadlessScene, pictures: u32) -> Vec<u8> {
@@ -47,7 +52,7 @@ fn the_picture_after_48_differs_little_from_the_picture_after_24() {
     let apart = mean_difference(&half, &whole);
     assert!(apart < SETTLED_WITHIN, "a mean of {apart} grey levels");
     assert!(
-        most_apart(&half, &whole) <= 12,
+        most_apart(&half, &whole) <= 16,
         "{} at the most",
         most_apart(&half, &whole)
     );
