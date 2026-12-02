@@ -4,9 +4,11 @@ use std::collections::BTreeMap;
 
 use volsa_core::{SeriesId, SeriesInfo, StudyId, StudyInfo};
 
-use super::{Found, Image, Index, IndexedSeries, volumes};
+use super::threads::Read;
+use super::{Found, Image, Index, IndexedSeries, REPORT_EVERY, volumes};
 use crate::document;
 use crate::header::Header;
+use crate::nesting::Refused;
 
 impl Found {
     /// Add an image. True when it is the first of its series. The images of a series are kept
@@ -69,7 +71,7 @@ fn in_the_list(info: &SeriesInfo) -> (i32, &SeriesId, usize) {
 }
 
 /// Single-frame files share their series; a file holding many frames is a series by itself.
-fn series_key(entry: &str, header: &Header) -> String {
+pub(super) fn series_key(entry: &str, header: &Header) -> String {
     if !header.multi_frame {
         return header.series_uid.clone();
     }
@@ -89,5 +91,31 @@ fn study_info(header: &Header) -> StudyInfo {
         patient_name: header.patient_name.clone(),
         patient_id: header.patient_id.clone(),
         series: Vec::new(),
+    }
+}
+
+impl Found {
+    /// Take in what reading one file found, the file visited `at`th. Whether it is time to
+    /// say how far indexing has got.
+    pub(super) fn take(&mut self, name: String, read: Read, at: usize) -> bool {
+        match read {
+            Read::Directory => false,
+            Read::NotAnImage => {
+                self.skipped.push(name);
+                false
+            }
+            Read::Document(document) => {
+                self.documents.push(*document);
+                false
+            }
+            Read::Refused(why) => {
+                self.refused.push(Refused {
+                    entry: name,
+                    reason: why.to_owned(),
+                });
+                false
+            }
+            Read::Header(header) => self.add(name, *header) || at.is_multiple_of(REPORT_EVERY),
+        }
     }
 }

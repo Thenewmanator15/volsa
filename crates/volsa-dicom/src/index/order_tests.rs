@@ -104,7 +104,7 @@ fn the_finished_index_does_not_depend_on_the_order_the_files_were_read_in() {
     let in_name_order = export();
     let expected = index(&mut AsGiven(in_name_order.clone()), &mut |_| {}).expect("indexes");
     assert!(expected.series.len() >= 6, "{}", expected.series.len());
-    assert!(!expected.skipped.is_empty());
+    assert_eq!(expected.skipped.len(), 2);
     let reversed: Vec<_> = in_name_order.iter().rev().cloned().collect();
     let orders = [
         ("reversed", reversed),
@@ -116,4 +116,3 @@ fn the_finished_index_does_not_depend_on_the_order_the_files_were_read_in() {
         assert_eq!(found, expected, "read {how}");
     }
 }
-

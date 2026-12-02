@@ -1,7 +1,7 @@
 //! Reading the headers of a source and grouping its images into studies and series.
 
 use std::collections::BTreeMap;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use volsa_core::{SeriesId, SeriesInfo, SeriesKind, SeriesProblem, StudyInfo, VolsaError};
 
@@ -14,8 +14,10 @@ use crate::header::{Header, Told};
 use crate::nesting::Refused;
 use crate::source::SeriesSource;
 
+mod first;
 mod found;
 mod pace;
+mod saying;
 mod threads;
 mod volumes;
 
@@ -61,6 +63,10 @@ pub struct Index {
     /// The DICOM files that hold no image but a document: reports, PDFs and the like, in study
     /// order, then by entry name.
     pub documents: Vec<IndexedDocument>,
+    /// While the source is still being read: the series whose files were sought out and read
+    /// first, whole, so that it can be shown before the rest is read. It is named in the one
+    /// report made when its files have been read, and never in the finished index.
+    pub read_first: Option<SeriesId>,
 }
 
 /// Read the header of every entry in `source` and group the images into studies and series.
@@ -73,6 +79,11 @@ pub struct Index {
 /// `on_progress` is handed the index so far, to keep: once as soon as a file has been read,
 /// then about ten times a second at most while more files and new series arrive, and once more
 /// with the finished index. Each is put together for the handing over; none is made between.
+///
+/// A source that says its names and gives readers of its own is not read in name order: the
+/// likely most detailed series is found from a few files, read first and named in the first
+/// report ([`Index::read_first`]), and the rest is read on several threads. The finished index
+/// is the same whatever order the files were read in.
 ///
 /// # Errors
 ///
@@ -88,53 +99,32 @@ pub fn index(
 fn index_at(
     source: &mut dyn SeriesSource,
     on_progress: &mut dyn FnMut(Index),
-    mut pace: pace::Pace,
+    pace: pace::Pace,
 ) -> Result<Index, VolsaError> {
     let mut found = Found::default();
-    let mut seen = 0;
-    // Told each time a file makes progress worth saying; says it when the pace allows.
-    let mut worth_saying = |found: &Found| {
-        let started = Instant::now();
-        if pace.is_due(started) {
-            on_progress(found.index());
-            pace.said(Instant::now(), started.elapsed());
-        }
-    };
-    if let Some(runs) = threads::read_on_threads(source) {
-        // Read on several threads; taken in here in name order, as if read in turn.
-        for (read, error) in runs {
-            for (name, read) in read {
-                if found.take(name, read, seen) {
-                    worth_saying(&found);
-                }
-                seen += 1;
-            }
-            if let Some(error) = error {
-                return Err(error);
-            }
-        }
+    let mut saying = saying::Saying::new(pace, on_progress);
+    if let Some(readers) = threads::Readers::of(source) {
+        first::read_all(readers, &mut found, &mut saying)?;
     } else {
         source.visit_files(&mut |name, contents| {
             let read = threads::read_one(name, contents)?;
-            if found.take(name.to_owned(), read, seen) {
-                worth_saying(&found);
-            }
-            seen += 1;
+            saying.take(&mut found, name.to_owned(), read);
             Ok(())
         })?;
     }
-    let finished = found.index();
-    on_progress(finished.clone());
-    Ok(finished)
+    Ok(saying.finish(&found))
 }
 
 /// The series to open first: the one with the most voxels among the volumes of at least
 /// ten slices. A tie goes to the lower series number, and then to the earlier
 /// volume of a series that holds several. `None` when none qualifies.
 pub fn best_series(index: &Index) -> Option<&IndexedSeries> {
-    index
-        .series
-        .iter()
+    best_of(index.series.iter())
+}
+
+/// Of `series`, the one to open first, by the rule of [`best_series`].
+fn best_of<'a>(series: impl Iterator<Item = &'a IndexedSeries>) -> Option<&'a IndexedSeries> {
+    series
         .filter(|series| {
             series.info.slices >= MIN_SLICES_FOR_BEST && series.info.kind() == SeriesKind::Volume
         })
@@ -343,6 +333,8 @@ fn typical_step(steps_mm: &[f64], problems: &mut Vec<SeriesProblem>) -> Option<f
     typical
 }
 
+#[cfg(test)]
+mod first_tests;
 #[cfg(test)]
 mod order_tests;
 #[cfg(test)]

@@ -1,5 +1,5 @@
-//! Headers read on several threads give the index, and the progress, that reading them in
-//! turn gives.
+//! Headers read on several threads, the most detailed series first, give the index that
+//! reading them in turn gives.
 
 use super::reading_tests::{folder_of, made_up_study, zip_of};
 use super::tests::stack;
@@ -24,11 +24,9 @@ fn three_hundred_files() -> Vec<(String, Vec<u8>)> {
 #[test]
 fn an_index_read_on_several_threads_is_the_same_index() {
     let files = three_hundred_files();
-    let mut in_turn = Vec::new();
     let every = pace::Pace::every;
-    let mut keep = |found: Index| in_turn.push(found);
     let read_in_turn =
-        index_at(&mut MemorySource::new(files.clone()), &mut keep, every()).expect("indexes");
+        index_at(&mut MemorySource::new(files.clone()), &mut |_| {}, every()).expect("indexes");
     let folder = tempfile::tempdir().expect("a temporary folder");
     folder_of(&folder.path().join("export"), &files);
     let stored = folder.path().join("stored.zip");
@@ -41,12 +39,21 @@ fn an_index_read_on_several_threads_is_the_same_index() {
         let mut reports = Vec::new();
         let read = index_at(source.as_mut(), &mut |found| reports.push(found), every());
         assert_eq!(read.expect("indexes"), read_in_turn, "{path:?}");
-        assert_eq!(reports, in_turn, "{path:?}: progress as before");
+        assert_eq!(reports.last(), Some(&read_in_turn), "{path:?}");
+        // The file of 700 frames is the most detailed series: found by a scout, named in
+        // the first report, and listed there as it is at the end.
+        let first = reports.first().expect("a report");
+        let named = first.read_first.as_ref().expect("a series is named");
+        let listed = |index: &Index| index.series.iter().find(|s| s.info.id == *named).cloned();
+        assert_eq!(listed(first).map(|series| series.info.slices), Some(700));
+        assert_eq!(listed(first), listed(&read_in_turn), "{path:?}");
+        let naming = reports.iter().filter(|report| report.read_first.is_some());
+        assert_eq!(naming.count(), 1, "{path:?}");
     }
 }
 
 #[test]
-fn a_file_that_cannot_be_read_stops_the_index_as_before() {
+fn a_file_that_cannot_be_read_stops_the_index_with_its_error() {
     let files = three_hundred_files();
     let folder = tempfile::tempdir().expect("a temporary folder");
     folder_of(folder.path(), &files);
@@ -54,12 +61,6 @@ fn a_file_that_cannot_be_read_stops_the_index_as_before() {
     let names = source.names().expect("a folder says its names");
     let gone = names[names.len() / 2].clone();
     std::fs::remove_file(folder.path().join(&gone)).expect("removed");
-    let mut last = None;
-    let every = pace::Pace::every();
-    let read = index_at(source.as_mut(), &mut |found| last = Some(found), every);
+    let read = index_at(source.as_mut(), &mut |_| {}, pace::Pace::every());
     assert!(matches!(read, Err(VolsaError::Io(_))), "{read:?}");
-    let last = last.expect("progress was reported before the missing file");
-    let added = last.series.iter().flat_map(|series| &series.slices);
-    let later = added.filter(|slice| slice.entry > gone).count();
-    assert_eq!(later, 0, "no file after the missing one is added");
 }
