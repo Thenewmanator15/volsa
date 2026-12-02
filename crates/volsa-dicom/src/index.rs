@@ -164,7 +164,7 @@ struct Image {
 /// What has been read so far.
 #[derive(Default)]
 struct Found {
-    /// Images by series identifier, each list in the order the images arrived.
+    /// Images by series identifier, each list in the order of the images' names.
     series: BTreeMap<String, Vec<Image>>,
     skipped: Vec<String>,
     refused: Vec<Refused>,
@@ -343,6 +343,8 @@ fn typical_step(steps_mm: &[f64], problems: &mut Vec<SeriesProblem>) -> Option<f
     typical
 }
 
+#[cfg(test)]
+mod order_tests;
 #[cfg(test)]
 mod pace_tests;
 #[cfg(test)]

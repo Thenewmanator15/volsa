@@ -9,10 +9,19 @@ use crate::document;
 use crate::header::Header;
 
 impl Found {
-    /// Add an image. True when it is the first of its series.
+    /// Add an image. True when it is the first of its series. The images of a series are kept
+    /// in the order of their names, whatever order they arrive in: the index is then the same
+    /// however the files were read.
     pub(super) fn add(&mut self, entry: String, header: Header) -> bool {
         let images = self.series.entry(series_key(&entry, &header)).or_default();
-        images.push(Image { entry, header });
+        // Nearly always the last: files are mostly read in name order.
+        let after = images.last().is_none_or(|last| last.entry < entry);
+        let at = if after {
+            images.len()
+        } else {
+            images.partition_point(|image| image.entry < entry)
+        };
+        images.insert(at, Image { entry, header });
         images.len() == 1
     }
 
