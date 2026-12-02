@@ -56,11 +56,26 @@ impl Timing {
 
     /// Take in the time of the picture being timed, if the device has said: never waits.
     pub(super) fn settle(&mut self, device: &wgpu::Device) {
-        if let Some(took) = self.timer.took(device)
-            && let Some(of) = self.asked.take()
-        {
+        let was_waiting = self.is_waiting();
+        let took = self.timer.took(device);
+        let given_up = was_waiting && !self.is_waiting() && took.is_none();
+        self.take_in(took, given_up);
+    }
+
+    /// What the timer said of the picture being timed: how long it took, or that it has
+    /// `given_up` without a time, its stamps not to be read. A picture given up counts as a
+    /// try at timing its kind, as one handed over while the device was busy does: a device
+    /// whose stamps can never be read would otherwise have a window at rest draw its picture
+    /// again, to time it, for ever.
+    fn take_in(&mut self, took: Option<Duration>, given_up: bool) {
+        let Some(of) = self.asked.take_if(|_| given_up || took.is_some()) else {
+            return;
+        };
+        if let Some(took) = took.filter(|_| !given_up) {
             self.took = Some((of, took));
             (self.untimed, self.tries) = (0, 0);
+        } else {
+            self.tries += u32::from(self.is_stale(&of));
         }
     }
 

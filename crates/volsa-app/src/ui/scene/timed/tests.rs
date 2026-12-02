@@ -176,3 +176,36 @@ fn a_lit_picture_is_timed_apart_from_an_even_one_and_not_at_all_with_rough_shado
     rest(&render);
     assert!(full_picture(&mut timing, &render, lit));
 }
+
+#[test]
+fn a_picture_the_card_gives_up_without_a_time_is_a_try_and_the_tries_come_to_an_end() {
+    let Some(render) = a_render_state() else {
+        return;
+    };
+    let mut timing = Timing::new(&render);
+    for nth in 0..TIMING_TRIES {
+        assert!(
+            timing.wants(&VR, 1.0),
+            "try {nth}: worth drawing one again to time it"
+        );
+        // Handed over to be timed, and given up without a time: its stamps cannot be read.
+        timing.asked = Some(VR);
+        timing.take_in(None, true);
+        assert_eq!(timing.full_took(&VR), None);
+    }
+    assert!(
+        !timing.wants(&VR, 1.0),
+        "given up: a window at rest is not drawn again for it, every quarter of a second"
+    );
+    // Pictures in full are still handed over to be timed as they are drawn, and a time
+    // that does come is taken in and starts the count again.
+    rest(&render);
+    assert!(full_picture(&mut timing, &render, VR));
+    until_settled(&mut timing, &render);
+    assert!(timing.full_took(&VR).is_some());
+    timing.forget();
+    assert!(
+        timing.wants(&VR, 1.0),
+        "another volume: its pictures are to be timed"
+    );
+}
