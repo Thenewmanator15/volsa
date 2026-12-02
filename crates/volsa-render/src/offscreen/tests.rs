@@ -6,18 +6,18 @@ use super::*;
 /// pixel exactly at its centre, where no neighbour is blended in.
 const SIZE: [u32; 2] = [60, 60];
 
-fn ramp() -> Vec<f32> {
+pub(super) fn ramp() -> Vec<f32> {
     (0..16u8).map(f32::from).collect()
 }
 
 /// The grey at the centre of the cell showing voxel (`col`, `row`).
-fn centre(rgba: &[u8], col: usize, row: usize) -> u8 {
+pub(super) fn centre(rgba: &[u8], col: usize, row: usize) -> u8 {
     let (x, y) = (col * 15 + 7, row * 15 + 7);
     rgba[(y * 60 + x) * 4]
 }
 
 /// A renderer, or `None` with a printed notice on a machine with no graphics adapter.
-fn headless() -> Option<Headless> {
+pub(super) fn headless() -> Option<Headless> {
     match Headless::new() {
         Ok(gpu) => Some(gpu),
         Err(RenderError::NoAdapter) => {
@@ -28,7 +28,7 @@ fn headless() -> Option<Headless> {
     }
 }
 
-fn drawn(gpu: &mut Headless, wl: WindowLevel, view: &ViewTransform) -> Vec<u8> {
+pub(super) fn drawn(gpu: &mut Headless, wl: WindowLevel, view: &ViewTransform) -> Vec<u8> {
     gpu.render(wl, view, SIZE).expect("renders")
 }
 
@@ -204,7 +204,7 @@ fn errors_read_as_plain_sentences() {
 }
 
 /// Labels one voxel to a pixel of the 4 × 4 image: a red square of four in its middle.
-fn red_square() -> volsa_labels::LabelSet {
+pub(super) fn red_square() -> volsa_labels::LabelSet {
     use volsa_labels::{LabelSet, Part, Side, Trust};
     let part = Part {
         name: "square".to_owned(),
@@ -234,7 +234,7 @@ fn red_square() -> volsa_labels::LabelSet {
 }
 
 /// The colour of the screen pixel at `x`, `y` of a 60 × 60 picture.
-fn at(rgba: &[u8], x: usize, y: usize) -> [u8; 3] {
+pub(super) fn at(rgba: &[u8], x: usize, y: usize) -> [u8; 3] {
     let start = (y * 60 + x) * 4;
     [rgba[start], rgba[start + 1], rgba[start + 2]]
 }
@@ -289,7 +289,8 @@ fn labels_turned_off_leave_a_slice_untouched() {
 #[test]
 fn slices_sharing_one_shader_each_show_their_own_image_and_numbers() {
     let Some(mut gpu) = headless() else { return };
-    let shader = crate::slice_shader::SliceShader::new(&gpu.gpu.device, TARGET);
+    let colours = ColourTable::new(&gpu.gpu.device, &gpu.gpu.queue);
+    let shader = crate::slice_shader::SliceShader::new(&gpu.gpu.device, TARGET, &colours);
     gpu.pipeline = SlicePipeline::of(&gpu.gpu.device, &shader);
     let mut other = SlicePipeline::of(&gpu.gpu.device, &shader);
     gpu.upload(4, 4, &ramp()).expect("uploads");

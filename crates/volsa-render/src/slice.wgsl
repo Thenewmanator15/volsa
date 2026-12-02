@@ -1,7 +1,8 @@
 // Draws one slice. The image values are in a single-channel texture: the values themselves, or
 // the whole numbers the file stores with what makes them values. This shader finds which part
 // of the image lies under each screen pixel, blends the four nearest values, and turns the
-// result into grey through the window.
+// result into a colour through the window: grey, or a row of the colour table (`coloured`, in
+// colours.wgsl, which is put before this file).
 
 struct Params {
     // Image column = dot(to_col.xyz, (screen x, screen y, 1)); likewise the row.
@@ -24,6 +25,9 @@ struct Params {
     // Where the image holds the whole numbers the file stores: what each step is worth, the
     // value of 0, 1 when they are signed, and 1 to read them (0 to read `frame`).
     stored: vec4<f32>,
+    // The row of the colour table the values are shown in (0 is grey), and 1 to read it
+    // backwards.
+    colour: vec4<f32>,
 }
 
 @group(0) @binding(0) var<uniform> params: Params;
@@ -132,8 +136,8 @@ fn fragment(corner: Corner) -> @location(0) vec4<f32> {
     let upper = mix(value_at(col, row, last), value_at(col + 1, row, last), part.x);
     let lower = mix(value_at(col, row + 1, last), value_at(col + 1, row + 1, last), part.x);
     let value = mix(upper, lower, part.y);
-    let grey = clamp((value - params.window.x) / params.window.y, 0.0, 1.0);
-    var colour = vec3<f32>(grey);
+    let share = clamp((value - params.window.x) / params.window.y, 0.0, 1.0);
+    var colour = coloured(share, params.colour);
     if params.label_grid.w > 0.5 {
         let across = vec2<f32>(params.to_col.x, params.to_row.x);
         let down = vec2<f32>(params.to_col.y, params.to_row.y);

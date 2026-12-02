@@ -1,20 +1,28 @@
-//! The shaders the slices and the planes draw with, compiled once for the window's device and
-//! shared by every viewport and every plane panel, however many there are.
+//! The shaders the slices and the planes draw with, and the colour table they both read, each
+//! made once for the window's device and shared by every viewport and every
+//! plane panel, however many there are.
 
 use egui_wgpu::RenderState;
-use volsa_render::{PlaneShader, SliceShader};
+use volsa_render::{ColourTable, PlaneShader, SliceShader};
+
+/// The colour table on `render`'s device, put there the first time it is asked for.
+pub(super) fn colours(render: &RenderState) -> ColourTable {
+    shared(render, || ColourTable::new(&render.device, &render.queue))
+}
 
 /// The slice shader for `render`'s device, compiled the first time it is asked for.
 pub(super) fn slice(render: &RenderState) -> SliceShader {
+    let colours = colours(render);
     shared(render, || {
-        SliceShader::new(&render.device, render.target_format)
+        SliceShader::new(&render.device, render.target_format, &colours)
     })
 }
 
 /// The plane shader for `render`'s device, compiled the first time it is asked for.
 pub(super) fn plane(render: &RenderState) -> PlaneShader {
+    let colours = colours(render);
     shared(render, || {
-        PlaneShader::new(&render.device, render.target_format)
+        PlaneShader::new(&render.device, render.target_format, &colours)
     })
 }
 

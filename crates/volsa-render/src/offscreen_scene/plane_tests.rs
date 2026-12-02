@@ -15,7 +15,7 @@ use crate::testing::{
 const BEAD: [f64; 3] = [12.0, -14.0, 0.0];
 
 /// What a square test panel shows of a volume: one of its planes through a point.
-fn view(
+pub(super) fn view(
     volume: &Volume,
     kind: PlaneKind,
     through: [f64; 3],

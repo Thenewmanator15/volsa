@@ -8,6 +8,8 @@ use bytemuck::{Pod, Zeroable};
 use egui_wgpu::wgpu;
 use volsa_core::{Patient, Point, WindowLevel};
 
+use crate::colour::Colour;
+use crate::colour_table::ColourTable;
 use crate::labels::{FILL, LabelsOnDevice, Overlay};
 use crate::plane_view::PlaneView;
 use crate::smoothed::SmoothedTexture;
@@ -38,6 +40,7 @@ struct Params {
     label_how: [f32; 4],
     slabs: [f32; 4],
     depths: [f32; 4],
+    colour: [f32; 4],
 }
 
 /// The volume a plane is drawn from now.
@@ -71,14 +74,17 @@ pub struct PlanePipeline {
     /// The labels drawn over the planes, and how, when there are any.
     labels: Option<LabelsOnDevice>,
     overlay: Overlay,
+    /// How the values are coloured.
+    colour: Cell<Colour>,
     shown: Option<Shown>,
 }
 
 impl PlanePipeline {
     /// Build the pipeline for drawing into a target of the given format, with a shader of its
-    /// own. Where several planes are drawn, [`Self::of`] shares one.
-    pub fn new(device: &wgpu::Device, target: wgpu::TextureFormat) -> Self {
-        Self::of(device, &PlaneShader::new(device, target))
+    /// own that colours from `colours`. Where several planes are drawn, [`Self::of`] shares
+    /// one.
+    pub fn new(device: &wgpu::Device, target: wgpu::TextureFormat, colours: &ColourTable) -> Self {
+        Self::of(device, &PlaneShader::new(device, target, colours))
     }
 
     /// A pipeline drawing with `shader`, compiled once for every plane drawn.
@@ -96,6 +102,7 @@ impl PlanePipeline {
             curve: None,
             labels: None,
             overlay: Overlay::Off,
+            colour: Cell::new(Colour::default()),
             shown: None,
         }
     }
@@ -105,6 +112,12 @@ impl PlanePipeline {
     pub fn labels(&mut self, with: Option<&LabelsOnDevice>, overlay: Overlay) {
         self.labels = with.cloned();
         self.overlay = overlay;
+    }
+
+    /// Colour the values this way from the next picture set: through which map, and whether
+    /// backwards. Grey, the usual way round, until this is called.
+    pub fn colour(&self, colour: Colour) {
+        self.colour.set(colour);
     }
 
     /// Draw planes from the curve through the volume, or, with `None`, from the volume's own
@@ -287,6 +300,7 @@ impl PlanePipeline {
             label_how,
             slabs,
             depths,
+            colour: self.colour.get().numbers(),
         };
         let same = |written: &Params| bytemuck::bytes_of(written) == bytemuck::bytes_of(&params);
         if !self.written.get().as_ref().is_some_and(same) {
@@ -303,6 +317,7 @@ impl PlanePipeline {
         };
         pass.set_pipeline(&self.shader.pipeline);
         pass.set_bind_group(0, &shown.bind_group, &[]);
+        pass.set_bind_group(shader::COLOURS, self.shader.colours.bound(), &[]);
         pass.draw(0..3, 0..1);
     }
 }

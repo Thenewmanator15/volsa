@@ -62,7 +62,8 @@ impl HeadlessScene {
     /// The pipelines made on a device that is running, with nothing on it yet.
     fn on(gpu: Gpu) -> Self {
         let pipeline = VolumePipeline::new(&gpu.device, TARGET);
-        let plane = PlanePipeline::new(&gpu.device, TARGET);
+        let colours = crate::ColourTable::new(&gpu.device, &gpu.queue);
+        let plane = PlanePipeline::new(&gpu.device, TARGET, &colours);
         let parts = PartsPipeline::new(&gpu.device, TARGET);
         Self {
             gpu,
@@ -302,6 +303,12 @@ impl HeadlessScene {
         Some(self.gpu.halves_of(self.curve.as_ref()?.texture()))
     }
 
+    /// Colour the values of the planes drawn from now on this way; see
+    /// [`PlanePipeline::colour`].
+    pub fn colour_planes(&mut self, colour: crate::Colour) {
+        self.plane.colour(colour);
+    }
+
     /// Draw a plane through the uploaded volume into a picture `size` (width, height) pixels
     /// large, through `window`, and return it as red, green, blue, alpha bytes, row by row
     /// from the top. Every pixel is an opaque grey, black outside the volume. With nothing
@@ -346,6 +353,8 @@ impl HeadlessScene {
     }
 }
 
+#[cfg(test)]
+mod colour_tests;
 #[cfg(test)]
 mod cut_tests;
 #[cfg(test)]

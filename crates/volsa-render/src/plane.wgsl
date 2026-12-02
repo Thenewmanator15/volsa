@@ -1,6 +1,7 @@
 // Draws one flat plane through a volume: for every pixel of the panel, the scan value at the
-// point of the patient that pixel shows, through the window. The volume is the 3D texture
-// the scene's own shader reads, with values from 0 at the smallest to 1 at the largest.
+// point of the patient that pixel shows, through the window, in grey or in a row of the colour
+// table (`coloured`, in colours.wgsl, which is put before this file). The volume is the 3D
+// texture the scene's own shader reads, with values from 0 at the smallest to 1 at the largest.
 
 struct View {
     // The pixel (x, y) of the panel shows the point of the patient at
@@ -32,6 +33,9 @@ struct View {
     // How the volume is cut into textures, as `value_in_slabs` in slabs.wgsl reads it.
     slabs: vec4<f32>,
     depths: vec4<f32>,
+    // The row of the colour table the values are shown in (0 is grey), and 1 to read it
+    // backwards.
+    colour: vec4<f32>,
 }
 
 @group(0) @binding(0) var<uniform> shown: View;
@@ -158,8 +162,8 @@ fn fragment(corner: Corner) -> @location(0) vec4<f32> {
         value = smoothed(at);
     }
     let outside = any(at < vec3<f32>(0.0)) || any(at > vec3<f32>(1.0));
-    let grey = clamp((value - shown.view.z) / shown.view.w, 0.0, 1.0);
-    var colour = vec3<f32>(grey);
+    let share = clamp((value - shown.view.z) / shown.view.w, 0.0, 1.0);
+    var colour = coloured(share, shown.colour);
     if shown.label_grid.w > 0.5 {
         colour = labelled(colour, patient);
     }

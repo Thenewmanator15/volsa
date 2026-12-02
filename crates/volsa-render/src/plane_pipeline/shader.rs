@@ -4,6 +4,7 @@
 use egui_wgpu::wgpu;
 
 use super::layout::bindings;
+use crate::colour_table::ColourTable;
 use crate::volume_texture::shader_reading_slabs;
 
 /// The compiled plane shader, the layout of what it reads and how it reads it. Cheap to
@@ -17,16 +18,46 @@ pub struct PlaneShader {
     pub(super) mirrored: wgpu::Sampler,
     /// What the shader is given to read when there are no labels: one voxel of nothing.
     pub(super) no_labels: (wgpu::TextureView, wgpu::TextureView),
+    /// The colour table the values are coloured from: the shader's second group.
+    pub(super) colours: ColourTable,
 }
 
+/// The number of the group the plane shader binds the colour table as.
+pub(super) const COLOURS: u32 = 1;
+
 impl PlaneShader {
-    /// Compile the shader for drawing into a target of the given format.
-    pub fn new(device: &wgpu::Device, target: wgpu::TextureFormat) -> Self {
-        let shader = shader_reading_slabs(device, "volsa plane", include_str!("../plane.wgsl"));
+    /// Compile the shader for drawing into a target of the given format, colouring values
+    /// from `colours`, the device's colour table.
+    pub fn new(device: &wgpu::Device, target: wgpu::TextureFormat, colours: &ColourTable) -> Self {
+        let source = ColourTable::reading(COLOURS, include_str!("../plane.wgsl"));
+        Self::compiled(device, target, colours, &source)
+    }
+
+    /// The shader as it was before there was a colour table: every value its own grey, with
+    /// no table read. What the shader draws in grey is held to this, to the bit.
+    #[cfg(test)]
+    pub(crate) fn before_colour(device: &wgpu::Device, colours: &ColourTable) -> Self {
+        let before = crate::colour_table::AS_BEFORE;
+        let source = format!(
+            "{before}
+{}",
+            include_str!("../plane.wgsl")
+        );
+        Self::compiled(device, crate::gpu::TARGET, colours, &source)
+    }
+
+    /// The shader compiled from `source`, with the layout of what it reads.
+    fn compiled(
+        device: &wgpu::Device,
+        target: wgpu::TextureFormat,
+        colours: &ColourTable,
+        source: &str,
+    ) -> Self {
+        let shader = shader_reading_slabs(device, "volsa plane", source);
         let layout = bindings(device);
         let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
             label: Some("volsa plane"),
-            bind_group_layouts: &[Some(&layout)],
+            bind_group_layouts: &[Some(&layout), Some(colours.layout())],
             immediate_size: 0,
         });
         let pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
@@ -56,6 +87,7 @@ impl PlaneShader {
             blended: sampler(device, wgpu::AddressMode::ClampToEdge),
             mirrored: sampler(device, wgpu::AddressMode::MirrorRepeat),
             no_labels: super::no_labels(device),
+            colours: colours.clone(),
         }
     }
 }
