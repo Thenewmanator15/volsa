@@ -3,7 +3,6 @@
 use std::path::PathBuf;
 
 use volsa_core::{Patient, Point, SeriesId, WindowLevel};
-use volsa_dicom::Index;
 use volsa_labels::{Made, Part, Verdict};
 use volsa_render::{Look, NamedView, Overlay};
 use volsa_volume::PlaneKind;
@@ -11,7 +10,6 @@ use volsa_volume::PlaneKind;
 use crate::annotations::{Annotation, Shape, Tool};
 pub use crate::effect::Effect;
 use crate::labels::NamesFrom;
-use crate::pictures::Pictures;
 use crate::state::{Layout, Notice, PresetWindows};
 mod document;
 pub use document::DocumentAction;
@@ -26,7 +24,7 @@ pub enum Action {
     /// Open a folder, zip or file in place of whatever is open.
     OpenPath(PathBuf),
     /// The index of the source so far.
-    IndexProgress(Index),
+    IndexProgress(volsa_dicom::Index),
     /// The source could not be opened or holds no images; the message says which.
     IndexFailed(String),
     /// Indexing has finished.
@@ -169,7 +167,7 @@ pub enum Action {
     /// Tell the person something the window has to say; a notice with a key replaces its last.
     Post(Notice),
     /// Arrange the pictures in the middle of the window.
-    SetPictures(Pictures),
+    SetPictures(crate::pictures::Pictures),
     /// The scene's picture has a new size.
     SceneResized {
         /// Its width and height, in pixels.
