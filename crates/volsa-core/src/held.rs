@@ -13,10 +13,12 @@ use crate::space::{Affine, Patient, Point, Voxel};
 use crate::volume::Volume;
 
 mod away;
+mod in_place;
 mod values;
 
 use away::Slab;
 pub use away::SlabStore;
+pub use in_place::InPlace;
 use values::Values;
 
 /// How a held volume keeps its values.

@@ -25,10 +25,10 @@ fn three_hundred_files() -> Vec<(String, Vec<u8>)> {
 fn an_index_read_on_several_threads_is_the_same_index() {
     let files = three_hundred_files();
     let mut in_turn = Vec::new();
-    let read_in_turn = index(&mut MemorySource::new(files.clone()), &mut |found| {
-        in_turn.push(found.clone());
-    })
-    .expect("indexes");
+    let every = pace::Pace::every;
+    let mut keep = |found: Index| in_turn.push(found);
+    let read_in_turn =
+        index_at(&mut MemorySource::new(files.clone()), &mut keep, every()).expect("indexes");
     let folder = tempfile::tempdir().expect("a temporary folder");
     folder_of(&folder.path().join("export"), &files);
     let stored = folder.path().join("stored.zip");
@@ -39,7 +39,7 @@ fn an_index_read_on_several_threads_is_the_same_index() {
         let mut source = open_source(&path).expect("opens");
         assert!(source.names().is_some(), "{path:?} can say its names");
         let mut reports = Vec::new();
-        let read = index(source.as_mut(), &mut |found| reports.push(found.clone()));
+        let read = index_at(source.as_mut(), &mut |found| reports.push(found), every());
         assert_eq!(read.expect("indexes"), read_in_turn, "{path:?}");
         assert_eq!(reports, in_turn, "{path:?}: progress as before");
     }
@@ -55,7 +55,8 @@ fn a_file_that_cannot_be_read_stops_the_index_as_before() {
     let gone = names[names.len() / 2].clone();
     std::fs::remove_file(folder.path().join(&gone)).expect("removed");
     let mut last = None;
-    let read = index(source.as_mut(), &mut |found| last = Some(found.clone()));
+    let every = pace::Pace::every();
+    let read = index_at(source.as_mut(), &mut |found| last = Some(found), every);
     assert!(matches!(read, Err(VolsaError::Io(_))), "{read:?}");
     let last = last.expect("progress was reported before the missing file");
     let added = last.series.iter().flat_map(|series| &series.slices);

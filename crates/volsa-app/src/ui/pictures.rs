@@ -164,6 +164,13 @@ impl VolsaApp {
         let waiting = volume.as_ref().is_some_and(|volume| scene.needs(volume));
         let ready = shown.filter(|_| waiting);
         scene.offer(ready.and_then(|series| session.for_card(series)));
+        // What the device turned down a worker makes a smaller copy of, never this thread.
+        let refused = volume
+            .as_ref()
+            .and_then(|volume| Some((volume, scene.refused(volume)?)));
+        if let Some((series, (volume, halved))) = shown.zip(refused) {
+            session.workers().smaller_for_card(series, volume, halved);
+        }
         let previewed = shown.filter(|_| state.scene.preview);
         let preview =
             previewed.and_then(|series| Some((series.clone(), session.take_preview(series)?)));

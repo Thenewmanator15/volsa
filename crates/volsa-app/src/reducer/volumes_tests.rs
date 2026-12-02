@@ -141,3 +141,13 @@ fn a_series_of_one_volume_has_nowhere_to_step() {
     assert_eq!(step(&mut state, 1), Vec::new());
     assert_eq!(state.viewports[0].series, Some(id(THICK_SCAN)));
 }
+
+#[test]
+fn one_volume_of_several_whole_on_the_card_keeps_its_values_in_memory() {
+    // Its slices are not drawn from the card: put away, each step through them would read a
+    // slice from disk on the window's thread.
+    let mut state = first_echo_ready();
+    assert_eq!(state.scene.series, Some(id(FIRST_ECHO)));
+    assert_eq!(reduce(&mut state, Action::SceneUploaded { halved: 0 }), []);
+    assert_eq!(state.scene.halved, 0);
+}

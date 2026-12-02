@@ -49,6 +49,7 @@ mod settings;
 mod spill;
 mod state;
 mod stopwatch;
+mod surface;
 mod susceptibility;
 #[cfg(test)]
 mod testing;

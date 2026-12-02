@@ -6,6 +6,7 @@ use volsa_dicom::{Index, index};
 
 pub mod documents;
 pub mod patient;
+pub mod spill;
 mod volumes;
 
 pub use volumes::{cube, held_of};

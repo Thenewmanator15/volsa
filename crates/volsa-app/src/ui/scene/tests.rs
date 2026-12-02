@@ -260,7 +260,7 @@ fn the_pictures_own_writing_is_told_to_the_measurements_that_keep_clear_of_it() 
     let area = Rect::from_min_size(pos2(0.0, 0.0), egui::vec2(600.0, 400.0));
     let hand = Hand::new(600.0, 400.0);
     let mut taken = Vec::new();
-    let seen = hand.settle(&mut |ui| taken = written_over(ui, area, &state));
+    let seen = hand.settle(&mut |ui| taken = written_over(ui, area, &state, None));
     // Everything written: the letter at each edge, the scale bar's label, and the words.
     let covered = |at: Rect| taken.iter().any(|rect| rect.expand(1.5).contains_rect(at));
     for (words, at) in seen.words.iter().zip(&seen.placed) {

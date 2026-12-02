@@ -209,6 +209,8 @@ pub struct AppState {
     pub plugins: Box<crate::plugins::Plugins>,
     /// The document of the export that is open in the middle of the window, if one is.
     pub document: Option<OpenDocument>,
+    /// The clicks in the 3D scene whose surface a worker finds, and the answers not yet acted on.
+    pub surfaces: crate::surface::Surfaces,
 }
 
 impl Default for AppState {
@@ -238,6 +240,7 @@ impl Default for AppState {
             labelling: Labelling::default(),
             plugins: Box::default(),
             document: None,
+            surfaces: crate::surface::Surfaces::default(),
         }
     }
 }

@@ -2,13 +2,13 @@
 //! building the volume of a series.
 
 use std::collections::HashMap;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::mpsc::Sender;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 
 use volsa_core::SeriesId;
-use volsa_dicom::{Index, IndexedSeries, SeriesSource, index, open_source};
+use volsa_dicom::{Index, IndexedSeries, SeriesSource};
 use volsa_labels::LabelSet;
 use volsa_render::CardRoom;
 
@@ -17,9 +17,11 @@ use crate::cache::FrameCache;
 use crate::volume_store::VolumeStore;
 
 mod annotations;
+mod card;
 mod documents;
 mod frames;
 mod held;
+mod indexing;
 mod kept;
 pub(crate) mod labelling;
 mod labels;
@@ -33,6 +35,7 @@ mod post;
 mod preview;
 pub(crate) mod segmentation;
 mod shown;
+mod surface;
 mod susceptibility;
 mod tags;
 mod veins;
@@ -92,6 +95,8 @@ struct Shared {
     device_does: volume::DeviceDoes,
     /// The series whose volume is being built. Its slices are decoded for the volume.
     wanted_volume: Mutex<Option<SeriesId>>,
+    /// The volume being built, while it is: a slice already in it is shown from it.
+    underway: Mutex<Option<volume::Underway>>,
     /// The folder views, annotations and labelling are kept in, if there is one.
     settings: Option<PathBuf>,
     /// How many times the saved views have been asked to be written, and the newest of
@@ -111,6 +116,12 @@ struct Shared {
     plugins: plugins::Kit,
     /// The files of the labels held, and the choices written.
     keeping: kept::Keeping,
+    /// The clicks in the 3D scene whose surface is still to be found.
+    surfaces: surface::Kit,
+    /// The windows worked out for the slices shown, and what makes one stale.
+    windows: shown::Kit,
+    /// The smaller copy last asked for, for a card that turned a volume down.
+    smaller: card::Asked,
 }
 
 /// Some slices to decode from one file: (place in the series, frame within the file).
@@ -165,6 +176,7 @@ impl Workers {
             card_room: Mutex::new(CardRoom::default()),
             device_does: volume::DeviceDoes::default(),
             wanted_volume: Mutex::new(None),
+            underway: Mutex::new(None),
             settings,
             stores: AtomicU64::new(0),
             stored: Mutex::new(newest::Newest::default()),
@@ -176,6 +188,9 @@ impl Workers {
             labelling: labelling::Kit::new(labeller),
             plugins: plugins::Kit::default(),
             keeping: kept::Keeping::default(),
+            surfaces: surface::Kit::default(),
+            windows: shown::Kit::default(),
+            smaller: card::Asked::default(),
         });
         // Every thread that opens files has the stack a reader of DICOM files is given.
         Self {
@@ -239,6 +254,7 @@ impl Workers {
             | Effect::SaveLabels { .. }
             | Effect::StoreChoices(_)) => self.kept(kept),
             Effect::Plugins(effect) => self.plugins(effect),
+            Effect::FindSurface(ask) => self.find_surface(*ask),
             Effect::None => {}
         }
     }
@@ -272,7 +288,8 @@ impl Workers {
         let shared = &self.shared;
         let series = listed.info.id.clone();
         // A held series' slices and windows come from its volume. One whose volume is being
-        // built is decoded there once; here only the slice shown.
+        // built is decoded there once; here only the slice shown, and not even that one when
+        // the volume already has it.
         if self.say_windows(&series, around) {
             return;
         }
@@ -280,12 +297,15 @@ impl Workers {
         let at_most = if building { at_most.min(1) } else { at_most };
         let number = shared.requests.fetch_add(1, Ordering::SeqCst) + 1;
         lock(&shared.newest).insert(series.clone(), number);
-        let request = Request {
+        let request = Arc::new(Request {
             series,
             around,
             opened: shared.opened.load(Ordering::SeqCst),
             number,
-        };
+        });
+        if building && self.shown_from_the_build(listed, &request) {
+            return;
+        }
 
         let frame_bytes =
             usize::try_from(listed.info.voxel_count() / listed.slices.len().max(1) as u64)
@@ -308,7 +328,7 @@ impl Workers {
         };
         // The file holding the slice being shown is decoded before the others are begun, so
         // that slice is always the first to arrive.
-        let (shared, request) = (Arc::clone(&self.shared), Arc::new(request));
+        let shared = Arc::clone(&self.shared);
         self.spawn(move || {
             shared.decode(&first, &request);
             for batch in batches {
@@ -342,33 +362,6 @@ impl Workers {
 }
 
 impl Shared {
-    /// Index the source at `path`, reporting progress, and keep the source for decoding.
-    fn index_source(&self, path: &Path, opened: u64) {
-        let current = || self.opened.load(Ordering::SeqCst) == opened;
-        let outcome = open_source(path).and_then(|mut source| {
-            let mut report = |so_far: &Index| {
-                if current() {
-                    self.report(Action::IndexProgress(so_far.clone()));
-                }
-            };
-            let found = index(source.as_mut(), &mut report)?;
-            Ok((source, found))
-        });
-        // Checked with the source locked, so another source opened meanwhile is not overwritten.
-        let mut kept = lock(&self.source);
-        if !current() {
-            return;
-        }
-        match outcome {
-            Ok((source, found)) if !found.series.is_empty() || !found.documents.is_empty() => {
-                *kept = Some(source);
-                self.report(Action::IndexDone);
-            }
-            Ok((_, found)) => self.report(Action::IndexFailed(post::nothing_found(path, &found))),
-            Err(error) => self.could_not_open(&error),
-        }
-    }
-
     fn report(&self, action: Action) {
         // If the application has gone there is no one left to tell.
         let _ = self.reports.send(action);

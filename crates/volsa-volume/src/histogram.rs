@@ -18,8 +18,14 @@ impl Histogram {
     /// count: no values, or none that is a finite number.
     pub fn from_values(values: &[f32], bins: usize) -> Option<Self> {
         let finite = || values.iter().copied().filter(|value| value.is_finite());
-        let low = f64::from(finite().reduce(f32::min)?);
-        let high = f64::from(finite().reduce(f32::max)?);
+        // The smallest and the largest are found in one pass over the values, each as it
+        // would be found alone; the count is the second pass.
+        let mut rest = finite();
+        let first = rest.next()?;
+        let ends = rest.fold((first, first), |(low, high), value| {
+            (low.min(value), high.max(value))
+        });
+        let (low, high) = (f64::from(ends.0), f64::from(ends.1));
         let mut counts = vec![0u64; bins.max(1)];
         let last = counts.len() - 1;
         let bin_width = (high - low) / counts.len() as f64;
@@ -108,6 +114,26 @@ mod tests {
 
     fn ramp() -> Vec<f32> {
         (0..=999u16).map(f32::from).collect()
+    }
+
+    #[test]
+    fn the_ends_found_in_one_pass_are_those_found_one_at_a_time() {
+        let cases: [&[f32]; 5] = [
+            &[0.0, -0.0, 0.0],
+            &[-0.0, 0.0],
+            &[f32::NAN, 3.5, -2.25, f32::INFINITY, 9.0],
+            &[5.0],
+            &[1.0e-30, -1.0e30, 4.0, 4.0],
+        ];
+        for values in cases {
+            let finite = || values.iter().copied().filter(|value| value.is_finite());
+            let low = f64::from(finite().reduce(f32::min).expect("has values"));
+            let high = f64::from(finite().reduce(f32::max).expect("has values"));
+            let counted = Histogram::from_values(values, 8).expect("has values");
+            assert_eq!(counted.low.to_bits(), low.to_bits(), "{values:?}");
+            let width = (high - low) / 8.0;
+            assert_eq!(counted.bin_width.to_bits(), width.to_bits(), "{values:?}");
+        }
     }
 
     #[test]

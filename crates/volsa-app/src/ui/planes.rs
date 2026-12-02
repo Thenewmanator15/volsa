@@ -384,6 +384,8 @@ fn narrowed(value: f64) -> f32 {
 }
 
 #[cfg(test)]
+mod away_tests;
+#[cfg(test)]
 mod layer_tests;
 #[cfg(test)]
 mod shapes_tests;

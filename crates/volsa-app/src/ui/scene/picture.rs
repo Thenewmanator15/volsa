@@ -13,7 +13,25 @@ use super::{SceneView, pace, quality, scene_params, until_full_quality, whole};
 use crate::action::Action;
 use crate::state::AppState;
 
+/// What the scene says while a worker makes a smaller copy of a volume the device turned down.
+pub(crate) const REDUCING: &str =
+    "The graphics device had no room for this 3D view: a smaller copy of the scan is being made.";
+
 impl SceneView {
+    /// How often what the device was offered of `volume` had been halved when it turned it
+    /// down, while a smaller copy is awaited: what a worker is asked to make one from.
+    pub fn refused(&self, volume: &Arc<HeldVolume>) -> Option<u32> {
+        self.gpu.as_ref()?.refused(volume)
+    }
+
+    /// What there is to say of the volume and the device: that it is on its way there, or
+    /// that a smaller copy of it is being made.
+    pub(super) fn said_of_the_device(&self) -> Option<&'static str> {
+        let gpu = self.gpu.as_ref()?;
+        let reducing = gpu.is_reducing().then_some(REDUCING);
+        gpu.is_uploading().then_some(super::UPLOADING).or(reducing)
+    }
+
     /// Draw the scene's picture if there is a volume and a device to draw it with, and give
     /// the name the interface shows it by. Reports, through `actions`, how often a volume
     /// just put on the device had to be halved.

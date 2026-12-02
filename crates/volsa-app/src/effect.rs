@@ -188,6 +188,9 @@ pub enum Effect {
         /// Where to write the copy.
         to: PathBuf,
     },
+    /// Follow the line of sight of a click in the 3D scene through the volume kept for its
+    /// series, on a worker, and answer with the surface it meets.
+    FindSurface(Box<crate::surface::Ask>),
     /// Nothing to do.
     None,
 }

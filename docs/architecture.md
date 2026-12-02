@@ -27,8 +27,11 @@ coordinates lives below it, where it can be tested without a window.
 2. `volsa-dicom` parses headers and emits an index of studies and series. Of each file it reads
    only as much as the header needs, never the pixels. A folder or a zip says its files'
    names, which are shared out in runs that follow one another, one run a thread with a
-   reader of its own; what each thread read is taken in in name order, so the index and its
-   progress are as if read in turn. The browser fills as results arrive. A DICOM file with no
+   reader of its own; what each thread read is taken in in name order, so the index is as if
+   read in turn. The browser fills as results arrive: the index so far is handed over at once
+   for the first file, then about ten times a second at most (`index/pace.rs`), each report
+   put together for the handing over and kept by the state as it is, with no copy; reporting
+   every few files cost more the larger the export was. A DICOM file with no
    image, such as a structured report or a PDF, is listed as a document; any other entry that
    is not a DICOM image is skipped and counted. Before the DICOM library is given any file, here or when one
    is opened whole, `nesting.rs` walks the same bytes with the library's own token reader and
@@ -41,7 +44,10 @@ coordinates lives below it, where it can be tested without a window.
    Each worker reads through a reader of the source of its own, so a zip or a folder is read
    by several at once. Decoded frames are cached under the memory budget (below). A slice's
    three preset windows are worked out when it is shown, not when it is decoded for a
-   volume.
+   volume, from one count of its values (`volsa_volume::preset_windows`). Those of the kept
+   volume's slices are remembered by the workers, so a step back to a slice already seen works
+   nothing out, and those asked for a slice that a newer step has overtaken and no viewport
+   shows are not worked out at all (`worker/shown.rs`).
 4. `volsa-render` uploads the current frame once as a single-channel floating-point texture. A
    shader applies window/level, so changing contrast never decodes or uploads again.
 5. The app draws overlays (orientation letters, scale bar, corner text) with `egui` above the GPU
@@ -59,7 +65,8 @@ The 3D scene follows the series of the active viewport:
    preview, which the window draws, labelled, while the rest are decoded slab by slab. The
    one volume in use is kept in a store shared with the window. A series is decoded once and
    held once: while its volume is being built the viewport's own request decodes only the
-   slice on show, and once the volume is kept the series' frames leave the cache and the 2D
+   slice on show, or, when that slice is already in the volume being built, has a worker copy
+   it out of there, and once the volume is kept the series' frames leave the cache and the 2D
    viewport reads its slices out of the volume. A volume that gives way to another, or a
    build that fails, leaves its slices in the frame cache.
    One memory budget (2 GiB, or a quarter of the computer's memory if less, or what
@@ -75,7 +82,7 @@ The 3D scene follows the series of the active viewport:
    longest 3D side, or 512 MiB) goes into up to four textures cut along its slices, each
    ending on the slice the next begins with, and both shaders read them through one function
    (`slabs.wgsl`); only a series that fits neither is halved, on a worker, and the scene says
-   so. The window's device asks for the card's own limits and, where offered, 16-bit
+   so; one the device turns down all the same is halved once more, also on a worker. The window's device asks for the card's own limits and, where offered, 16-bit
    normalised textures, and both devices set memory aside in small blocks. The largest value
    in each block of voxels, which lets a line of sight step over what is empty, is worked
    out by the device itself, slab by slab, by drawing into the slices of a second, small
@@ -318,13 +325,48 @@ All application state lives in one `AppState`. It changes only through one `Acti
 by one pure function, `reduce`, which returns the `Effect`s to run (start indexing, request
 frames, build a volume, work out the curve for smooth planes, read labels, look for the
 labelling files, run the labelling networks, stop them, keep and find a result, read and write
-saved views and annotations). Workers report back by sending further `Action`s. This makes every interaction testable
+saved views and annotations, find the surface under a click in the 3D view). Workers report back by sending further `Action`s. This makes every interaction testable
 without a window: dispatch actions, assert on state.
 
 ## The window
 
 `volsa-app/src/ui` is the window. It draws from `AppState` and the workers' reports each frame and
 holds no scan data of its own: the pictures read their slices and volumes from the session.
+
+### What the window's thread does not do
+
+The window's own thread brings no slab of a volume back from disk and does no work that grows
+with the scan, so that a frame never waits (the stage design of 2 December 2026, part 2;
+requirements NV-01 to NV-11). Where it needs a value it reads one number where it lies, and
+anything larger it asks of a worker, which answers with an `Action`:
+
+- **The value under the pointer**, on a slice and on a plane, is one voxel read with
+  `HeldVolume::value_in_place`. Of a volume put away on disk that is one number read from the
+  spill file; the slab stays where it is.
+- **A click on the scan in the 3D view** becomes `Action::Surface(Ask)` and then
+  `Effect::FindSurface`. A worker follows the line of sight through `HeldVolume::in_place`,
+  a view of the volume whose every value is read where it lies, and answers with
+  `Action::Surface(Found)`. Clicks are answered one at a time in the order they were made
+  (`worker/surface.rs`), each answer carries the series and the tool of its click, and the
+  scene acts on each once, with that tool, in a later frame (`ui/scene.rs`, `answered`); one
+  whose series or tool has changed places nothing. A solid in the Parts look is still found
+  at once: the labels are in memory.
+- **A volume is put away on disk** only when its slices are drawn from the graphics card.
+  One volume of several, or a series in colour, has its slices copied from the values on this
+  thread, and stays in memory.
+- **A slice of a volume still being built** is copied out of it by a worker and arrives as a
+  decoded slice does.
+- **A volume the graphics card turns down** is not halved here. The scene notes the refusal
+  (`ui/scene/gpu/refused.rs`) and asks the workers for a copy halved once more
+  (`worker/card.rs`), which is kept with the volume and offered to the card like any halved
+  copy; meanwhile the scene draws what the card holds and says a smaller copy is being made.
+
+Still done on the window's thread, each once for something the person did and not every
+frame: the statistics of a region as it is finished (on a plane they are read through
+`Grid::value`, which brings back the slabs the region crosses; on a slice, one slice is read
+where it lies), a slice saved as a picture, the small picture of a held series made late, and a
+volume handed to the card again after the graphics device was lost (read from the spill file,
+a slab a frame).
 
 ### Its parts
 

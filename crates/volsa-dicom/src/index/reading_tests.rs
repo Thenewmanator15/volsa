@@ -166,8 +166,8 @@ fn indexing_by_headers_finds_and_reports_what_reading_whole_files_did() {
     }
     for mut source in sources {
         let mut reports = Vec::new();
-        let found =
-            index(source.as_mut(), &mut |so_far| reports.push(so_far.clone())).expect("indexes");
+        let mut keep = |so_far: Index| reports.push(so_far);
+        let found = index_at(source.as_mut(), &mut keep, pace::Pace::every()).expect("indexes");
         assert_eq!(found, expected);
         assert_eq!(reports, expected_reports);
     }

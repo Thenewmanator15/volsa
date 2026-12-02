@@ -23,6 +23,19 @@ Volsa was earlier called Voxa: the entries before 0.7.0 keep that name.
 - **Slices take half the memory.** A slice decoded for a viewport is kept as the 16-bit numbers
   the file stores, not as 32-bit values, and sent to the graphics card so, which turns them
   into values as it draws. Measurements read the same values as before, to the bit.
+- **The window no longer waits for the disk when you point at a plane or click in 3D.** With the
+  scan's values put away on disk, the value under the pointer on a plane view is read as one
+  number where it lies, and the surface under a click in the 3D view is found by a worker: the
+  click is answered a moment later, in the order the clicks were made, and the position, a
+  marker or a ruler's end goes where it went before. A scan whose slices are not drawn from
+  the graphics card (one volume of several) is no longer put on disk.
+- **A slice's brightness settings are worked out once.** The Auto, Soft and Hard windows of a
+  slice come from one count of its values, not three, and those of the scan shown in 3D are
+  remembered: stepping back to a slice already seen works nothing out. The windows are the
+  same as before, to the bit.
+- **Opening a large export does not slow down as its list fills.** While the files are read
+  the list is brought up to date about ten times a second, not once for every 32 files, which
+  cost more the more files there were.
 
 ### Added
 
@@ -51,6 +64,13 @@ Volsa was earlier called Voxa: the entries before 0.7.0 keep that name.
   already holds.
 - **Veins, brain labels and plugin results show in 3D at once.** When they arrive, the 3D view
   turns to its solids look, so they are not hidden inside the surface of the head.
+- **A slice is not read twice while the 3D view is made.** While the 3D view of a long scan was
+  still being put together, stepping to a slice that had already been read for it read and
+  decoded the file again, with "Loading…" meanwhile. It is now taken from what has been read.
+- **A graphics card with no room for a 3D view no longer freezes the window.** If the card
+  turns down a scan it was offered, the smaller copy it needs is made in the background, not
+  by the window: the 3D view says a smaller copy is being made, and then that it is drawn at
+  reduced detail.
 
 ## [0.8.0] - 2026-11-15
 

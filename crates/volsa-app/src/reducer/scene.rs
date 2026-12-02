@@ -26,12 +26,7 @@ pub(super) fn reduce(state: &mut AppState, action: Action) -> Vec<Effect> {
         Action::SceneLook(look) => scene.look = look,
         Action::SceneUploaded { halved } => {
             scene.halved = halved;
-            // Whole on the card, the slices are drawn from there: the values wait on disk.
-            let whole = scene.series.clone().filter(|_| halved == 0);
-            return whole
-                .map(|series| Effect::PutAwayOnCard { series })
-                .into_iter()
-                .collect();
+            return put_away(state, halved).into_iter().collect();
         }
         Action::ShowSliceInScene(shown) => scene.slice_shown = shown,
         Action::CutAdd if scene.cuts.len() < MAX_CUTS => {
@@ -55,6 +50,19 @@ pub(super) fn reduce(state: &mut AppState, action: Action) -> Vec<Effect> {
         about_the_volume => return built(scene, about_the_volume).into_iter().collect(),
     }
     Vec::new()
+}
+
+/// What is put away on disk once the card holds the scene's volume, halved `halved` times: the
+/// values of a volume it holds whole, whose slices are drawn from the card from then on. The
+/// slices of a series in colour, or of one volume of several, are drawn from the values
+/// themselves on the window's thread, which must not read them from disk: those stay in memory.
+fn put_away(state: &AppState, halved: u32) -> Option<Effect> {
+    let series = state.scene.series.as_ref().filter(|_| halved == 0)?;
+    let info = &state.series(series)?.info;
+    let from_the_card = !info.colour && info.set.is_none();
+    from_the_card.then(|| Effect::PutAwayOnCard {
+        series: series.clone(),
+    })
 }
 
 /// What the worker building the scene's volume reports. A report about any other series, or
