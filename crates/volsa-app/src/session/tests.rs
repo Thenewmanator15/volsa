@@ -71,13 +71,16 @@ pub(super) fn open_until(session: &mut Session, path: &Path, done: impl Fn(&Sess
     }
 }
 
-/// Whether the first viewport shows a series whose current slice has been decoded.
+/// Whether the first viewport shows a series whose current slice has been decoded, and the
+/// worker's report of it has been taken in: the slice is in the cache a moment before that.
 fn first_viewport_has_its_slice(session: &Session) -> bool {
-    let viewport = &session.state().viewports[0];
-    viewport
-        .series
-        .as_ref()
-        .is_some_and(|series| session.cached(series, viewport.slice).is_some())
+    let (state, viewport) = (session.state(), &session.state().viewports[0]);
+    viewport.series.as_ref().is_some_and(|series| {
+        let reported = state
+            .windows
+            .contains_key(&(series.clone(), viewport.slice));
+        reported && session.cached(series, viewport.slice).is_some()
+    })
 }
 
 fn notice_texts(session: &Session) -> Vec<&str> {
