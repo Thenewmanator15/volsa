@@ -16,8 +16,7 @@ use crate::state::{Layout, Notice, PresetWindows};
 mod document;
 pub use document::DocumentAction;
 
-/// One thing that happened: something the person did, or something a worker finished.
-/// [`reduce`](crate::reduce) is the only code that acts on these.
+/// One thing the person did or a worker finished; only [`reduce`](crate::reduce) acts on these.
 #[derive(Debug, Clone, PartialEq)]
 #[expect(
     clippy::large_enum_variant,
@@ -236,8 +235,7 @@ pub enum Action {
         /// Slices in the series.
         of: usize,
     },
-    /// A preview of a long series' volume, made from some of its slices, is in the volume
-    /// store, to be drawn while the rest are decoded.
+    /// A preview of a long series' volume is in the volume store, to draw while the rest decode.
     PreviewReady {
         /// The series it is of.
         series: SeriesId,
