@@ -89,6 +89,10 @@ impl VolsaApp {
                 self.screen.toggle_rail();
                 ctx.request_repaint();
             }
+            Request::SpeedLine => {
+                self.watch.toggle_line();
+                ctx.request_repaint();
+            }
             Request::Size(size) => ctx.set_zoom_factor(size),
             Request::Larger => egui::gui_zoom::zoom_in(ctx),
             Request::Smaller => egui::gui_zoom::zoom_out(ctx),

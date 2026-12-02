@@ -62,6 +62,8 @@ pub enum Request {
     ShowOtherFiles,
     /// To open the list of notices above the bottom line.
     ShowNotices,
+    /// To show in the bottom line how long the window's frames take, or to stop showing it.
+    SpeedLine,
     /// To choose where to save a copy of the PDF stored in the document with this entry name.
     SaveDocumentPdf(String),
     /// To be asked before this work is thrown away.

@@ -10,6 +10,7 @@ use super::theme::{self, ThemeChoice};
 use super::{notices, top};
 use crate::action::Action;
 use crate::state::AppState;
+use crate::stopwatch::Summary;
 
 /// What the bars keep between frames.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -18,6 +19,8 @@ pub struct Kept {
     pub theme: ThemeChoice,
     /// Whether the list of notices above the bottom line is open.
     pub notices_open: bool,
+    /// What the speed line says this frame, while a person has it switched on.
+    pub speed: Option<Summary>,
 }
 
 impl Kept {
@@ -43,7 +46,13 @@ pub fn show(
     kept: &mut Kept,
     actions: &mut Vec<Action>,
 ) -> (Vec<Request>, notices::Line) {
-    let line = egui::Panel::bottom("notice line").show(ui, |ui| notices::place(ui, state));
+    let speed = kept.speed.and_then(|speed| speed.line());
+    let line = egui::Panel::bottom("notice line").show(ui, |ui| {
+        if let Some(speed) = speed {
+            notices::speed_line(ui, &speed);
+        }
+        notices::place(ui, state)
+    });
     let theme = kept.theme;
     let bar =
         egui::Panel::top("top bar").show(ui, |ui| top::show(ui, state, search, theme, actions));
