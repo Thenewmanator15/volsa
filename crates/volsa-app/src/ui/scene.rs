@@ -345,4 +345,6 @@ mod handed_tests;
 #[cfg(test)]
 mod refused_tests;
 #[cfg(test)]
+mod rest_tests;
+#[cfg(test)]
 mod tests;

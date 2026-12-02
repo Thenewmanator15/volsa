@@ -110,3 +110,67 @@ fn the_bytes_of_a_preview_are_counted_with_what_is_handed_to_the_card() {
     let took = crate::stopwatch::take_handed();
     assert!(took > Duration::ZERO, "the stopwatch counted the hand-over");
 }
+
+#[test]
+fn the_card_is_timed_over_a_lit_picture_in_full_and_not_over_one_with_rough_shadows() {
+    use volsa_core::{Point, WindowLevel};
+    use volsa_render::{Camera, Light, Lit, NamedView};
+
+    let Some(render) = a_render_state() else {
+        return;
+    };
+    let small = Volume::new([8; 3], vec![1.0; 8 * 8 * 8], Affine::identity()).expect("adds up");
+    let longest = render.device.limits().max_texture_dimension_3d;
+    let mut gpu = SceneGpu::new(&render);
+    assert!(gpu.preview(
+        &render,
+        Some(Prepared::of(&small, longest, MAX_VOLUME_BYTES))
+    ));
+    let scene = |light| SceneParams {
+        camera: Camera::looking(NamedView::Anterior, Point::new(3.5, 3.5, 3.5), 0.25),
+        window: WindowLevel::new(0.5, 1.0),
+        look: Look::Surface,
+        cuts: Vec::new(),
+        slice: None,
+        quality: 1.0,
+        skip_empty: true,
+        light,
+    };
+    let rough = scene(Light::Lit(Lit {
+        picture: 0,
+        rough: true,
+    }));
+    let (lit, even) = (scene(Light::FIRST), scene(Light::Even));
+    let (viewport, pixels) = ([64.0, 48.0], [64, 48]);
+    // One frame: the card has finished what it had in hand, and the picture is drawn.
+    let frame = |gpu: &mut SceneGpu, scene: &SceneParams| {
+        let _ = render.device.poll(wgpu::PollType::wait_indefinitely());
+        let _ = gpu.draw(&render, scene, viewport, pixels);
+    };
+    frame(&mut gpu, &rough);
+    assert!(
+        !gpu.timing.is_waiting() && !gpu.wants_timing(pixels, &rough),
+        "rough shadows at full size are not a picture in full: not timed, nor drawn again to be"
+    );
+    assert_eq!(gpu.full_took(pixels, &lit), None);
+    frame(&mut gpu, &lit);
+    assert!(gpu.timing.is_waiting(), "a lit picture in full is timed");
+    assert_eq!(gpu.full_took(pixels, &lit), None, "and not waited for");
+    frame(&mut gpu, &lit);
+    let took = gpu.full_took(pixels, &lit);
+    assert!(took.is_some(), "its time is taken in at a later frame");
+    assert_eq!(
+        gpu.full_took(pixels, &rough),
+        took,
+        "which is what a moving lit picture, rough or not, is paced by"
+    );
+    assert_eq!(
+        gpu.full_took(pixels, &even),
+        None,
+        "and says nothing of an even one"
+    );
+    assert!(!gpu.wants_timing(pixels, &lit), "timed: not drawn again");
+    frame(&mut gpu, &even);
+    frame(&mut gpu, &even);
+    assert!(gpu.full_took(pixels, &even).is_some(), "timed for itself");
+}

@@ -129,3 +129,50 @@ fn a_time_on_its_way_when_the_volume_changes_is_dropped_when_it_comes() {
         "a picture of this one is still to be timed"
     );
 }
+
+#[test]
+fn a_lit_picture_is_timed_apart_from_an_even_one_and_not_at_all_with_rough_shadows() {
+    let Some(render) = a_render_state() else {
+        return;
+    };
+    let mut timing = Timing::new(&render);
+    let even: Timed = ([64, 48], Look::Surface, false, false);
+    let lit: Timed = ([64, 48], Look::Surface, false, true);
+    rest(&render);
+    assert!(full_picture(&mut timing, &render, even));
+    until_settled(&mut timing, &render);
+    assert!(timing.full_took(&even).is_some());
+    assert_eq!(
+        timing.full_took(&lit),
+        None,
+        "an even picture's time says nothing of a lit one, which takes longer"
+    );
+    assert_eq!(
+        moving_quality(timing.full_took(&lit)),
+        0.5,
+        "so a moving lit picture is drawn as if nothing had been timed"
+    );
+    assert!(
+        timing.wants(&lit, 1.0),
+        "and a lit one in full is still to be timed"
+    );
+    rest(&render);
+    assert!(
+        full_picture(&mut timing, &render, lit),
+        "the first lit picture in full is timed, though an even one just was"
+    );
+    assert_eq!(timing.full_took(&lit), None, "and nothing waited for it");
+    until_settled(&mut timing, &render);
+    assert!(timing.full_took(&lit).is_some());
+    assert_eq!(
+        timing.full_took(&even),
+        None,
+        "nor is its time an even one's"
+    );
+    // A lit picture with rough shadows is not one in full, however large (it is handed to
+    // the timing as no fineness at all): it is not timed, nor drawn again to be, and the
+    // first with its shadows whole after it is timed as the first after a coarser one.
+    assert!(!timing.is_due(&lit, 0.0) && !timing.wants(&lit, 0.0));
+    rest(&render);
+    assert!(full_picture(&mut timing, &render, lit));
+}
