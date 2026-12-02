@@ -285,10 +285,10 @@ fn index_reports_progress_and_ends_on_the_final_index() {
     let mut files = stack(4, 5.0, &SliceOptions::default());
     files.extend(stack(4, 5.0, &second));
     let mut seen: Vec<Index> = Vec::new();
-    let result = index(&mut MemorySource::new(files), &mut |progress| {
-        seen.push(progress.clone());
-    })
-    .expect("indexing does not fail");
+    let every = pace::Pace::every();
+    let mut keep = |progress: Index| seen.push(progress);
+    let result =
+        index_at(&mut MemorySource::new(files), &mut keep, every).expect("indexing does not fail");
     assert!(seen.len() >= 2, "at least one report per series");
     assert_eq!(seen.last(), Some(&result));
     assert!(

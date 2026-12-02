@@ -14,9 +14,10 @@ impl Shared {
     pub(super) fn index_source(&self, path: &Path, opened: u64) {
         let current = || self.opened.load(Ordering::SeqCst) == opened;
         let outcome = open_source(path).and_then(|mut source| {
-            let mut report = |so_far: &Index| {
+            // Each report is handed over whole, to be kept as the state's index: no copy.
+            let mut report = |so_far: Index| {
                 if current() {
-                    self.report(Action::IndexProgress(so_far.clone()));
+                    self.report(Action::IndexProgress(so_far));
                 }
             };
             let found = index(source.as_mut(), &mut report)?;

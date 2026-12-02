@@ -1,6 +1,7 @@
 //! Reading the headers of a source and grouping its images into studies and series.
 
 use std::collections::BTreeMap;
+use std::time::{Duration, Instant};
 
 use volsa_core::{SeriesId, SeriesInfo, SeriesKind, SeriesProblem, StudyInfo, VolsaError};
 
@@ -14,13 +15,16 @@ use crate::nesting::Refused;
 use crate::source::SeriesSource;
 
 mod found;
+mod pace;
 mod threads;
 mod volumes;
 
 /// A gap further than this fraction from the typical gap makes a stack uneven.
 const UNEVEN_FRACTION: f64 = 0.1;
-/// Between new series, progress is reported once in this many entries.
+/// Between new series, progress is worth reporting once in this many entries.
 const REPORT_EVERY: usize = 32;
+/// The least time between two reports of progress: about ten are said a second.
+const REPORT_APART: Duration = Duration::from_millis(100);
 /// The fewest slices a series needs to be the one opened automatically.
 const MIN_SLICES_FOR_BEST: usize = 10;
 
@@ -66,24 +70,42 @@ pub struct Index {
 /// [`Index::documents`]; any other entry that is not a DICOM image is listed in
 /// [`Index::skipped`], and a file refused unread, with why, in [`Index::refused`]. A `DICOMDIR`
 /// is passed over without comment, and without being read.
-/// `on_progress` is given the index so far each time a new series appears, at intervals in
-/// between, and once more with the finished index.
+/// `on_progress` is handed the index so far, to keep: once as soon as a file has been read,
+/// then about ten times a second at most while more files and new series arrive, and once more
+/// with the finished index. Each is put together for the handing over; none is made between.
 ///
 /// # Errors
 ///
 /// Returns the source's own error when an entry cannot be read from it.
 pub fn index(
     source: &mut dyn SeriesSource,
-    on_progress: &mut dyn FnMut(&Index),
+    on_progress: &mut dyn FnMut(Index),
+) -> Result<Index, VolsaError> {
+    index_at(source, on_progress, pace::Pace::apart(REPORT_APART))
+}
+
+/// [`index`], saying progress at `pace`.
+fn index_at(
+    source: &mut dyn SeriesSource,
+    on_progress: &mut dyn FnMut(Index),
+    mut pace: pace::Pace,
 ) -> Result<Index, VolsaError> {
     let mut found = Found::default();
     let mut seen = 0;
+    // Told each time a file makes progress worth saying; says it when the pace allows.
+    let mut worth_saying = |found: &Found| {
+        let started = Instant::now();
+        if pace.is_due(started) {
+            on_progress(found.index());
+            pace.said(Instant::now(), started.elapsed());
+        }
+    };
     if let Some(runs) = threads::read_on_threads(source) {
         // Read on several threads; taken in here in name order, as if read in turn.
         for (read, error) in runs {
             for (name, read) in read {
                 if found.take(name, read, seen) {
-                    on_progress(&found.index());
+                    worth_saying(&found);
                 }
                 seen += 1;
             }
@@ -95,14 +117,14 @@ pub fn index(
         source.visit_files(&mut |name, contents| {
             let read = threads::read_one(name, contents)?;
             if found.take(name.to_owned(), read, seen) {
-                on_progress(&found.index());
+                worth_saying(&found);
             }
             seen += 1;
             Ok(())
         })?;
     }
     let finished = found.index();
-    on_progress(&finished);
+    on_progress(finished.clone());
     Ok(finished)
 }
 
@@ -321,6 +343,8 @@ fn typical_step(steps_mm: &[f64], problems: &mut Vec<SeriesProblem>) -> Option<f
     typical
 }
 
+#[cfg(test)]
+mod pace_tests;
 #[cfg(test)]
 mod placement_tests;
 #[cfg(test)]
