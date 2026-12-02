@@ -1,10 +1,13 @@
 //! The bars laid out in the smallest window with the interface at twice its usual size.
 
+use std::time::Duration;
+
 use egui::{Id, Pos2, RawInput, Rect, WidgetRect, WidgetRects, vec2};
 
 use super::{Kept, show};
 use crate::prefs::SMALLEST_WINDOW;
 use crate::state::{AppState, Notice, NoticeKind};
+use crate::stopwatch::{Frame, Summary};
 use crate::ui::search::Search;
 use crate::ui::theme::{self, ThemeChoice};
 
@@ -103,6 +106,45 @@ fn the_disclaimer_is_whole_and_uncovered_in_the_smallest_window_at_twice_the_siz
         "the pictures have {:?} of the window",
         laid.pictures
     );
+}
+
+/// What the bars write, and whether they ask for another frame, once they have come to rest
+/// with the speed line saying `speed`, or switched off with `None`.
+fn written_with(speed: Option<Summary>) -> (Vec<String>, bool) {
+    let hand = crate::ui::hand::Hand::new(900.0, 600.0);
+    let state = AppState::default();
+    let mut search = Search::default();
+    let mut kept = Kept {
+        speed,
+        ..Kept::default()
+    };
+    let mut draw = |ui: &mut egui::Ui| {
+        let _ = show(ui, &state, &mut search, &mut kept, &mut Vec::new());
+    };
+    let _ = hand.settle(&mut draw);
+    let seen = hand.settle(&mut draw);
+    (seen.words, hand.ctx.has_requested_repaint())
+}
+
+#[test]
+fn the_speed_line_is_written_only_while_it_is_switched_on_and_asks_for_no_frame() {
+    let frames = [3, 3, 12].map(|ms| Frame::of_pictures(Duration::from_millis(ms)));
+    let speed = Summary::of(frames.iter(), &mut Vec::new());
+    let line = "Frame 3.0 ms, worst 12 ms (pictures)";
+    let (off, off_asks) = written_with(None);
+    assert!(
+        !off.iter().any(|word| word.starts_with("Frame ")),
+        "{off:?}"
+    );
+    let (on, on_asks) = written_with(Some(speed));
+    assert_eq!(on.iter().filter(|word| *word == line).count(), 1, "{on:?}");
+    // The disclaimer is still there, word for word, beneath it.
+    assert!(on.iter().any(|word| word == theme::DISCLAIMER));
+    // Shown or not, a window at rest stays at rest: the line is written when a frame is drawn.
+    assert_eq!((off_asks, on_asks), (false, false));
+    // And the stopwatch itself never asks for a frame: only a rehearsal does, and switching
+    // the line on or off, once.
+    assert!(!include_str!("../watch.rs").contains("request_repaint"));
 }
 
 #[test]

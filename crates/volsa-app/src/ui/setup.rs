@@ -5,8 +5,8 @@ use std::path::PathBuf;
 use std::sync::mpsc::{Receiver, Sender, channel};
 
 use super::{
-    VolsaApp, bars, browser, capture, cine, document, labels, lost, planes, rail, remembered,
-    scene, screen, search, tabs, tags, theme, viewport,
+    VolsaApp, bars, browser, capture, cine, document, labels, lost, planes, rail, rehearse,
+    remembered, scene, screen, search, tabs, tags, theme, viewport, watch,
 };
 use crate::action::Action;
 use crate::labelling::LabellingAction;
@@ -61,21 +61,17 @@ impl VolsaApp {
         crate::log::device(render);
         let gpus =
             render.map(|render| (0..VIEWPORTS).map(|_| viewport::Gpu::new(render)).collect());
-        let capture = capture::Capture::from_environment();
-        let (settings, local) = capture::folders(capture.is_some());
+        let started = Started::from_environment(render);
+        let (settings, local) = capture::folders(started.alone);
         let prefs = crate::prefs::Kept::new(settings);
         let arranged = prefs.remembered().arrangement();
         let set = crate::budget::asked().or(prefs.remembered().memory_mib);
         let budget = crate::budget::bytes_for(set, volsa_models::total_memory());
-        let choice = remembered::opening_theme(&arranged, capture.is_some());
+        let choice = remembered::opening_theme(&arranged, started.capture.is_some());
         theme::apply(&creation.egui_ctx, choice);
         creation.egui_ctx.set_zoom_factor(arranged.interface_size);
-        // A picture is of a window the size it asks for, not one fitted to this screen,
-        // unless it asks to see the fitting.
-        let fitted = capture.is_none() || capture::wants("fitted");
-        let hidden = capture.is_some() && capture::wants("nolist");
         let mut app = Self {
-            screen: screen::Screen::new(arranged, fitted, hidden),
+            screen: screen::Screen::new(arranged, started.fitted, started.hidden),
             kept: remembered::Kept::of(prefs),
             session: Session::new(from_workers, reports, budget, local),
             gpus: gpus.unwrap_or_default(),
@@ -98,13 +94,14 @@ impl VolsaApp {
             labels: labels::Opening::waiting_for(labels),
             held: labels::Held::default(),
             clocks: [cine::Clock::default(); VIEWPORTS],
-            capture,
+            capture: started.capture,
             pose: Vec::new(),
             label_pose: Vec::new(),
             turntable: None,
             scene_asked: None,
             label_asked: false,
             card: lost::Card::watching(render, &creation.egui_ctx),
+            watch: watch::Watch::new(started.rehearsal),
         };
         app.recall();
         if let Some(render) = render {
@@ -118,6 +115,41 @@ impl VolsaApp {
             app.dispatch(Action::OpenPath(path));
         }
         app
+    }
+}
+
+/// What a run was started for besides showing scans: a picture of its window, or a rehearsal.
+struct Started {
+    /// The picture to take, if one was asked for.
+    capture: Option<capture::Capture>,
+    /// The rehearsal to play, if one was asked for.
+    rehearsal: Option<rehearse::Rehearsal>,
+    /// Whether it is either: both show nothing kept from another run, and keep nothing.
+    alone: bool,
+    /// Whether the window is fitted to the screen it opens on. A picture's and a rehearsal's
+    /// are the size they ask for, not one fitted to this screen, unless a picture asks to see
+    /// the fitting.
+    fitted: bool,
+    /// Whether the rail of scans is hidden as the window opens, as a picture can ask.
+    hidden: bool,
+}
+
+impl Started {
+    /// What the environment says this run was started for, in a window that draws with
+    /// `render`.
+    fn from_environment(render: Option<&egui_wgpu::RenderState>) -> Self {
+        let capture = capture::Capture::from_environment();
+        let adapter = render.map(|render| render.adapter.get_info().name);
+        let rehearsal = rehearse::Rehearsal::from_environment(adapter);
+        let timings = rehearsal.as_ref().map(rehearse::Rehearsal::path);
+        let alone = rehearse::keeps_nothing(capture.is_some(), timings);
+        Self {
+            alone,
+            fitted: !alone || capture::wants("fitted"),
+            hidden: capture.is_some() && capture::wants("nolist"),
+            capture,
+            rehearsal,
+        }
     }
 }
 

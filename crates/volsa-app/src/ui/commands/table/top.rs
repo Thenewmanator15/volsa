@@ -237,6 +237,24 @@ pub(super) const COMMANDS: &[Command] = &[
         ..PLAIN
     },
     Command {
+        id: "speed.show",
+        name: "Show or hide how long frames take",
+        label: "Frame times",
+        explains: "The usual frame and the worst of the last few hundred, in the bottom line: \n                   worth quoting when you report that Volsa is slow",
+        words: &[
+            "speed",
+            "slow",
+            "frame",
+            "performance",
+            "lag",
+            "stall",
+            "timing",
+        ],
+        place: Place::Line,
+        does: Does::Ask(Request::SpeedLine),
+        ..PLAIN
+    },
+    Command {
         id: "notices.show",
         name: "Show the notices",
         label: "Notices",

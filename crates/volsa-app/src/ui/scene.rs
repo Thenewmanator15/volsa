@@ -128,7 +128,8 @@ impl SceneView {
             self.card = None;
             return None;
         };
-        gpu.hold(render, volume, (self.card.take(), self.room), ctx)
+        let card = (self.card.take(), self.room);
+        crate::stopwatch::handing(|| gpu.hold(render, volume, card, ctx))
     }
 
     /// Whether what the device is to hold of a volume waits for the handing over to begin.

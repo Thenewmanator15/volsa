@@ -39,13 +39,14 @@ fn a_picture_can_ask_for_the_windows_and_lists_that_open_over_it() {
     assert_eq!(opens(""), nothing);
     assert_eq!(opens("vr, tab-tools, light"), nothing);
     assert_eq!(
-        opens("tags, keys, about, search, other"),
+        opens("tags, keys, about, search, other, speed"),
         Opens {
             tags: true,
             keys: true,
             about: true,
             search: true,
             other: true,
+            speed: true,
         }
     );
     // Whole words, and only the word asked for.

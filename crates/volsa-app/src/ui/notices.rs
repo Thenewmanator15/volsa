@@ -94,6 +94,14 @@ impl Said {
     }
 }
 
+/// Write the speed line, small and quiet, above the disclaimer: how long the window's frames
+/// take, for a person who has switched it on to say how slow Volsa is. It is written afresh
+/// whenever a frame is drawn, and asks for none.
+pub fn speed_line(ui: &mut Ui, said: &str) {
+    let quiet = theme::palette(ui.ctx()).quiet_text;
+    ui.label(RichText::new(said).small().color(quiet));
+}
+
 /// Lay out the line: the disclaimer, and room for the notice area at its right when the line
 /// has room for both, or on a line of its own below it when it has not; nothing is laid over
 /// the disclaimer, which wraps in a window too narrow for it. The area itself is drawn by

@@ -384,6 +384,31 @@ screen and no pictures; the tests of the window's small sizes use it, and
 `cargo run --release -p volsa-app --example measure_window` times it for a made-up study of 500
 series, the measurement that spec 7.17 holds to 0.6.0's bars and list.
 
+The real window times itself. A `Recorder` (`volsa-app/src/stopwatch.rs`) charges each frame of
+the window's thread to its phases by laps, one reading of the clock each: taking in the workers'
+reports and reducing them, upkeep, the bars and the rail, the pictures, what was handed to the
+graphics card (timed where it is done, inside the pictures, by `stopwatch::handing`), the tab
+panel, the notices and keys, and applying the frame's actions. How long the whole frame took,
+with what eframe does after `ui` (turning the shapes into triangles and giving them to the
+card, without the wait for the screen), is known only as the next frame begins, and what is
+left of it is charged to painting then. The last 512 frames are kept in a ring made once.
+Nothing in it asks for a frame: a window at rest stays at rest. `ui/watch.rs` holds it for the
+window, with the speed line, an action found by search that writes the usual and the worst
+frame in the bottom line.
+
+`VOLSA_REHEARSE` names a `.json` file: Volsa then plays a fixed script on the study it was
+started with (`ui/rehearse.rs` and `ui/rehearse/script.rs`), a step a frame, once the scan is
+on the screen and its volume on the card: through the slices, the window changed, the 3D view
+turned, the pointer over a slice and over each plane, the position dragged on each plane, and
+another series shown and left again. Its actions go through `reduce` as a person's do, and its
+pointer goes into the frame's input in `raw_input_hook`, so the planes read the value under it
+and move the position by their own code. Each stage's frames are summed up apart (frames,
+median, 99th in a hundred, worst, how many over 16.7 ms and 33 ms, the worst frame's longest
+phase), the file is written and the window closes. The file holds times, counts, the names of
+stages and phases, the scan's dimensions and the adapter's name, and nothing else; like a
+picture, a rehearsal reads and writes none of what Volsa keeps between runs. The budgets and
+what was measured are in `docs/measurements/2026-12-02-in-the-window.md`.
+
 ## Coordinates
 
 DICOM patient coordinates are left-posterior-superior (LPS) millimetres: +x towards the patient's

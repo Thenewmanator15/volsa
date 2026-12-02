@@ -186,7 +186,8 @@ impl Held {
         }
         let mut no_room = false;
         if self.placed.is_none() && !self.refused.as_ref().is_some_and(same) {
-            let placed = LabelsOnDevice::put(&render.device, &render.queue, set);
+            let put = || LabelsOnDevice::put(&render.device, &render.queue, set);
+            let placed = crate::stopwatch::handing(put);
             no_room = placed.is_none();
             self.refused = no_room.then(|| Arc::clone(set));
             self.placed = placed.map(|placed| (Arc::clone(set), placed));
@@ -197,7 +198,7 @@ impl Held {
             && fresh(&mut self.sent, looks)
             && let Some((looks, selected)) = &self.sent
         {
-            placed.set_looks(&render.queue, looks, *selected);
+            crate::stopwatch::handing(|| placed.set_looks(&render.queue, looks, *selected));
             self.stamp += 1;
         }
         no_room

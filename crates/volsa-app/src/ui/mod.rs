@@ -4,6 +4,7 @@
 use crate::action::Action;
 use crate::session::Session;
 use crate::state::VIEWPORTS;
+use crate::stopwatch::Phase;
 use layout::middle;
 
 mod about;
@@ -40,6 +41,7 @@ mod pictures;
 mod planes;
 mod plugins;
 mod rail;
+mod rehearse;
 mod remembered;
 mod requests;
 mod saving;
@@ -64,6 +66,7 @@ mod top;
 mod typing;
 mod viewport;
 mod volumes;
+mod watch;
 mod welcome;
 
 pub use bare::{BareLayout, BareWindow};
@@ -122,6 +125,8 @@ pub struct VolsaApp {
     /// How the window is set out: its size, the widths of the series list and the tab panel,
     /// whether the list is shown, and which tab the panel shows and whether it is folded.
     screen: screen::Screen,
+    /// The stopwatch every frame is timed with, the speed line and a rehearsal's script.
+    watch: watch::Watch,
 }
 
 impl VolsaApp {
@@ -133,15 +138,24 @@ impl VolsaApp {
 
 impl eframe::App for VolsaApp {
     fn logic(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
+        self.begin_frame(ctx, frame);
         self.screen.open(ctx, frame);
+        self.watch.lap(Phase::Upkeep);
         self.session.pump();
         self.card.look(|action| self.session.dispatch(action));
+        self.watch.lap(Phase::Reports);
         self.remember(ctx);
         self.open_waiting_labels();
         self.play(ctx);
         self.make_thumbnails(ctx);
         self.tags
             .refresh(self.session.state(), self.session.workers(), ctx);
+        self.watch.lap(Phase::Upkeep);
+    }
+
+    /// In a rehearsal, the script's pointer takes the place of the person's.
+    fn raw_input_hook(&mut self, ctx: &egui::Context, raw_input: &mut egui::RawInput) {
+        self.rehearse(ctx, raw_input);
     }
 
     /// The window is closing: where each series shown was left is kept for the next time, and
@@ -159,6 +173,7 @@ impl eframe::App for VolsaApp {
         // A narrow window folds a side column before any is drawn.
         let window = ui.ctx().content_rect().width();
         self.screen.settle(window);
+        self.bars.speed = self.watch.line();
         let state = self.session.state();
         let search = &mut self.search;
         let (asked, line) = bars::show(ui, state, search, &mut self.bars, &mut actions);
@@ -172,7 +187,9 @@ impl eframe::App for VolsaApp {
         for request in asked {
             self.ask(ui.ctx(), request);
         }
+        self.watch.lap(Phase::Bars);
         let (panel, pictures) = self.pictures_then_panel(ui, frame, &mut actions);
+        self.watch.lap(Phase::Panel);
         self.drag_the_list(ui, list);
         self.drag_the_panel(ui, panel);
         // The notice area is drawn last of the window's widgets, so that Tab reaches it last.
@@ -195,6 +212,7 @@ impl eframe::App for VolsaApp {
             let (state, render) = (self.session.state(), frame.wgpu_render_state());
             actions.push(parts::labelling::label_when_asked(state, render));
         }
+        self.watch.lap(Phase::Rest);
         for action in actions {
             let action = self.told_what_is_held(action, frame.wgpu_render_state());
             self.dispatch(action);
@@ -205,5 +223,6 @@ impl eframe::App for VolsaApp {
         if self.screen.unsettled(window) {
             ui.ctx().request_repaint();
         }
+        self.watch.end(Phase::Actions);
     }
 }

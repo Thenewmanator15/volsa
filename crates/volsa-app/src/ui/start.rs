@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 
-use super::{VolsaApp, capture, icon};
+use super::{VolsaApp, capture, icon, rehearse};
 use crate::prefs::SMALLEST_WINDOW;
 
 /// The size the window opens at, in points at the interface's usual size, when no size is
@@ -25,6 +25,9 @@ impl VolsaApp {
         let opens = capture::opens(&wanted);
         self.tags.open = opens.tags;
         self.rail.other_open = opens.other;
+        if opens.speed {
+            self.watch.toggle_line();
+        }
         if opens.search {
             self.search.open();
         }
@@ -73,7 +76,10 @@ fn opening_size(capturing: bool) -> [f32; 2] {
 ///
 /// When the window or its graphics device cannot be created.
 pub fn run(initial: Option<PathBuf>, labels: Option<PathBuf>) -> eframe::Result {
+    // A rehearsal is like a picture in this: its window is the size a picture's is, it reads
+    // and writes none of what Volsa keeps between runs, and a crash in it tells no one.
     let capturing = capture::Capture::from_environment().is_some();
+    let capturing = rehearse::keeps_nothing(capturing, rehearse::asked_now().as_deref());
     let (settings, local) = capture::folders(capturing);
     crate::log::start(local.as_deref());
     crate::moved::into_local(settings.as_deref(), local.as_deref());

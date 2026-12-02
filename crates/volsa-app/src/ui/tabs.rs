@@ -170,6 +170,7 @@ impl VolsaApp {
                 .show(&mut middle_ui, |ui| {
                     self.pictures(ui, frame.wgpu_render_state(), actions);
                 });
+        self.watch.pictures();
         (self.tab_panel(ui, actions), pictures.response.rect)
     }
 
