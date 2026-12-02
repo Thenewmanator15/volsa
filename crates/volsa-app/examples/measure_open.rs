@@ -1,6 +1,7 @@
 //! Measures how soon Volsa shows a picture of an export of many series, the way the window
 //! opens one but with no window: from opening to the first slice on show, to the first slice
-//! of the series finally chosen, and to the finished index. Prints one line for each, in
+//! of the series finally chosen, to the finished index, and to the 3D view of that series being
+//! built, when one is wanted. Prints one line for each, in
 //! milliseconds since the export was asked for, and whether the series shown first was the
 //! one shown at the end.
 //!
@@ -9,7 +10,9 @@
 //! ```
 //!
 //! With `VOLSA_MEASURE_NO_3D` set the 3D view is not wanted, as when the window shows slices
-//! alone: no volume is built while the export is read.
+//! alone: no volume is built while the export is read. With `VOLSA_MEASURE_INDEX_ONLY` set
+//! nothing is shown or decoded at all: the export is read through and the time that takes
+//! by itself is printed, with how many times progress was said.
 //!
 //! Nothing about the patient is printed: the series are told by their size alone, and the
 //! index by a number worked out from all of it, which is the same whenever the index is. Use
@@ -20,7 +23,7 @@ use std::process::ExitCode;
 use std::sync::mpsc::{RecvTimeoutError, channel};
 use std::time::{Duration, Instant};
 
-use volsa_app::{Action, NoticeKind, Session};
+use volsa_app::{Action, NoticeKind, SceneStatus, Session};
 use volsa_core::SeriesId;
 
 /// How long the workers may take before the measurement gives up.
@@ -34,7 +37,13 @@ fn main() -> ExitCode {
         eprintln!("Usage: measure_open PATH");
         return ExitCode::from(2);
     };
-    match measure(path) {
+    let alone = std::env::var_os("VOLSA_MEASURE_INDEX_ONLY").is_some();
+    let measured = if alone {
+        index_alone(path)
+    } else {
+        measure(path)
+    };
+    match measured {
         Ok(()) => ExitCode::SUCCESS,
         Err(why) => {
             eprintln!("{why}");
@@ -73,6 +82,19 @@ fn digest(session: &Session) -> u64 {
     all.bytes().fold(0xcbf2_9ce4_8422_2325, step)
 }
 
+/// Read the export through with nothing else going on, and print how long that took.
+fn index_alone(path: &Path) -> Result<(), String> {
+    let opened = Instant::now();
+    let mut source = volsa_dicom::open_source(path).map_err(|why| why.to_string())?;
+    let mut reports = 0_u32;
+    let found = volsa_dicom::index(source.as_mut(), &mut |_| reports += 1);
+    let found = found.map_err(|why| why.to_string())?;
+    let took = ms(opened);
+    let series = found.series.len();
+    println!("{took:>9.1} ms  index alone     {series} series, {reports} reports");
+    Ok(())
+}
+
 fn ms(since: Instant) -> f64 {
     since.elapsed().as_secs_f64() * 1000.0
 }
@@ -86,6 +108,10 @@ struct Seen {
     latest: Option<(SeriesId, f64)>,
     /// When the index was finished.
     indexed: Option<f64>,
+    /// Whether no 3D view is wanted, and so none is waited for.
+    slices_alone: bool,
+    /// When the 3D view of the series on show was built, or refused.
+    whole: Option<f64>,
 }
 
 impl Seen {
@@ -106,7 +132,20 @@ impl Seen {
         let shown = session.state().viewports.first();
         let shown = shown.and_then(|viewport| viewport.series.as_ref());
         let settled = self.latest.as_ref().map(|(series, _)| series) == shown;
-        self.indexed.is_some() && shown.is_some() && settled
+        let ready = shown.is_some_and(|series| settled && self.all_ready(session, series));
+        if ready {
+            self.whole.get_or_insert_with(|| ms(opened));
+        } else {
+            self.whole = None;
+        }
+        self.indexed.is_some() && ready
+    }
+
+    /// Whether the 3D view of `series` is built or refused; at once when none is wanted.
+    fn all_ready(&self, session: &Session, series: &SeriesId) -> bool {
+        let state = session.state();
+        let building = matches!(state.scene.status, SceneStatus::Building { .. });
+        self.slices_alone || (state.scene.series.as_ref() == Some(series) && !building)
     }
 
     fn print(self, session: &Session) -> Result<(), String> {
@@ -119,6 +158,9 @@ impl Seen {
         println!("{chosen_ms:>9.1} ms  chosen series   {chosen_shape}");
         let indexed = self.indexed.unwrap_or_default();
         println!("{indexed:>9.1} ms  index finished  {series} series");
+        if let Some(whole) = self.whole.filter(|_| !self.slices_alone) {
+            println!("{whole:>9.1} ms  3D view built");
+        }
         let same = if early == chosen { "yes" } else { "no" };
         println!("                 early pick is the final pick: {same}");
         println!("                 index digest: {:016x}", digest(session));
@@ -133,12 +175,15 @@ fn measure(path: &Path) -> Result<(), String> {
     let (to_session, reports) = channel();
     let local = std::env::temp_dir().join("volsa-measure-open");
     let mut session = Session::new(to_here, reports, BUDGET_BYTES, Some(local));
-    if std::env::var_os("VOLSA_MEASURE_NO_3D").is_some() {
+    let mut seen = Seen {
+        slices_alone: std::env::var_os("VOLSA_MEASURE_NO_3D").is_some(),
+        ..Seen::default()
+    };
+    if seen.slices_alone {
         session.dispatch(Action::SceneWanted(false));
     }
     let opened = Instant::now();
     session.dispatch(Action::OpenPath(path.to_owned()));
-    let mut seen = Seen::default();
     loop {
         match from_workers.recv_timeout(Duration::from_millis(1)) {
             Ok(report) => {

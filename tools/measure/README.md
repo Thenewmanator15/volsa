@@ -19,6 +19,17 @@ cargo build --release -p volsa-app --bin volsa --example measure_big
 five overlapping stations and the stations joined (832 slices). A head-sized study of
 512 x 512 x 300 is looked for in `target/big/head300` (`-Head` names another folder).
 
+For how soon a picture is shown of an export of many series there is a made-up disc: forty
+series in 8,000 files, one of them 512 x 512 x 400, in three layouts (835 MB each way as
+folders, 288 MB as a zip):
+
+```text
+cargo run --release -p volsa-app --example write_phantom -- disc target/big/disc
+cargo run --release -p volsa-app --example write_phantom -- disc target/big/disc-flat flat
+cargo run --release -p volsa-app --example write_phantom -- zip target/big/disc target/big/disc.zip
+cargo build --release -p volsa-app --example measure_open
+```
+
 ## The scripts
 
 - `sample.ps1 -Exe PATH -Arguments @(...) -Label NAME [-Env @{...}]` runs one program,
@@ -35,6 +46,15 @@ five overlapping stations and the stations joined (832 slices). A head-sized stu
   loads, and counts the runs Volsa's log says it stopped in. In 0.6.0, where a worker handed
   volumes to the device, three runs of three stopped here
   (`Surface::configure: GpuWaitTimeout`).
+- `open.ps1 -Exe measure_open.exe -Path STUDY [-Runs 7] [-Cold] [-No3D] [-IndexOnly]` opens
+  one export several times with `measure_open`, which has no window and needs no graphics
+  card, and prints each run and the medians: the first picture, the first slice of the series
+  finally chosen, the finished index and the 3D view built. `-Cold` drops the files from
+  Windows' file cache before each run, `-No3D` builds no volume meanwhile, and `-IndexOnly`
+  reads the export through and shows nothing. To compare with an earlier commit, build that
+  commit's `measure_open` into a target folder of its own: two copies of the workspace built
+  into one target folder take each other's libraries, and the comparison is then of a build
+  with itself.
 - `win.ps1` holds the window helpers the others use.
 
 Busy machines give noisy numbers: note what else is running. A run that peaks at several
