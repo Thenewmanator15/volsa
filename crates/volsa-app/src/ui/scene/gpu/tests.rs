@@ -57,3 +57,26 @@ fn a_preview_a_worker_made_ready_is_drawn_until_it_is_given_up() {
     gpu.drop_preview();
     assert!(!gpu.preview(&render, None) && !gpu.has_volume());
 }
+
+#[test]
+fn the_bytes_of_a_preview_are_counted_with_what_is_handed_to_the_card() {
+    let Some(render) = a_render_state() else {
+        return;
+    };
+    let values = vec![1.0; 8 * 8 * 8];
+    let small = Volume::new([8; 3], values, Affine::identity()).expect("adds up");
+    let longest = render.device.limits().max_texture_dimension_3d;
+    let ready = Prepared::of(&small, longest, MAX_VOLUME_BYTES);
+    let mut gpu = SceneGpu::new(&render);
+    let _ = crate::stopwatch::take_handed();
+    assert!(!gpu.preview(&render, None), "none has been offered");
+    let nothing = crate::stopwatch::take_handed();
+    assert_eq!(
+        nothing,
+        Duration::ZERO,
+        "nothing handed over, nothing counted"
+    );
+    assert!(gpu.preview(&render, Some(ready)));
+    let took = crate::stopwatch::take_handed();
+    assert!(took > Duration::ZERO, "the stopwatch counted the hand-over");
+}

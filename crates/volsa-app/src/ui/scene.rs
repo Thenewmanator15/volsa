@@ -353,6 +353,8 @@ fn narrowed(value: f64) -> f32 {
 #[cfg(test)]
 mod click_tests;
 #[cfg(test)]
+mod handed_tests;
+#[cfg(test)]
 mod refused_tests;
 #[cfg(test)]
 mod tests;

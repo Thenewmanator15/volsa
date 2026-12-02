@@ -114,7 +114,8 @@ impl SceneGpu {
 
     /// Draw a preview of the series being built: the one `offered`, if a new one is, or the
     /// one given before. A worker made it ready, so all that is done here is to hand its
-    /// bytes over. Whether there is one to draw.
+    /// bytes over, which the stopwatch counts with what else is handed to the card. Whether
+    /// there is one to draw.
     pub fn preview(&mut self, render: &RenderState, offered: Option<Prepared>) -> bool {
         if let Some(preview) = offered {
             let (device, queue) = (&render.device, &render.queue);
@@ -122,7 +123,8 @@ impl SceneGpu {
             let shared = self
                 .preview
                 .get_or_insert_with(|| self.pipeline.sharing(device));
-            if shared.upload_prepared(device, queue, &preview).is_ok() {
+            let hand_over = || shared.upload_prepared(device, queue, &preview);
+            if crate::stopwatch::handing(hand_over).is_ok() {
                 self.drawn = None;
             }
         }

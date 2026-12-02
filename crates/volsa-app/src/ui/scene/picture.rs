@@ -69,9 +69,8 @@ impl SceneView {
         };
         let drawable = if let Some(volume) = volume {
             let card = (self.card.take(), self.room);
-            if let Some(halved) = gpu.hold(render, volume, card, ui.ctx()) {
-                actions.push(Action::SceneUploaded { halved });
-            }
+            let held = crate::stopwatch::handing(|| gpu.hold(render, volume, card, ui.ctx()));
+            actions.extend(held.map(|halved| Action::SceneUploaded { halved }));
             gpu.has_volume()
         } else {
             // While its series builds, the preview of it, and only of it.
