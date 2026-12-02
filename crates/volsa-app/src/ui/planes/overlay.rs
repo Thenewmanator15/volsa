@@ -90,11 +90,12 @@ pub fn value_under(
 /// The value of the voxel `at` lies in, never a blend of several, as the value under the pointer
 /// on a slice is the pixel's own; a point that is more than half a voxel outside the volume has
 /// none. The planes are drawn smooth, but a value between bone and air that no voxel holds is
-/// not one to read off them.
+/// not one to read off them. It is read where it lies: asked for as the pointer moves, on the
+/// window's thread, it brings back no slab of a volume that has been put away on disk.
 fn nearest(volume: &HeldVolume, at: Point<Patient>) -> Option<f32> {
     let voxel = volume.patient_to_voxel().apply(at);
     let place = |coord: f64| whole(coord.round());
-    volume.value(place(voxel.x)?, place(voxel.y)?, place(voxel.z)?)
+    volume.value_in_place(place(voxel.x)?, place(voxel.y)?, place(voxel.z)?)
 }
 
 /// A whole coordinate as a place among the voxels; `None` for one before the first or that is
