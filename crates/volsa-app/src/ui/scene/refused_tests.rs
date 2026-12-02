@@ -38,10 +38,11 @@ fn a_volume_the_device_turns_down_waits_for_a_smaller_copy_and_is_not_halved_her
     // A copy halved once is what a worker makes, and it fits.
     let copy = Arc::new(volsa_volume::halved_held(&volume).expect("halves"));
     let mut done = offered(&mut view, (copy, 1));
-    for _ in 0..64 {
-        if done.is_some() {
-            break;
-        }
+    let mut frames = 0;
+    // No frame waits for the copy's slabs to be made ready: a few frames, and it is there.
+    while done.is_none() && frames < 10_000 {
+        frames += 1;
+        std::thread::yield_now();
         done = view.keep_on_card(Some(&render), Some(&volume), &ctx);
     }
     assert_eq!(done, Some(1), "on the device, halved once");
