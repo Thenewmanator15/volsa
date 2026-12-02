@@ -25,11 +25,11 @@ const REPORT_EVERY: usize = 8;
 /// How the build of a volume ended.
 pub(super) enum Built {
     /// Every slice is in it.
-    Whole(HeldVolume),
+    Whole(Arc<HeldVolume>),
     /// It could not be built, for the reason given; what was decoded of it, if anything.
-    Failed(Option<HeldVolume>, String),
+    Failed(Option<Arc<HeldVolume>>, String),
     /// A newer request overtook it; what was decoded of it.
-    Overtaken(HeldVolume),
+    Overtaken(Arc<HeldVolume>),
 }
 
 /// What became of one slice.
@@ -105,9 +105,11 @@ impl Shared {
             let dims = [info.cols, info.rows, u32::try_from(of).ok()?];
             HeldVolume::new(dims, placed, stored, rescale, self.slab_bytes())
         });
-        let Some(held) = made else {
+        let Some(held) = made.map(Arc::new) else {
             return Some(Built::Failed(None, VolumeError::NoGeometry.to_string()));
         };
+        // Known from the first slice on: one already in it is shown from it, not decoded again.
+        self.now_filling(build, &info.id, &held);
         let filling = Filling {
             held: &held,
             build,
@@ -118,7 +120,7 @@ impl Shared {
         // A long series' every eighth slice first, for a preview while the rest are decoded.
         let first = preview_slices(of);
         if !first.is_empty() {
-            self.preview_of((listed, &held), first, build);
+            self.preview_of((listed, &*held), first, build);
         }
         // Then slab by slab, so that each is finished, and past the budget put on disk,
         // before the next is begun.

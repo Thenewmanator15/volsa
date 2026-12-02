@@ -94,6 +94,8 @@ struct Shared {
     device_does: volume::DeviceDoes,
     /// The series whose volume is being built. Its slices are decoded for the volume.
     wanted_volume: Mutex<Option<SeriesId>>,
+    /// The volume being built, while it is: a slice already in it is shown from it.
+    underway: Mutex<Option<volume::Underway>>,
     /// The folder views, annotations and labelling are kept in, if there is one.
     settings: Option<PathBuf>,
     /// How many times the saved views have been asked to be written, and the newest of
@@ -171,6 +173,7 @@ impl Workers {
             card_room: Mutex::new(CardRoom::default()),
             device_does: volume::DeviceDoes::default(),
             wanted_volume: Mutex::new(None),
+            underway: Mutex::new(None),
             settings,
             stores: AtomicU64::new(0),
             stored: Mutex::new(newest::Newest::default()),
@@ -281,7 +284,8 @@ impl Workers {
         let shared = &self.shared;
         let series = listed.info.id.clone();
         // A held series' slices and windows come from its volume. One whose volume is being
-        // built is decoded there once; here only the slice shown.
+        // built is decoded there once; here only the slice shown, and not even that one when
+        // the volume already has it.
         if self.say_windows(&series, around) {
             return;
         }
@@ -289,12 +293,15 @@ impl Workers {
         let at_most = if building { at_most.min(1) } else { at_most };
         let number = shared.requests.fetch_add(1, Ordering::SeqCst) + 1;
         lock(&shared.newest).insert(series.clone(), number);
-        let request = Request {
+        let request = Arc::new(Request {
             series,
             around,
             opened: shared.opened.load(Ordering::SeqCst),
             number,
-        };
+        });
+        if building && self.shown_from_the_build(listed, &request) {
+            return;
+        }
 
         let frame_bytes =
             usize::try_from(listed.info.voxel_count() / listed.slices.len().max(1) as u64)
@@ -317,7 +324,7 @@ impl Workers {
         };
         // The file holding the slice being shown is decoded before the others are begun, so
         // that slice is always the first to arrive.
-        let (shared, request) = (Arc::clone(&self.shared), Arc::new(request));
+        let shared = Arc::clone(&self.shared);
         self.spawn(move || {
             shared.decode(&first, &request);
             for batch in batches {

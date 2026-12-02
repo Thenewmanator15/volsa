@@ -24,6 +24,14 @@ pub(super) struct Build {
     number: u64,
 }
 
+/// The volume being built for a request, known to the workers while it is.
+pub(super) struct Underway {
+    /// Which source was open, and which request for a volume it is.
+    of: (u64, u64),
+    series: SeriesId,
+    volume: Arc<HeldVolume>,
+}
+
 /// What the window's graphics device does itself from a volume it holds.
 #[derive(Debug, Default)]
 pub(super) struct DeviceDoes {
@@ -128,6 +136,44 @@ impl Shared {
         }
     }
 
+    /// Make `volume` known as the one being built of `series` for `build`, so that a slice
+    /// already decoded into it can be shown from it.
+    pub(super) fn now_filling(&self, build: &Build, series: &SeriesId, volume: &Arc<HeldVolume>) {
+        *lock(&self.underway) = Some(Underway {
+            of: (build.opened, build.number),
+            series: series.clone(),
+            volume: Arc::clone(volume),
+        });
+    }
+
+    /// The volume being built of the series a request for frames is for, in the source that
+    /// was open when the request was made.
+    pub(super) fn underway(&self, request: &super::Request) -> Option<Arc<HeldVolume>> {
+        let underway = lock(&self.underway);
+        let known = underway.as_ref()?;
+        let its_own = known.series == request.series && known.of.0 == request.opened;
+        its_own.then(|| Arc::clone(&known.volume))
+    }
+
+    /// Whether a volume is being built and every slice is in it: what the tests wait for.
+    #[cfg(test)]
+    pub(super) fn underway_is_complete(&self) -> bool {
+        let underway = lock(&self.underway);
+        underway
+            .as_ref()
+            .is_some_and(|known| known.volume.is_complete())
+    }
+
+    /// Let go of the volume that was being built for `build`, which has ended: kept, given
+    /// up or overtaken. One being built for a newer request is left.
+    fn filled(&self, build: &Build) {
+        let mut underway = lock(&self.underway);
+        let its_own = |known: &Underway| known.of == (build.opened, build.number);
+        if underway.as_ref().is_some_and(its_own) {
+            *underway = None;
+        }
+    }
+
     /// Whether a request for a volume is still the newest, in the source still open.
     pub(super) fn building(&self, build: &Build) -> bool {
         self.opened.load(Ordering::SeqCst) == build.opened
@@ -153,7 +199,7 @@ impl Shared {
         let series = listed.info.id.clone();
         let (left, failed) = match self.build_held(listed, build) {
             Built::Whole(held) => match self.keep(&series, held, build) {
-                None => return,
+                None => return self.filled(build),
                 Some(held) => (Some(held), None),
             },
             Built::Failed(held, reason) => (held, Some(reason)),
@@ -162,6 +208,7 @@ impl Shared {
         if let Some(held) = left {
             self.keep_slices(&series, &held, build.opened);
         }
+        self.filled(build);
         if let Some(reason) = failed.filter(|_| self.ended(build)) {
             self.report(Action::VolumeFailed { series, reason });
         }
@@ -170,7 +217,12 @@ impl Shared {
     /// Keep a volume in the store, with a halved copy for the graphics device if it cannot
     /// hold the volume whole, and say it is ready. The volume is given back, with nothing
     /// kept or said, if the request has been overtaken.
-    fn keep(&self, series: &SeriesId, held: HeldVolume, build: &Build) -> Option<HeldVolume> {
+    fn keep(
+        &self,
+        series: &SeriesId,
+        held: Arc<HeldVolume>,
+        build: &Build,
+    ) -> Option<Arc<HeldVolume>> {
         let corners = held.corners();
         // Made here, on a worker, so that the window has only to hand it over.
         let room = *lock(&self.card_room);
@@ -180,7 +232,7 @@ impl Shared {
         if !self.ended(build) {
             return Some(held);
         }
-        let before = store.put(series.clone(), Arc::new(held));
+        let before = store.put(series.clone(), held);
         if let Some(copy) = for_card {
             store.put_for_card(series, copy);
         }
