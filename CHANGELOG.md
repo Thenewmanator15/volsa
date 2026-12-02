@@ -24,7 +24,8 @@ Volsa was earlier called Voxa: the entries before 0.7.0 keep that name.
   labels need there is set up just after Volsa starts, and the rough 3D picture of a long scan
   needs nothing set up at all.
 - **Saving a picture does not hold the window up.** The file is made and written in the
-  background, and a notice says when it is saved.
+  background, and a notice says when it is saved. A lit picture of the 3D view is drawn
+  over about a second first, as it sharpens on the screen, and the window answers meanwhile.
 
 - **Words and lines over a picture can be read on a light ground.** The words in a picture's
   corners, the letters at its edges, the scale bar and the lines of measurements are now drawn

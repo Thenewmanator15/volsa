@@ -167,9 +167,13 @@ The 3D scene follows the series of the active viewport:
    frame, and any change to the scene, its size or the picture on the device starts again
    from the first. Each still picture is drawn as finely as fits 16 ms, so a slow device
    sharpens a smaller picture. The same path draws the pictures that are saved, once the
-   whole volume is on the device: a lit one is the average of all 48, drawn one after
-   another, and each picture of a turntable the average of 16; a picture's file is made and
-   written, and a turntable's pictures are put together into its file, on a worker.
+   whole volume is on the device: a lit one is the average of all 48, one handed to the
+   device at each frame so that the window answers meanwhile, and the average read back
+   after the last (`lit_picture.rs`); each picture of a turntable is the average of 16,
+   drawn one after another. A picture's file is made and written, and a turntable's
+   pictures are put together into its file, on a worker. What a lit picture needs built on
+   the device (the pipeline that draws into the average, and the one that copies it) is
+   built before the first scan is opened, a piece a frame after what every scan needs.
 5. The camera has no perspective and lives in patient space, so nothing is mirrored, a scale bar
    holds across the picture, and the letters at the edges come from the same rule as in 2D.
 
