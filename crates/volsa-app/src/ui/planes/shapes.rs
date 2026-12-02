@@ -7,7 +7,7 @@ use volsa_render::PlaneView;
 use volsa_volume::Plane;
 
 use super::super::labels_placed::{Placed, Wanted, place};
-use super::super::pen::Pen;
+use super::super::pen::{Pen, UNDER};
 use crate::annotations::{Annotation, Shape};
 
 /// How nearly a region's own plane must face the way a panel's plane does for the region to
@@ -194,7 +194,9 @@ fn wanted(pen: &Pen, (cell, top): (Rect, f32), mark: &Mark) -> Option<Wanted> {
 /// Paint one annotation over a panel at `cell`, in its colour, and its words where `label`
 /// puts them, with the line to them if they were moved aside.
 fn paint(pen: &Pen, cell: Rect, mark: &Mark, label: Option<Placed>) {
-    stroke(pen, cell, &mark.drawn, mark.colour);
+    // Dark beneath, a little thicker, so that it shows on a light picture as on a dark one.
+    stroke(pen, cell, &mark.drawn, (Color32::BLACK, UNDER));
+    stroke(pen, cell, &mark.drawn, (mark.colour, 0.0));
     let Some(label) = label else {
         return;
     };
@@ -210,12 +212,14 @@ fn paint(pen: &Pen, cell: Rect, mark: &Mark, label: Option<Placed>) {
     );
 }
 
-/// Draw the lines and dots of an annotation over a panel at `cell`, in one colour.
-fn stroke(pen: &Pen, cell: Rect, drawn: &Drawn, colour: Color32) {
+/// Draw the lines and dots of an annotation over a panel at `cell`, in one colour, its lines
+/// `thicker` than an annotation's are by this much.
+fn stroke(pen: &Pen, cell: Rect, drawn: &Drawn, (colour, thicker): (Color32, f32)) {
     let placed = |[x, y]: [f32; 2]| cell.min + vec2(x, y);
-    let stroke = Stroke::new(LINE, colour);
+    let stroke = Stroke::new(LINE + thicker, colour);
     let dot = |at: [f32; 2]| {
-        pen.painter.circle_filled(placed(at), DOT, colour);
+        let round = DOT + thicker / 2.0;
+        pen.painter.circle_filled(placed(at), round, colour);
     };
     match *drawn {
         Drawn::Line([a, b]) => {
