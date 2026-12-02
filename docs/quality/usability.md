@@ -290,6 +290,38 @@ Captures of the made-up CT's preview and of its full detail were looked at durin
 large-scans work (`docs/measurements/2026-10-30-large-scans.md`); neither has been seen with a
 person.
 
+### Recorded check: what the stopwatch puts on screen (2026-12-02)
+
+The stopwatch (requirements ST-01 to ST-11) times every frame and puts nothing on screen until
+it is asked to. What a person can then see:
+
+- **The speed line.** Found in the search by "speed", "slow" or "frame" as "Show or hide how
+  long frames take"; the line under its name says it is in the line along the bottom. Choosing
+  it writes one small, quiet line above the disclaimer, such as "Frame 1.2 ms, worst 17 ms
+  (painting)": the usual frame, the worst of the last 512 and the part of the window the worst
+  spent longest in. Choosing it again takes the line away. It is off whenever Volsa starts.
+  The words in brackets are Volsa's own names for the parts of a frame (reports, upkeep, bars
+  and rail, pictures, uploads, panel, notices and keys, actions, painting); none is explained
+  on screen, and the line is meant to be quoted in a report of slowness, not understood. The
+  line is written again only when a frame is drawn for some other reason, so on a window at
+  rest it stands still, and what it says is of the frames drawn last.
+- **A rehearsal.** A window started with `VOLSA_REHEARSE` set opens the study, then acts by
+  itself for some seconds (slices, brightness, the 3D view, the planes, another scan and back)
+  and closes. Nothing on screen says that it is a rehearsal or that it will close. It is
+  started only by setting a variable before Volsa starts, which is a developer's tool, not
+  something reached from the window.
+
+The action's name, label and hint are among the texts of the wording test
+(`crates/volsa-app/src/ui/help/wording_tests.rs::no_text_suggests_a_finding`); where the line is written and that it asks for no
+frame is `crates/volsa-app/src/ui/bars/tests.rs::the_speed_line_is_written_only_while_it_is_switched_on_and_asks_for_no_frame`.
+The builder looked at two pictures of the window with the line on, in the dark theme and in the
+light, 1100 by 700 points, of the made-up ball (`VOLSA_CAPTURE_SHOW=speed`, which this work
+added for the purpose): the line is small and quiet, above the disclaimer, and the notice area
+stays where it was, beside the disclaimer. Neither the line nor a rehearsal has been seen with
+a person, and neither has been watched on a screen: the computer's screen was locked when the
+pictures were taken and the rehearsal run (see `docs/measurements/2026-12-02-in-the-window.md`).
+Still to check by hand: the line in the smallest window and at 200%, and beside a long notice.
+
 ### Summative: the redesign
 
 None recorded yet.

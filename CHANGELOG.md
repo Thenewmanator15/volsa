@@ -26,6 +26,18 @@ Volsa was earlier called Voxa: the entries before 0.7.0 keep that name.
 
 ### Added
 
+- **A speed line, for telling us Volsa is slow.** Search for "speed", "slow" or "frame" and
+  choose **Show or hide how long frames take**: the bottom line then says how long the usual
+  frame takes, how long the worst of the last few hundred took, and which part of the window
+  the worst was in. It is off until you ask for it, is not remembered, and says nothing of
+  your scan.
+- **Volsa times its own window.** Every frame is timed part by part as it is drawn, at the cost
+  of a few readings of the clock. Started with `VOLSA_REHEARSE` set to the path of a `.json`
+  file and a study to open, Volsa plays the same script every time (through the slices, the
+  brightness changed, the 3D view turned, the pointer over the planes, another series and back),
+  writes how long the frames of each stage took, and closes. The file holds times, counts and
+  the graphics card's name: no file name, path or anything else from the scan. The first
+  measurement is in `docs/measurements/2026-12-02-in-the-window.md`.
 - A plugin's entry in the Tools tab now has a **Show on the scan** switch and a **Strength** slider while
   the labels it made are open, as the veins have. A plugin can ask in its `plugin.json` for what it
   finds to be drawn through the brain in 3D (`"see_through": true` in its `output`), for thin
