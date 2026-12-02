@@ -11,7 +11,11 @@
    `runtime` folder with ONNX Runtime, which labelling uses.
 3. Start `volsa.exe`. Open a scan with **Open** at the top left and then **Folder…** or **Zip
    file or DICOMDIR…** (a folder of DICOM files, a zip of them, or a `DICOMDIR`), or drop it on
-   the window.
+   the window. Volsa says that it is opening your scans, shows the most detailed one as
+   soon as it has found it, and reads the rest while you look: the list of scans at the left
+   fills in as it goes. If a more detailed scan turns up, or you left another one showing last
+   time, the picture changes to it once when the reading ends, unless you have touched
+   anything by then.
 
 ## If Windows warns you
 

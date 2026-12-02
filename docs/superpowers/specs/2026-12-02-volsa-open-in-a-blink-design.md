@@ -113,3 +113,38 @@ with the reading before the change beside it:
   reading ends, as they already are).
 - Usability file: whether a first-timer sees the picture before they look for a button.
 - Made-up data only in tests, documents and measurements, as always.
+
+## As built
+
+Added on 2 December 2026 by the builder, where the work differs from what is written above.
+The requirements are BL-01 to BL-15 and the times are in
+`docs/measurements/2026-12-02-open-in-a-blink.md`.
+
+- **The early pick is opened on a report of its own, not on the progress report.** A worker
+  says `OpeningAction::ReadFirst` with the number of the export, just after the report that
+  names the series. A report of progress carries no number, so one already on its way when
+  another export is opened could not be told from the new export's; the reducer would have
+  opened a series of the export just left. `Index::read_first` is as designed, and it is the
+  worker that reads it.
+- **A series shown early that gains slices is let go of, not rebuilt.** The design left this
+  to the rebuild at `IndexDone`, which was enough while nothing could be decoded before then.
+  Now slices are decoded early, and a slice decoded under one listing must never be shown
+  under another. A worker that sees the series listed differently drops everything made of it
+  and reads no more of it; no viewport shows it until the reading ends. The index also names
+  a series only when its stretch is whole folders or that series alone, so this should be
+  rare. The rebuild at `IndexDone` is now skipped for the series read first, which would
+  otherwise have its 3D view started again under the person's hands.
+- **Only the series read first can be decoded before the reading ends.** Any other series
+  chosen meanwhile waits for the end, as it did.
+- **The rest is taken in as it is read, not after.** Before, the threads were all waited for
+  and progress was said only once every header had been read, so the list could not fill
+  while the rest was read. A file that cannot be read still ends the reading with its error;
+  files after it by name may have been listed by then.
+- **A touch is what the person does to what is shown**, not only to a viewport: turning or
+  cutting the 3D view, moving a plane, measuring, opening labels or a document and starting
+  work on the series count too.
+- **The window names nothing while it opens.** It says "Opening your scans", not what is
+  being opened: a folder is often called after the patient.
+- **One budget is missed as the window runs.** Read by itself the export takes no longer.
+  With the picture being decoded meanwhile, the index is finished 1.2 to 2.4 times as late
+  on the made-up disc; the 3D view is built sooner. See the measurements.

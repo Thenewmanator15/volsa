@@ -10,6 +10,14 @@ Volsa was earlier called Voxa: the entries before 0.7.0 keep that name.
 
 ### Changed
 
+- **A picture before the export has been read through.** Opening a folder, a zip or a disc of
+  many scans, Volsa finds the likely most detailed scan from a few of the files, reads it first
+  and shows it at once at its middle slice, while the rest is read and the list of scans fills
+  in. From the moment you choose or drop something the window says that it is opening your
+  scans. If reading the rest turns up a more detailed scan, or you left another scan showing
+  last time, the picture changes to it once, when reading ends, and only if you have touched
+  nothing: anything you do to the picture, the layout or the 3D view keeps what you see. An
+  export is no longer read in the order of its file names; what is found in it is the same.
 - **The window stays quick while a scan goes to the graphics card.** Reading the scan back
   from disk, turning its numbers into what the card holds and finding its smallest and largest
   value are done away from the window, which now only passes on what is ready, 16 MB a frame

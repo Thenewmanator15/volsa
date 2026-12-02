@@ -402,6 +402,34 @@ the 3D view, and draws something that is not in the scan: shadows.
   show as the made-up body's do. Both are for the next formative session: the script gains
   "say what the dark patch beside the head is" and "show the same picture with no shadows".
 
+### Recorded check: open in a blink, by the builder (2026-12-02)
+
+Opening an export (requirements BL-01 to BL-15) now shows its most detailed scan before the
+export has been read through. It changes the first seconds a person has with Volsa.
+
+- **What is on screen.** From the frame a folder, a zip or a `DICOMDIR` is chosen or dropped,
+  the middle of the window says "Opening your scans. The most detailed one is shown as soon as it has been found, while the rest are read."
+  in place of how to begin, with no button under it and no name of a folder or a file. When
+  the first of the export has been read the picture stands at its middle slice, and the rail
+  lists every scan a scout met, each of those with one image until the rest of it is read.
+  Nothing new says that reading is still going on: the list growing is the only sign. The
+  sentence is among the texts of the wording test
+  (`crates/volsa-app/src/ui/help/wording_tests.rs::no_text_suggests_a_finding`).
+- **What was looked at.** The state and the workers, without a window: the tests of BL-07 to
+  BL-14, and `measure_open` on the made-up disc of forty series in 8,000 files
+  (`write_phantom disc`), where the first picture was the most detailed scan in every run, in
+  all three layouts, and was still the one shown at the end
+  (`docs/measurements/2026-12-02-open-in-a-blink.md`). What the middle draws while an export
+  is opened was laid out and read back by a test (BL-13), not looked at in the real window.
+- **What it does not show.** Nobody has watched the real window open a disc this way, the
+  builder included. Whether a first-timer sees the picture before they look for a button;
+  whether the sentence is read at all in the moment it shows; whether scans listed with one
+  image while the rest is read are taken for scans of one image; and whether a picture that
+  gives way once to another, for a person who only looked, is noticed or minded: none is
+  known. All are for the next formative session, whose script gains "drop the disc on the
+  window and say what you see first" and, with something kept from a run before, "say what
+  happened to the picture".
+
 ### Summative: the redesign
 
 None recorded yet.
