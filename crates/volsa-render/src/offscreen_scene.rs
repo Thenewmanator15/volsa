@@ -141,6 +141,9 @@ impl HeadlessScene {
         self.pipeline.start_upload(device, Arc::clone(held), room)?;
         self.longest_step = Duration::ZERO;
         loop {
+            // A window draws its frames meanwhile; here the next slab is waited for, and the
+            // wait is no part of the step.
+            self.pipeline.await_upload();
             let began = Instant::now();
             let state = self
                 .pipeline
@@ -358,6 +361,8 @@ mod held_tests;
 mod label_tests;
 #[cfg(test)]
 mod lost_tests;
+#[cfg(test)]
+mod paced_tests;
 #[cfg(test)]
 mod parts_tests;
 #[cfg(test)]
