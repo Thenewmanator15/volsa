@@ -2,7 +2,8 @@
 
 use std::time::{Duration, Instant};
 
-use super::{Frame, Phase, RING, Recorder, SLOW, SMOOTH, Summary, handing, take_handed};
+use super::summary::{SLOW, SMOOTH};
+use super::{Frame, Phase, RING, Recorder, Summary, handing, take_handed};
 
 /// A whole number of milliseconds.
 fn ms(count: u64) -> Duration {
@@ -235,7 +236,7 @@ fn the_speed_line_says_the_usual_frame_and_the_worst_and_where_it_was() {
 fn every_phase_has_its_own_name_in_plain_words() {
     let names: Vec<&str> = Phase::ALL.iter().map(|phase| phase.name()).collect();
     for (place, name) in names.iter().enumerate() {
-        assert!(!name.is_empty());
+        assert_ne!(*name, "");
         assert_eq!(names.iter().position(|other| other == name), Some(place));
     }
     assert_eq!(names.len(), super::PHASES);
@@ -249,7 +250,7 @@ fn work_handed_to_the_card_is_timed_where_it_is_done_and_taken_once() {
         7
     });
     assert_eq!(made, 7, "what the work gives is given back");
-    let _ = handing(|| std::thread::sleep(ms(2)));
+    handing(|| std::thread::sleep(ms(2)));
     let took = take_handed();
     assert!(took >= ms(4), "both pieces of work are counted: {took:?}");
     assert_eq!(take_handed(), Duration::ZERO, "and taken once");

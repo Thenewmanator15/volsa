@@ -344,16 +344,11 @@ fn slice(
         let (device, queue) = (&render.device, &render.queue);
         gpu.coloured = colour::texture(ui.ctx(), &frame);
         let grey = gpu.coloured.is_none();
-        if grey
-            && pipeline
-                .upload_numbers(
-                    (device, queue),
-                    frame.rows,
-                    frame.cols,
-                    picture::numbers(&frame.values),
-                )
-                .is_err()
-        {
+        let put = || {
+            let numbers = picture::numbers(&frame.values);
+            pipeline.upload_numbers((device, queue), frame.rows, frame.cols, numbers)
+        };
+        if grey && crate::stopwatch::handing(put).is_err() {
             return false;
         }
         gpu.uploaded = Some(wanted);

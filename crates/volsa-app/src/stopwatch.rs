@@ -16,7 +16,7 @@ mod summary;
 #[cfg(test)]
 mod tests;
 
-pub use summary::{SLOW, SMOOTH, Summary};
+pub use summary::Summary;
 
 /// How many frames are remembered: the last eight seconds or so of a window drawn sixty times a
 /// second.
@@ -98,6 +98,7 @@ impl Frame {
     }
 
     /// The time charged to a phase.
+    #[cfg(test)]
     pub fn took(&self, phase: Phase) -> Duration {
         let charged = Phase::ALL.iter().zip(&self.phases);
         let found = charged.into_iter().find(|(one, _)| **one == phase);

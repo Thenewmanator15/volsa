@@ -47,7 +47,8 @@ impl PlanesView {
         };
         let asked = on_device.filter(|_| self.refused.is_none()).zip(render);
         if let Some((pipeline, render)) = asked {
-            let Some(made) = pipeline.curve_on_device(&render.device, &render.queue) else {
+            let on_device = || pipeline.curve_on_device(&render.device, &render.queue);
+            let Some(made) = crate::stopwatch::handing(on_device) else {
                 // No room to work it out there: a worker does, and hands it over.
                 self.refused = Some(Arc::clone(volume));
                 return Smoothing::LeftToAWorker;
@@ -58,7 +59,7 @@ impl PlanesView {
         let Some((curve, render)) = take().zip(render) else {
             return Smoothing::Nothing;
         };
-        let placed = curve.on(&render.device, &render.queue);
+        let placed = crate::stopwatch::handing(|| curve.on(&render.device, &render.queue));
         let came = if placed.is_some() {
             Smoothing::Nothing
         } else {
