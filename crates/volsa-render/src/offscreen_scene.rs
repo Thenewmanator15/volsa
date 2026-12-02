@@ -21,6 +21,8 @@ use crate::smoothed::{Smoothed, SmoothedTexture};
 use crate::upload::{CardRoom, UPLOAD_BYTES_A_FRAME, UploadState};
 use crate::volume_pipeline::VolumePipeline;
 
+mod shown;
+
 /// A graphics device with no window, holding one [`VolumePipeline`].
 pub struct HeadlessScene {
     gpu: Gpu,
@@ -35,6 +37,8 @@ pub struct HeadlessScene {
     /// The longest step of the last held volume handed over, the wait for the device left
     /// out: what a window's frame gives to it.
     longest_step: Duration,
+    /// What a window keeps for its picture, for drawing one as a window does.
+    shown: shown::Shown,
 }
 
 impl HeadlessScene {
@@ -73,6 +77,7 @@ impl HeadlessScene {
             overlay: Overlay::default(),
             curve: None,
             longest_step: Duration::ZERO,
+            shown: shown::Shown::new(),
         }
     }
 

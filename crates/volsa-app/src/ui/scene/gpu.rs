@@ -30,9 +30,9 @@ struct Picture {
 /// the labels stood, so that it is drawn again only when one of them changes.
 type Drawn = (SceneParams, [f32; 2], u64);
 
-/// What a timing is of: the picture's size in pixels, the look, and whether it was drawn
-/// as labelled solids.
-type Timed = ([u32; 2], Look, bool);
+/// What a timing is of: the picture's size in pixels, the look, whether it was drawn as
+/// labelled solids, and whether it was lit from the side, which takes longer.
+type Timed = ([u32; 2], Look, bool, bool);
 
 /// How long the device takes over a picture drawn in full.
 #[derive(Default)]
@@ -239,7 +239,12 @@ impl SceneGpu {
     /// this scene is drawn. `None` when it has timed none since the volume, the size or
     /// the look changed.
     pub fn full_took(&self, pixels: [u32; 2], params: &SceneParams) -> Option<Duration> {
-        let wanted = (pixels, params.look, self.as_parts(params));
+        let wanted = (
+            pixels,
+            params.look,
+            self.as_parts(params),
+            sharpen::lit(params),
+        );
         let (timed, took) = self.timing.took.as_ref()?;
         (*timed == wanted).then_some(*took)
     }
@@ -303,8 +308,8 @@ impl SceneGpu {
             self.submit(
                 render,
                 encoder.finish(),
-                (pixels, params.look, as_parts),
-                params.quality,
+                (pixels, params.look, as_parts, sharpen::lit(params)),
+                sharpen::timed_as(params),
             );
             self.drawn = Some(wanted);
         }

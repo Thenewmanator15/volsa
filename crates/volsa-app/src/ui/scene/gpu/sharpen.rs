@@ -84,3 +84,18 @@ impl SceneGpu {
         (self.sharpened.drawn, self.sharpened.averaged.bytes())
     }
 }
+
+/// Whether a scene's picture is lit from the side: such a picture takes the device longer
+/// than an even one, and is timed apart from it.
+pub(super) fn lit(params: &SceneParams) -> bool {
+    drawn_lit(params).is_some()
+}
+
+/// How finely a scene's picture is drawn, as the timing of pictures takes it: a picture
+/// with rough shadows is not one drawn in full, however large, and is not timed as one.
+pub(super) fn timed_as(params: &SceneParams) -> f32 {
+    match drawn_lit(params) {
+        Some(lit) if lit.rough => 0.0,
+        _ => params.quality,
+    }
+}

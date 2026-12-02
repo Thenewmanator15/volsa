@@ -112,7 +112,7 @@ impl SceneView {
 
     /// Whether a still, lit view has pictures yet to draw before it has sharpened.
     pub fn is_sharpening(&self) -> bool {
-        self.sharpening.wants_more()
+        self.sharpening.is_unfinished()
     }
 
     /// What the window's graphics device can hold of a volume, and how.

@@ -310,3 +310,24 @@ fn the_window_is_asked_to_draw_again_while_a_still_view_sharpens_and_not_once_it
         assert_eq!(drawn, before + LIT_PICTURES - 1);
     }
 }
+
+#[test]
+fn a_lit_view_is_unfinished_from_when_it_moves_until_its_last_picture() {
+    let mut sharpening = Sharpening::default();
+    assert!(!sharpening.is_unfinished(), "nothing has been drawn");
+    let still = scene(Light::SHARPENED);
+    let _ = sharpening.next(still.clone(), LAID_OUT, Some(false), true);
+    assert!(
+        sharpening.is_unfinished(),
+        "moving: its sharpening is to come"
+    );
+    for nth in 1..=LIT_PICTURES {
+        let _ = sharpening.next(still.clone(), LAID_OUT, None, true);
+        assert_eq!(sharpening.is_unfinished(), nth < LIT_PICTURES, "{nth}");
+    }
+    let _ = sharpening.next(scene(Light::Even), LAID_OUT, Some(false), true);
+    assert!(
+        !sharpening.is_unfinished(),
+        "an even view has nothing to sharpen"
+    );
+}
