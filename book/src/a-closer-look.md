@@ -13,9 +13,17 @@ it; and at the right the **Measure** tab, listing those four with their values.
 
 How Volsa opens an export: on the slices of the scan with the most detail (of the stacks of ten
 or more slices, the one with the most voxels), here the finer of the two stacks of the ball,
-with the **View** tab at the right holding brightness, orientation, playing through the slices,
-and mirroring, turning and fitting the picture. The other scans are in the rail at the left,
+with the **View** tab at the right holding brightness, colour, orientation, playing through the
+slices, and mirroring, turning and fitting the picture. The other scans are in the rail at the left,
 and the search box at the top finds an action by its name.
+
+Under **Colour** in that tab a scan can be shown in grey, as it opens, or in one of four colour
+maps, **Warm**, **Dusk**, **Sea** and **Blue to red**, and **Invert the colours** reads any of
+them the other way round. Colour is a way of looking at the same values, not more detail: the
+maps grow lighter in even steps, and a picture in anything but plain grey shows a small bar of
+its colours with the values at its two ends, so that a colour can be read back as a value. Every
+slice of the scan and its three planes change together; the 3D view stays grey. A slice saved
+as a picture from its right-click menu carries the same bar beneath it.
 
 ![Volsa showing the made-up study's slice beside its 3D view, cut open with the slice drawn in it, and the 3D tab at the right](https://raw.githubusercontent.com/Thenewmanator15/volsa/main/docs/images/volsa-phantom-3d.png)
 

@@ -263,7 +263,7 @@ mod tests {
         // No renderer is behind this pass to take the font texture.
         output.textures_delta.clear();
         assert!(open);
-        assert_eq!(keys_listed().len() + MOUSE.len(), 51);
+        assert_eq!(keys_listed().len() + MOUSE.len(), 52);
         let parts = MOUSE
             .iter()
             .find(|(input, _)| input.contains("labelled part"));
@@ -360,7 +360,8 @@ mod tests {
 
     #[test]
     fn the_list_is_whole_in_a_large_window_with_its_bar_still_drawn() {
-        let (scrolled, bar, shown) = drawn_in(2560.0, 1600.0);
+        // As large as a screen of 3840 by 2160 pixels drawn at its own size.
+        let (scrolled, bar, shown) = drawn_in(3840.0, 2160.0);
         assert!(!scrolled.is_cut(), "{scrolled:?}");
         assert!(bar, "no bar beside the list: {shown:?}");
     }

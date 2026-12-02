@@ -1,19 +1,24 @@
-//! Saving the slice a viewport shows as a picture: its own pixels through the window it is
-//! shown with, mirrored and turned the way it is shown, one pixel of the file to each pixel of
-//! the slice. Nothing about the patient is written: no words over it, no text in the file, only
-//! the pixels.
+//! Saving the slice a viewport shows as a picture: its own pixels through the window and in
+//! the colours it is shown with, mirrored and turned the way it is shown, one pixel of the file
+//! to each pixel of the slice. Nothing about the patient is written: no words over it, no text
+//! in the file, only the pixels. A slice saved in anything but plain grey has a band of pixels
+//! beneath it with the bar of its colours and the values at the bar's ends (see `band`).
 
 use std::path::PathBuf;
 
 use volsa_core::{Point, Rescale, WindowLevel};
 use volsa_dicom::{Frame, StoredSamples, Values};
-use volsa_render::{SliceNumbers, ViewTransform};
+use volsa_render::{Colour, SliceNumbers, ViewTransform};
 
+use super::super::legend::legend;
 use super::super::overlay;
 use super::super::scene::export;
 use super::Frames;
 use crate::state::{AppState, Notice};
 use crate::worker::Workers;
+
+mod band;
+mod letters;
 
 /// The name offered for the picture, which says nothing of the scan or the patient.
 pub const SLICE_NAME: &str = "volsa-slice";
@@ -26,7 +31,18 @@ pub type Picture = (Vec<u8>, [u32; 2]);
 /// turned the way the view has it, each pixel grey through the window, or in its own colours
 /// for a slice stored in colour. Zoom and pan are left out: the whole slice is saved, at its
 /// own size. `None` when the frame holds no pixels or fewer values than its size says.
+#[cfg(test)]
 pub fn drawn(frame: &Frame, wl: WindowLevel, view: &ViewTransform) -> Option<Picture> {
+    drawn_in(frame, (wl, Colour::default()), view)
+}
+
+/// As [`drawn`], with each value in the colour `colour` gives its share of the window: the
+/// colour the slice is shown in on the screen.
+pub fn drawn_in(
+    frame: &Frame,
+    (wl, colour): (WindowLevel, Colour),
+    view: &ViewTransform,
+) -> Option<Picture> {
     let (cols, rows) = (frame.cols, frame.rows);
     let count = to_index(cols).saturating_mul(to_index(rows));
     if count == 0 || frame.values.len() < count {
@@ -49,8 +65,8 @@ pub fn drawn(frame: &Frame, wl: WindowLevel, view: &ViewTransform) -> Option<Pic
         let (row, col) = (from / to_index(cols), from % to_index(cols));
         let at = to_screen.apply(Point::new(whole(col), whole(row), 0.0));
         let (x, y) = (pixel(at.x, size[0]), pixel(at.y, size[1]));
-        let colour = frame.colour.as_ref().and_then(|all| all.get(from).copied());
-        let [red, green, blue] = colour.unwrap_or([grey(value, wl); 3]);
+        let own = frame.colour.as_ref().and_then(|all| all.get(from).copied());
+        let [red, green, blue] = own.unwrap_or_else(|| colour.bytes(share(value, wl)));
         let to = (y * to_index(size[0]) + x) * 4;
         if let Some(place) = rgba.get_mut(to..to + 4) {
             place.copy_from_slice(&[red, green, blue, u8::MAX]);
@@ -59,15 +75,23 @@ pub fn drawn(frame: &Frame, wl: WindowLevel, view: &ViewTransform) -> Option<Pic
     Some((rgba, size))
 }
 
-/// The slice the active viewport of `state` shows, as it is shown: with its window and its
-/// view, mirrored as the convention asks. `None` when no slice is there to be saved.
+/// The slice the active viewport of `state` shows, as it is shown: with its window, its colours
+/// and its view, mirrored as the convention asks, and, in anything but plain grey, with the
+/// legend of its colours beneath. `None` when no slice is there to be saved.
 pub fn shown(state: &AppState, frames: &Frames<'_>) -> Option<Picture> {
     let viewport = state.viewports.get(state.active)?;
     let series = viewport.series.as_ref()?;
     let frame = frames(series, viewport.slice)?;
     let placement = state.series(series)?.info.voxel_to_patient.as_ref();
     let view = overlay::display_view(placement, &viewport.view, state.radiological);
-    drawn(&frame, viewport.wl, &view)
+    let colour = state.colour_in(state.active);
+    let picture = drawn_in(&frame, (viewport.wl, colour), &view)?;
+    let info = &state.series(series)?.info;
+    let unit = crate::susceptibility::unit(state, series, info);
+    Some(match legend(colour, viewport.wl, &unit) {
+        Some(legend) => band::under(picture, &legend),
+        None => picture,
+    })
 }
 
 /// Save the slice the active viewport shows at `path`, as a PNG file of its pixels alone, and
@@ -104,17 +128,15 @@ fn choose() -> Option<PathBuf> {
         .save_file()
 }
 
-/// A value as one of 256 greys through the window: black at its low end and below, white at
-/// its high end and above, as the slice is drawn on the screen.
-#[expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_sign_loss,
-    reason = "held between 0 and 255 first"
-)]
-fn grey(value: f32, wl: WindowLevel) -> u8 {
+/// How far through the window a value is: 0 at its low end and below, 1 at its high end and
+/// above, as the slice is drawn on the screen. A value that is not a number is at the low end.
+fn share(value: f32, wl: WindowLevel) -> f32 {
     let share = (value - wl.low()) / wl.width.max(f32::MIN_POSITIVE);
-    let share = if share.is_nan() { 0.0 } else { share };
-    (share.clamp(0.0, 1.0) * 255.0).round() as u8
+    if share.is_nan() {
+        0.0
+    } else {
+        share.clamp(0.0, 1.0)
+    }
 }
 
 /// The pixel a place on the picture falls in, from 0 to one less than `of`.

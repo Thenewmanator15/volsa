@@ -7,7 +7,7 @@ use volsa_core::{SeriesId, WindowLevel};
 use volsa_dicom::Frame;
 use volsa_render::ViewTransform;
 
-use super::picture::{SLICE_NAME, drawn, save_to, shown};
+use super::picture::{SLICE_NAME, drawn, drawn_in, save_to, shown};
 use crate::action::Action;
 use crate::reducer::reduce;
 use crate::state::AppState;
@@ -131,4 +131,76 @@ fn the_saved_slice_holds_its_pixels_and_nothing_about_the_patient() {
         !elsewhere.exists() && notice.text.contains("no slice"),
         "{notice:?}"
     );
+}
+
+#[test]
+fn a_slice_saved_in_colour_is_in_its_colours_with_its_legend_beneath_and_grey_is_as_before() {
+    use crate::colours::{Colour, ColourAction, ColourMap};
+    let mut state = AppState::default();
+    reduce(&mut state, Action::IndexProgress(three_series()));
+    let (viewport, series) = (0, id(THICK_SCAN));
+    reduce(&mut state, Action::SelectSeries { viewport, series });
+    decoded(&mut state);
+    let wl = state.viewports[0].wl;
+    // Sixteen values from the low end of the window to the high.
+    let values: Vec<f32> = (0..16_u8)
+        .map(|at| wl.low() + wl.width * f32::from(at) / 15.0)
+        .collect();
+    let slice = Arc::new(frame(4, &values));
+    let frames = |_: &SeriesId, _: usize| Some(Arc::clone(&slice));
+    let (grey, size) = shown(&state, &frames).expect("shown");
+    assert_eq!(size, [4, 4], "in grey, the slice's pixels alone");
+    assert!(grey.chunks(4).all(|p| p[0] == p[1] && p[1] == p[2]));
+    let map = ColourMap::Dusk;
+    reduce(
+        &mut state,
+        Action::Colour(ColourAction::Map { viewport, map }),
+    );
+    reduce(
+        &mut state,
+        Action::Colour(ColourAction::Invert { viewport }),
+    );
+    let colour = Colour {
+        map,
+        inverted: true,
+    };
+    let (rgba, [wide, high]) = shown(&state, &frames).expect("shown");
+    assert!(
+        wide > 4 && high > 4,
+        "the legend is beneath: {wide} x {high}"
+    );
+    // The slice's own pixels, each in the colour of its share of the window.
+    let view = overlay_view(&state);
+    let (plain, _) = drawn_in(&slice, (wl, colour), &view).expect("drawn");
+    for row in 0..4 {
+        let start = row * wide as usize * 4;
+        assert_eq!(rgba[start..start + 16], plain[row * 16..row * 16 + 16]);
+    }
+    let pixels: Vec<[u8; 3]> = plain.chunks(4).map(|p| [p[0], p[1], p[2]]).collect();
+    for share in [0.0, 1.0 / 3.0, 1.0] {
+        assert!(pixels.contains(&colour.bytes(share)), "{share}");
+    }
+    // The file holds the picture with its band, and still nothing but pixels.
+    let folder = tempfile::tempdir().expect("a temporary folder");
+    let path = folder.path().join(format!("{SLICE_NAME}.png"));
+    let notice = save_to(&path, &state, &frames);
+    assert!(notice.text.starts_with("Saved"), "{}", notice.text);
+    let file = std::fs::read(&path).expect("written");
+    assert_eq!(png_chunks(&file), ["IHDR", "IDAT", "IEND"]);
+    let read_back = image::load_from_memory(&file).expect("a PNG").to_rgba8();
+    assert_eq!((read_back.width(), read_back.height()), (wide, high));
+    assert_eq!(read_back.into_raw(), rgba);
+}
+
+/// The view the first viewport's slice is drawn with, as the saved picture has it.
+fn overlay_view(state: &AppState) -> ViewTransform {
+    let viewport = &state.viewports[0];
+    let series = viewport.series.as_ref().expect("a scan is shown");
+    let placement = state
+        .series(series)
+        .expect("listed")
+        .info
+        .voxel_to_patient
+        .as_ref();
+    crate::ui::overlay::display_view(placement, &viewport.view, state.radiological)
 }

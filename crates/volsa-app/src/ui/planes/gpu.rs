@@ -6,12 +6,16 @@ use egui::{Rect, Ui};
 use egui_wgpu::{CallbackResources, CallbackTrait, RenderState, wgpu};
 use volsa_core::{Patient, Point, WindowLevel};
 use volsa_render::{
-    LabelsOnDevice, Overlay, PlanePipeline, PlaneView, SmoothedTexture, VolumePipeline,
+    Colour, LabelsOnDevice, Overlay, PlanePipeline, PlaneView, SmoothedTexture, VolumePipeline,
 };
+
+use crate::ui::legend::BarGpu;
 
 /// What one plane's panel keeps on the graphics device between frames.
 pub struct PlaneGpu {
     pipeline: Arc<Mutex<PlanePipeline>>,
+    /// The colour bar of the picture, for when it is shown in colour.
+    bar: BarGpu,
 }
 
 impl PlaneGpu {
@@ -20,7 +24,13 @@ impl PlaneGpu {
         let pipeline = PlanePipeline::of(&render.device, &crate::ui::shaders::plane(render));
         Self {
             pipeline: Arc::new(Mutex::new(pipeline)),
+            bar: BarGpu::new(render),
         }
+    }
+
+    /// The colour bar of the picture this draws.
+    pub fn bar(&self) -> &BarGpu {
+        &self.bar
     }
 
     /// Draw from the curve through the scene's volume from now on, or plainly with `None`.
@@ -42,7 +52,8 @@ impl PlaneGpu {
     }
 
     /// Queue the drawing of a plane into `cell`, from the volume the scene holds, through
-    /// `window`. False, with nothing queued, when the scene holds no volume.
+    /// `window` and coloured as `colour` says. False, with nothing queued, when the scene holds
+    /// no volume.
     pub fn draw(
         &self,
         ui: &Ui,
@@ -50,7 +61,7 @@ impl PlaneGpu {
         render: &RenderState,
         volume: &VolumePipeline,
         view: &PlaneView,
-        window: WindowLevel,
+        (window, colour): (WindowLevel, Colour),
     ) -> bool {
         let mut pipeline = self.pipeline.lock().unwrap_or_else(PoisonError::into_inner);
         // Every frame: the scene's volume may have been replaced since the last one.
@@ -58,6 +69,7 @@ impl PlaneGpu {
         if !pipeline.has_volume() {
             return false;
         }
+        pipeline.colour(colour);
         pipeline.set_params(&render.queue, view, [cell.width(), cell.height()], window);
         let draw = DrawPlane(Arc::clone(&self.pipeline));
         ui.painter()
@@ -70,14 +82,15 @@ impl PlaneGpu {
     /// Queue the drawing of a slice of the scan into `cell` from the volume the scene holds,
     /// the plane given in the patient as [`PlanePipeline::set_through`] takes it. False, with
     /// nothing queued, unless that volume is on the device whole, `whole` (columns, rows,
-    /// slices) as the scan is: not halved to fit, and not a preview.
+    /// slices) as the scan is: not halved to fit, and not a preview. It is drawn through `window`
+    /// and coloured as `colour` says.
     pub fn draw_slice(
         &self,
         (ui, cell): (&Ui, Rect),
         (render, volume): (&RenderState, &VolumePipeline),
         whole: [u32; 3],
         (corner, sides): (Point<Patient>, [[f64; 3]; 2]),
-        window: WindowLevel,
+        (window, colour): (WindowLevel, Colour),
     ) -> bool {
         let mut pipeline = self.pipeline.lock().unwrap_or_else(PoisonError::into_inner);
         pipeline.show(&render.device, volume);
@@ -85,6 +98,7 @@ impl PlaneGpu {
             return false;
         }
         let size = [cell.width(), cell.height()];
+        pipeline.colour(colour);
         pipeline.set_through(&render.queue, corner, sides, size, window);
         let draw = DrawPlane(Arc::clone(&self.pipeline));
         ui.painter()

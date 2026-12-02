@@ -25,6 +25,11 @@ Volsa was earlier called Voxa: the entries before 0.7.0 keep that name.
   needs nothing set up at all.
 - **Saving a picture does not hold the window up.** The file is made and written in the
   background, and a notice says when it is saved.
+
+- **Words and lines over a picture can be read on a light ground.** The words in a picture's
+  corners, the letters at its edges, the scale bar and the lines of measurements are now drawn
+  with dark all round or beneath them, so that they still show where a colour map, or Invert,
+  makes the picture light.
 - **Stepping through slices costs almost nothing once the 3D view is ready.** A slice of the
   series in the 3D view is drawn from the copy of the scan already on the graphics card, as the
   plane views are: nothing is decoded, copied or sent to the card for each slice.
@@ -66,6 +71,15 @@ Volsa was earlier called Voxa: the entries before 0.7.0 keep that name.
   writes how long the frames of each stage took, and closes. The file holds times, counts and
   the graphics card's name: no file name, path or anything else from the scan. The first
   measurement is in `docs/measurements/2026-12-02-in-the-window.md`.
+
+- **Colour and invert.** Under **Colour** in the View tab a scan can be shown in grey, as always,
+  or in one of four colour maps: **Warm**, **Dusk**, **Sea** and **Blue to red**; **Invert the
+  colours** (key I) reads any of them the other way round. The maps grow lighter in even steps,
+  so a colour marks no edge the values do not have. The colours are the scan's: every slice of
+  it and the three planes change together, and they are kept for when the scan is opened again.
+  Any picture not in plain grey shows a small bar of its colours with the values at its two
+  ends, and says "inverted" when it is; a slice saved as a picture carries the same beneath it.
+  The 3D view stays grey. Grey pictures are drawn exactly as before.
 - A plugin's entry in the Tools tab now has a **Show on the scan** switch and a **Strength** slider while
   the labels it made are open, as the veins have. A plugin can ask in its `plugin.json` for what it
   finds to be drawn through the brain in 3D (`"see_through": true` in its `output`), for thin

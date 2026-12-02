@@ -3,6 +3,8 @@
 
 use egui_wgpu::wgpu;
 
+use crate::colour_table::ColourTable;
+
 /// The compiled slice shader with the layouts of what it reads. Cheap to clone: every part
 /// is a handle on what the device holds once.
 #[derive(Clone)]
@@ -14,17 +16,50 @@ pub struct SliceShader {
     pub(crate) no_labels: (wgpu::TextureView, wgpu::TextureView),
     /// One value and one whole number of nothing, bound where the image is of the other kind.
     pub(crate) blank: (wgpu::TextureView, wgpu::TextureView),
+    /// The colour table the values are coloured from: the shader's third group.
+    pub(crate) colours: ColourTable,
 }
 
+/// The number of the group the slice shader binds the colour table as.
+pub(crate) const COLOURS: u32 = 2;
+
 impl SliceShader {
-    /// Compile the shader for drawing into a target of the given format.
-    pub fn new(device: &wgpu::Device, target: wgpu::TextureFormat) -> Self {
-        let shader = device.create_shader_module(wgpu::include_wgsl!("slice.wgsl"));
+    /// Compile the shader for drawing into a target of the given format, colouring values
+    /// from `colours`, the device's colour table.
+    pub fn new(device: &wgpu::Device, target: wgpu::TextureFormat, colours: &ColourTable) -> Self {
+        let source = ColourTable::reading(COLOURS, include_str!("slice.wgsl"));
+        Self::compiled(device, target, colours, source)
+    }
+
+    /// The shader as it was before there was a colour table: every value its own grey, with
+    /// no table read. What the shader draws in grey is held to this, to the bit.
+    #[cfg(test)]
+    pub(crate) fn before_colour(device: &wgpu::Device, colours: &ColourTable) -> Self {
+        let source = format!(
+            "{}
+{}",
+            crate::colour_table::AS_BEFORE,
+            include_str!("slice.wgsl")
+        );
+        Self::compiled(device, crate::gpu::TARGET, colours, source)
+    }
+
+    /// The shader compiled from `source`, with the layouts of what it reads.
+    fn compiled(
+        device: &wgpu::Device,
+        target: wgpu::TextureFormat,
+        colours: &ColourTable,
+        source: String,
+    ) -> Self {
+        let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some("volsa slice"),
+            source: wgpu::ShaderSource::Wgsl(source.into()),
+        });
         let layout = bindings(device);
         let labels_layout = crate::slice_labels::layout(device);
         let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
             label: Some("volsa slice"),
-            bind_group_layouts: &[Some(&layout), Some(&labels_layout)],
+            bind_group_layouts: &[Some(&layout), Some(&labels_layout), Some(colours.layout())],
             immediate_size: 0,
         });
         let pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
@@ -54,6 +89,7 @@ impl SliceShader {
             labels_layout,
             no_labels: crate::plane_pipeline::no_labels(device),
             blank: blank(device),
+            colours: colours.clone(),
         }
     }
 }

@@ -397,4 +397,6 @@ pub enum Action {
     Document(DocumentAction),
     /// Something about finding the surface under a click in the 3D scene.
     Surface(crate::surface::SurfaceAction),
+    /// Something about the colours a scan is shown in.
+    Colour(crate::colours::ColourAction),
 }

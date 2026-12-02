@@ -23,7 +23,7 @@ In `%LOCALAPPDATA%\Volsa\data`, which stays on this computer:
 |---|---|
 | `views.json` | The views of the 3D scene you saved, for each series. |
 | `annotations.json` | Your markers, rulers, angles and regions for each series, with the names you gave them. |
-| `places.json` | Where you left each series you changed the slice, the window or the view of: the slice, the window if you set one yourself, and the zoom, move, flips and turns; and for each study, which series was last in the first viewport. Numbers only, for at most 500 series and 500 studies; the oldest are dropped. No date or time. |
+| `places.json` | Where you left each series you changed the slice, the window, the colours or the view of: the slice, the window if you set one yourself, the colour map (as a number) and whether it was inverted, and the zoom, move, flips and turns; and for each study, which series was last in the first viewport. Numbers only, for at most 500 series and 500 studies; the oldest are dropped. No date or time. |
 | `choices.json` | What you chose for labelling under **Options**, with the two folders you named, if any. |
 | `labels\` | Labelling results kept to be shown again: for each series, a label file and the table of its parts' names. |
 | `volsa.log` | The log, below. |

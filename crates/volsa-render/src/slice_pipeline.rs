@@ -4,9 +4,11 @@ use bytemuck::{Pod, Zeroable};
 use egui_wgpu::wgpu;
 use volsa_core::{Affine, Patient, Voxel, WindowLevel};
 
+use crate::colour::Colour;
+use crate::colour_table::ColourTable;
 use crate::labels::{LabelsOnDevice, Overlay};
 use crate::slice_labels::SliceLabels;
-use crate::slice_shader::SliceShader;
+use crate::slice_shader::{COLOURS, SliceShader};
 use crate::view::ViewTransform;
 
 mod upload;
@@ -72,6 +74,7 @@ struct Params {
     label_grid: [f32; 4],
     label_how: [f32; 4],
     stored: [f32; 4],
+    colour: [f32; 4],
 }
 
 /// The image now on the graphics device.
@@ -97,13 +100,16 @@ pub struct SlicePipeline {
     labels: SliceLabels,
     /// Which slice of its series the image is, for finding it among the labels.
     slice: f64,
+    /// How the values are coloured.
+    colour: Colour,
 }
 
 impl SlicePipeline {
     /// Build the pipeline for drawing into a target of the given format, with a shader of its
-    /// own. Where several slices are drawn, [`Self::of`] shares one.
-    pub fn new(device: &wgpu::Device, target: wgpu::TextureFormat) -> Self {
-        Self::of(device, &SliceShader::new(device, target))
+    /// own that colours from `colours`. Where several slices are drawn, [`Self::of`] shares
+    /// one.
+    pub fn new(device: &wgpu::Device, target: wgpu::TextureFormat, colours: &ColourTable) -> Self {
+        Self::of(device, &SliceShader::new(device, target, colours))
     }
 
     /// A pipeline drawing with `shader`, compiled once for every slice drawn.
@@ -122,6 +128,7 @@ impl SlicePipeline {
             uploaded: None,
             labels,
             slice: 0.0,
+            colour: Colour::default(),
         }
     }
 
@@ -141,6 +148,12 @@ impl SlicePipeline {
         self.slice = place.map_or(0.0, |(_, slice)| {
             f64::from(u32::try_from(slice).unwrap_or(u32::MAX))
         });
+    }
+
+    /// Colour the values this way from the next [`Self::set_params`]: through which map, and
+    /// whether backwards. Grey, the usual way round, until this is called.
+    pub fn colour(&mut self, colour: Colour) {
+        self.colour = colour;
     }
 
     /// Set the window, level and view for the next draw. `viewport` is the width and height,
@@ -177,6 +190,7 @@ impl SlicePipeline {
             label_grid,
             label_how,
             stored: uploaded.stored,
+            colour: self.colour.numbers(),
         };
         let same = |written: &Params| bytemuck::bytes_of(written) == bytemuck::bytes_of(&params);
         if !self.written.as_ref().is_some_and(same) {
@@ -194,6 +208,7 @@ impl SlicePipeline {
         pass.set_pipeline(&self.shader.pipeline);
         pass.set_bind_group(0, &uploaded.bind_group, &[]);
         pass.set_bind_group(1, self.labels.bound(), &[]);
+        pass.set_bind_group(COLOURS, self.shader.colours.bound(), &[]);
         pass.draw(0..3, 0..1);
     }
 }

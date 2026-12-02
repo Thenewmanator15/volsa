@@ -241,7 +241,7 @@ fn parts_are_listed_only_while_labels_are_open() {
 }
 
 #[test]
-fn there_are_seven_topics_each_found_by_search() {
+fn there_are_eight_topics_each_found_by_search() {
     let entries = entries_for(&thick_scan_ready());
     let help: Vec<&Entry> = entries
         .iter()
@@ -252,6 +252,7 @@ fn there_are_seven_topics_each_found_by_search() {
         "open",
         "find",
         "brightness",
+        "colour",
         "measure",
         "sides",
         "labels",

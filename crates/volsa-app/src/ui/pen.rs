@@ -16,6 +16,18 @@ pub const BAR_SHARE: f32 = 0.3;
 pub const LETTER_ROOM: f32 = 14.0;
 /// The colour of words and lines drawn over a picture.
 const INK: Color32 = Color32::from_gray(230);
+/// Where the dark copies of words are written behind them, in points from the words: one each
+/// way, and one beneath and to the right. A picture may be dark or, inverted or in colour, light
+/// where the words are; with dark all round them they can be read over either.
+const BEHIND: [Vec2; 5] = [
+    vec2(1.0, 1.0),
+    vec2(-1.0, 0.0),
+    vec2(1.0, 0.0),
+    vec2(0.0, -1.0),
+    vec2(0.0, 1.0),
+];
+/// How much thicker than a line the dark line beneath it is, for the same reason.
+pub const UNDER: f32 = 2.0;
 
 /// Writes words over a picture.
 pub struct Pen {
@@ -37,13 +49,26 @@ impl Pen {
         }
     }
 
-    /// Write some words, with a dark copy just behind so they can be read over a bright
+    /// Write some words, with dark copies just behind so they can be read over a bright
     /// picture, and say where they stand.
     pub fn write(&self, at: Pos2, anchor: Align2, text: &str, font: &FontId) -> Rect {
-        let shadow = at + vec2(1.0, 1.0);
-        self.painter
-            .text(shadow, anchor, text, font.clone(), Color32::BLACK);
+        for behind in BEHIND {
+            let (shadow, font) = (at + behind, font.clone());
+            self.painter
+                .text(shadow, anchor, text, font, Color32::BLACK);
+        }
         self.painter.text(at, anchor, text, font.clone(), INK)
+    }
+}
+
+impl Pen {
+    /// Write the dark copies of some words, laid out in black, behind where the words will be
+    /// written with their top left corner at `at`.
+    fn behind(&self, at: Pos2, shadow: &Arc<Galley>) {
+        for behind in BEHIND {
+            let copy = Arc::clone(shadow);
+            self.painter.galley(at + behind, copy, Color32::BLACK);
+        }
     }
 }
 
@@ -91,9 +116,7 @@ impl Pen {
             } else {
                 at.x
             };
-            let shadow = self.line(line, Color32::BLACK, width);
-            self.painter
-                .galley(pos2(left + 1.0, top + 1.0), shadow, Color32::BLACK);
+            self.behind(pos2(left, top), &self.line(line, Color32::BLACK, width));
             self.painter.galley(pos2(left, top), words, INK);
             top += size.y;
         }
@@ -105,9 +128,7 @@ impl Pen {
     pub fn write_in(&self, at: Pos2, text: &str, colour: Color32, width: f32) -> Rect {
         let words = self.line(text, colour, width);
         let stand = Rect::from_min_size(at, words.size());
-        let shadow = self.line(text, Color32::BLACK, width);
-        self.painter
-            .galley(at + vec2(1.0, 1.0), shadow, Color32::BLACK);
+        self.behind(at, &self.line(text, Color32::BLACK, width));
         self.painter.galley(at, words, colour);
         stand
     }
@@ -122,9 +143,7 @@ impl Pen {
         let words = laid_out(INK);
         let size = words.size();
         let top_left = at - vec2(0.0, size.y);
-        let shadow = laid_out(Color32::BLACK);
-        self.painter
-            .galley(top_left + vec2(1.0, 1.0), shadow, Color32::BLACK);
+        self.behind(top_left, &laid_out(Color32::BLACK));
         self.painter.galley(top_left, words, INK);
         Rect::from_min_size(top_left, size)
     }
@@ -136,11 +155,7 @@ impl Pen {
             let (text, font) = (text.to_owned(), self.small.clone());
             self.painter.layout(text, font, colour, width)
         };
-        self.painter.galley(
-            at + vec2(1.0, 1.0),
-            laid_out(Color32::BLACK),
-            Color32::BLACK,
-        );
+        self.behind(at, &laid_out(Color32::BLACK));
         let words = laid_out(INK);
         let stand = Rect::from_min_size(at, words.size());
         self.painter.galley(at, words, INK);
@@ -170,6 +185,8 @@ pub fn bar(pen: &Pen, inside: Rect, length: f32, label: &str) -> Rect {
     let middle = inside.center_bottom() - vec2(0.0, 28.0);
     let half = vec2(length / 2.0, 0.0);
     let line = [middle - half, middle + half];
+    pen.painter
+        .line_segment(line, Stroke::new(2.0 + UNDER, Color32::BLACK));
     pen.painter.line_segment(line, Stroke::new(2.0, INK));
     let said = pen.write(
         middle - vec2(0.0, 4.0),
@@ -186,8 +203,10 @@ pub fn bar(pen: &Pen, inside: Rect, length: f32, label: &str) -> Rect {
 pub fn bar_in_corner(pen: &Pen, inside: Rect, length: f32, label: &str) -> Rect {
     let right = inside.right_bottom() - vec2(0.0, 4.0);
     let left = right - vec2(length, 0.0);
+    let line = [left, right];
     pen.painter
-        .line_segment([left, right], Stroke::new(2.0, INK));
+        .line_segment(line, Stroke::new(2.0 + UNDER, Color32::BLACK));
+    pen.painter.line_segment(line, Stroke::new(2.0, INK));
     let said = pen.write(
         right - vec2(0.0, 4.0),
         Align2::RIGHT_BOTTOM,

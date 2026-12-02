@@ -32,7 +32,7 @@ pub use draw::{button, button_labelled, button_made, button_made_noting, offer, 
 pub use menus::MENUS;
 pub use menus::{menu_button, named};
 pub use request::{Confirm, Request, TagsOf};
-pub(in crate::ui) use table::{no_3d_view, no_picture};
+pub(in crate::ui) use table::{colour_id, no_3d_view, no_picture};
 
 /// One action a person can take.
 #[derive(Debug, Clone)]
@@ -270,6 +270,8 @@ pub fn hint(command: &Command) -> String {
 
 #[cfg(test)]
 mod button_tests;
+#[cfg(test)]
+mod colour_tests;
 #[cfg(test)]
 mod keys_tests;
 #[cfg(test)]

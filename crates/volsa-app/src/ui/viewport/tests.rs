@@ -312,7 +312,7 @@ fn the_value_is_written_in_the_bottom_left_corner_while_the_pointer_is_over_the_
     let state = showing_a_scan_of("CT", None);
     let pane = pane_of(&state);
     let hand = Hand::new(400.0, 400.0);
-    let drawn = |value| hand.settle(&mut |ui| drop(annotate::overlays(ui, &pane, value)));
+    let drawn = |value| hand.settle(&mut |ui| drop(annotate::overlays(ui, &pane, value, None)));
     let with = drawn(Some(-12.0));
     assert!(
         with.words.iter().any(|word| word == "Value -12 HU"),
@@ -321,4 +321,60 @@ fn the_value_is_written_in_the_bottom_left_corner_while_the_pointer_is_over_the_
     );
     let without = drawn(None);
     assert!(!without.words.iter().any(|word| word.starts_with("Value")));
+}
+
+#[test]
+fn a_slice_in_colour_has_its_legend_above_the_window_and_one_in_grey_has_none() {
+    use crate::colours::{ColourAction, ColourMap};
+    let mut state = showing_a_scan_of("CT", None);
+    let wl = volsa_core::WindowLevel::new(40.0, 400.0);
+    reduce(&mut state, Action::SetWindow { viewport: 0, wl });
+    let hand = Hand::new(400.0, 400.0);
+    let drawn = |state: &AppState| {
+        let pane = pane_of(state);
+        let mut taken = Vec::new();
+        let seen = hand.settle(&mut |ui| taken = annotate::overlays(ui, &pane, None, None));
+        (seen, taken)
+    };
+    let (grey, taken_in_grey) = drawn(&state);
+    let window = "W 400  L 40.0";
+    assert!(
+        grey.words.iter().any(|word| word == window),
+        "{:?}",
+        grey.words
+    );
+    assert!(
+        !grey
+            .words
+            .iter()
+            .any(|word| word == "-160" || word == "240 HU")
+    );
+    let map = ColourMap::Sea;
+    let viewport = 0;
+    reduce(
+        &mut state,
+        Action::Colour(ColourAction::Map { viewport, map }),
+    );
+    reduce(
+        &mut state,
+        Action::Colour(ColourAction::Invert { viewport }),
+    );
+    let (seen, taken) = drawn(&state);
+    // The ends of the window, in the scan's unit, and what the map is.
+    let place = |words: &str| {
+        let at = seen.ink_bounds(words);
+        at.unwrap_or_else(|| panic!("{words:?} is not written: {:?}", seen.words))
+    };
+    let (low, high, says) = (place("-160"), place("240 HU"), place("Sea, inverted"));
+    let numbers = place(window);
+    assert!(low.right() < high.left() && says.bottom() <= high.top() + 2.0);
+    assert!(high.bottom() <= numbers.top() + 2.0, "above the window");
+    assert!(
+        (high.right() - numbers.right()).abs() < 2.0,
+        "in its corner"
+    );
+    // What is measured on the slice is written clear of it: its place is one of those taken.
+    assert_eq!(taken.len(), taken_in_grey.len() + 1);
+    let holds = |taken: &&Rect| taken.expand(2.0).contains_rect(low.union(says).union(high));
+    assert!(taken.iter().any(|taken| holds(&taken)), "{taken:?}");
 }

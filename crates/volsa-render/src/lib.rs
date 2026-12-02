@@ -13,6 +13,9 @@
 #![cfg_attr(test, allow(clippy::float_cmp))] // tests compare against exactly representable values
 
 mod camera;
+mod colour;
+mod colour_bar;
+mod colour_table;
 mod gpu;
 mod handle;
 mod labels;
@@ -44,6 +47,9 @@ mod volume_texture;
 pub use camera::{
     Camera, MAX_MM_PER_PX, MIN_MM_PER_PX, NamedView, ORBIT_DEGREES_PER_PX, turntable,
 };
+pub use colour::{Colour, ColourMap, ENTRIES};
+pub use colour_bar::{ColourBar, ColourBarShader};
+pub use colour_table::ColourTable;
 pub use gpu::has_a_vulkan_card;
 pub use gpu::memory_hints;
 pub use gpu::render_state_without_a_window;

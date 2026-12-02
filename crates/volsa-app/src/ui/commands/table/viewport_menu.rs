@@ -11,7 +11,7 @@ pub(super) const COMMANDS: &[Command] = &[
         id: "view.reset",
         name: "Put the picture back as it was first shown",
         label: "Reset view",
-        explains: "Fitted, not mirrored, not turned, and with Auto brightness",
+        explains: "Fitted, not mirrored, not turned, with Auto brightness and in grey",
         words: &["reset view", "restore", "original view", "as first shown"],
         place: Place::Slice,
         why_not: no_picture,
@@ -22,7 +22,8 @@ pub(super) const COMMANDS: &[Command] = &[
         id: "view.save_slice",
         name: "Export this slice as a PNG picture",
         label: "Save this slice as a picture…",
-        explains: "As it is shown, as a PNG file of its pixels alone: no words, no details",
+        explains: "As it is shown, as a PNG file of its pixels alone: no words, no details. In \r
+                   colour, the bar of its colours and the values at its ends are beneath it.",
         words: &["png", "screenshot", "export slice", "slice picture"],
         place: Place::Slice,
         why_not: no_picture,

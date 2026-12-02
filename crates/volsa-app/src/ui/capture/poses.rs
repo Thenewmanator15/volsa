@@ -5,10 +5,11 @@ use volsa_render::Look;
 
 use super::asks_for;
 use crate::action::Action;
+use crate::colours::{ColourAction, ColourMap};
 use crate::pictures::Pictures;
 
 /// What to do to the 3D scene, once its volume is ready, for a picture that asks for it by
-/// the words in `wanted`: a look, a turn, a cut, the slice drawn in it.
+/// the words in `wanted`: a look, a turn, a cut, the slice drawn in it, a colour map.
 pub fn pose(wanted: &str) -> Vec<Action> {
     let asked = |word: &str| asks_for(wanted, word);
     let poses = [
@@ -20,9 +21,22 @@ pub fn pose(wanted: &str) -> Vec<Action> {
         ("filled", Action::SetOverlay(volsa_render::Overlay::Filled)),
         ("smooth", Action::SetSmooth(true)),
         ("stepped", Action::StepVolume { viewport: 0, by: 1 }),
+        ("warm", shown_in(ColourMap::Warm)),
+        ("dusk", shown_in(ColourMap::Dusk)),
+        ("sea", shown_in(ColourMap::Sea)),
+        ("bluered", shown_in(ColourMap::BlueToRed)),
+        (
+            "inverted",
+            Action::Colour(ColourAction::Invert { viewport: 0 }),
+        ),
     ];
     let wanted = poses.into_iter().filter(|(word, _)| asked(word));
     wanted.map(|(_, action)| action).collect()
+}
+
+/// What shows the scan in the first viewport through `map`.
+fn shown_in(map: ColourMap) -> Action {
+    Action::Colour(ColourAction::Map { viewport: 0, map })
 }
 
 /// How a picture that asks for it by the words in `wanted` has the pictures arranged: the

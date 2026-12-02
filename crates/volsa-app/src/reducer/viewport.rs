@@ -9,6 +9,8 @@ use crate::action::{Action, Effect};
 use crate::naming::plain_name;
 use crate::state::{AppState, Cine, Notice, NoticeKind, PresetWindows, ViewportState};
 
+pub(super) mod colour;
+
 /// The key of the notice that says what stops the series opened being shown in full.
 pub(super) const SERIES: &str = "series";
 
@@ -24,6 +26,10 @@ pub(super) fn reduce(state: &mut AppState, action: Action) -> Vec<Effect> {
         Action::CineTick { viewport } => tick(state, viewport),
         Action::ResetView(viewport) => {
             reset(state, viewport);
+            Vec::new()
+        }
+        Action::Colour(about) => {
+            colour::reduce(state, about);
             Vec::new()
         }
         other => {
@@ -250,7 +256,8 @@ fn set_window(viewport: &mut ViewportState, known: Option<PresetWindows>, action
 }
 
 /// Put viewport `at`'s picture back as it is first shown: the whole of it, neither mirrored nor
-/// turned, with the automatic window. A picture in colour has no window and keeps none.
+/// turned, with the automatic window, in grey. A picture in colour has no window and keeps
+/// none.
 fn reset(state: &mut AppState, at: usize) {
     let automatic = Action::ApplyPreset {
         viewport: at,
@@ -259,6 +266,7 @@ fn reset(state: &mut AppState, at: usize) {
     if !in_colour(state, &automatic) {
         adjust(state, automatic);
     }
+    colour::reset(state, at);
     if let Some(viewport) = state.viewports.get_mut(at) {
         viewport.view = ViewTransform::fit();
     }

@@ -374,8 +374,8 @@ fn the_value_is_written_in_the_top_right_corner_of_a_panel_and_nothing_without_o
     let hand = Hand::new(300.0, 300.0);
     let line = Some("Value -12 HU".to_owned());
     let seen = hand.settle(&mut |ui| super::write_value(ui, cell, line.clone()));
-    // Each is written twice, the second time as a shadow beneath.
-    assert_eq!(seen.words, ["Value -12 HU", "Value -12 HU"]);
+    // Written once in ink over five dark copies, which keep it readable on a light picture.
+    assert_eq!(seen.words, ["Value -12 HU"; 6]);
     let at = seen.text_bounds("Value -12 HU").expect("written");
     assert!(
         at.right() > cell.center().x && at.top() < cell.center().y / 2.0,

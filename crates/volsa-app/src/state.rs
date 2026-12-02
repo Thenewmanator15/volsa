@@ -8,6 +8,7 @@ use volsa_render::ViewTransform;
 use volsa_volume::PRESETS;
 
 use crate::annotations::{Annotations, Left, Tool};
+use crate::colours::Colours;
 use crate::labelling::Labelling;
 use crate::labels::Labels;
 use crate::pictures::Pictures;
@@ -211,6 +212,8 @@ pub struct AppState {
     pub document: Option<OpenDocument>,
     /// The clicks in the 3D scene whose surface a worker finds, and the answers not yet acted on.
     pub surfaces: crate::surface::Surfaces,
+    /// The colours each scan is shown in, where they have been chosen.
+    pub colours: Colours,
 }
 
 impl Default for AppState {
@@ -241,6 +244,7 @@ impl Default for AppState {
             plugins: Box::default(),
             document: None,
             surfaces: crate::surface::Surfaces::default(),
+            colours: Colours::default(),
         }
     }
 }

@@ -3,6 +3,8 @@
 use volsa_core::{Affine, Patient, Voxel, WindowLevel};
 use volsa_labels::LabelSet;
 
+use crate::colour::Colour;
+use crate::colour_table::ColourTable;
 use crate::gpu::{Gpu, TARGET};
 use crate::labels::{LabelsOnDevice, Overlay};
 use crate::slice_pipeline::{RenderError, SlicePipeline};
@@ -24,7 +26,8 @@ impl Headless {
     /// when the adapter found will not start.
     pub fn new() -> Result<Self, RenderError> {
         let gpu = Gpu::start()?;
-        let pipeline = SlicePipeline::new(&gpu.device, TARGET);
+        let colours = ColourTable::new(&gpu.device, &gpu.queue);
+        let pipeline = SlicePipeline::new(&gpu.device, TARGET, &colours);
         Ok(Self { gpu, pipeline })
     }
 
@@ -56,6 +59,12 @@ impl Headless {
         self.pipeline
             .labels(device, labels.as_ref(), overlay, place);
         labels.is_some()
+    }
+
+    /// Colour the values this way in the pictures drawn from now on; see
+    /// [`SlicePipeline::colour`].
+    pub fn colour(&mut self, colour: Colour) {
+        self.pipeline.colour(colour);
     }
 
     /// Draw the uploaded image into a picture `size` (width, height) pixels large and return
@@ -102,6 +111,8 @@ pub fn render_to_rgba(
     gpu.render(wl, view, size)
 }
 
+#[cfg(test)]
+mod colour_tests;
 #[cfg(test)]
 mod lost_tests;
 #[cfg(test)]

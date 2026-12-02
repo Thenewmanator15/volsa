@@ -19,6 +19,7 @@ mod budget;
 mod cache;
 mod card;
 mod choices;
+mod colours;
 mod csv;
 mod device;
 mod documents;
@@ -66,6 +67,7 @@ pub use annotations::{
 pub use args::{Command, USAGE, parse_args, version};
 pub use cache::FrameCache;
 pub use choices::{CHOICES_VERSION, Choices, RunsOnKept, load_choices, save_choices};
+pub use colours::{Colour, ColourAction, ColourMap, Colours};
 pub use export::{ExportError, SUGGESTED_NAME, gif, png};
 pub use labelling::{Labelling, LabellingAction, Ready, can_label, what_will_run};
 pub use labels::{

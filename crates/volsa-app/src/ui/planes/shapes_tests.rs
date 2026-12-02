@@ -156,7 +156,7 @@ fn on_a_plane_measurements_are_written_clear_of_the_panels_own_writing() {
     let drawing = super::tools::Drawing::default();
     // Smoothed, so that the panel says so at the bottom left.
     let seen = Hand::new(400.0, 300.0).settle(&mut |ui| {
-        super::written_over(ui, panel(), &state, (kind, &view, true), &drawing);
+        super::written_over(ui, panel(), &state, (kind, &view, true), (&drawing, None));
     });
     let others: Vec<(&String, Rect)> = seen
         .words

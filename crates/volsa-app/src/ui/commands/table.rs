@@ -7,6 +7,7 @@ use super::{Command, Does, Place, Shortcut, Why};
 use crate::action::Action;
 use crate::state::AppState;
 
+mod colour;
 mod labels;
 mod measure;
 mod panel;
@@ -19,6 +20,7 @@ mod top;
 mod viewport_menu;
 mod window;
 
+pub(in crate::ui) use colour::id_of as colour_id;
 pub(in crate::ui) use pictures::no_3d_view;
 
 /// Every entry, in order.
@@ -28,6 +30,7 @@ pub(super) fn all() -> Vec<Command> {
         viewport_menu::COMMANDS,
         pictures::COMMANDS,
         window::COMMANDS,
+        colour::COMMANDS,
         panel::COMMANDS,
         measure::COMMANDS,
         scene::COMMANDS,
