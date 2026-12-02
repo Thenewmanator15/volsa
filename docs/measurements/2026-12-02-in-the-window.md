@@ -144,3 +144,45 @@ window fails with "Failed to create surface", set `WGPU_BACKEND=vulkan`. The fil
 each stage `frames`, `lasted_ms`, `median_ms`, `p99_ms`, `worst_ms`, `over_16_7_ms`,
 `over_33_ms`, `worst_phase` and `worst_phase_ms`, with `first_slice_ms`, `on_card_ms`, the
 scan's dimensions and the adapter's name.
+
+## Second reading: the finished work, on a quiet machine
+
+Later the same day, with every part of the stage and the lit 3D view merged (`19e12e8`), no
+other build running, the same made-up CT of 512 x 512 x 600 and the same card. Three runs. The
+screen may again have been locked, so these are the times of the window's own thread, which
+is what the budgets are about, and say nothing of when a frame reached the screen.
+
+First slice shown after 473, 80 and 97 ms (the first run read the files cold); the whole scan
+on the card after 834, 423 and 473 ms.
+
+| Stage | Median ms | 99th in a hundred, each run, ms | Worst, each run, ms | Frames over 16.7 / 33 ms, all runs | The worst frame's part |
+|---|---|---|---|---|---|
+| open the scan | 5.9 | 8.3, 31.0, 40.3 | 38.8, 31.0, 40.3 | 10 / 2 | painting |
+| step through the slices | 0.6 | 0.9, 0.9, 0.9 | 1.1, 2.0, 1.5 | 0 / 0 | painting |
+| change the window | 0.6 | 1.1, 0.7, 0.7 | 1.5, 0.7, 0.8 | 0 / 0 | painting |
+| move the pointer over a slice | 0.5 | 0.7, 0.7, 0.7 | 0.7, 0.7, 0.7 | 0 / 0 | painting |
+| show the 3D view alone | 0.5 | 0.9, 1.1, 2.0 | 3.0, 1.9, 3.0 | 0 / 0 | painting, pictures |
+| turn the 3D view | 0.7 | 1.0, 1.0, 1.0 | 1.1, 1.1, 1.2 | 0 / 0 | painting |
+| let the 3D view come to rest | 0.6 | 1.0, 0.9, 0.8 | 1.4, 1.0, 1.1 | 0 / 0 | painting |
+| show the planes | 0.6 | 0.8, 1.3, 0.8 | 1.6, 1.7, 1.7 | 0 / 0 | painting |
+| move the pointer over each plane | 0.6 | 0.7, 0.8, 0.8 | 0.8, 1.1, 0.8 | 0 / 0 | painting |
+| move the position on each plane | 0.7 | 1.3, 0.9, 1.3 | 1.3, 0.9, 1.7 | 0 / 0 | painting |
+| show the slices again | 0.5 | 0.7, 0.6, 0.6 | 1.2, 1.1, 1.1 | 0 / 0 | painting |
+| show another series | 2.4 | 2.6, 2.5, 2.6 | 2.6, 2.5, 2.6 | 0 / 0 | painting, uploads |
+| show the first series again | 2.0 | 8.9, 9.0, 13.6 | 28.6, 25.6, 30.1 | 3 / 0 | painting |
+
+Against the budgets:
+
+- **A step through the slices, a window change and a pointer move under 8 ms at the 99th
+  frame in a hundred: met in every run**, by a wide margin (all under 2 ms), as are turning
+  the 3D view, letting it sharpen and moving over the planes.
+- **No frame over 33 ms once the scan is on the card: met in every run.** Going back to the
+  first series sends it to the card again, and its worst frame there was 26 to 30 ms.
+- **While a scan goes to the card, not met:** two frames in three runs took over 33 ms (the
+  worst 40 ms), all of it in painting, which is where the graphics library clears a whole
+  texture the first time any of it is written. That is the one stall left that a person
+  could notice, and it is the next thing to take out: keeping a scan on the card when
+  another is shown would also spare the second sending.
+
+The first reading above was taken while five builds ran; its misses outside opening a scan
+do not appear here.
