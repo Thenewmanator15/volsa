@@ -8,6 +8,10 @@ use crate::offscreen_scene::HeadlessScene;
 use crate::scene::{Look, SceneParams};
 use crate::slice_pipeline::RenderError;
 
+mod stage;
+
+pub(crate) use stage::*;
+
 /// The side of every test picture, in pixels.
 pub(crate) const SIDE: u32 = 96;
 /// The grey above which a pixel counts as drawn on, however faintly, not as the black around.
@@ -147,6 +151,7 @@ pub(crate) fn scene_of(volume: &Volume, view: NamedView, look: Look) -> ScenePar
         slice: None,
         quality: 1.0,
         skip_empty: false,
+        light: crate::Light::Even,
     }
 }
 

@@ -40,6 +40,19 @@ struct Scene {
     // How the volume is cut into textures, as `value_in_slabs` in slabs.wgsl reads it.
     slabs: vec4<f32>,
     depths: vec4<f32>,
+    // The direction towards the light, of length 1, and 1 when the surface look is lit
+    // from the side: 0 for the even light of the viewer's own eye. See light.wgsl.
+    light: vec4<f32>,
+    // The direction halfway between the light and the viewer, of length 1, and which
+    // picture of a still view this is, counted from 0: each moves its lines by a different
+    // fixed amount, and they are averaged.
+    mirror: vec4<f32>,
+    // A shadow's line: its first step in millimetres, how much longer each step is than the
+    // one before, how many steps, and the radius of the light's disc at a distance of 1.
+    shadow: vec4<f32>,
+    // The short lines that look for hollows: the first step of each in millimetres, how
+    // many lines, and how many steps each.
+    hollow: vec4<f32>,
 }
 
 @group(0) @binding(0) var<uniform> scene: Scene;

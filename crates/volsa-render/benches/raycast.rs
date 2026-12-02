@@ -76,6 +76,7 @@ fn draw_a_head(c: &mut Criterion) {
         slice: None,
         quality: 1.0,
         skip_empty: false,
+        light: volsa_render::Light::Even,
     };
     let looks = [
         ("Surface", Look::Surface),
@@ -129,6 +130,7 @@ fn as_the_window_draws(c: &mut Criterion) {
             slice: None,
             quality: 1.0,
             skip_empty: true,
+            light: volsa_render::Light::Even,
         };
         c.bench_function(&format!("512 x 512 x 64, {name}, still"), |b| {
             b.iter(|| black_box(gpu.render(&still, PICTURE).expect("renders")));
@@ -299,6 +301,7 @@ fn draw_the_parts(c: &mut Criterion) {
         slice: None,
         quality,
         skip_empty: true,
+        light: volsa_render::Light::Even,
     };
     c.bench_function("200 x 230 x 150 parts, still", |b| {
         b.iter(|| black_box(gpu.render_parts(&scene(1.0), PICTURE).expect("renders")));

@@ -208,6 +208,7 @@ fn draw_all(session: &Session, gpu: &mut HeadlessScene, started: Instant) -> Res
                 slice: None,
                 quality: 1.0,
                 skip_empty: true,
+                light: volsa_render::Light::Even,
             };
             gpu.render(&params, size).map_err(|why| why.to_string())?;
             let mut times: Vec<f64> = (0..TIMES)

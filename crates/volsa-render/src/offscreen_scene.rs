@@ -351,6 +351,8 @@ mod cut_tests;
 #[cfg(test)]
 mod device_tests;
 #[cfg(test)]
+mod even_tests;
+#[cfg(test)]
 mod haze_tests;
 #[cfg(test)]
 mod held_tests;

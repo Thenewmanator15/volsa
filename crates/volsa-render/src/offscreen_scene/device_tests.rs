@@ -107,6 +107,7 @@ fn a_volume_whose_blocks_the_device_worked_out_is_drawn_the_same() {
         slice: None,
         quality: 1.0,
         skip_empty: true,
+        light: crate::Light::Even,
     };
     for look in [Look::Surface, Look::Vr, Look::Mip] {
         gpu.upload_prepared(&whole).expect("uploads");
@@ -252,6 +253,7 @@ fn a_volume_handed_to_the_device_beforehand_from_another_thread_is_drawn_the_sam
         slice: None,
         quality: 1.0,
         skip_empty: true,
+        light: crate::Light::Even,
     };
     let (_, light) = ready(&volume);
     assert!(!light.is_handed_over());

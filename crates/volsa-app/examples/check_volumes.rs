@@ -191,6 +191,7 @@ fn scene_of(session: &Session, look: Look) -> SceneParams {
         slice: None,
         quality: 1.0,
         skip_empty: true,
+        light: volsa_render::Light::Even,
     }
 }
 

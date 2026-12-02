@@ -189,6 +189,7 @@ mod tests {
             slice: None,
             quality: 0.5,
             skip_empty: true,
+            light: volsa_render::Light::Even,
         }
     }
 

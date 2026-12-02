@@ -180,6 +180,7 @@ pub fn scene_params(state: &AppState, quality: f32) -> Option<SceneParams> {
         slice: scene.slice_shown.then(plane_of_the_slice).flatten(),
         quality,
         skip_empty: true,
+        light: volsa_render::Light::Even,
     })
 }
 
