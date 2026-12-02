@@ -47,20 +47,26 @@ impl Preset {
     /// The window this preset gives for an image with these values. An image with no finite
     /// values gets centre 0 and width 1; one whose values are all the same gets width 1.
     pub fn window(&self, values: &[f32]) -> WindowLevel {
-        let Some((low, high)) = self.ends(values) else {
+        self.window_from(Histogram::from_values(values, BINS).as_ref(), values)
+    }
+
+    /// The window this preset gives for `values`, read off `all`, the count of every one of
+    /// them, which is the same count whichever preset reads it; with no count, there being
+    /// nothing to count, centre 0 and width 1.
+    fn window_from(&self, all: Option<&Histogram>, values: &[f32]) -> WindowLevel {
+        let Some((low, high)) = all.map(|all| self.ends(all, values)) else {
             return WindowLevel::new(0.0, 1.0);
         };
         WindowLevel::new(low + (high - low) / 2.0, high - low)
     }
 
-    /// The values at this preset's two percentiles; `None` when there is nothing to count.
+    /// The values at this preset's two percentiles, read off `all`, the count of `values`.
     ///
     /// Percentiles are read off a count of the values into equal bins from the smallest to
     /// the largest. When the window that gives is only a few bins wide, the values about it
     /// are counted again by themselves, more finely; the percentiles are still those of the
     /// whole image.
-    fn ends(&self, values: &[f32]) -> Option<(f32, f32)> {
-        let all = Histogram::from_values(values, BINS)?;
+    fn ends(&self, all: &Histogram, values: &[f32]) -> (f32, f32) {
         let last_rank = all.count().saturating_sub(1) as f64;
         let mut bin = all.bin_width();
         let (mut low, mut high) = (all.percentile(self.low_pct), all.percentile(self.high_pct));
@@ -82,8 +88,16 @@ impl Preset {
             high = finer.percentile(here(self.high_pct));
             bin = finer.bin_width();
         }
-        Some((low, high))
+        (low, high)
     }
+}
+
+/// The window each of [`PRESETS`] gives for an image with these values, in their order: the
+/// very windows [`Preset::window`] gives one preset at a time, from one count of the values
+/// where that counts them once for each preset.
+pub fn preset_windows(values: &[f32]) -> [WindowLevel; PRESETS.len()] {
+    let all = Histogram::from_values(values, BINS);
+    PRESETS.map(|preset| preset.window_from(all.as_ref(), values))
 }
 
 /// The window Volsa picks for an image by itself: from the 1st to the 99.5th percentile of its
@@ -92,6 +106,9 @@ pub fn auto_window(values: &[f32]) -> WindowLevel {
     let [auto, ..] = PRESETS;
     auto.window(values)
 }
+
+#[cfg(test)]
+mod together_tests;
 
 #[cfg(test)]
 mod tests {

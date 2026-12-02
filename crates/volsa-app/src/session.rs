@@ -208,6 +208,14 @@ impl Session {
         // A volume asked for is made known to the workers before the frames of its series
         // are: the slices are then decoded once, for the volume.
         effects.sort_by_key(|effect| !matches!(effect, Effect::BuildVolume { .. }));
+        // The workers are told what is shown before they are asked for its slices, so that
+        // windows asked for a slice stepped past are not worked out.
+        if effects
+            .iter()
+            .any(|effect| matches!(effect, Effect::RequestFrames { .. }))
+        {
+            self.workers.showing(shown_slices(&self.state));
+        }
         for effect in effects {
             self.workers.run(effect, self.state.index.as_ref());
         }
@@ -248,6 +256,14 @@ impl Session {
             Err(_) => 0,
         }
     }
+}
+
+/// The slice each viewport shows, with its series.
+fn shown_slices(state: &AppState) -> Vec<(SeriesId, usize)> {
+    let shown = state.viewports.iter();
+    shown
+        .filter_map(|viewport| Some((viewport.series.clone()?, viewport.slice)))
+        .collect()
 }
 
 #[cfg(test)]

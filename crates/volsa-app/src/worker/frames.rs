@@ -4,7 +4,7 @@ use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
 use volsa_dicom::Frame;
-use volsa_volume::PRESETS;
+use volsa_volume::preset_windows;
 
 use super::{Batch, Request, Shared, lock};
 use crate::action::Action;
@@ -35,7 +35,7 @@ impl Shared {
         let series = request.series.clone();
         let report = match decoded {
             Ok(frame) => {
-                let windows = PRESETS.map(|preset| preset.window(&frame.values.floats()));
+                let windows = preset_windows(&frame.values.floats());
                 let frame = Arc::new(frame);
                 if !self.hold(
                     &series,

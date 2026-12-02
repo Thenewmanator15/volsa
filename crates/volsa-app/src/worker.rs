@@ -115,6 +115,8 @@ struct Shared {
     keeping: kept::Keeping,
     /// The clicks in the 3D scene whose surface is still to be found.
     surfaces: surface::Kit,
+    /// The windows worked out for the slices shown, and what makes one stale.
+    windows: shown::Kit,
 }
 
 /// Some slices to decode from one file: (place in the series, frame within the file).
@@ -181,6 +183,7 @@ impl Workers {
             plugins: plugins::Kit::default(),
             keeping: kept::Keeping::default(),
             surfaces: surface::Kit::default(),
+            windows: shown::Kit::default(),
         });
         // Every thread that opens files has the stack a reader of DICOM files is given.
         Self {
