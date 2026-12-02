@@ -54,8 +54,7 @@ const NOTE_SHARE: f32 = 0.62;
 
 /// What the plane panels keep between frames.
 pub struct PlanesView {
-    /// One for each plane, in the order of [`PlaneKind::ALL`]; none when the window has no
-    /// graphics device.
+    /// One for each plane, in the order of [`PlaneKind::ALL`]; none with no graphics device.
     gpus: Option<[gpu::PlaneGpu; 3]>,
     /// Part of a wheel notch scrolled on a touchpad over each panel and not yet acted on.
     part_notch: [f32; 3],

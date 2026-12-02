@@ -313,8 +313,7 @@ impl HeadlessScene {
         Some(self.gpu.halves_of(self.curve.as_ref()?.texture()))
     }
 
-    /// Colour the values of the planes drawn from now on this way; see
-    /// [`PlanePipeline::colour`].
+    /// Colour the planes drawn from now on this way; see [`PlanePipeline::colour`].
     pub fn colour_planes(&mut self, colour: crate::Colour) {
         self.plane.colour(colour);
     }
