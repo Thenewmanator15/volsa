@@ -5,10 +5,10 @@ use std::sync::{Arc, Weak};
 use std::time::Duration;
 
 use egui_wgpu::{RenderState, wgpu};
-use volsa_core::{Grid, HeldVolume, Volume};
+use volsa_core::{Grid, HeldVolume};
 use volsa_render::{
-    CardRoom, LabelsOnDevice, Look, PICTURE_FORMAT, PartsPipeline, RenderError, SceneParams,
-    UPLOAD_BYTES_A_FRAME, UploadState, VolumePipeline, timed_submit,
+    CardRoom, LabelsOnDevice, Look, PICTURE_FORMAT, PartsPipeline, Prepared, RenderError,
+    SceneParams, UPLOAD_BYTES_A_FRAME, UploadState, VolumePipeline, timed_submit,
 };
 
 use super::pace::{TIME_EVERY, TIMING_TRIES};
@@ -102,14 +102,18 @@ impl SceneGpu {
     }
 
     /// Draw a preview of the series being built: the one `offered`, if a new one is, or the
-    /// one given before. Whether there is one to draw.
-    pub fn preview(&mut self, render: &RenderState, offered: Option<Volume>) -> bool {
+    /// one given before. A worker made it ready, so all that is done here is to hand its
+    /// bytes over. Whether there is one to draw.
+    pub fn preview(&mut self, render: &RenderState, offered: Option<Prepared>) -> bool {
         if let Some(preview) = offered {
             let device = &render.device;
             let pipeline = self
                 .preview
                 .get_or_insert_with(|| VolumePipeline::new(device, FORMAT));
-            if pipeline.upload(device, &render.queue, &preview).is_ok() {
+            if pipeline
+                .upload_prepared(device, &render.queue, &preview)
+                .is_ok()
+            {
                 self.drawn = None;
             }
         }

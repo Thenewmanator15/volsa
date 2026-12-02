@@ -6,9 +6,11 @@ use std::time::Instant;
 
 use egui::{Align2, Color32, Rect, Sense, Ui, pos2};
 use egui_wgpu::RenderState;
-use volsa_core::{HeldVolume, Patient, Point, SeriesId, Volume};
+use volsa_core::{HeldVolume, Patient, Point, SeriesId};
 use volsa_labels::LabelSet;
-use volsa_render::{CardRoom, LabelsOnDevice, RenderError, SceneParams, VolumePipeline, pick};
+use volsa_render::{
+    CardRoom, LabelsOnDevice, Prepared, RenderError, SceneParams, VolumePipeline, pick,
+};
 
 use super::pen::{self, Pen};
 use super::{overlay, theme};
@@ -57,8 +59,9 @@ pub struct SceneView {
     card: Option<(Arc<HeldVolume>, u32)>,
     /// What the device can hold of a volume, and how.
     room: CardRoom,
-    /// A preview of the series being built, and the series the one on the device is of.
-    preview: Option<(SeriesId, Volume)>,
+    /// A preview of the series being built, as a worker made it ready for the device, and
+    /// the series the one on the device is of.
+    preview: Option<(SeriesId, Prepared)>,
     preview_of: Option<SeriesId>,
     /// The first end of a ruler being clicked in the scene, once it has been placed.
     ruler_from: Option<Point<Patient>>,
@@ -94,7 +97,7 @@ impl SceneView {
     }
 
     /// Give the viewport a preview of its series, to draw until the volume is on the device.
-    pub fn offer_preview(&mut self, preview: Option<(SeriesId, Volume)>) {
+    pub fn offer_preview(&mut self, preview: Option<(SeriesId, Prepared)>) {
         if preview.is_some() {
             self.preview = preview;
         }

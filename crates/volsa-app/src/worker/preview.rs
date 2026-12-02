@@ -8,6 +8,7 @@ use std::sync::Mutex;
 use rayon::prelude::*;
 use volsa_core::{Grid, HeldVolume, SeriesId};
 use volsa_dicom::IndexedSeries;
+use volsa_render::{MAX_VOLUME_BYTES, Prepared};
 
 use super::opened::batches;
 use super::volume::Build;
@@ -79,23 +80,30 @@ impl Shared {
         let Some(preview) = made else {
             return;
         };
-        self.offer_preview(&listed.info.id, preview, held, build);
+        self.offer_preview(&listed.info.id, &preview, held, build);
     }
 
-    /// Keep a preview in the store and say so, while the build is still the newest.
+    /// Make a preview ready for the window's graphics device (its values as the device holds
+    /// them, and the largest in each block: work the window's thread would otherwise do),
+    /// keep it in the store and say so, while the build is still the newest.
     fn offer_preview(
         &self,
         series: &SeriesId,
-        preview: volsa_core::Volume,
+        preview: &volsa_core::Volume,
         held: &HeldVolume,
         build: &Build,
     ) {
+        if !self.building(build) {
+            return;
+        }
+        let longest_side = lock(&self.card_room).longest_side;
+        let ready = Prepared::of(preview, longest_side, MAX_VOLUME_BYTES);
         // Checked with the store locked, so a newer build's preview is never overwritten.
         let mut store = lock(&self.volumes);
         if !self.building(build) {
             return;
         }
-        store.put_preview(series.clone(), preview);
+        store.put_preview(series.clone(), ready);
         drop(store);
         let corners = held.corners();
         self.report(Action::PreviewReady {

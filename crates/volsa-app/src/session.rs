@@ -177,9 +177,9 @@ impl Session {
             .or_else(|| store.get(series).map(|volume| (volume, 0)))
     }
 
-    /// Take the preview a worker made of a series' volume while it builds, if it is there
-    /// to take. It is handed over once.
-    pub fn take_preview(&self, series: &SeriesId) -> Option<volsa_core::Volume> {
+    /// Take the preview a worker made of a series' volume while it builds, ready for the
+    /// graphics device, if it is there to take. It is handed over once.
+    pub fn take_preview(&self, series: &SeriesId) -> Option<volsa_render::Prepared> {
         self.volumes
             .lock()
             .unwrap_or_else(PoisonError::into_inner)

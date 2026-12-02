@@ -171,7 +171,12 @@ impl VolumePipeline {
         // The volume there now goes first, so that the device has its room for this one.
         self.uploaded = None;
         self.upload = None;
-        let blocks = self.blocks_maker(device);
+        // The device works out the largest value in each block only where that was left to it.
+        let blocks = if ready.has_blocks() {
+            None
+        } else {
+            self.blocks_maker(device)
+        };
         let placed =
             Placed::from_prepared(device, queue, ready, blocks).ok_or(RenderError::NoRoom)?;
         self.show(device, placed);
