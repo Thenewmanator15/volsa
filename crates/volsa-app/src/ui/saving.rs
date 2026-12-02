@@ -1,5 +1,6 @@
 //! Saving the 3D scene to a file from the window: a picture, or a turntable drawn a picture
-//! a frame and put together on a worker.
+//! a frame. Either is drawn once the whole of the scene's volume is on the graphics device,
+//! which is not hurried for it, and its file is made and written on a worker.
 
 use egui_wgpu::RenderState;
 
@@ -7,13 +8,11 @@ use super::VolsaApp;
 use super::scene::{self, export};
 use crate::action::Action;
 
-/// The most steps a volume is handed to the graphics device in before a picture of it is
-/// drawn: more than a volume as large as any card holds takes, a slab a step.
-const MOST_STEPS: usize = 4096;
-
 impl VolsaApp {
-    /// Save the 3D scene as the person asked: a picture at once, a turntable a picture a frame
-    /// with its progress shown and a way to stop. How it went is posted as a notice.
+    /// Save the 3D scene as the person asked: a picture, or a turntable a picture a frame
+    /// with its progress shown and a way to stop. Where to save is asked at once; the
+    /// drawing begins when the whole volume is on the device, at this frame or a later one.
+    /// How it went is posted as a notice.
     pub(super) fn save_scene(
         &mut self,
         ctx: &egui::Context,
@@ -21,27 +20,63 @@ impl VolsaApp {
         asked: Option<export::Asked>,
         actions: &mut Vec<Action>,
     ) {
-        if asked.is_some() || self.turntable.is_some() {
-            self.hold_the_scene(render, ctx, actions);
+        let drawable = scene::scene_params(self.session.state(), 1.0).is_some();
+        if let Some(asked) = asked.filter(|_| drawable)
+            && let Some(path) = export::choose(asked)
+        {
+            self.scene.save_when_held(asked, path);
         }
+        if !self.scene.has_saving() && self.turntable.is_none() {
+            return;
+        }
+        if !self.scene_is_held(render, ctx, actions) {
+            // Its volume is on its way to the device, a little each frame: looked at again
+            // at the next frame, and never waited for here.
+            ctx.request_repaint();
+            return;
+        }
+        if self.save_what_was_asked(ctx, render, actions) {
+            self.turn_the_table(ctx, render, actions);
+        }
+    }
+
+    /// Begin what was asked to be saved, now that the volume is on the device: a picture is
+    /// drawn and handed to a worker to be made into its file; a turntable is set going.
+    /// False when there is no device to draw with.
+    fn save_what_was_asked(
+        &mut self,
+        ctx: &egui::Context,
+        render: Option<&RenderState>,
+        actions: &mut Vec<Action>,
+    ) -> bool {
         let state = self.session.state();
         let viewport = state.scene.viewport;
-        let wanted = asked.zip(scene::scene_params(state, 1.0));
-        if let Some((asked, scene, path)) =
-            wanted.and_then(|(asked, scene)| Some((asked, scene, export::choose(asked)?)))
-        {
-            if asked == export::Asked::Turntable {
-                self.turntable = Some(export::Turntable::new(path, &scene, viewport));
-            } else {
-                let pixels = scene::pixels(viewport, ctx.pixels_per_point());
-                let notice = match self.scene.snapshot(render, &scene, viewport, pixels) {
-                    Some(Ok(rgba)) => export::save_picture(&path, &rgba, pixels),
-                    Some(Err(why)) => export::not_drawn(&why),
-                    None => return,
-                };
-                actions.push(Action::Post(notice));
-            }
+        let asked = self.scene.take_saving();
+        let Some(((asked, path), scene)) = asked.zip(scene::scene_params(state, 1.0)) else {
+            return true;
+        };
+        if asked == export::Asked::Turntable {
+            self.turntable = Some(export::Turntable::new(path, &scene, viewport));
+            return true;
         }
+        let pixels = scene::pixels(viewport, ctx.pixels_per_point());
+        let notice = match self.scene.snapshot(render, &scene, viewport, pixels) {
+            Some(Ok(rgba)) => export::save_picture_on(self.session.workers(), path, rgba, pixels),
+            Some(Err(why)) => export::not_drawn(&why),
+            None => return false,
+        };
+        actions.push(Action::Post(notice));
+        true
+    }
+
+    /// Draw the next picture of the turntable being made, if one is; with every picture
+    /// drawn, a worker puts them together and says how it went.
+    fn turn_the_table(
+        &mut self,
+        ctx: &egui::Context,
+        render: Option<&RenderState>,
+        actions: &mut Vec<Action>,
+    ) {
         let Some(mut making) = self.turntable.take() else {
             return;
         };
@@ -69,27 +104,26 @@ impl VolsaApp {
         }
     }
 
-    /// Put the scene's volume on the graphics device for a picture of it to be drawn: the
-    /// arrangement shown may have no 3D view in it, which is what puts it there otherwise. A
-    /// picture is drawn from the whole volume, so what is still to be handed over goes now,
-    /// at once, not a slab a frame.
-    fn hold_the_scene(
+    /// Whether the whole of the scene's volume is on the graphics device, for a picture of
+    /// it to be drawn. The pictures put it there a little each frame; with nothing yet begun
+    /// (no picture has been laid out since the volume was built) the handing over begins
+    /// here. A scene with no volume has nothing to wait for.
+    fn scene_is_held(
         &mut self,
         render: Option<&RenderState>,
         ctx: &egui::Context,
         actions: &mut Vec<Action>,
-    ) {
+    ) -> bool {
         let shown = self.session.state().scene.series.as_ref();
         let volume = shown.and_then(|series| self.session.volume(series));
-        for _ in 0..MOST_STEPS {
-            if let Some(halved) = self.scene.keep_on_card(render, volume.as_ref(), ctx) {
-                actions.push(Action::SceneUploaded { halved });
-                return;
-            }
-            if !self.scene.is_uploading() {
-                return;
-            }
+        let Some(volume) = volume else {
+            return true;
+        };
+        if self.scene.needs(&volume) {
+            let halved = self.scene.keep_on_card(render, Some(&volume), ctx);
+            actions.extend(halved.map(|halved| Action::SceneUploaded { halved }));
         }
+        !self.scene.needs(&volume) && !self.scene.is_uploading()
     }
 }
 

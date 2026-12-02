@@ -54,9 +54,25 @@ pub fn choose(asked: Asked) -> Option<PathBuf> {
         .save_file()
 }
 
-/// Save one picture of the scene, and say how it went.
+/// Save one picture, and say how it went. Making the file takes a moment, so the window has
+/// a worker do this ([`save_picture_on`]).
 pub fn save_picture(path: &Path, rgba: &[u8], size: [u32; 2]) -> Notice {
     said(path, png(rgba, size).and_then(|file| write(path, &file)))
+}
+
+/// Make a picture into a PNG file and write it, on a worker, so that the window is not held up
+/// meanwhile. What to say until then is given back; the worker posts how it went when it is
+/// done.
+pub fn save_picture_on(workers: &Workers, path: PathBuf, rgba: Vec<u8>, size: [u32; 2]) -> Notice {
+    let name = name_of(&path);
+    let meanwhile = about(NoticeKind::Info, format!("Saving {name}…"));
+    let why = "writing it stopped part-way";
+    let otherwise = about(
+        NoticeKind::Error,
+        format!("{name} could not be saved: {why}."),
+    );
+    workers.post(otherwise, move || save_picture(&path, &rgba, size));
+    meanwhile
 }
 
 /// What to tell the person once a file has been saved, or has not.
@@ -253,6 +269,33 @@ mod tests {
             "{}",
             failed.text
         );
+    }
+
+    #[test]
+    fn a_picture_is_made_into_its_file_on_a_worker_which_says_when_it_is_saved() {
+        let folder = tempfile::tempdir().expect("a temporary folder");
+        let path = folder.path().join("volsa-3d.png");
+        let (sender, reports) = std::sync::mpsc::channel();
+        let mut session = crate::session::Session::new(sender, reports, 1 << 20, None);
+        let rgba = vec![9; 3 * 2 * 4];
+        let meanwhile = save_picture_on(session.workers(), path.clone(), rgba, [3, 2]);
+        assert_eq!(
+            (meanwhile.kind, meanwhile.text.as_str()),
+            (NoticeKind::Info, "Saving volsa-3d.png…"),
+            "said at once: the window does not wait for the file"
+        );
+        let said = |session: &crate::session::Session| {
+            let notices = &session.state().notices;
+            notices
+                .iter()
+                .any(|notice| notice.text == "Saved volsa-3d.png")
+        };
+        while !said(&session) {
+            let heard = session.wait(std::time::Duration::from_secs(60));
+            assert!(heard > 0, "the worker says how it went");
+        }
+        let read = image::load_from_memory(&std::fs::read(&path).expect("reads")).expect("a png");
+        assert_eq!((read.width(), read.height()), (3, 2));
     }
 
     #[test]

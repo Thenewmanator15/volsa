@@ -66,6 +66,9 @@ pub struct SceneView {
     preview_of: Option<SeriesId>,
     /// The first end of a ruler being clicked in the scene, once it has been placed.
     ruler_from: Option<Point<Patient>>,
+    /// A picture or a turntable asked for, and where to save it, until the whole of the
+    /// volume is on the device to draw it from.
+    saving: Option<(export::Asked, std::path::PathBuf)>,
 }
 
 impl SceneView {
@@ -82,7 +85,24 @@ impl SceneView {
             preview: None,
             preview_of: None,
             ruler_from: None,
+            saving: None,
         }
+    }
+
+    /// Save what was asked for at `path` once the whole of the volume is on the device: the
+    /// device is not hurried, and not waited for.
+    pub fn save_when_held(&mut self, asked: export::Asked, path: std::path::PathBuf) {
+        self.saving = Some((asked, path));
+    }
+
+    /// Whether something asked for has still to be saved.
+    pub fn has_saving(&self) -> bool {
+        self.saving.is_some()
+    }
+
+    /// Take what was asked to be saved, and where: its time has come.
+    pub fn take_saving(&mut self) -> Option<(export::Asked, std::path::PathBuf)> {
+        self.saving.take()
     }
 
     /// Whether this volume has still to be put on the graphics device.
