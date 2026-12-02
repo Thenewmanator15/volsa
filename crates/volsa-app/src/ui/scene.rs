@@ -8,7 +8,7 @@ use egui::{Align2, Color32, Rect, Sense, Ui, pos2};
 use egui_wgpu::RenderState;
 use volsa_core::{HeldVolume, Patient, Point, SeriesId, Volume};
 use volsa_labels::LabelSet;
-use volsa_render::{CardRoom, LabelsOnDevice, RenderError, SceneParams, VolumePipeline, pick};
+use volsa_render::{CardRoom, LabelsOnDevice, RenderError, SceneParams, VolumePipeline};
 
 use super::pen::{self, Pen};
 use super::{overlay, theme};
@@ -17,6 +17,7 @@ use crate::annotations::Tool;
 use crate::labels::name_of;
 use crate::scene::SceneStatus;
 use crate::state::AppState;
+use crate::surface::{Click, SurfaceAction};
 
 mod captions;
 pub mod export;
@@ -62,6 +63,8 @@ pub struct SceneView {
     preview_of: Option<SeriesId>,
     /// The first end of a ruler being clicked in the scene, once it has been placed.
     ruler_from: Option<Point<Patient>>,
+    /// The newest click in the scene whose answer from a worker has been acted on.
+    answered: u64,
 }
 
 impl SceneView {
@@ -78,6 +81,7 @@ impl SceneView {
             preview: None,
             preview_of: None,
             ruler_from: None,
+            answered: 0,
         }
     }
 
@@ -229,7 +233,7 @@ pub fn show(
         sources,
         &response,
         area,
-        &mut view.ruler_from,
+        (&mut view.ruler_from, &mut view.answered),
         actions,
     );
     let window_width = state
@@ -246,15 +250,17 @@ pub fn show(
 
 /// Act on a click in the scene and on the pointer resting there. What a click on something
 /// drawn does depends on the tool in hand. In the Parts look what is pointed at is a solid,
-/// which the click also selects and the resting pointer is told the name of; in the others
-/// it is a surface of the scan. Gives the point a double-click landed on while navigating,
-/// which is put in the middle as well.
+/// which the click also selects and the resting pointer is told the name of: it is found here
+/// and now, in the labels. In the others it is a surface of the scan, which a worker finds:
+/// the click is asked of it, and what it answered since the last frame is acted on (see
+/// [`answered`]). Gives the point a double-click landed on a solid while navigating, which is
+/// put in the middle as well.
 fn pointed(
     state: &AppState,
     (volume, labels): (Option<&Arc<HeldVolume>>, Option<&LabelSet>),
     response: &egui::Response,
     area: Rect,
-    ruler_from: &mut Option<Point<Patient>>,
+    (ruler_from, taken): (&mut Option<Point<Patient>>, &mut u64),
     actions: &mut Vec<Action>,
 ) -> Option<Point<Patient>> {
     let size = [area.width(), area.height()];
@@ -265,36 +271,64 @@ fn pointed(
     if state.tool != Tool::Ruler {
         *ruler_from = None;
     }
+    let navigating = state.tool == Tool::Navigate && response.double_clicked();
     let mut pointed_at = None;
     if response.clicked() {
         let at = response.interact_pointer_pos();
-        let part = at.and_then(seen);
-        pointed_at = if parts::drawn(state) {
-            part.map(|(_, point)| point)
-        } else {
-            at.and_then(|at| {
-                let at = at - area.min;
-                pick(
-                    volume?.as_ref(),
-                    &scene_params(state, 1.0)?,
-                    size,
-                    [at.x, at.y],
-                )
+        // The line of sight through the scan is followed by a worker, never here: the volume
+        // may be on disk, and the line is as long as the scan is deep.
+        let of_the_scan = at.filter(|_| !parts::drawn(state) && volume.is_some());
+        let click = of_the_scan.and_then(|at| {
+            let at = at - area.min;
+            Some(Click {
+                scene: scene_params(state, 1.0)?,
+                viewport: size,
+                at: [at.x, at.y],
+                twice: navigating,
             })
-        };
-        let (begun, asked) = tools::clicked(state.tool, *ruler_from, pointed_at);
-        *ruler_from = begun;
-        actions.extend(asked);
-        // The click that moves the position also selects the part clicked.
-        actions.extend(parts::selected_by(state, part.map(|(part, _)| part)));
+        });
+        if let Some(click) = click {
+            actions.push(Action::Surface(SurfaceAction::Ask(Box::new(click))));
+        } else {
+            let part = at.and_then(seen);
+            pointed_at = part.map(|(_, point)| point);
+            let (begun, asked) = tools::clicked(state.tool, *ruler_from, pointed_at);
+            *ruler_from = begun;
+            actions.extend(asked);
+            // The click that moves the position also selects the part clicked.
+            actions.extend(parts::selected_by(state, part.map(|(part, _)| part)));
+        }
     }
+    answered(state, (ruler_from, taken), actions);
     let rests = response.hover_pos().filter(|_| !response.dragged());
     let named = rests.and_then(seen);
     if let Some(part) = named.and_then(|(part, _)| state.labels.parts.get(part)) {
         response.clone().on_hover_text_at_pointer(name_of(part));
     }
-    let navigating = state.tool == Tool::Navigate && response.double_clicked();
     pointed_at.filter(|_| navigating)
+}
+
+/// Act on what the workers have found under the clicks on the scan since the last frame, in
+/// the order of the clicks, as if each had just been made: the tool in hand places its point,
+/// and the second click of a double-click puts it in the middle. `taken` is the newest click
+/// acted on, so that none is acted on twice; the state is told to let them go.
+fn answered(
+    state: &AppState,
+    (ruler_from, taken): (&mut Option<Point<Patient>>, &mut u64),
+    actions: &mut Vec<Action>,
+) {
+    for found in crate::surface::answers(state, *taken) {
+        let (begun, asked) = tools::clicked(found.tool, *ruler_from, found.surface);
+        *ruler_from = begun;
+        actions.extend(asked);
+        let centred = found.surface.filter(|_| found.twice);
+        actions.extend(centred.map(Action::SceneCentre));
+    }
+    let newest = state.surfaces.found.iter().map(|found| found.number).max();
+    if let Some(newest) = newest.filter(|newest| *newest > *taken) {
+        *taken = newest;
+        actions.push(Action::Surface(SurfaceAction::Taken(newest)));
+    }
 }
 
 /// Write over the picture: a letter at each edge, a scale bar, and beneath them what the
@@ -354,5 +388,7 @@ fn narrowed(value: f64) -> f32 {
     value as f32
 }
 
+#[cfg(test)]
+mod click_tests;
 #[cfg(test)]
 mod tests;

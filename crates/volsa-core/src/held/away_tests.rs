@@ -218,3 +218,22 @@ fn a_value_read_in_place_leaves_its_slab_away() {
     assert_eq!(held.bytes_held(), 32, "with the slab still away");
     assert_eq!(held.value_in_place(2, 0, 0), None, "and none outside");
 }
+
+#[test]
+fn a_volume_read_in_place_as_a_grid_gives_its_own_values_and_brings_nothing_back() {
+    let held = three_slabs();
+    let before = every_value(&held);
+    held.keep_away_in(Arc::new(Kept::default()));
+    while held.put_away_least_used().expect("put") > 0 {}
+    let grid = held.in_place();
+    assert_eq!(grid.dims(), held.dims());
+    assert_eq!(grid.voxel_to_patient(), held.voxel_to_patient());
+    assert_eq!(grid.patient_to_voxel(), held.patient_to_voxel());
+    let read: Vec<_> = (0..6)
+        .flat_map(|s| (0..4).map(move |i| (i % 2, i / 2, s)))
+        .map(|(col, row, slice)| grid.value(col, row, slice))
+        .collect();
+    assert_eq!(read, before, "the same values");
+    assert_eq!(held.bytes_held(), 0, "with every slab still away");
+    assert_eq!(grid.value(0, 0, 6), None, "and none outside");
+}

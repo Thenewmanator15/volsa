@@ -263,6 +263,8 @@ mod places_tests;
 #[cfg(test)]
 mod shown_tests;
 #[cfg(test)]
+mod surface_tests;
+#[cfg(test)]
 mod tests;
 #[cfg(test)]
 mod value_tests;

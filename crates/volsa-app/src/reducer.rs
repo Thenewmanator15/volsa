@@ -1,8 +1,6 @@
 //! The one place the application's state changes.
 
-use std::collections::HashMap;
-
-use volsa_core::{SeriesId, SeriesInfo};
+use volsa_core::SeriesInfo;
 use volsa_dicom::{Index, best_series};
 
 use crate::action::{Action, DocumentAction, Effect};
@@ -11,7 +9,7 @@ use crate::people::first_of;
 use crate::pictures::Pictures;
 use crate::planes::Planes;
 use crate::scene::Scene;
-use crate::state::{AppState, Notice, NoticeKind, PresetWindows, ViewportState};
+use crate::state::{AppState, Notice, NoticeKind};
 
 mod annotations;
 mod documents;
@@ -24,10 +22,13 @@ mod places;
 mod planes;
 mod plugins;
 mod scene;
+mod surface;
 mod susceptibility;
 mod viewport;
 mod views;
 mod volumes;
+
+use viewport::settle_window;
 
 /// The key of the notice that counts skipped files.
 const SKIPPED: &str = "skipped";
@@ -130,6 +131,7 @@ fn act(state: &mut AppState, action: Action) -> Vec<Effect> {
         }
         Action::Labelling(about_labelling) => labelling::reduce(state, about_labelling),
         Action::Plugins(about_plugins) => plugins::reduce(state, about_plugins),
+        Action::Surface(about_surfaces) => surface::reduce(state, about_surfaces),
         about_a_document if documents::concerns(&about_a_document) => {
             documents::reduce(state, about_a_document)
         }
@@ -228,6 +230,7 @@ fn emptied(state: &AppState) -> AppState {
         labels: labels::emptied(&state.labels),
         labelling: labelling::emptied(&state.labelling),
         plugins: plugins::emptied(&state.plugins),
+        surfaces: surface::emptied(&state.surfaces),
         ..AppState::default()
     }
 }
@@ -318,26 +321,6 @@ fn first_to_open(index: &Index) -> Option<&SeriesInfo> {
 fn post(state: &mut AppState, key: &'static str, notice: Option<Notice>) {
     state.notices.retain(|notice| notice.key != Some(key));
     state.notices.extend(notice);
-}
-
-/// Give a viewport still waiting for its automatic window the one worked out for the slice it
-/// shows, once that slice has been decoded. The window then stays as the person scrolls: one
-/// window for the series, not a different one for every slice.
-fn settle_window(
-    viewport: &mut ViewportState,
-    windows: &HashMap<(SeriesId, usize), PresetWindows>,
-) {
-    if !viewport.wl_pending {
-        return;
-    }
-    let shown = viewport
-        .series
-        .clone()
-        .map(|series| (series, viewport.slice));
-    if let Some([automatic, ..]) = shown.and_then(|key| windows.get(&key)) {
-        viewport.wl = *automatic;
-        viewport.wl_pending = false;
-    }
 }
 
 #[cfg(test)]

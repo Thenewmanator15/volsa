@@ -1,9 +1,10 @@
 //! Actions about one viewport: what it shows, which slice, the view and the window.
 
+use std::collections::HashMap;
+
 use volsa_core::{SeriesId, SeriesInfo, SeriesKind, SeriesProblem, WindowLevel};
 use volsa_render::ViewTransform;
 
-use super::settle_window;
 use crate::action::{Action, Effect};
 use crate::naming::plain_name;
 use crate::state::{AppState, Cine, Notice, NoticeKind, PresetWindows, ViewportState};
@@ -260,5 +261,25 @@ fn reset(state: &mut AppState, at: usize) {
     }
     if let Some(viewport) = state.viewports.get_mut(at) {
         viewport.view = ViewTransform::fit();
+    }
+}
+
+/// Give a viewport still waiting for its automatic window the one worked out for the slice it
+/// shows, once that slice has been decoded. The window then stays as the person scrolls: one
+/// window for the series, not a different one for every slice.
+pub(super) fn settle_window(
+    viewport: &mut ViewportState,
+    windows: &HashMap<(SeriesId, usize), PresetWindows>,
+) {
+    if !viewport.wl_pending {
+        return;
+    }
+    let shown = viewport
+        .series
+        .clone()
+        .map(|series| (series, viewport.slice));
+    if let Some([automatic, ..]) = shown.and_then(|key| windows.get(&key)) {
+        viewport.wl = *automatic;
+        viewport.wl_pending = false;
     }
 }

@@ -2,13 +2,13 @@
 //! building the volume of a series.
 
 use std::collections::HashMap;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::mpsc::Sender;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 
 use volsa_core::SeriesId;
-use volsa_dicom::{Index, IndexedSeries, SeriesSource, index, open_source};
+use volsa_dicom::{Index, IndexedSeries, SeriesSource};
 use volsa_labels::LabelSet;
 use volsa_render::CardRoom;
 
@@ -20,6 +20,7 @@ mod annotations;
 mod documents;
 mod frames;
 mod held;
+mod indexing;
 mod kept;
 pub(crate) mod labelling;
 mod labels;
@@ -33,6 +34,7 @@ mod post;
 mod preview;
 pub(crate) mod segmentation;
 mod shown;
+mod surface;
 mod susceptibility;
 mod tags;
 mod veins;
@@ -111,6 +113,8 @@ struct Shared {
     plugins: plugins::Kit,
     /// The files of the labels held, and the choices written.
     keeping: kept::Keeping,
+    /// The clicks in the 3D scene whose surface is still to be found.
+    surfaces: surface::Kit,
 }
 
 /// Some slices to decode from one file: (place in the series, frame within the file).
@@ -176,6 +180,7 @@ impl Workers {
             labelling: labelling::Kit::new(labeller),
             plugins: plugins::Kit::default(),
             keeping: kept::Keeping::default(),
+            surfaces: surface::Kit::default(),
         });
         // Every thread that opens files has the stack a reader of DICOM files is given.
         Self {
@@ -239,6 +244,7 @@ impl Workers {
             | Effect::SaveLabels { .. }
             | Effect::StoreChoices(_)) => self.kept(kept),
             Effect::Plugins(effect) => self.plugins(effect),
+            Effect::FindSurface(ask) => self.find_surface(*ask),
             Effect::None => {}
         }
     }
@@ -342,33 +348,6 @@ impl Workers {
 }
 
 impl Shared {
-    /// Index the source at `path`, reporting progress, and keep the source for decoding.
-    fn index_source(&self, path: &Path, opened: u64) {
-        let current = || self.opened.load(Ordering::SeqCst) == opened;
-        let outcome = open_source(path).and_then(|mut source| {
-            let mut report = |so_far: &Index| {
-                if current() {
-                    self.report(Action::IndexProgress(so_far.clone()));
-                }
-            };
-            let found = index(source.as_mut(), &mut report)?;
-            Ok((source, found))
-        });
-        // Checked with the source locked, so another source opened meanwhile is not overwritten.
-        let mut kept = lock(&self.source);
-        if !current() {
-            return;
-        }
-        match outcome {
-            Ok((source, found)) if !found.series.is_empty() || !found.documents.is_empty() => {
-                *kept = Some(source);
-                self.report(Action::IndexDone);
-            }
-            Ok((_, found)) => self.report(Action::IndexFailed(post::nothing_found(path, &found))),
-            Err(error) => self.could_not_open(&error),
-        }
-    }
-
     fn report(&self, action: Action) {
         // If the application has gone there is no one left to tell.
         let _ = self.reports.send(action);

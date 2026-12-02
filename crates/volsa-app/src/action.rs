@@ -277,16 +277,14 @@ pub enum Action {
         kind: PlaneKind,
         /// How many times larger; less than 1 makes it smaller.
         factor: f64,
-        /// The point of the plane that stays put, in millimetres across and down from the
-        /// plane's centre.
+        /// The point of the plane that stays put, in millimetres across and down from its centre.
         about_mm: [f64; 2],
     },
     /// Move what is in the middle of a plane's panel.
     PlanePan {
         /// Which plane.
         kind: PlaneKind,
-        /// How far the middle of the panel moves over the plane, in millimetres across and
-        /// down.
+        /// How far the panel's middle moves over the plane, in millimetres across and down.
         by_mm: [f64; 2],
     },
     /// Show the whole of a plane again, undoing zoom and pan.
@@ -397,4 +395,6 @@ pub enum Action {
     Plugins(crate::plugins::PluginAction),
     /// Something about the document open in the place of the pictures.
     Document(DocumentAction),
+    /// Something about finding the surface under a click in the 3D scene.
+    Surface(crate::surface::SurfaceAction),
 }
