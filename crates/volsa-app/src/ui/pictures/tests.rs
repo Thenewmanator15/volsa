@@ -40,14 +40,32 @@ fn in_slices_the_volume_offered_reaches_the_card_and_nothing_of_it_waits() {
         // No renderer is behind this pass to take the font texture.
         frame.textures_delta.clear();
         assert!(!view.has_waiting(), "the handing over has begun");
-        assert!(
-            !view.is_uploading(),
-            "and a small volume is there in one frame"
-        );
-        assert!(!view.needs(volume), "the card holds this volume");
+        assert!(!view.needs(volume), "the card is being given this volume");
+        // Its slabs are made ready on a thread of their own, which no frame waits for: a
+        // small volume is there within a few frames.
+        let frames = until_on_the_card(&mut view, &render, volume, &ctx, &mut actions);
+        assert!(frames < 10_000, "it never got there");
         assert_eq!(actions, [Action::SceneUploaded { halved: 0 }]);
     }
     assert!(view.needs(&first), "and no longer the one before it");
+}
+
+/// Go on handing `volume` over, a frame at a time and with no 3D view drawn, until the card
+/// holds the whole of it; how many more frames that took.
+fn until_on_the_card(
+    view: &mut scene::SceneView,
+    render: &RenderState,
+    volume: &Arc<HeldVolume>,
+    ctx: &egui::Context,
+    actions: &mut Vec<Action>,
+) -> u32 {
+    let mut frames = 0;
+    while view.is_uploading() && frames < 10_000 {
+        keep_on_card(view, (Some(render), ctx), Some(volume), actions);
+        frames += 1;
+        std::thread::yield_now();
+    }
+    frames
 }
 
 /// The state of the made-up scan, ready in the scene and with this document open.
@@ -91,7 +109,9 @@ fn with_a_document_open_the_volume_reaches_the_card_and_nothing_of_it_waits() {
         if open {
             // No picture is drawn to hand it over, so it is handed over here.
             assert!(!view.has_waiting(), "the handing over has begun");
-            assert!(!view.needs(&volume), "the card holds this volume");
+            assert!(!view.needs(&volume), "the card is being given this volume");
+            let frames = until_on_the_card(&mut view, &render, &volume, &ctx, &mut actions);
+            assert!(frames < 10_000, "it never got there");
             assert_eq!(actions, [Action::SceneUploaded { halved: 0 }]);
         } else {
             // The pictures hand it over as they are drawn.
