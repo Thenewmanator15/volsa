@@ -31,7 +31,7 @@ fn hounsfield(tissue: Tissue) -> f64 {
 }
 
 /// An MR value, as a fat-bright scan of the whole body reads each tissue.
-fn magnetic(tissue: Tissue) -> f64 {
+pub fn magnetic(tissue: Tissue) -> f64 {
     match tissue {
         Tissue::Air | Tissue::Table => 5.0,
         Tissue::Fat => 950.0,
@@ -169,7 +169,12 @@ impl MrSeries {
 
 /// Every pixel of a slice `cols` by `rows`, `pixel` mm apart and centred on the body, at
 /// height `z`: its column, its row and where it lies in the patient.
-fn grid(cols: u16, rows: u16, pixel: f64, z: f64) -> impl Iterator<Item = (u32, u32, [f64; 3])> {
+pub fn grid(
+    cols: u16,
+    rows: u16,
+    pixel: f64,
+    z: f64,
+) -> impl Iterator<Item = (u32, u32, [f64; 3])> {
     let middle =
         move |count: u16, at: u16| (f64::from(at) - (f64::from(count) - 1.0) / 2.0) * pixel;
     (0..rows).flat_map(move |row| {

@@ -68,11 +68,9 @@ fn indexed(session: &Session) -> bool {
         .viewports
         .first()
         .is_some_and(|shown| shown.series.is_some());
-    opened
-        || state
-            .notices
-            .iter()
-            .any(|notice| notice.kind == NoticeKind::Error)
+    let failed = |notice: &volsa_app::Notice| notice.kind == NoticeKind::Error;
+    // A series may be shown before the export has been read through: not before then.
+    !state.opening.underway && (opened || state.notices.iter().any(failed))
 }
 
 fn ready(session: &Session) -> bool {

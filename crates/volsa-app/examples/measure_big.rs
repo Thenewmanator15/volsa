@@ -72,7 +72,9 @@ fn until(session: &mut Session, done: impl Fn(&Session) -> bool) -> Result<(), S
 fn indexed(session: &Session) -> bool {
     let state = session.state();
     let opened = state.viewports.first().is_some_and(|v| v.series.is_some());
-    opened || state.notices.iter().any(|n| n.kind == NoticeKind::Error)
+    let failed = state.notices.iter().any(|n| n.kind == NoticeKind::Error);
+    // A series may be shown before the export has been read through: not before then.
+    !state.opening.underway && (opened || failed)
 }
 
 /// The series with the most voxels.

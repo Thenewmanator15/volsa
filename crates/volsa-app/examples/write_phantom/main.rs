@@ -37,12 +37,22 @@
 //! cargo run --release -p volsa-app --example write_phantom -- body some/body [STATIONS]
 //! cargo run --release -p volsa-app --example write_phantom -- zip some/ct some/ct.zip [stored]
 //! ```
+//!
+//! For measuring how soon a picture is shown of an export of many series, the word `disc`
+//! writes a made-up disc: forty series of the made-up body in 8,000 files, one of them plainly
+//! the most detailed (512 x 512 x 400), each series in a folder of its own, or with `flat`
+//! every file in one folder, numbered through. `zip` makes the third layout of either:
+//!
+//! ```text
+//! cargo run --release -p volsa-app --example write_phantom -- disc some/disc [flat]
+//! ```
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 mod big;
 mod body;
+mod disc;
 mod head;
 mod labels;
 mod more;
@@ -52,7 +62,8 @@ const USAGE: &str = "Usage: write_phantom [FOLDER]
        write_phantom head CHECK_FOLDER OUT [whole]
        write_phantom ct OUT [SLICES]
        write_phantom body OUT [STATIONS]
-       write_phantom zip FOLDER OUT [stored]";
+       write_phantom zip FOLDER OUT [stored]
+       write_phantom disc OUT [flat]";
 
 fn main() -> ExitCode {
     let args: Vec<PathBuf> = std::env::args_os().skip(1).map(PathBuf::from).collect();
@@ -87,7 +98,7 @@ fn main() -> ExitCode {
 }
 
 fn is_large(word: &Path) -> bool {
-    ["ct", "body", "zip"]
+    ["ct", "body", "zip", "disc"]
         .iter()
         .any(|large| word.as_os_str() == *large)
 }
@@ -109,6 +120,15 @@ fn large(word: &Path, rest: &[PathBuf]) -> Option<std::io::Result<PathBuf>> {
         ("zip", [folder, out]) => big::zip(folder, out, false).map(|()| out.clone()),
         ("zip", [folder, out, how]) if how.as_os_str() == "stored" => {
             big::zip(folder, out, true).map(|()| out.clone())
+        }
+        ("disc", [out, how @ ..]) => {
+            let flat = match how {
+                [] => false,
+                [word] if word.as_os_str() == "flat" => true,
+                _ => return None,
+            };
+            let small = false;
+            disc::write(out, disc::Disc { flat, small }).map(|_| out.clone())
         }
         _ => return None,
     };

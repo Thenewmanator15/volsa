@@ -98,7 +98,9 @@ fn indexed(session: &Session) -> bool {
     let state = session.state();
     let opened = state.viewports.first();
     let failed = |notice: &volsa_app::Notice| notice.kind == NoticeKind::Error;
-    opened.is_some_and(|shown| shown.series.is_some()) || state.notices.iter().any(failed)
+    // A series may be shown before the export has been read through: not before then.
+    let shown = opened.is_some_and(|shown| shown.series.is_some());
+    !state.opening.underway && (shown || state.notices.iter().any(failed))
 }
 
 /// Show a series in the scene and wait until its 3D view is built or has been refused.
