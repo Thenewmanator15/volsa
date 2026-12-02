@@ -1,4 +1,5 @@
-//! The 3D tab: what the 3D scene offers. The looks (Surface, VR, MIP, Parts), the sides the
+//! The 3D tab: what the 3D scene offers. The looks (Surface, VR, MIP, Parts), the light of
+//! the Surface look (Lit, Even), the sides the
 //! patient is seen from, the cuts, whether the slice shown in 2D is drawn in the scene, the
 //! saved views, and saving a picture or a turntable.
 
@@ -71,6 +72,10 @@ const LOOK_IDS: [(Look, &str); 4] = [
     (Look::Parts, "scene.look.parts"),
 ];
 
+/// The two ways the Surface look is lit, each by the action that chooses it and whether it
+/// is the lit one.
+const LIGHT_IDS: [(bool, &str); 2] = [(true, "scene.light.lit"), (false, "scene.light.even")];
+
 /// The sides the patient can be seen from, by their actions, in the order of [`VIEWS`].
 const SIDE_IDS: [&str; 6] = [
     "scene.side.anterior",
@@ -100,7 +105,20 @@ fn looks(ui: &mut Ui, state: &AppState, actions: &mut Vec<Action>, asked: &mut V
     });
 }
 
-/// Draw the 3D tab: the looks, the sides to see the patient from, the cuts, whether the slice
+/// The two lights to choose between. The one in use is not asked for again.
+fn lights(ui: &mut Ui, state: &AppState, actions: &mut Vec<Action>, asked: &mut Vec<Request>) {
+    let ids = LIGHT_IDS.map(|(_, id)| id);
+    super::even::buttons(ui, &ids, state, |ui, id| {
+        let chosen = LIGHT_IDS.contains(&(state.scene.lit, id));
+        let pressed = commands::button(ui, id, state, Some(chosen));
+        if let Some(does) = pressed.filter(|_| !chosen) {
+            asked.extend(does.run(state, actions));
+        }
+    });
+}
+
+/// Draw the 3D tab: the looks, the light, the sides to see the patient from, the cuts,
+/// whether the slice
 /// shown in 2D is drawn in the scene, the saved views, and saving to a file. Changes of state
 /// go onto `actions`; what its buttons ask of the window, such as saving a picture, is given
 /// back.
@@ -119,6 +137,8 @@ pub fn show(ui: &mut Ui, state: &AppState, actions: &mut Vec<Action>) -> Vec<Req
     }
     section(ui, "Look");
     looks(ui, state, actions, &mut asked);
+    section(ui, "Light");
+    lights(ui, state, actions, &mut asked);
     section(ui, "Seen from");
     super::even::buttons(ui, &SIDE_IDS, state, |ui, id| {
         offer(ui, id, state, None, actions, &mut asked);

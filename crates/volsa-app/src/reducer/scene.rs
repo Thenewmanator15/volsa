@@ -24,6 +24,7 @@ pub(super) fn reduce(state: &mut AppState, action: Action) -> Vec<Effect> {
             move_camera(scene, |_| facing);
         }
         Action::SceneLook(look) => scene.look = look,
+        Action::SceneLit(lit) => scene.lit = lit,
         Action::SceneUploaded { halved } => {
             scene.halved = halved;
             // Whole on the card, the slices are drawn from there: the values wait on disk.
@@ -55,6 +56,16 @@ pub(super) fn reduce(state: &mut AppState, action: Action) -> Vec<Effect> {
         about_the_volume => return built(scene, about_the_volume).into_iter().collect(),
     }
     Vec::new()
+}
+
+/// The scene with nothing open: only the size of its picture and the person's choice of
+/// light are kept.
+pub(super) fn emptied(scene: &Scene) -> Scene {
+    Scene {
+        viewport: scene.viewport,
+        lit: scene.lit,
+        ..Scene::default()
+    }
 }
 
 /// What the worker building the scene's volume reports. A report about any other series, or
@@ -162,7 +173,8 @@ fn another_volume_of_the_same(state: &AppState, series: Option<&SeriesId>) -> bo
 }
 
 /// An empty scene for `series`: building, if it can be a volume, and otherwise saying in
-/// plain words why it cannot. Only the size of the picture is kept, unless the series is
+/// plain words why it cannot. Only the size of the picture and the choice of light are kept,
+/// unless the series is
 /// another volume of the one shown before: then the camera, the look, the cuts and the box
 /// they were fitted to are kept too.
 fn start(state: &mut AppState, series: Option<SeriesId>) -> Vec<Effect> {
@@ -177,6 +189,7 @@ fn afresh(state: &mut AppState, series: Option<SeriesId>) -> Vec<Effect> {
     let mut fresh = Scene {
         viewport: state.scene.viewport,
         wanted: state.scene.wanted,
+        lit: state.scene.lit,
         ..Scene::default()
     };
     if another_volume_of_the_same(state, series.as_ref()) {

@@ -15,7 +15,7 @@ pub const BAR_SHARE: f32 = 0.3;
 /// The room left in the middle of an edge for the letter written there.
 pub const LETTER_ROOM: f32 = 14.0;
 /// The colour of words and lines drawn over a picture.
-const INK: Color32 = Color32::from_gray(230);
+pub(in crate::ui) const INK: Color32 = Color32::from_gray(230);
 
 /// Writes words over a picture.
 pub struct Pen {

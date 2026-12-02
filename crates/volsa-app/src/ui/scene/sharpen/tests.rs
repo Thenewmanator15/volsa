@@ -249,3 +249,64 @@ fn a_lit_picture_drawn_for_saving_is_the_sharpened_one() {
         rough(&sharpened)
     );
 }
+
+#[test]
+fn the_window_is_asked_to_draw_again_while_a_still_view_sharpens_and_not_once_it_has() {
+    use std::time::Duration;
+
+    use crate::ui::scene::show;
+    let Some(render) = a_render_state() else {
+        return;
+    };
+    // A ready scene, lit as Volsa starts, and a volume to draw in it.
+    let state = crate::testing::thick_scan_ready();
+    assert!(state.scene.lit);
+    let (ctx, volume) = (egui::Context::default(), ball());
+    let mut view = SceneView::new(Some(&render));
+    let area = egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(64.0, 48.0));
+    // One frame of the window: how soon it asks to be drawn again, and how many pictures
+    // of the scene have been drawn so far.
+    let frame = |view: &mut SceneView| {
+        let mut actions = Vec::new();
+        let mut output = ctx.run_ui(egui::RawInput::default(), |ui| {
+            let sources = (Some(&volume), None);
+            show(ui, area, &state, sources, view, Some(&render), &mut actions);
+        });
+        output.textures_delta.clear();
+        let again = output.viewport_output[&egui::ViewportId::ROOT].repaint_delay;
+        let (drawn, _) = view.gpu.as_ref().expect("a device").drawn_and_averaged();
+        (again, drawn)
+    };
+    // The volume goes to the device, and the view, just changed, is drawn as a moving one.
+    for _ in 0..200 {
+        if view.has_picture() {
+            break;
+        }
+        let _ = frame(&mut view);
+    }
+    assert!(view.has_picture(), "the volume is on the device and drawn");
+    std::thread::sleep(Duration::from_millis(250));
+    let (_, before) = frame(&mut view);
+    // Still: that frame drew the first of its 48 pictures, and each but the last asks for
+    // the next at once. (The interface itself draws one frame more after any frame that
+    // asked for another, so the frame of the last picture is still followed by one.)
+    for nth in 2..=LIT_PICTURES {
+        let (again, drawn) = frame(&mut view);
+        assert_eq!(drawn, before + nth - 1, "picture {nth}");
+        assert!(
+            again.is_zero() || nth == LIT_PICTURES,
+            "after picture {nth}: {again:?}"
+        );
+    }
+    // Sharpened: the window is drawn again only if something else asks, and then no
+    // picture of the scene is drawn.
+    let _ = frame(&mut view);
+    for _ in 0..20 {
+        let (again, drawn) = frame(&mut view);
+        assert!(
+            !again.is_zero(),
+            "nothing asks for another frame: {again:?}"
+        );
+        assert_eq!(drawn, before + LIT_PICTURES - 1);
+    }
+}

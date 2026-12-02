@@ -106,7 +106,7 @@ impl VolsaApp {
             label_asked: false,
             card: lost::Card::watching(render, &creation.egui_ctx),
         };
-        app.recall();
+        app.recall(render);
         if let Some(render) = render {
             app.tell_the_workers_of(render);
         }

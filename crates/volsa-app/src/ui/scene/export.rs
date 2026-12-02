@@ -1,5 +1,6 @@
 //! Saving the 3D scene as a picture or as a turntable that goes once round the patient. What
-//! is saved is the scene alone: no letters, captions, handles or words.
+//! is saved is the scene alone: no letters, captions or handles, and no words but those of a
+//! lit picture, which says in its corner that it is lit (see the module `stamp`).
 
 use std::path::{Path, PathBuf};
 

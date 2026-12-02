@@ -1,7 +1,8 @@
 //! What Volsa remembers between runs of how the person had it set: the window's size, the size
 //! of the interface, how wide the series list and the tab panel are, which tab is open and
 //! whether either column is folded, whether the window is light, dark or as the system is set,
-//! how many viewports, and three switches. Nothing about any scan, and nothing that says which
+//! how many viewports, three switches, and how the 3D view is lit. Nothing about any scan, and
+//! nothing that says which
 //! scans were opened.
 
 use std::ops::RangeInclusive;
@@ -81,6 +82,9 @@ pub struct Prefs {
     /// The memory budget for decoded scans, in mebibytes; `None` for the default (see
     /// [`crate::budget`]). Nothing in the window sets it yet: it is set in the file by hand.
     pub memory_mib: Option<u32>,
+    /// How the Surface look of the 3D view is lit: `lit`, from the side with shadows, or
+    /// `even`. A word that is neither is `lit`.
+    pub light: String,
     /// The theme the window is drawn in: `system`, `light` or `dark`. A name that is not one of
     /// these is the system's.
     pub theme: String,
@@ -149,6 +153,19 @@ fn overlay_of(word: &str) -> Option<Overlay> {
     }
 }
 
+/// The word a choice of light is kept under.
+fn light_word(lit: bool) -> &'static str {
+    if lit { "lit" } else { "even" }
+}
+
+fn lit_of(word: &str) -> Option<bool> {
+    match word {
+        "lit" => Some(true),
+        "even" => Some(false),
+        _ => None,
+    }
+}
+
 impl Prefs {
     /// The preferences as the state has them, with the window set out as `arrangement`.
     pub fn of(state: &AppState, arrangement: Arrangement) -> Self {
@@ -176,6 +193,7 @@ impl Prefs {
             radiological: state.radiological,
             linked: state.planes.linked,
             overlay: overlay.to_owned(),
+            light: light_word(state.scene.lit).to_owned(),
             memory_mib: None,
         }
     }
@@ -202,11 +220,13 @@ impl Prefs {
         let overlay = overlay_of(&self.overlay).filter(|_| self.overlay != now.overlay);
         let flipped = self.radiological != now.radiological;
         let linked = (self.linked != now.linked).then_some(self.linked);
+        let lit = lit_of(&self.light).filter(|lit| *lit != state.scene.lit);
         let asked = [
             layout.map(Action::SetLayout),
             flipped.then_some(Action::ToggleRadiological),
             linked.map(Action::SetLinked),
             overlay.map(Action::SetOverlay),
+            lit.map(Action::SceneLit),
         ];
         asked.into_iter().flatten().collect()
     }
@@ -243,6 +263,9 @@ impl Prefs {
         }
         if overlay_of(&self.overlay).is_none() {
             self.overlay = start.overlay;
+        }
+        if lit_of(&self.light).is_none() {
+            self.light = start.light;
         }
         let (least, most) = MEMORY_MIB.into_inner();
         self.memory_mib = self.memory_mib.map(|mib| mib.clamp(least, most));
@@ -336,5 +359,7 @@ impl Kept {
 
 #[cfg(test)]
 mod carried_tests;
+#[cfg(test)]
+mod light_tests;
 #[cfg(test)]
 mod tests;

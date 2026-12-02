@@ -21,7 +21,7 @@ pub use document::DocumentAction;
 #[derive(Debug, Clone, PartialEq)]
 #[expect(
     clippy::large_enum_variant,
-    reason = "labels are reported once for a study and every other action is small"
+    reason = "labels are reported once, all else is small"
 )]
 pub enum Action {
     /// Open a folder, zip or file in place of whatever is open.
@@ -199,6 +199,8 @@ pub enum Action {
     SceneCentre(Point<Patient>),
     /// Change how the volume is turned into a picture.
     SceneLook(Look),
+    /// Light the Surface look from the side, with shadows, or evenly.
+    SceneLit(bool),
     /// The volume is on the graphics device.
     SceneUploaded {
         /// How many times it had to be halved, each way, to fit.

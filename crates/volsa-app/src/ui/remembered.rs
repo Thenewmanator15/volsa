@@ -93,11 +93,15 @@ impl Pace {
 }
 
 impl VolsaApp {
-    /// Put the state as the run before left it.
-    pub(super) fn recall(&mut self) {
+    /// Put the state as the run before left it, but for the 3D view's light where the window
+    /// draws with software graphics, which start in even light whatever was left.
+    pub(super) fn recall(&mut self, render: Option<&egui_wgpu::RenderState>) {
         let remembered = self.kept.prefs.remembered().clone();
         for action in remembered.actions(self.session.state()) {
             self.session.dispatch(action);
+        }
+        if let Some(light) = render.and_then(crate::card::light_to_start_on) {
+            self.session.dispatch(light);
         }
     }
 

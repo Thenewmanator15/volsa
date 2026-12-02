@@ -55,7 +55,8 @@ pub const VARIABLE: &str = "VOLSA_CAPTURE";
 /// - How the pictures are arranged: `planes` or `quad` for the three planes with the 3D view,
 ///   `3d` for the 3D view alone and `slices3d` for the slices beside it. With none of these,
 ///   the slices alone, as Volsa opens.
-/// - The 3D scene: the looks `vr`, `mip`, `solids` (the labelled parts as solids) and the
+/// - The 3D scene: the looks `vr`, `mip`, `solids` (the labelled parts as solids), `even`
+///   for even light in place of the light from the side, and the
 ///   poses `turned`, `cut`, `slice` (the slice drawn in it), `smooth` (smooth planes), `filled`
 ///   (labels filled over the planes), `faded` and `chosen` (the first part faded or selected),
 ///   `moving` for a picture taken while the scene is kept moving, and `preview` for the preview
@@ -371,7 +372,7 @@ impl VolsaApp {
     }
 
     /// Whether a picture of the window has the volume in it as it should be: none is to come;
-    /// or it is ready and, with the 3D view among the pictures, drawn there in full detail (or,
+    /// or it is ready and, with the 3D view among the pictures, drawn there whole and sharpened (or,
     /// for a picture of the preview, drawn at all), and the planes, if they are shown and to be
     /// drawn smooth, have the curve they are drawn from.
     fn volume_shown(&self) -> bool {
@@ -382,7 +383,8 @@ impl VolsaApp {
             SceneStatus::Ready => {
                 let plain = !state.planes.smooth || !crate::planes::in_sight(state);
                 let curve = plain || self.planes.is_smooth();
-                let full = preview || !self.scene.is_uploading();
+                let busy = self.scene.is_uploading() || self.scene.is_sharpening();
+                let full = preview || !busy;
                 curve && (!self.scene_in_sight() || self.scene.has_picture() && full)
             }
             SceneStatus::Empty | SceneStatus::Unavailable(_) => true,

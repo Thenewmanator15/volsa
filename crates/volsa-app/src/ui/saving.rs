@@ -35,7 +35,11 @@ impl VolsaApp {
             } else {
                 let pixels = scene::pixels(viewport, ctx.pixels_per_point());
                 let notice = match self.scene.snapshot(render, &scene, viewport, pixels) {
-                    Some(Ok(rgba)) => export::save_picture(&path, &rgba, pixels),
+                    Some(Ok(rgba)) => {
+                        // A lit picture says so in the file as it does on the screen.
+                        let rgba = scene::stamp::noted(ctx, &scene, rgba, pixels);
+                        export::save_picture(&path, &rgba, pixels)
+                    }
                     Some(Err(why)) => export::not_drawn(&why),
                     None => return,
                 };
@@ -60,7 +64,7 @@ impl VolsaApp {
         };
         match self.scene.snapshot(render, &scene, viewport, size) {
             Some(Ok(rgba)) => {
-                making.take(rgba);
+                making.take(scene::stamp::noted(ctx, &scene, rgba, size));
                 self.turntable = Some(making);
                 ctx.request_repaint();
             }

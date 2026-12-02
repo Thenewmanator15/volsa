@@ -3,7 +3,7 @@
 use std::time::Duration;
 
 use egui::{WidgetInfo, WidgetType};
-use volsa_render::{Camera, SceneParams, SlicePlane};
+use volsa_render::{Camera, Light, Look, SceneParams, SlicePlane};
 
 use super::super::overlay::{EdgeLabels, letter};
 use super::super::parts::labelling::solids_in_words;
@@ -154,6 +154,17 @@ pub fn preview_text(scene: &Scene) -> Option<String> {
     }
 }
 
+/// What a lit picture says of itself in its corner, on the screen and in a saved file: a
+/// shadow is drawn, and is not darker tissue.
+pub const LIT: &str = "Lit from the upper left: shadows are drawn, not measured.";
+
+/// What the scene says of its light: that its picture is lit, when it is. `None` in even
+/// light, in the looks the light leaves alone, and with no picture to draw.
+pub fn lit_text(state: &AppState) -> Option<&'static str> {
+    let lit = scene_params(state, 1.0).is_some_and(|scene| scene.light != Light::Even);
+    lit.then_some(LIT)
+}
+
 /// What the scene's picture is drawn from: its camera, look and cuts, the window of the
 /// active viewport, and the slice that viewport shows when it is to be drawn in the scene.
 /// `None` unless the scene's volume is ready, or a preview of it is there to draw.
@@ -168,6 +179,14 @@ pub fn scene_params(state: &AppState, quality: f32) -> Option<SceneParams> {
         let placement = info.voxel_to_patient.as_ref()?;
         SlicePlane::of_slice(placement, [info.cols, info.rows], viewport.slice)
     };
+    let look = look_drawn(state);
+    // Only a surface is lit from the side; the whole picture of a still view is what is
+    // meant, sharpened, and the window draws towards it a picture at a time.
+    let light = if scene.lit && look == Look::Surface {
+        Light::SHARPENED
+    } else {
+        Light::Even
+    };
     Some(SceneParams {
         camera: scene.camera,
         window: if crate::susceptibility::in_the_scene(state) {
@@ -175,14 +194,16 @@ pub fn scene_params(state: &AppState, quality: f32) -> Option<SceneParams> {
         } else {
             viewport.wl
         },
-        look: look_drawn(state),
+        look,
         cuts: scene.cuts.clone(),
         slice: scene.slice_shown.then(plane_of_the_slice).flatten(),
         quality,
         skip_empty: true,
-        light: volsa_render::Light::Even,
+        light,
     })
 }
 
+#[cfg(test)]
+mod lit_tests;
 #[cfg(test)]
 mod tests;

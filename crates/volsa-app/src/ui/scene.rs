@@ -27,11 +27,12 @@ mod pace;
 mod parts;
 mod picture;
 mod sharpen;
+pub mod stamp;
 mod tools;
 pub mod views;
 
 pub use captions::{
-    captions, edge_letters, quality, scene_params, status_text, until_full_quality,
+    LIT, captions, edge_letters, quality, scene_params, status_text, until_full_quality,
 };
 pub use input::{SceneInput, scene_input_to_actions};
 
@@ -107,6 +108,11 @@ impl SceneView {
     /// Whether a volume is on its way to the graphics device.
     pub fn is_uploading(&self) -> bool {
         self.gpu.as_ref().is_some_and(gpu::SceneGpu::is_uploading)
+    }
+
+    /// Whether a still, lit view has pictures yet to draw before it has sharpened.
+    pub fn is_sharpening(&self) -> bool {
+        self.sharpening.wants_more()
     }
 
     /// What the window's graphics device can hold of a volume, and how.
@@ -326,6 +332,8 @@ fn written_over(ui: &Ui, area: Rect, state: &AppState) -> Vec<Rect> {
     // A map shown in place of the scan says so first.
     let map = crate::susceptibility::in_the_scene(state);
     said.splice(0..0, map.then(|| crate::susceptibility::NOTE.to_owned()));
+    // A lit picture says so: a shadow is drawn, and could be taken for darker tissue.
+    said.extend(captions::lit_text(state).map(str::to_owned));
     said.extend(tools::said(state).into_iter().map(str::to_owned));
     let said = said.join("\n");
     let (down, room) = captions::caption_room(inside.width());

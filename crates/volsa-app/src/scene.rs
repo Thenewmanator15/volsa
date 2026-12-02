@@ -49,6 +49,9 @@ pub struct Scene {
     pub halved: u32,
     /// How the volume is turned into a picture.
     pub look: Look,
+    /// Whether the Surface look is lit from the side, with shadows, or evenly. It is the
+    /// person's choice and stays theirs from one scan to the next.
+    pub lit: bool,
     /// The planes that cut the volume open.
     pub cuts: Vec<CutPlane>,
     /// Whether the slice shown in the 2D viewport is drawn in the scene.
@@ -98,6 +101,7 @@ impl Default for Scene {
             frame: None,
             halved: 0,
             look: Look::Surface,
+            lit: true,
             cuts: Vec::new(),
             slice_shown: false,
             keeps_view: false,
