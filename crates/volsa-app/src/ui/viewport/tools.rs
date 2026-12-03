@@ -273,7 +273,7 @@ pub(super) fn measure(
         return Vec::new();
     };
     let state = pane.state;
-    let drawing = pane.at == state.active && state.tool != Tool::Navigate;
+    let drawing = drawing(state, pane.at);
     let mut made: Vec<Action> = drafts.announced(pane.at, &on, state).into_iter().collect();
     if drawing {
         let input = gather(ui, response, pane.cell);
@@ -287,6 +287,12 @@ pub(super) fn measure(
         drafts.paint_point(ui, pane.cell, pane.at, &on);
     }
     made
+}
+
+/// Whether the tool in hand draws on viewport `at`: the active one, with a measuring tool,
+/// unless the scan compared is being lined up by hand there, which the left drag does.
+pub(super) fn drawing(state: &AppState, at: usize) -> bool {
+    at == state.active && state.tool != Tool::Navigate && !super::by_hand::adjusting(state, at)
 }
 
 /// Draw over the slice the annotations of the scene's series that lie on it, each with its

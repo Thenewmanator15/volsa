@@ -10,8 +10,8 @@ use super::Pane;
 use crate::action::Action;
 use crate::annotations::Tool;
 use crate::compare::{
-    COMPARED, CompareAction, Comparing, HALF_DETAIL, NEWER, NUDGE, OLDER, READING, Readiness,
-    SHOWN, TWO_PEOPLE, study_of, two_people,
+    COMPARED, CompareAction, Comparing, GUESS, HALF_DETAIL, HandAction, NEWER, NUDGE, OLDER,
+    READING, Readiness, SHOWN, TWO_PEOPLE, study_of, two_people,
 };
 use crate::naming::plain_name;
 use crate::ui::browser::date_in_words;
@@ -96,6 +96,7 @@ pub(super) fn line(ui: &Ui, pane: &Pane<'_>, view: &Response, both: bool) -> Vec
         }
     }
     actions.extend(keys(ui, pane, view.hovered()));
+    actions.extend(super::by_hand::take(ui, pane, view));
     actions
 }
 
@@ -123,7 +124,13 @@ fn keys(ui: &Ui, pane: &Pane<'_>, hovered: bool) -> Vec<Action> {
         }
     }
     if escape && hovered && pane.state.tool == Tool::Navigate {
-        actions.push(Action::Compare(CompareAction::Stop(viewport)));
+        // Lining up by hand, Esc puts the scan back as it was, and the two stay compared.
+        let action = if super::by_hand::adjusting(pane.state, viewport) {
+            CompareAction::Hand(HandAction::Cancel(viewport))
+        } else {
+            CompareAction::Stop(viewport)
+        };
+        actions.push(Action::Compare(action));
     }
     actions
 }
@@ -271,4 +278,14 @@ pub(super) fn value_under(
 pub(super) fn compared_info<'a>(pane: &Pane<'a>) -> Option<&'a volsa_core::SeriesInfo> {
     let comparing = pane.state.comparing(pane.at).filter(|_| pane.of_compared)?;
     Some(&pane.state.series(&comparing.with)?.info)
+}
+
+/// The colour a line of the top left corner is written in: Volsa's best guess, and which guess
+/// is shown, in amber; every other line in the pen's own ink.
+pub(super) fn ink_of(line: &str) -> Color32 {
+    if line == GUESS || line.starts_with("Guess ") {
+        theme::WARNING
+    } else {
+        crate::ui::pen::INK
+    }
 }

@@ -124,7 +124,7 @@ pub(super) fn take(ui: &Ui, response: &Response, state: &AppState, at: usize) ->
     let engaged = engaged(ui, response);
     let measuring = at == state.active && state.tool != Tool::Navigate;
     let held = response.has_focus() && engaged && !typing::keys_are_taken(ui.ctx());
-    let in_use = measuring && held;
+    let in_use = measuring && held && !super::by_hand::adjusting(state, at);
     if !in_use {
         return Keyed::default();
     }

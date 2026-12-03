@@ -1,6 +1,6 @@
 //! The small symbols of the bars, drawn with lines so that no picture file or icon font is
 //! needed: the default fonts have no glyph for several of them. Three dots, a sun, a moon,
-//! a screen, a magnifying glass, an `i` in a ring and a warning triangle.
+//! a screen, a magnifying glass, an `i` in a ring, a warning triangle and a padlock.
 
 use std::f32::consts::TAU;
 
@@ -30,6 +30,8 @@ pub enum Symbol {
     Info,
     /// A triangle with a mark in it: a notice to look at.
     Warning,
+    /// A padlock, a shackle over a body: a line-up locked.
+    Padlock,
 }
 
 /// Draw `symbol` in the middle of `rect`, in `colour`.
@@ -88,7 +90,27 @@ fn shapes(rect: Rect, symbol: Symbol, colour: Color32) -> Vec<Shape> {
             line([0.0, -0.3], [0.0, 0.25]),
             dot(0.0, 0.52, 0.08),
         ],
+        Symbol::Padlock => padlock(&at, stroke, colour),
     }
+}
+
+/// A padlock: a shackle up from the body, over in a half circle and down again, over a
+/// filled body. `at` places a point of the square from -1 to 1.
+fn padlock(at: &impl Fn(f32, f32) -> Pos2, stroke: Stroke, colour: Color32) -> Vec<Shape> {
+    let steps = f32::from(CURVE);
+    let arc = (0..=CURVE).map(|i| {
+        let angle = std::f32::consts::PI * (1.0 + f32::from(i) / steps);
+        at(0.45 * angle.cos(), -0.4 + 0.45 * angle.sin())
+    });
+    let shackle: Vec<Pos2> = std::iter::once(at(-0.45, -0.05))
+        .chain(arc)
+        .chain(std::iter::once(at(0.45, -0.05)))
+        .collect();
+    let body = Rect::from_min_max(at(-0.7, -0.05), at(0.7, 0.9));
+    vec![
+        Shape::line(shackle, stroke),
+        Shape::rect_filled(body, 1.0, colour),
+    ]
 }
 
 /// The corners of a crescent in a square from -1 to 1: the part of a circle that a smaller
@@ -139,7 +161,7 @@ mod tests {
 
     use super::*;
 
-    const ALL: [Symbol; 7] = [
+    const ALL: [Symbol; 8] = [
         Symbol::More,
         Symbol::Sun,
         Symbol::Moon,
@@ -147,6 +169,7 @@ mod tests {
         Symbol::Search,
         Symbol::Info,
         Symbol::Warning,
+        Symbol::Padlock,
     ];
 
     #[test]

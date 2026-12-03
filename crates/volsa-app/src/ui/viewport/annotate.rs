@@ -49,7 +49,7 @@ pub(super) fn overlays(
     // Each corner has half the width, less room for the letter in the middle of the edge.
     let room = inside.width() / 2.0 - pen::LETTER_ROOM;
     for (lines, (at, anchor)) in corners.iter().zip(anchors) {
-        pen.write_lines(at, anchor, lines, room);
+        pen.write_lines_inked(at, anchor, lines, room, super::wipe::ink_of);
     }
     let kept = self::corners(pane, info, study, Some(value.unwrap_or_default()));
     let mut taken: Vec<Rect> = kept

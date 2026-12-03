@@ -375,6 +375,8 @@ fn slice(
 }
 
 #[cfg(test)]
+mod by_hand_drag_tests;
+#[cfg(test)]
 mod by_hand_tests;
 #[cfg(test)]
 mod by_keys_tests;

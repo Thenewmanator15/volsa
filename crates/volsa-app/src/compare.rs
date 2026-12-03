@@ -25,10 +25,10 @@ pub use by_hand::{
     why_not_tune, why_not_undo, why_not_unlock, why_not_while_adjusting,
 };
 #[cfg(test)]
-pub(crate) use lining::{ALREADY, COULD_NOT, ELSEWHERE, FAIR, LINED_UP, LinedUp};
-pub use lining::{FitFound, Fitted, Lining, Sitting, from_kept, sitting_of};
+pub(crate) use lining::guess_count;
 #[cfg(test)]
-pub(crate) use lining::{GUESS, guess_count};
+pub(crate) use lining::{ALREADY, COULD_NOT, ELSEWHERE, FAIR, LINED_UP, LinedUp};
+pub use lining::{FitFound, Fitted, GUESS, Lining, Sitting, from_kept, sitting_of};
 pub use pairs::pairs_to_fit;
 #[cfg(test)]
 pub(crate) use said::SAID;

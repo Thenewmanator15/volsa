@@ -100,9 +100,23 @@ impl Hand {
 
     /// One pass of `draw` with these events, and what it drew.
     pub fn pass(&self, events: Vec<Event>, draw: &mut impl FnMut(&mut Ui)) -> Seen {
+        self.pass_with(Modifiers::NONE, events, draw)
+    }
+
+    /// One pass of `draw` with these events and `modifiers` held throughout, and what it drew.
+    pub fn pass_with(
+        &self,
+        modifiers: Modifiers,
+        events: Vec<Event>,
+        draw: &mut impl FnMut(&mut Ui),
+    ) -> Seen {
+        // Said only when they change, as a window does: an event of no change still asks for a frame.
+        let changed = self.ctx.input(|input| input.modifiers) != modifiers;
+        let said = changed.then_some(Event::ModifiersChanged(modifiers));
+        let events = said.into_iter().chain(events);
         let input = RawInput {
             screen_rect: Some(Rect::from_min_size(Pos2::ZERO, self.size)),
-            events,
+            events: events.collect(),
             ..RawInput::default()
         };
         let mut output = self.ctx.run_ui(input, |ui| draw(ui));

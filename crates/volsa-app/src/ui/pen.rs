@@ -106,10 +106,23 @@ impl Pen {
     /// longer than `width`. `at` is the corner and `anchor` says which corner it is. Says
     /// where the lines stand together.
     pub fn write_lines(&self, at: Pos2, anchor: Align2, lines: &[String], width: f32) -> Rect {
+        self.write_lines_inked(at, anchor, lines, width, |_| INK)
+    }
+
+    /// As [`Pen::write_lines`], each line in the colour `ink` gives it.
+    pub fn write_lines_inked(
+        &self,
+        at: Pos2,
+        anchor: Align2,
+        lines: &[String],
+        width: f32,
+        ink: impl Fn(&str) -> Color32,
+    ) -> Rect {
         let stand = self.lines_rect(at, anchor, lines, width);
         let mut top = stand.top();
         for line in lines {
-            let words = self.line(line, INK, width);
+            let colour = ink(line);
+            let words = self.line(line, colour, width);
             let size = words.size();
             let left = if anchor.x() == Align::Max {
                 at.x - size.x
@@ -117,7 +130,7 @@ impl Pen {
                 at.x
             };
             self.behind(pos2(left, top), &self.line(line, Color32::BLACK, width));
-            self.painter.galley(pos2(left, top), words, INK);
+            self.painter.galley(pos2(left, top), words, colour);
             top += size.y;
         }
         stand

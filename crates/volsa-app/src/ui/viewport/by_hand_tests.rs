@@ -1,5 +1,5 @@
-//! Lining up by hand in a view: the axes of the picture in the patient, and the pointer's
-//! drags and the keys turned into steps. Every number is made up.
+//! Lining up by hand in a view: the axes of the picture in the patient. Every number is made
+//! up.
 
 use egui::{Rect, pos2, vec2};
 use volsa_render::ViewTransform;
@@ -9,7 +9,7 @@ use super::*;
 use crate::testing::thick_scan_compared;
 
 /// The view of the first viewport set to `view`, and the convention to `radiological`.
-fn viewed(view: ViewTransform, radiological: bool) -> AppState {
+pub(super) fn viewed(view: ViewTransform, radiological: bool) -> AppState {
     let mut state = thick_scan_compared(true);
     state.viewports[0].view = view;
     state.radiological = radiological;

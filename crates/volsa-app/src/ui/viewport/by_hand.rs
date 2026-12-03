@@ -2,10 +2,42 @@
 //! turn the pointer's movement and the keys into millimetres of the patient, whatever the view's
 //! zoom, flips and turns.
 
-use egui::{Rect, pos2, vec2};
+use egui::{Rect, Response, Ui, pos2, vec2};
 
-use super::{from_card, pane};
+use super::{Pane, from_card, pane};
+use crate::action::Action;
+use crate::compare::Tuning;
 use crate::state::AppState;
+
+mod padlock;
+mod pointer;
+
+/// Whether view `at` is being lined up by hand, Volsa fine-tuning or not.
+pub(super) fn adjusting(state: &AppState, at: usize) -> bool {
+    state.comparing(at).is_some_and(|it| it.hand.is_some())
+}
+
+/// Whether view `at` is being lined up by hand and Volsa is not fine-tuning it: the pointer
+/// and the keys move the scan compared.
+pub(super) fn lining_by_hand(state: &AppState, at: usize) -> bool {
+    let go = state.comparing(at).and_then(|it| it.hand.as_ref());
+    go.is_some_and(|go| go.tuning != Some(Tuning::Running))
+}
+
+/// What the pointer and the keys do while view `pane` is lined up by hand: left drags move
+/// the scan compared, with Shift turn it; in the active view the arrows move it, Enter locks
+/// and Ctrl+Z takes back, those keys taken so that nothing else sees them. And the padlock of
+/// a locked line-up, which unlocks it. Nothing else is worked out than the six numbers.
+pub(super) fn take(ui: &Ui, pane: &Pane<'_>, view: &Response) -> Vec<Action> {
+    let mut actions: Vec<Action> = padlock::padlock(ui, pane).into_iter().collect();
+    if lining_by_hand(pane.state, pane.at) {
+        actions.extend(pointer::dragged(ui, pane, view));
+        if pane.state.active == pane.at && !crate::ui::typing::keys_are_taken(ui.ctx()) {
+            actions.extend(pointer::keys(ui, pane));
+        }
+    }
+    actions
+}
 
 /// The directions in the patient of a view's picture, each of unit length, and the patient
 /// point of the middle of the slice shown.
