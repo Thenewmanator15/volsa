@@ -81,6 +81,19 @@ Volsa was earlier called Voxa: the entries before 0.7.0 keep that name.
 
 ### Added
 
+- **Compare two scans in one picture.** Choose Compare in the View tab (or "Compare with the
+  scan shown" in a scan's menu in the list, or let a scan go over a view with Alt held): the
+  picture shows the scan you were looking at on the left of a line and the other on the right,
+  at the same place in the body. Drag the line across what you want to compare, or move it
+  with Alt and the arrow keys; W shows all of one scan, then all of the other, then half and
+  half. Each side says which scan it is and its date; brightness, contrast and colours are
+  each scan's own and change for the side you last pointed at. Scans of two dates are lined
+  up by Volsa, turning and moving one, never stretching it; the picture says how they were
+  lined up, Line up switches it off and on, and Esc over the picture or Stop comparing ends
+  it. Volsa shows how two scans look beside each other; it makes no judgement about them.
+- **Add another export beside the one open.** In the Open menu, "Add another export" puts the
+  scans of a second folder, zip or disc in the list beside those open, under their dates,
+  and what is shown stays as it is.
 - **A speed line, for telling us Volsa is slow.** Search for "speed", "slow" or "frame" and
   choose **Show or hide how long frames take**: the bottom line then says how long the usual
   frame takes, how long the worst of the last few hundred took, and which part of the window

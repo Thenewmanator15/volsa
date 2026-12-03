@@ -107,7 +107,17 @@ pub(super) fn corners(
         }
         _ => unit_of(info),
     };
+    if let Some([left, right, window]) = super::wipe::corners(pane) {
+        (corners[0], corners[1], corners[3]) = (left, right, window);
+    }
+    // Right of the line the value is the scan compared's, in its own unit, and says so.
+    let compared = super::wipe::compared_info(pane);
+    let unit = compared.map_or(unit, unit_of);
     let said = value.and_then(|value| overlay::value_line(value, &unit));
+    let said = said.map(|line| match compared {
+        Some(_) => format!("{line}, {}", crate::compare::RIGHT_OF_THE_LINE),
+        None => line,
+    });
     corners[2].extend(said.filter(|_| !info.colour));
     corners
 }

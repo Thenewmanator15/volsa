@@ -6,7 +6,8 @@ use egui::{Rect, Ui};
 use egui_wgpu::{CallbackResources, CallbackTrait, RenderState, wgpu};
 use volsa_core::{Patient, Point, WindowLevel};
 use volsa_render::{
-    Colour, LabelsOnDevice, Overlay, PlanePipeline, PlaneView, SmoothedTexture, VolumePipeline,
+    Colour, LabelsOnDevice, Overlay, PlanePipeline, PlaneView, SecondLayer, SecondOnCard,
+    SmoothedTexture, VolumePipeline,
 };
 
 use crate::ui::legend::BarGpu;
@@ -37,6 +38,13 @@ impl PlaneGpu {
     pub fn smooth(&self, with: Option<&SmoothedTexture>) {
         let mut pipeline = self.pipeline.lock().unwrap_or_else(PoisonError::into_inner);
         pipeline.smooth(with);
+    }
+
+    /// Draw this scan compared right of the line as `layer` says from now on, or none with
+    /// `None`.
+    pub fn compare(&self, with: Option<(&SecondOnCard, SecondLayer)>) {
+        let mut pipeline = self.pipeline.lock().unwrap_or_else(PoisonError::into_inner);
+        pipeline.compare(with);
     }
 
     /// Draw these labels over the plane in this way from now on, or none with `None`.

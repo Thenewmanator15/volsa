@@ -154,7 +154,8 @@ impl Session {
             let grey = frame.colour.is_none();
             return SliceValues::from(&*frame).at(pixel).filter(|_| grey);
         }
-        let volume = self.volume(series)?;
+        // The scan compared is read where it is kept, as the scan shown is.
+        let volume = self.volume(series).or_else(|| self.second(series))?;
         let place = |at: usize| u32::try_from(at).ok();
         volume.value_in_place(place(pixel.0)?, place(pixel.1)?, place(slice)?)
     }
@@ -175,6 +176,20 @@ impl Session {
         store
             .for_card(series)
             .or_else(|| store.get(series).map(|volume| (volume, 0)))
+    }
+
+    /// What the graphics device is to hold of the scan compared, if `series` is the one kept
+    /// for comparing, and how many times it was halved to fit.
+    pub fn second_for_card(&self, series: &SeriesId) -> Option<(Arc<HeldVolume>, u32)> {
+        let store = self.volumes.lock().unwrap_or_else(PoisonError::into_inner);
+        store.second_for_card(series)
+    }
+
+    /// The volume of the scan compared, if `series` is the one kept for comparing: what the
+    /// value under the pointer right of the line is read from.
+    pub fn second(&self, series: &SeriesId) -> Option<Arc<HeldVolume>> {
+        let store = self.volumes.lock().unwrap_or_else(PoisonError::into_inner);
+        store.second(series)
     }
 
     /// Take the preview a worker made of a series' volume while it builds, ready for the

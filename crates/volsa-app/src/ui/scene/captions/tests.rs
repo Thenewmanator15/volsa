@@ -5,6 +5,7 @@ use volsa_render::{CutPlane, Look, NamedView};
 
 use super::*;
 use crate::action::Action;
+use crate::action::CutAction;
 use crate::reducer::reduce;
 use crate::testing::{THICK_SCAN, id, three_series};
 
@@ -169,7 +170,7 @@ fn the_picture_is_drawn_from_the_scene_and_the_active_viewports_window() {
     let wl = WindowLevel::new(321.0, 123.0);
     reduce(&mut state, Action::SetWindow { viewport: 0, wl });
     reduce(&mut state, Action::SceneLook(Look::Mip));
-    reduce(&mut state, Action::CutAdd);
+    reduce(&mut state, Action::Cut(CutAction::Add));
     let params = scene_params(&state, 0.5).expect("the volume is ready");
     assert_eq!(
         (params.window, params.look, params.quality),

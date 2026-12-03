@@ -7,6 +7,7 @@ use volsa_render::{Camera, CutPlane, Look, MAX_CUTS, NamedView};
 
 use super::scene_tests::{corners, ready};
 use super::*;
+use crate::action::CutAction;
 use crate::pictures::Pictures;
 use crate::scene::Scene;
 
@@ -90,7 +91,7 @@ fn there_are_never_more_than_three_cuts() {
     let mut state = ready();
     reduce(&mut state, Action::SceneOrbit { by: [50.0, 20.0] });
     for _ in 0..=MAX_CUTS {
-        reduce(&mut state, Action::CutAdd);
+        reduce(&mut state, Action::Cut(CutAction::Add));
     }
     let facing = CutPlane::facing(&state.scene.camera);
     assert_eq!(state.scene.cuts, vec![facing; MAX_CUTS]);
@@ -99,33 +100,39 @@ fn there_are_never_more_than_three_cuts() {
 #[test]
 fn a_cut_can_be_moved_turned_and_removed() {
     let mut state = ready();
-    reduce(&mut state, Action::CutAdd);
-    reduce(&mut state, Action::CutAdd);
+    reduce(&mut state, Action::Cut(CutAction::Add));
+    reduce(&mut state, Action::Cut(CutAction::Add));
     let (camera, cut) = (state.scene.camera, CutPlane::facing(&state.scene.camera));
-    reduce(&mut state, Action::CutMove { cut: 1, by_mm: 4.0 });
     reduce(
         &mut state,
-        Action::CutTurn {
+        Action::Cut(CutAction::Move { cut: 1, by_mm: 4.0 }),
+    );
+    reduce(
+        &mut state,
+        Action::Cut(CutAction::Turn {
             cut: 1,
             by: [20.0, 0.0],
-        },
+        }),
     );
     assert_eq!(
         state.scene.cuts,
         [cut, cut.moved(4.0).turned(&camera, [20.0, 0.0])]
     );
     let before = state.clone();
-    reduce(&mut state, Action::CutRemove { cut: 9 });
-    reduce(&mut state, Action::CutMove { cut: 9, by_mm: 1.0 });
+    reduce(&mut state, Action::Cut(CutAction::Remove { cut: 9 }));
     reduce(
         &mut state,
-        Action::CutTurn {
+        Action::Cut(CutAction::Move { cut: 9, by_mm: 1.0 }),
+    );
+    reduce(
+        &mut state,
+        Action::Cut(CutAction::Turn {
             cut: 9,
             by: [1.0, 1.0],
-        },
+        }),
     );
     assert_eq!(state, before, "a cut that is not there is left alone");
-    reduce(&mut state, Action::CutRemove { cut: 0 });
+    reduce(&mut state, Action::Cut(CutAction::Remove { cut: 0 }));
     assert_eq!(state.scene.cuts.len(), 1);
 }
 

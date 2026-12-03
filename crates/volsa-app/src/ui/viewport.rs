@@ -29,6 +29,7 @@ mod picture;
 mod said;
 mod tools;
 mod value;
+mod wipe;
 
 pub(super) use mouse::turned as wheel_turned;
 pub use picture::save as save_slice;
@@ -62,6 +63,8 @@ pub struct Slices<'a> {
     /// The scene's volume, once the whole of it is on the card: the slices of its series are
     /// drawn from it, with no copy of their own.
     pub volume: Option<&'a volsa_render::VolumePipeline>,
+    /// The scan compared, once the whole of it is on the card, for the view that compares.
+    pub compared: Option<&'a volsa_render::SecondOnCard>,
 }
 
 /// Space between neighbouring viewports, in points.
@@ -112,6 +115,8 @@ struct Pane<'a> {
     cell: Rect,
     /// The view the slice is drawn with: the person's own, mirrored if the convention asks.
     shown: ViewTransform,
+    /// Whether the value under the pointer is the scan compared's, right of the line.
+    of_compared: bool,
 }
 
 impl Pane<'_> {
@@ -224,14 +229,19 @@ pub fn show(
         // are the point's: they are taken here, before the keys of the actions look.
         let keyed = by_keys::take(ui, &response, state, at);
         ui.painter().rect_filled(cell, 0, Color32::BLACK);
-        let pane = pane(state, at, cell);
+        let mut pane = pane(state, at, cell);
         let mut gpu = gpus.get_mut(at);
         let drawn = match (gpu.as_deref_mut(), render) {
             (Some(gpu), Some(render)) => slice(ui, &pane, slices, gpu, render),
             _ => false,
         };
+        let both = drawn && gpu.as_deref().is_some_and(|gpu| gpu.from_card);
+        let both = both && slices.compared.is_some();
         if drawn {
-            let value = value::under_pointer(&pane, slices.value, response.hover_pos());
+            if both {
+                wipe::draw_line(ui, &pane);
+            }
+            let value = wipe::value_under(&mut pane, slices.value, response.hover_pos());
             let bar = gpu.as_deref().map(|gpu| gpu.plane.bar()).zip(render);
             let taken = annotate::overlays(ui, &pane, value, bar);
             let held = (&mut *drafts, slices.read);
@@ -244,6 +254,7 @@ pub fn show(
         if response.has_focus() {
             focus_ring(ui, cell);
         }
+        actions.extend(wipe::line(ui, &pane, &response, both));
         let mut unused = 0.0;
         let part_notch = gpu.map_or(&mut unused, |gpu| &mut gpu.part_notch);
         actions.extend(dropped::take(ui, &response, cell, at));
@@ -267,6 +278,7 @@ fn pane(state: &AppState, at: usize, cell: Rect) -> Pane<'_> {
         at,
         cell,
         shown: overlay::display_view(placement, &view, state.radiological),
+        of_compared: false,
     }
 }
 
@@ -314,7 +326,7 @@ fn slice(
         gpu.uploaded = None;
         return false;
     };
-    gpu.from_card = from_card::draw(ui, pane, (slices.volume, slices.labels), &gpu.plane, render);
+    gpu.from_card = from_card::draw(ui, pane, slices, &gpu.plane, render);
     if gpu.from_card {
         return true;
     }
@@ -378,3 +390,5 @@ mod picture_tests;
 mod tests;
 #[cfg(test)]
 mod tools_tests;
+#[cfg(test)]
+mod wipe_tests;

@@ -3,6 +3,7 @@
 use egui::PointerButton;
 
 use super::*;
+use crate::action::CutAction;
 use crate::scene::Scene;
 
 /// Draw the scene once, at the size it believes it has, and give what it asked for.
@@ -102,14 +103,14 @@ fn dragging_a_cuts_handle_moves_the_cut_with_the_pointer_and_does_not_turn_the_s
     let asked = after(&cut_open(), drag([410.0, 320.0], [390.0, 320.0]));
     // 20 points along the normal as seen is 10 mm along it: 10 mm less is removed.
     let (cut, by_mm) = (0, -10.0);
-    assert_eq!(asked, [Action::CutMove { cut, by_mm }]);
+    assert_eq!(asked, [Action::Cut(CutAction::Move { cut, by_mm })]);
 }
 
 #[test]
 fn dragging_a_cuts_knob_turns_the_cut() {
     let asked = after(&cut_open(), drag([350.0, 320.0], [350.0, 300.0]));
     let (cut, by) = (0, [0.0, -20.0]);
-    assert_eq!(asked, [Action::CutTurn { cut, by }]);
+    assert_eq!(asked, [Action::Cut(CutAction::Turn { cut, by })]);
 }
 
 #[test]

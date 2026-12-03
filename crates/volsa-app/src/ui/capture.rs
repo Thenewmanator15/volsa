@@ -31,6 +31,7 @@ mod plugins;
 mod poses;
 mod series;
 mod tabs;
+mod wipe;
 
 pub use labelling::{given_folders, made_up_look};
 pub use measured::sample_annotations;
@@ -310,6 +311,7 @@ impl VolsaApp {
             for action in std::mem::take(&mut self.pose) {
                 self.session.dispatch(action);
             }
+            self.pose_the_wipe();
             let state = self.session.state();
             let shown = state.scene.series.as_ref();
             let scan = shown.and_then(|id| self.session.volume(id));
@@ -370,26 +372,6 @@ impl VolsaApp {
             if let Some(pick) = pick {
                 self.session.dispatch(pick);
             }
-        }
-    }
-
-    /// Whether a picture of the window has the volume in it as it should be: none is to come;
-    /// or it is ready and, with the 3D view among the pictures, drawn there whole and sharpened (or,
-    /// for a picture of the preview, drawn at all), and the planes, if they are shown and to be
-    /// drawn smooth, have the curve they are drawn from.
-    fn volume_shown(&self) -> bool {
-        let state = self.session.state();
-        let preview = wants("preview");
-        match state.scene.status {
-            SceneStatus::Building { .. } => preview && self.scene.has_picture(),
-            SceneStatus::Ready => {
-                let plain = !state.planes.smooth || !crate::planes::in_sight(state);
-                let curve = plain || self.planes.is_smooth();
-                let busy = self.scene.is_uploading() || self.scene.is_sharpening();
-                let full = preview || !busy;
-                curve && (!self.scene_in_sight() || self.scene.has_picture() && full)
-            }
-            SceneStatus::Empty | SceneStatus::Unavailable(_) => true,
         }
     }
 }

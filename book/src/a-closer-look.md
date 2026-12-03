@@ -64,4 +64,20 @@ picture in colour. The card of the picture in colour, which a program saved and 
 carry words written on it, shows a page in place of its thumbnail while patient details are
 off; the locating images keep theirs.
 
+Two scans can be compared in one picture. **Compare**, in the **View** tab, shows the scan you
+were looking at on the left of a line down the picture and the scan most like it from another
+date on the right, at the same place in the body; **Compare with the scan shown**, in a scan's
+menu in the rail, compares that scan instead, as does letting a scan go over a view with Alt
+held. Drag the line across the part you want to compare, or move it with Alt and the left and
+right arrows; **W** shows all of the left scan, then all of the right one, then half of each.
+Each side says in its top corner which scan it is and its date. Brightness, contrast and colours
+are each scan's own, and change for the side you last pointed at. Scans of two dates seldom lie
+in the same place: Volsa lines them up, turning and moving one of them, never stretching it, and
+the picture says so, or says that it could not; **Line up** switches that off and on, so that
+you can see what it did. Two scans of one sitting are shown as they were scanned unless you ask.
+Volsa shows how two scans look beside each other and makes no judgement about them. Esc over the
+picture, or **Stop comparing**, shows one scan again. A scan of another date on another disc or
+in another folder is put in the rail beside those open with **Open** and then **Add another
+export**: what is shown stays as it is.
+
 How to get round the window is on [Download and run](download-and-run.md).

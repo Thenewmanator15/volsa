@@ -96,6 +96,8 @@ pub struct SliceOptions {
     pub scan: ScanTags,
     /// Make the image a picture in colour, with these pixels in place of `stored`.
     pub colour: Option<Colour>,
+    /// `FrameOfReferenceUID`, or absent.
+    pub frame_of_reference: Option<String>,
 }
 
 /// A made-up picture stored in colour.
@@ -187,6 +189,7 @@ impl Default for SliceOptions {
             drop_pixels: 0,
             scan: ScanTags::default(),
             colour: None,
+            frame_of_reference: None,
         }
     }
 }

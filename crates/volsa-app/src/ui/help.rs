@@ -12,6 +12,8 @@ mod drawn_tests;
 mod open_tests;
 mod topics;
 #[cfg(test)]
+mod wording_compare_tests;
+#[cfg(test)]
 mod wording_sources;
 #[cfg(test)]
 mod wording_tests;
@@ -263,7 +265,7 @@ mod tests {
         // No renderer is behind this pass to take the font texture.
         output.textures_delta.clear();
         assert!(open);
-        assert_eq!(keys_listed().len() + MOUSE.len(), 53);
+        assert_eq!(keys_listed().len() + MOUSE.len(), 54);
         let parts = MOUSE
             .iter()
             .find(|(input, _)| input.contains("labelled part"));

@@ -12,13 +12,18 @@ use crate::colour::Colour;
 use crate::colour_table::ColourTable;
 use crate::labels::{FILL, LabelsOnDevice, Overlay};
 use crate::plane_view::PlaneView;
+use crate::second::SecondOnCard;
 use crate::smoothed::SmoothedTexture;
 use crate::volume_params::{MIN_WINDOW, texture_rows};
 use crate::volume_pipeline::VolumePipeline;
 use crate::volume_texture::Placed;
 
 mod layout;
+mod nothing;
+mod second;
 mod shader;
+pub(crate) use nothing::{no_labels, no_second};
+pub use second::SecondLayer;
 pub use shader::PlaneShader;
 
 /// What the shader needs besides the volume; the layout matches `View` in `plane.wgsl`.
@@ -41,6 +46,11 @@ struct Params {
     slabs: [f32; 4],
     depths: [f32; 4],
     colour: [f32; 4],
+    second_u: [f32; 4],
+    second_v: [f32; 4],
+    second_w: [f32; 4],
+    second_view: [f32; 4],
+    second_colour: [f32; 4],
 }
 
 /// The volume a plane is drawn from now.
@@ -52,6 +62,8 @@ struct Shown {
     curve: Option<u64>,
     /// Which labels are bound, if any are.
     labels: Option<u64>,
+    /// Which scan compared is bound, if one is.
+    second: Option<u64>,
     /// Columns, rows and slices of the volume as the device holds it.
     dims: [u32; 3],
     rows: [[f32; 4]; 3],
@@ -76,6 +88,9 @@ pub struct PlanePipeline {
     overlay: Overlay,
     /// How the values are coloured.
     colour: Cell<Colour>,
+    /// The scan compared, and how it is drawn beside the one shown, when one is.
+    second: Option<SecondOnCard>,
+    layer: Cell<Option<SecondLayer>>,
     shown: Option<Shown>,
 }
 
@@ -103,6 +118,8 @@ impl PlanePipeline {
             labels: None,
             overlay: Overlay::Off,
             colour: Cell::new(Colour::default()),
+            second: None,
+            layer: Cell::new(None),
             shown: None,
         }
     }
@@ -112,6 +129,13 @@ impl PlanePipeline {
     pub fn labels(&mut self, with: Option<&LabelsOnDevice>, overlay: Overlay) {
         self.labels = with.cloned();
         self.overlay = overlay;
+    }
+
+    /// Draw this scan compared right of the line, as `layer` says, or none with `None`. It is
+    /// read where the patient has it, through its own placement and the lining up.
+    pub fn compare(&mut self, with: Option<(&SecondOnCard, SecondLayer)>) {
+        self.second = with.map(|(second, _)| second.clone());
+        self.layer.set(with.map(|(_, layer)| layer));
     }
 
     /// Colour the values this way from the next picture set: through which map, and whether
@@ -148,8 +172,12 @@ impl PlanePipeline {
         let curve = curve.filter(|curve| curve.dims() == placed.dims);
         let wanted = curve.map(SmoothedTexture::number);
         let labels = self.labels.as_ref().map(LabelsOnDevice::number);
+        let second = self.second.as_ref().map(SecondOnCard::number);
         let as_it_is = |shown: &Shown| {
-            shown.upload == upload && shown.curve == wanted && shown.labels == labels
+            shown.upload == upload
+                && shown.curve == wanted
+                && shown.labels == labels
+                && shown.second == second
         };
         if self.shown.as_ref().is_some_and(as_it_is) {
             return;
@@ -162,6 +190,7 @@ impl PlanePipeline {
             upload,
             curve: wanted,
             labels,
+            second,
             dims: placed.dims,
             rows: texture_rows(placed),
             smallest: placed.smallest,
@@ -171,7 +200,8 @@ impl PlanePipeline {
     }
 
     /// Everything the shader reads, bound together: the parameters, the volume and the
-    /// curve through it, and the labels, or one voxel of nothing where there are none.
+    /// curve through it, and the labels, or one voxel of nothing where there are none, and the scan
+    /// compared, or one voxel of nothing.
     fn bound(
         &self,
         device: &wgpu::Device,
@@ -191,6 +221,11 @@ impl PlanePipeline {
             wgpu::BindingResource::Sampler(&self.shader.mirrored),
             view(parts),
             view(looks),
+            view(
+                self.second
+                    .as_ref()
+                    .map_or(&self.shader.no_second, SecondOnCard::view),
+            ),
         ];
         let entries: Vec<wgpu::BindGroupEntry> = (0..)
             .zip(resources)
@@ -284,6 +319,9 @@ impl PlanePipeline {
         let smooth = if shown.curve.is_some() { 1.0 } else { 0.0 };
         let [label_u, label_v, label_w, label_grid, label_how] = self.label_params(shown);
         let (slabs, depths) = shown.slabs;
+        let second = self.second.as_ref().filter(|_| shown.second.is_some());
+        let [second_u, second_v, second_w, second_view, second_colour] =
+            second::params(second, self.layer.get(), wide);
         let params = Params {
             across: four(across),
             down: four(down),
@@ -301,6 +339,11 @@ impl PlanePipeline {
             slabs,
             depths,
             colour: self.colour.get().numbers(),
+            second_u,
+            second_v,
+            second_w,
+            second_view,
+            second_colour,
         };
         let same = |written: &Params| bytemuck::bytes_of(written) == bytemuck::bytes_of(&params);
         if !self.written.get().as_ref().is_some_and(same) {
@@ -320,33 +363,6 @@ impl PlanePipeline {
         pass.set_bind_group(shader::COLOURS, self.shader.colours.bound(), &[]);
         pass.draw(0..3, 0..1);
     }
-}
-
-/// What the shader reads in place of labels when there are none: a label volume of one
-/// voxel that holds nothing, and a table of looks with one clear entry.
-pub(crate) fn no_labels(device: &wgpu::Device) -> (wgpu::TextureView, wgpu::TextureView) {
-    let one = wgpu::Extent3d {
-        width: 1,
-        height: 1,
-        depth_or_array_layers: 1,
-    };
-    let made = |dimension, format| {
-        let texture = device.create_texture(&wgpu::TextureDescriptor {
-            label: Some("volsa no labels"),
-            size: one,
-            mip_level_count: 1,
-            sample_count: 1,
-            dimension,
-            format,
-            usage: wgpu::TextureUsages::TEXTURE_BINDING,
-            view_formats: &[],
-        });
-        texture.create_view(&wgpu::TextureViewDescriptor::default())
-    };
-    (
-        made(wgpu::TextureDimension::D3, wgpu::TextureFormat::R16Uint),
-        made(wgpu::TextureDimension::D2, wgpu::TextureFormat::Rgba8Unorm),
-    )
 }
 
 /// Three numbers as the four the shader keeps them in, at the precision it works in.

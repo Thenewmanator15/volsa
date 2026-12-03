@@ -474,6 +474,46 @@ wheel and keys, and looked at pictures of the screen after each step. Nobody els
   presses from a script, was not written: it would meet the same lost presses, and would
   fail for them and not for Volsa.
 
+### Recorded check: the wipe between two dates, by the builder (2026-12-03)
+
+Comparing two scans in one slice view (requirements WP-01 to WP-18): a line down the picture,
+the scan shown on its left and another, often of another date, on its right; and another
+export added beside the one open.
+
+- **What is on screen.** In the Open menu, under the two ways to open, "Add another export
+  from a folder" and "...from a zip file or a DICOMDIR", greyed with a reason while scans are
+  being read. In the View tab a Compare section: Compare, Flick (W), Line up and Stop
+  comparing, each greyed with a reason when it cannot be used. A scan's menu in the list has
+  "Compare with the scan shown"; a scan let go over a view with Alt held is compared with the
+  one it shows. While comparing, the top left corner says which scan the left is ("Newer
+  scan, 10 June 2025", for the made-up pair), its kind, how the two were lined up ("Lined up
+  by Volsa: turned and moved, not stretched", "Shown as scanned, not lined up", "As scanned",
+  "Already lined up as scanned", "Could not line these dates up: shown as scanned", and when it
+  applies "Lined up using a matching scan from each date" and "A fair match: switch Line up off
+  and on to check it"), and "The files name two different people" when they do; the top right
+  says the same of the right, and "at half detail" or "Reading the scan to compare with". The
+  line has a round grip in its middle. Every sentence is in the wording tests, and none speaks
+  of a difference in the body (`wording_compare_tests.rs`).
+- **What was looked at.** Pictures of the real window (`VOLSA_CAPTURE_SHOW=wipe`, with
+  `first`, `second` and `asscanned`) on the made-up pair of `write_phantom pair`, looked at by
+  the builder: the line in the middle with the two halves meeting at their edges once lined
+  up; all of one; all of the other; and the fit switched off, where the halves visibly do not
+  meet. The first pictures showed a fault that no test had found: comparing had begun while the
+  older export was still being read, and the scan compared was built from its first 25 slices;
+  comparing is now greyed until the reading ends (WP-13, R-WP-08). Three rehearsals dragged the
+  line with the pointer and stepped through the slices while comparing, timed, not watched.
+- **What was seen and then put right.** The line ran over the letters A and P and the scale
+  bar's label; the window numbers were the scan shown's when all of the picture was the scan
+  compared; the grip was half outside the picture at an edge. The words are now drawn over the
+  line, the numbers are each scan's (both, named by side, while the line is in the picture), and
+  the grip stays whole; a picture of the window afterwards showed the first two.
+- **What it does not show.** Nobody has used the wipe but the builder's scripts and pictures.
+  Whether a first-timer finds how to compare, drags the line unprompted, reads the words
+  about lining up, or understands "Line up" and "Flick", is not known; adding an export was
+  not tried in the real window at all, only in tests. These are for the next formative
+  session: "compare this scan with the one from the other date", "show only the older one",
+  "what did Volsa do to line them up?".
+
 ### Summative: the redesign
 
 None recorded yet.

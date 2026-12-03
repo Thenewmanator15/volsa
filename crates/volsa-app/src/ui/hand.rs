@@ -77,7 +77,7 @@ fn words_of(shape: &egui::Shape, into: &mut Seen) {
 }
 
 /// A press or a release of the main button at `at`.
-fn button(at: Pos2, pressed: bool) -> Event {
+pub fn button(at: Pos2, pressed: bool) -> Event {
     Event::PointerButton {
         pos: at,
         button: PointerButton::Primary,

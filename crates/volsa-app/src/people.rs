@@ -84,6 +84,15 @@ pub fn people_of(index: &Index, show_patient: bool) -> Vec<Person> {
     people
 }
 
+/// Whether two studies are one person's, as [`people_of`] tells people apart: the same patient
+/// identifier and the same name, as written, but for the spaces around them.
+pub fn one_person(one: &volsa_core::StudyInfo, other: &volsa_core::StudyInfo) -> bool {
+    let id = |study: &volsa_core::StudyInfo| given(study.patient_id.as_ref()).map(str::to_owned);
+    let name =
+        |study: &volsa_core::StudyInfo| given(study.patient_name.as_ref()).map(str::to_owned);
+    id(one) == id(other) && name(one) == name(other)
+}
+
 /// A field of a study as it was written, without the spaces around it; `None` when there is
 /// nothing else.
 fn given(field: Option<&String>) -> Option<&str> {

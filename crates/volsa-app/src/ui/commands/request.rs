@@ -11,6 +11,8 @@ use crate::ui::parts::Asked;
 pub enum Request {
     /// To choose a scan to open, of this kind.
     Open(Pick),
+    /// To choose an export to add to the one open, of this kind.
+    Add(Pick),
     /// To search the actions, parts, scans and help.
     Search,
     /// To open or close the help, at a topic if one is named.

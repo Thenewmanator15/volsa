@@ -15,6 +15,21 @@ use crate::views::SavedView;
 pub enum Effect {
     /// Open this path and index what it holds.
     StartIndex(PathBuf),
+    /// Open this path and index what it holds as an export added to the one open.
+    AddIndex(PathBuf),
+    /// Build the volume of the scan compared, beside the scan shown, for the graphics card.
+    BuildSecond {
+        /// The series.
+        series: SeriesId,
+    },
+    /// Let go of the volume of the scan compared.
+    DropSecond,
+    /// Line the dates of the scans compared up, on the first of these pairs of their scans
+    /// that can be: the most promising first.
+    FitSecond {
+        /// Pairs of scans, one of each date.
+        pairs: Vec<(SeriesId, SeriesId)>,
+    },
     /// Decode the slices of a series, those nearest `around` first.
     RequestFrames {
         /// The series wanted.

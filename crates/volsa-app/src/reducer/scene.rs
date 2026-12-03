@@ -4,6 +4,7 @@ use volsa_core::{SeriesId, SeriesInfo, SeriesProblem};
 use volsa_render::{Camera, CutPlane, MAX_CUTS, MAX_MM_PER_PX, MIN_MM_PER_PX, NamedView};
 use volsa_volume::{VolumeError, can_be_volume};
 
+use crate::action::CutAction;
 use crate::action::{Action, Effect};
 use crate::measuring::placement_of;
 use crate::scene::{MapState, Scene, SceneStatus};
@@ -30,15 +31,17 @@ pub(super) fn reduce(state: &mut AppState, action: Action) -> Vec<Effect> {
             return put_away(state, halved).into_iter().collect();
         }
         Action::ShowSliceInScene(shown) => scene.slice_shown = shown,
-        Action::CutAdd if scene.cuts.len() < MAX_CUTS => {
+        Action::Cut(CutAction::Add) if scene.cuts.len() < MAX_CUTS => {
             scene.cuts.push(CutPlane::facing(&scene.camera));
         }
-        Action::CutMove { cut, by_mm } => change_cut(scene, cut, |plane| plane.moved(by_mm)),
-        Action::CutTurn { cut, by } => {
+        Action::Cut(CutAction::Move { cut, by_mm }) => {
+            change_cut(scene, cut, |plane| plane.moved(by_mm));
+        }
+        Action::Cut(CutAction::Turn { cut, by }) => {
             let camera = scene.camera;
             change_cut(scene, cut, |plane| plane.turned(&camera, by));
         }
-        Action::CutRemove { cut } if cut < scene.cuts.len() => {
+        Action::Cut(CutAction::Remove { cut }) if cut < scene.cuts.len() => {
             scene.cuts.remove(cut);
         }
         Action::SceneWanted(wanted) => return wanted_or_not(state, wanted),

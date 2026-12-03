@@ -105,6 +105,11 @@ impl Frame {
         found.map_or(Duration::ZERO, |(_, took)| *took)
     }
 
+    /// The time charged to each phase, in the order of [`Phase::ALL`].
+    pub fn phases(&self) -> impl Iterator<Item = (Phase, Duration)> + '_ {
+        Phase::ALL.into_iter().zip(self.phases.iter().copied())
+    }
+
     /// The whole frame: every phase together.
     pub fn whole(&self) -> Duration {
         self.phases.iter().sum()

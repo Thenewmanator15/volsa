@@ -16,6 +16,7 @@ use super::commands;
 use super::panel::Tab;
 use super::tabs::made_up::labelled_by;
 use crate::action::Action;
+use crate::action::CutAction;
 use crate::annotations::Shape;
 use crate::labels::NamesFrom;
 use crate::pictures::Pictures;
@@ -50,7 +51,7 @@ fn measured_in_four() -> AppState {
 /// `state` with these pictures arranged, a cut in the scene and the shown slice drawn in it.
 fn arranged(mut state: AppState, pictures: Pictures) -> AppState {
     let _ = reduce(&mut state, Action::SetPictures(pictures));
-    let _ = reduce(&mut state, Action::CutAdd);
+    let _ = reduce(&mut state, Action::Cut(CutAction::Add));
     let _ = reduce(&mut state, Action::ShowSliceInScene(true));
     state
 }

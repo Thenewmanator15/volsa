@@ -113,11 +113,15 @@ fn shares(ui: &Ui) -> (f32, f32) {
     (room - find, find)
 }
 
-/// The Open menu: a folder, or a zip file or a DICOMDIR.
+/// The Open menu: a folder, or a zip file or a DICOMDIR; and under them the same, added to the
+/// export open.
 fn open_menu(ui: &mut Ui, route: &mut Route<'_>) {
     let open = &menus::OPEN;
     commands::menu_button(ui, open, open.label, |ui| {
-        for id in ["open.folder", "open.file"] {
+        for id in ["open.folder", "open.file", "add.folder", "add.file"] {
+            if id == "add.folder" {
+                ui.separator();
+            }
             if let Some(does) = commands::button(ui, id, route.state, None) {
                 route.take(Some(does));
                 ui.close();

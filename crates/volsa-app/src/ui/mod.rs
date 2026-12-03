@@ -17,6 +17,7 @@ mod browser;
 mod capture;
 mod cine;
 mod commands;
+mod compared;
 mod confirm;
 #[cfg(test)]
 mod described_tests;
@@ -104,6 +105,8 @@ pub struct VolsaApp {
     labels: labels::Opening,
     /// The labels on the graphics device.
     held: labels::Held,
+    /// The scan compared on the graphics device, and the card's ledger.
+    compared: compared::Compared,
     /// When playback in each viewport last moved on.
     clocks: [cine::Clock; VIEWPORTS],
     capture: Option<capture::Capture>,

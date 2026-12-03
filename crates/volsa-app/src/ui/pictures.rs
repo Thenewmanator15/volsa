@@ -9,7 +9,9 @@ use volsa_core::HeldVolume;
 use volsa_labels::LabelSet;
 use volsa_render::{UPLOAD_BYTES_A_FRAME, VolumePipeline};
 
-use super::{VolsaApp, document, labels, layout, planes, scene, strip, theme, viewport, welcome};
+use super::{
+    VolsaApp, compared, document, labels, layout, planes, scene, strip, theme, viewport, welcome,
+};
 use crate::action::Action;
 use crate::measuring::SliceValues;
 use crate::session::Session;
@@ -82,13 +84,10 @@ impl VolsaApp {
         let asked = strip::show(ui, along, state, actions);
         // A scan with no 3D view has its slices alone: they are all there is.
         let areas = layout::areas(state.pictures.given(&state.scene.status), rest);
-        // One copy of the labels on the device, for the planes and the scene to draw from.
-        let set = self.session.labels();
-        let given = (set.as_ref(), volume_first(&self.scene, volume.as_ref()));
-        actions.extend(keep_labels(&mut self.held, render, state, given, ui.ctx()));
-        let (on_device, stamp) = (self.held.on_device(), self.held.stamp());
-        self.planes.label(on_device, state.labels.overlay);
-        self.scene.label(render, on_device, stamp);
+        let on_card = (&mut self.held, &mut self.compared);
+        let views = (&mut self.scene, &mut self.planes);
+        let volume_now = (volume.as_ref(), render);
+        let set = keep_on_the_card(on_card, views, &self.session, volume_now, ui.ctx(), actions);
         let volume = volume.as_ref();
         let sources = (volume, set.as_deref());
         scene_or_card(
@@ -116,7 +115,10 @@ impl VolsaApp {
                 actions,
             );
         }
-        let on_card = (self.held.on_device(), whole_on_card(&self.scene, volume));
+        let on_card = (
+            (self.held.on_device(), self.compared.on_card()),
+            whole_on_card(&self.scene, volume),
+        );
         let held = (&mut self.gpus[..], &mut self.drafts);
         let of_a_slice = slices(
             ui,
@@ -144,7 +146,7 @@ impl VolsaApp {
         let _ = slices(
             ui,
             None,
-            (&self.session, held, (None, None)),
+            (&self.session, held, ((None, None), None)),
             render,
             actions,
         );
@@ -228,6 +230,34 @@ fn volume_first(scene: &scene::SceneView, volume: Option<&Arc<HeldVolume>>) -> b
     volume.is_some_and(|it| scene.takes_the_frame(it)) || scene.is_uploading()
 }
 
+/// Keep on the card what the planes, the scene and the slices draw from besides the scene's
+/// volume: one copy of the labels, for the planes and the scene alike, and the scan compared,
+/// each handed over in the frames the volume leaves free. Gives the labels read.
+fn keep_on_the_card(
+    (held, compared): (&mut labels::Held, &mut compared::Compared),
+    (scene, planes): (&mut scene::SceneView, &mut planes::PlanesView),
+    session: &Session,
+    (volume, render): (Option<&Arc<HeldVolume>>, Option<&RenderState>),
+    ctx: &egui::Context,
+    actions: &mut Vec<Action>,
+) -> Option<Arc<LabelSet>> {
+    let state = session.state();
+    let set = session.labels();
+    let given = (set.as_ref(), volume_first(scene, volume));
+    actions.extend(keep_labels(held, render, state, given, ctx));
+    compared::keep(
+        compared,
+        (session, held, scene),
+        (render, given.1),
+        ctx,
+        actions,
+    );
+    let (on_device, stamp) = (held.on_device(), held.stamp());
+    planes.label(on_device, state.labels.overlay);
+    scene.label(render, on_device, stamp);
+    set
+}
+
 /// Keep the labels open on the device, handing over a little of a set new to it: one frame's
 /// bytes, which a volume on its way there has first (`volume_first`), and another frame asked
 /// for while a set is on its way. Gives what to say when the device has no room for them.
@@ -253,7 +283,10 @@ fn keep_labels(
 /// What the graphics card holds for the slices to draw from: the labels open, and the scene's
 /// volume once the whole of it is there.
 type OnCard<'a> = (
-    Option<&'a volsa_render::LabelsOnDevice>,
+    (
+        Option<&'a volsa_render::LabelsOnDevice>,
+        Option<&'a volsa_render::SecondOnCard>,
+    ),
     Option<&'a volsa_render::VolumePipeline>,
 );
 
@@ -275,7 +308,7 @@ fn whole_on_card<'a>(
 fn slices(
     ui: &mut egui::Ui,
     area: Option<egui::Rect>,
-    (session, held, (labels, volume)): (
+    (session, held, ((labels, compared), volume)): (
         &Session,
         (&mut [viewport::Gpu], &mut viewport::Drafts),
         OnCard<'_>,
@@ -294,6 +327,7 @@ fn slices(
         read: &read,
         labels,
         volume,
+        compared,
     };
     viewport::show(ui, area, session.state(), &slices, held, render, actions)
 }

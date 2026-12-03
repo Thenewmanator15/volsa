@@ -81,6 +81,8 @@ pub fn show(ui: &mut Ui, state: &AppState, actions: &mut Vec<Action>) -> Vec<Req
     slices(ui, state, actions, &mut asked);
     section(ui, "Picture");
     picture(ui, state, actions, &mut asked);
+    section(ui, "Compare");
+    compare(ui, state, actions, &mut asked);
     section(ui, "Display");
     let patient = state.show_patient;
     switch(ui, "view.patient", state, patient, actions, &mut asked);
@@ -227,6 +229,20 @@ fn window_numbers(ui: &mut Ui, state: &AppState, actions: &mut Vec<Action>) {
 /// The buttons that mirror the picture of the active viewport, turn it, and fit it whole.
 fn picture(ui: &mut Ui, state: &AppState, actions: &mut Vec<Action>, asked: &mut Vec<Request>) {
     super::even::buttons(ui, &PICTURE_IDS, state, |ui, id| {
+        offer(ui, id, state, None, actions, asked);
+    });
+}
+
+/// The buttons that compare the scan of the active viewport with another, flick between the
+/// two, and stop comparing.
+fn compare(ui: &mut Ui, state: &AppState, actions: &mut Vec<Action>, asked: &mut Vec<Request>) {
+    let ids = [
+        "compare.start",
+        "compare.flick",
+        "compare.fit",
+        "compare.stop",
+    ];
+    super::even::buttons(ui, &ids, state, |ui, id| {
         offer(ui, id, state, None, actions, asked);
     });
 }

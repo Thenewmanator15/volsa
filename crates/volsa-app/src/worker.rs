@@ -17,10 +17,12 @@ use crate::cache::FrameCache;
 use crate::opening::OpeningAction;
 use crate::volume_store::VolumeStore;
 
+mod adding;
 mod annotations;
 mod card;
 mod documents;
 mod early;
+mod fitting;
 mod frames;
 mod held;
 mod indexing;
@@ -35,6 +37,8 @@ mod plugins;
 mod pool;
 mod post;
 mod preview;
+mod request;
+mod second;
 pub(crate) mod segmentation;
 mod shown;
 mod surface;
@@ -45,6 +49,9 @@ mod views;
 mod volume;
 
 pub use labels::{MAX_LABEL_FILE_BYTES, NAMES_NOT_READ, table_beside};
+use request::{Batch, Request};
+#[cfg(test)]
+pub(crate) use second::TOO_LARGE as TOO_LARGE_TO_COMPARE;
 
 /// Runs the work [`reduce`](crate::reduce) asks for on background threads and reports back
 /// with further [`Action`]s. What they write to the log never holds what a file contains.
@@ -127,23 +134,9 @@ struct Shared {
     windows: shown::Kit,
     /// The smaller copy last asked for, for a card that turned a volume down.
     smaller: card::Asked,
-}
-
-/// Some slices to decode from one file: (place in the series, frame within the file).
-struct Batch {
-    entry: String,
-    slices: Vec<(usize, Option<u32>)>,
-}
-
-/// One request for the frames of a series.
-struct Request {
-    series: SeriesId,
-    /// The slice being shown, which frames are kept near.
-    around: usize,
-    /// Which source was open when the request was made.
-    opened: u64,
-    /// Which request for this series it is.
-    number: u64,
+    /// The scan compared with the one shown: how many have been asked for, and the room the
+    /// card has for one.
+    second: second::Kit,
 }
 
 impl Workers {
@@ -197,6 +190,7 @@ impl Workers {
             surfaces: surface::Kit::default(),
             windows: shown::Kit::default(),
             smaller: card::Asked::default(),
+            second: second::Kit::default(),
         });
         // Every thread that opens files has the stack a reader of DICOM files is given.
         Self {
@@ -211,6 +205,10 @@ impl Workers {
     pub fn run(&self, effect: Effect, index: Option<&Index>) {
         match effect {
             Effect::StartIndex(path) => self.start_index(path),
+            Effect::AddIndex(path) => self.add_index(path),
+            Effect::BuildSecond { series } => self.build_second(index, &series),
+            Effect::DropSecond => self.drop_second(),
+            Effect::FitSecond { pairs } => self.fit_second(index, &pairs),
             Effect::RequestFrames { series, around } => {
                 let listed =
                     index.and_then(|index| index.series.iter().find(|s| s.info.id == series));
@@ -383,6 +381,8 @@ fn lock<T: ?Sized>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
+#[cfg(test)]
+mod adding_tests;
 #[cfg(test)]
 mod device_tests;
 #[cfg(test)]

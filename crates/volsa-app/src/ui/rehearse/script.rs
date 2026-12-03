@@ -6,6 +6,7 @@ use std::time::Duration;
 use volsa_core::SeriesId;
 
 use crate::action::Action;
+use crate::compare::CompareAction;
 use crate::pictures::Pictures;
 
 /// How many times the window is changed, half of them one way and half back.
@@ -18,6 +19,8 @@ pub const TURNS: usize = 120;
 const TURN: [f32; 2] = [4.0, 1.0];
 /// How many places the pointer is put at as it crosses a slice or a plane.
 pub const POINTS: usize = 60;
+/// How many places the line is dragged to, across the picture and back.
+pub const LINE_STEPS: usize = 120;
 /// How long frames go on being drawn after the pictures are arranged anew, or the 3D view let
 /// go, for the window to come to rest: long enough for the 3D view to be drawn in full detail,
 /// which it is a moment after it stops moving, however fast the frames come.
@@ -54,6 +57,9 @@ pub enum Step {
     /// Draw frames, doing nothing, until the scan shown is on the screen and, if it has a
     /// volume, on the graphics card.
     UntilShown,
+    /// Draw frames, doing nothing, until the scan compared is whole on the graphics card and
+    /// lined up, or could not be had.
+    UntilCompared,
 }
 
 impl Step {
@@ -110,6 +116,7 @@ pub fn of(scan: &Scan) -> Vec<Stage> {
         over("move the position on each plane", &PLANES, true),
         arranged("show the slices again", Pictures::Slices),
     ];
+    stages.extend(comparing(scan));
     stages.extend(another_series(scan));
     stages
 }
@@ -179,6 +186,61 @@ fn over(name: &'static str, cells: &[Cell], held: bool) -> Stage {
     }
     steps.push(Step::Leave);
     Stage { name, steps }
+}
+
+/// The scan shown compared with the other, once it is whole on the card and lined up; the line
+/// dragged across the picture and back, as a pointer drags it; a step through the slices
+/// while comparing; and comparing stopped. Nothing when the export holds no other scan.
+fn comparing(scan: &Scan) -> Vec<Stage> {
+    let Some(other) = &scan.other else {
+        return Vec::new();
+    };
+    let with = other.clone();
+    let start = Action::Compare(CompareAction::Start { viewport: 0, with });
+    let mut drag = vec![Step::Point {
+        cell: Cell::Slices,
+        at: [0.5, 0.5],
+        button: Some(true),
+    }];
+    let across = (0..LINE_STEPS).map(|place| {
+        let turn = place as f32 / (LINE_STEPS - 1) as f32;
+        // From the middle to near the left, to near the right, and back to the middle.
+        let x = 0.5 - 0.4 * (turn * std::f32::consts::TAU).sin();
+        Step::Point {
+            cell: Cell::Slices,
+            at: [x, 0.5],
+            button: None,
+        }
+    });
+    drag.extend(across);
+    drag.push(Step::Point {
+        cell: Cell::Slices,
+        at: [0.5, 0.5],
+        button: Some(false),
+    });
+    drag.push(Step::Leave);
+    let stepped = Stage {
+        name: "step through the slices while comparing",
+        ..through_the_slices(scan.slices)
+    };
+    vec![
+        Stage {
+            name: "compare with another scan",
+            steps: vec![Step::act(start), Step::UntilCompared],
+        },
+        Stage {
+            name: "drag the line",
+            steps: drag,
+        },
+        stepped,
+        Stage {
+            name: "stop comparing",
+            steps: vec![
+                Step::act(Action::Compare(CompareAction::Stop(0))),
+                Step::Rest(REST),
+            ],
+        },
+    ]
 }
 
 /// Another series shown until it is on the screen and the card, then the first series again:

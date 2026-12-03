@@ -39,6 +39,7 @@ impl Window {
             read: &read,
             labels: None,
             volume: None,
+            compared: None,
         };
         let area = Rect::from_min_size(Pos2::ZERO, vec2(SIZE, SIZE));
         let held = (&mut [][..], &mut self.drafts);

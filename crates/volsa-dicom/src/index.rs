@@ -16,6 +16,7 @@ use crate::source::SeriesSource;
 
 mod first;
 mod found;
+mod join;
 mod pace;
 mod saying;
 mod threads;
@@ -266,6 +267,7 @@ fn assembled(
             colour: first.colour,
             rescale_type: first.rescale_type.clone(),
             inverted: first.inverted,
+            frame: first.frame,
             ..SeriesInfo::default()
         },
         slices: slice_refs(&slices),
@@ -335,6 +337,8 @@ fn typical_step(steps_mm: &[f64], problems: &mut Vec<SeriesProblem>) -> Option<f
 
 #[cfg(test)]
 mod first_tests;
+#[cfg(test)]
+mod join_tests;
 #[cfg(test)]
 mod order_tests;
 #[cfg(test)]

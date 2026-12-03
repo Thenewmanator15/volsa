@@ -6,6 +6,7 @@ use volsa_render::Look;
 use super::scene_tests::{build, ready, select};
 use super::tests::{frames_around, loaded};
 use super::*;
+use crate::action::CutAction;
 use crate::testing::{FINE_SCAN, LOCALISER, THICK_SCAN, id, with_odd_series};
 use crate::views::{MAX_VIEWS, SavedView, ViewsAction};
 
@@ -124,7 +125,7 @@ fn a_saved_view_brings_back_the_camera_the_look_the_window_and_the_cuts() {
     let mut state = ready();
     reduce(&mut state, Action::SceneOrbit { by: [30.0, 12.0] });
     reduce(&mut state, Action::SceneLook(Look::Mip));
-    reduce(&mut state, Action::CutAdd);
+    reduce(&mut state, Action::Cut(CutAction::Add));
     let wl = WindowLevel::new(321.0, 123.0);
     reduce(&mut state, Action::SetWindow { viewport: 0, wl });
     let effects = save(&mut state, "As it was");
@@ -145,7 +146,7 @@ fn a_saved_view_brings_back_the_camera_the_look_the_window_and_the_cuts() {
         },
     );
     reduce(&mut state, Action::SceneLook(Look::Vr));
-    reduce(&mut state, Action::CutRemove { cut: 0 });
+    reduce(&mut state, Action::Cut(CutAction::Remove { cut: 0 }));
     reduce(
         &mut state,
         Action::SetWindow {

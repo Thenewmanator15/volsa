@@ -39,6 +39,7 @@ volsa-dicom = { workspace = true, features = ["testkit"] }
 volsa-labels = { workspace = true, features = ["testkit"] }
 volsa-models = { workspace = true, features = ["testkit"] }
 volsa-plugins = { workspace = true, features = ["testkit"] }
+volsa-volume = { workspace = true, features = ["testkit"] }
 tempfile.workspace = true
 zip.workspace = true
 criterion.workspace = true

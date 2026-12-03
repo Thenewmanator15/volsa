@@ -7,7 +7,7 @@ use std::panic::AssertUnwindSafe;
 use dicom_core::Tag;
 use dicom_dictionary_std::tags;
 use dicom_object::{DefaultDicomObject, InMemDicomObject, OpenFileOptions};
-use volsa_core::ScanFacts;
+use volsa_core::{FrameOfReference, ScanFacts};
 
 use crate::nesting::{TOO_DEEP, TooDeep, check_nesting};
 
@@ -51,6 +51,9 @@ pub(crate) struct Header {
     pub rescale_type: Option<String>,
     /// True when the photometric interpretation is `MONOCHROME1`: bright stored values are dark.
     pub inverted: bool,
+    /// The digest of its `FrameOfReferenceUID`: which sitting's coordinates its positions are
+    /// in. The identifier itself is never kept.
+    pub frame: Option<FrameOfReference>,
     /// What the file says about how the series was acquired.
     pub scan: ScanFacts,
     /// What each frame says that sets it apart from others at its position; one entry
@@ -194,6 +197,7 @@ fn header(
             text(from, tags::RESCALE_TYPE)
         }),
         inverted: text(obj, tags::PHOTOMETRIC_INTERPRETATION).as_deref() == Some("MONOCHROME1"),
+        frame: text(obj, tags::FRAME_OF_REFERENCE_UID).map(|uid| FrameOfReference::of(&uid)),
         scan: scan::facts(obj, orientation),
         told: if multi_frame {
             told::of_frames(obj, frames)

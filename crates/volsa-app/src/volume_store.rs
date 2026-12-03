@@ -24,7 +24,11 @@ pub struct VolumeStore {
     /// True when the volume kept is a susceptibility map worked out from its series, held in
     /// place of the series' own values.
     map: bool,
+    /// The volume of the scan compared with the one shown, when there is one.
+    second: Option<second::Second>,
 }
+
+mod second;
 
 impl VolumeStore {
     /// The volume of a series, if that is the one kept.
@@ -147,6 +151,7 @@ impl VolumeStore {
     /// The bytes of values the volumes kept hold in memory: the volume and any copy of it
     /// halved for the graphics card.
     pub fn bytes_held(&self) -> usize {
+        let second = self.second.as_ref().map_or(0, second::Second::bytes_held);
         let volume = self
             .held
             .as_ref()
@@ -155,7 +160,7 @@ impl VolumeStore {
             .for_card
             .as_ref()
             .map_or(0, |(copy, _)| copy.bytes_held());
-        volume.saturating_add(copy)
+        volume.saturating_add(copy).saturating_add(second)
     }
 
     /// The bytes the graphics card holds of the volume kept: two a voxel of what it is given.
@@ -172,12 +177,15 @@ impl VolumeStore {
                 .map(|&side| side as usize)
                 .product::<usize>()
         });
-        voxels.saturating_mul(2)
+        voxels
+            .saturating_mul(2)
+            .saturating_add(self.second_card_bytes())
     }
 
     /// Keep nothing.
     pub fn clear(&mut self) {
         self.held = None;
+        self.second = None;
         self.for_card = None;
         self.curve = None;
         self.preview = None;

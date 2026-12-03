@@ -141,3 +141,19 @@ fn a_header_cannot_claim_more_frames_than_the_file_has_bytes() {
         bytes.len()
     );
 }
+
+#[test]
+fn the_frame_of_reference_is_kept_as_a_digest_and_never_as_the_identifier() {
+    let made_up = "1.2.826.0.1.3680043.9.9999.42";
+    let named = |frame: Option<&str>| {
+        read_header(&classic_slice(&SliceOptions {
+            frame_of_reference: frame.map(str::to_owned),
+            ..SliceOptions::default()
+        }))
+        .expect("is an image")
+    };
+    let header = named(Some(made_up));
+    assert_eq!(header.frame, Some(FrameOfReference::of(made_up)));
+    assert!(!format!("{header:?}").contains("9999.42"), "{header:?}");
+    assert_eq!(named(None).frame, None);
+}

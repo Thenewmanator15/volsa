@@ -29,6 +29,30 @@ pub trait Grid: Sync {
     fn spacing_mm(&self) -> [f64; 3] {
         spacing_of(self.voxel_to_patient())
     }
+
+    /// Put the values of one slice, row by row, on the end of `into`. `None`, with `into` as
+    /// it was, when there is no such slice or a voxel of it holds no value.
+    ///
+    /// For work that reads every voxel: a grid that holds its slices whole reads one at once,
+    /// where asking for each value in turn would take a lock or a lookup for every voxel. The
+    /// values are the ones [`Grid::value`] gives.
+    fn slice_into(&self, slice: u32, into: &mut Vec<f32>) -> Option<()> {
+        let [cols, rows, slices] = self.dims();
+        if slice >= slices {
+            return None;
+        }
+        let before = into.len();
+        for row in 0..rows {
+            for col in 0..cols {
+                let Some(value) = self.value(col, row, slice) else {
+                    into.truncate(before);
+                    return None;
+                };
+                into.push(value);
+            }
+        }
+        Some(())
+    }
 }
 
 /// The corners of a grid of `dims` placed by `to_patient`, as [`Grid::corners`] gives them.

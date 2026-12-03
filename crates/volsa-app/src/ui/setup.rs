@@ -5,8 +5,8 @@ use std::path::PathBuf;
 use std::sync::mpsc::{Receiver, Sender, channel};
 
 use super::{
-    VolsaApp, bars, browser, capture, cine, document, labels, lost, planes, rail, rehearse,
-    remembered, scene, screen, search, tabs, tags, theme, viewport, watch,
+    VolsaApp, bars, browser, capture, cine, compared, document, labels, lost, planes, rail,
+    rehearse, remembered, scene, screen, search, tabs, tags, theme, viewport, watch,
 };
 use crate::action::Action;
 use crate::labelling::LabellingAction;
@@ -18,7 +18,9 @@ impl VolsaApp {
     /// Tell the workers what the window's graphics device is like. They are never given the
     /// device itself: only this thread hands it work, so that no other does while the
     /// window sets itself up.
-    fn tell_the_workers_of(&self, render: &egui_wgpu::RenderState) {
+    fn tell_the_workers_of(&mut self, render: &egui_wgpu::RenderState) {
+        // The card's ledger counts what the card holds, within the room it has.
+        self.compared = compared::Compared::on(self.scene.card_room().most_bytes);
         let workers = self.session.workers();
         // A volume this device cannot hold whole is halved for it on a worker.
         workers.set_card_room(self.scene.card_room());
@@ -93,6 +95,7 @@ impl VolsaApp {
             tabs: tabs::Kept::default(),
             labels: labels::Opening::waiting_for(labels),
             held: labels::Held::default(),
+            compared: compared::Compared::default(),
             clocks: [cine::Clock::default(); VIEWPORTS],
             capture: started.capture,
             pose: Vec::new(),

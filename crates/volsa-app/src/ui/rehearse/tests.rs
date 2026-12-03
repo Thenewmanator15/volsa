@@ -36,6 +36,7 @@ fn open(scan: Scan) -> Seen {
         no_volume: false,
         scan: Some(scan),
         dims: Some([4, 4, 30]),
+        compared: true,
     }
 }
 
@@ -134,12 +135,12 @@ fn every_stage_has_a_name_of_its_own_and_does_what_the_design_lists() {
     let (viewport, series) = (0, id(FINE_SCAN));
     let other = Action::SelectSeries { viewport, series };
     assert_eq!(does("show another series"), [other]);
-    // A scan alone in its export has no other series to show.
+    // A scan alone in its export has no other series to show, nor to compare with.
     let alone = script::of(&Scan {
         other: None,
         ..scan()
     });
-    assert_eq!(alone.len(), stages.len() - 2);
+    assert_eq!(alone.len(), stages.len() - 6);
     assert!(alone.iter().all(|stage| !stage.name.contains("series")));
 }
 
@@ -338,6 +339,7 @@ fn the_file_holds_times_counts_and_names_and_nothing_that_says_whose_scan_it_was
         "over_33_ms",
         "worst_phase",
         "worst_phase_ms",
+        "worst_frame",
     ];
     let mut words = vec!["Made-up Card 9000", OPENING];
     words.extend(script::of(&private).iter().map(|stage| stage.name));

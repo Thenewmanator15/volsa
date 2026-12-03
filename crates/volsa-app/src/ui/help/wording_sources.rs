@@ -64,5 +64,11 @@ pub(super) fn other_sentences() -> Vec<&'static str> {
         crate::ui::scene::UPLOADING,
         crate::ui::scene::LIT,
         crate::planes::SMOOTHING_NEEDS_MORE,
+        crate::reducer::NO_ROOM_TO_COMPARE,
+        crate::worker::TOO_LARGE_TO_COMPARE,
+        crate::reducer::ALREADY_OPEN,
     ]
+    .into_iter()
+    .chain(crate::compare::SAID)
+    .collect()
 }

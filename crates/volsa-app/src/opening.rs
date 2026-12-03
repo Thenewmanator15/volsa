@@ -4,6 +4,7 @@
 use volsa_core::SeriesId;
 
 use crate::action::{Action, DocumentAction};
+use crate::compare::CompareAction;
 use crate::labelling::LabellingAction;
 use crate::plugins::PluginAction;
 use crate::surface::SurfaceAction;
@@ -45,6 +46,11 @@ pub enum OpeningAction {
         /// Which export it is of.
         opened: u64,
     },
+    /// What has been read so far of an export being added to the one open, its files named
+    /// apart from the open export's.
+    Added(Box<volsa_dicom::Index>),
+    /// The export being added has been read through, and its files can be read.
+    AddedAll,
     /// What a worker says of an export's index: how far it has got, that it is finished, or that
     /// it failed. It is taken in as `said` while that export is the one being opened, and
     /// changes nothing once another is.
@@ -112,6 +118,15 @@ pub(crate) fn is_a_touch(action: &Action) -> bool {
             DocumentAction::Open(_) | DocumentAction::OpenAsLabels(_)
         ),
         Action::Surface(surface) => matches!(surface, SurfaceAction::Ask(_)),
+        Action::Compare(compare) => !matches!(
+            compare,
+            CompareAction::Progress { .. }
+                | CompareAction::Ready { .. }
+                | CompareAction::Failed { .. }
+                | CompareAction::NoRoom
+                | CompareAction::Fitting { .. }
+                | CompareAction::Fitted { .. }
+        ),
         other => touches_a_picture(other),
     }
 }
@@ -147,10 +162,7 @@ fn touches_a_picture(action: &Action) -> bool {
             | Action::SceneCentre(_)
             | Action::SceneLook(_)
             | Action::SceneLit(_)
-            | Action::CutAdd
-            | Action::CutMove { .. }
-            | Action::CutTurn { .. }
-            | Action::CutRemove { .. }
+            | Action::Cut(_)
             | Action::SetPosition(_)
             | Action::PlaneScroll { .. }
             | Action::PlaneZoom { .. }
@@ -169,6 +181,7 @@ fn touches_a_picture(action: &Action) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::action::CutAction;
     use crate::testing::{THICK_SCAN, id};
 
     #[test]
@@ -178,7 +191,7 @@ mod tests {
             Action::Scroll { viewport, delta: 1 },
             Action::SetActive(0),
             Action::SceneOrbit { by: [3.0, 0.0] },
-            Action::CutAdd,
+            Action::Cut(CutAction::Add),
             Action::Undo,
             Action::Views(ViewsAction::Apply(0)),
             Action::Labelling(LabellingAction::LabelScan { held: 0 }),

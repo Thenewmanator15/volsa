@@ -16,6 +16,7 @@
 mod assemble;
 mod auto_window;
 mod bspline;
+mod fit;
 #[cfg(test)]
 mod held_tests;
 mod histogram;
@@ -27,10 +28,17 @@ mod reduce;
 mod sample;
 #[cfg(test)]
 mod testing;
+#[cfg(any(test, feature = "testkit"))]
+pub mod testkit;
 
 pub use assemble::{VolumeError, assemble, can_be_volume, value_range};
 pub use auto_window::{PRESETS, Preset, auto_window, preset_windows};
 pub use bspline::{coefficients, sample_cubic};
+pub use fit::{
+    Confidence, FARTHEST_MOVE_SHARE, FARTHEST_TURN_DEGREES, FEWEST_VOXELS, FIT_SIDES, Fit,
+    FitOutcome, FitProgress, KEEP_COVER, LEAST_COVERED, LEAST_GAIN, LEAST_LIKENESS, LEAST_STANDOUT,
+    Rigid, START_TURN_DEGREES, STILL_MM, SURE_COVERED, SURE_LIKENESS, SURE_STANDOUT, Unfit, fit,
+};
 pub use histogram::Histogram;
 pub use measure::{RegionStats, angle_degrees, distance_mm, ellipse_stats};
 pub use plane::{

@@ -9,7 +9,7 @@ use crate::state::AppState;
 /// shows nothing, or a picture stored in colour, which has no values to colour.
 pub(super) fn reduce(state: &mut AppState, action: ColourAction) {
     let (ColourAction::Map { viewport, .. } | ColourAction::Invert { viewport }) = action;
-    let Some(series) = state.coloured_series(viewport).cloned() else {
+    let Some(series) = state.colour_target(viewport).cloned() else {
         return;
     };
     let was = state.colours.of(&series);

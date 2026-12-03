@@ -46,6 +46,13 @@
 //! ```text
 //! cargo run --release -p volsa-app --example write_phantom -- disc some/disc [flat]
 //! ```
+//!
+//! For comparing two dates, the word `pair` writes the made-up head of two made-up days as two
+//! exports, `older` and `newer`, in one folder (see `pair.rs`):
+//!
+//! ```text
+//! cargo run --release -p volsa-app --example write_phantom -- pair some/pair
+//! ```
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -56,6 +63,7 @@ mod disc;
 mod head;
 mod labels;
 mod more;
+mod pair;
 mod study;
 
 const USAGE: &str = "Usage: write_phantom [FOLDER]
@@ -63,7 +71,8 @@ const USAGE: &str = "Usage: write_phantom [FOLDER]
        write_phantom ct OUT [SLICES]
        write_phantom body OUT [STATIONS]
        write_phantom zip FOLDER OUT [stored]
-       write_phantom disc OUT [flat]";
+       write_phantom disc OUT [flat]
+       write_phantom pair OUT";
 
 fn main() -> ExitCode {
     let args: Vec<PathBuf> = std::env::args_os().skip(1).map(PathBuf::from).collect();
@@ -98,7 +107,7 @@ fn main() -> ExitCode {
 }
 
 fn is_large(word: &Path) -> bool {
-    ["ct", "body", "zip", "disc"]
+    ["ct", "body", "zip", "disc", "pair"]
         .iter()
         .any(|large| word.as_os_str() == *large)
 }
@@ -117,6 +126,7 @@ fn large(word: &Path, rest: &[PathBuf]) -> Option<std::io::Result<PathBuf>> {
         ("body", [out, more @ ..]) if more.len() < 2 => {
             big::whole_body(out, number(more.first(), 5)?).map(|()| out.clone())
         }
+        ("pair", [out]) => pair::write(out).map(|_| out.clone()),
         ("zip", [folder, out]) => big::zip(folder, out, false).map(|()| out.clone()),
         ("zip", [folder, out, how]) if how.as_os_str() == "stored" => {
             big::zip(folder, out, true).map(|()| out.clone())

@@ -179,14 +179,26 @@ fn common_elements(opts: &SliceOptions, sop_class: &str) -> InMemDicomObject {
     for (tag, value) in numbers {
         obj.put(element(tag, VR::US, PrimitiveValue::from(value)));
     }
+    put_given(&mut obj, opts);
+    scan::put(&mut obj, &opts.scan, sop_class == ENHANCED_MR_IMAGE_STORAGE);
+    obj
+}
+
+/// The elements a file holds only when they are given.
+fn put_given(obj: &mut InMemDicomObject, opts: &SliceOptions) {
     if let Some(date) = &opts.study_date {
         obj.put(element(tags::STUDY_DATE, VR::DA, date.as_str()));
+    }
+    if let Some(frame) = &opts.frame_of_reference {
+        obj.put(element(
+            tags::FRAME_OF_REFERENCE_UID,
+            VR::UI,
+            frame.as_str(),
+        ));
     }
     if let Some(spacing) = opts.imager_pixel_spacing {
         obj.put(decimal(tags::IMAGER_PIXEL_SPACING, &spacing));
     }
-    scan::put(&mut obj, &opts.scan, sop_class == ENHANCED_MR_IMAGE_STORAGE);
-    obj
 }
 
 fn element(tag: Tag, vr: VR, value: impl Into<PrimitiveValue>) -> Element {

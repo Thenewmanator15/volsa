@@ -10,12 +10,12 @@ use volsa_core::{HeldVolume, SlabRaw, Stored};
 
 use crate::prepared::as_half;
 
-mod feed;
+pub(crate) mod feed;
 mod hand;
 mod paced;
 mod slabs;
 
-pub(crate) use hand::write_slices;
+pub(crate) use hand::{hand_texels, write_slices};
 pub(crate) use paced::Upload;
 pub use paced::UploadState;
 pub(crate) use slabs::SlabPlan;

@@ -14,6 +14,7 @@
 
 mod dates;
 mod error;
+mod frame;
 mod grid;
 mod held;
 mod kind;
@@ -26,6 +27,7 @@ mod window;
 
 pub use dates::date_in_words;
 pub use error::VolsaError;
+pub use frame::FrameOfReference;
 pub use grid::Grid;
 pub use held::{HeldError, HeldVolume, InPlace, SlabRaw, SlabStore, SliceIn, Stored};
 pub use kind::{MOST_LOCATING, SeriesKind};

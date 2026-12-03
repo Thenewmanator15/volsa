@@ -6,7 +6,8 @@ use crate::volume_texture::more_slabs_layout;
 
 /// What the shader is given: the parameters, the volume as a texture and the way values
 /// between its voxels are blended, the curve through it and the way that is read, then the
-/// part at every label voxel and the table of how each part looks.
+/// part at every label voxel and the table of how each part looks, and the values of the scan
+/// compared.
 pub(super) fn bindings(device: &wgpu::Device) -> wgpu::BindGroupLayout {
     let entry = |binding, ty| wgpu::BindGroupLayoutEntry {
         binding,
@@ -46,6 +47,7 @@ pub(super) fn bindings(device: &wgpu::Device) -> wgpu::BindGroupLayout {
             entry(4, blended),
             entry(5, parts),
             entry(6, looks),
+            entry(7, volume),
             one,
             two,
             three,

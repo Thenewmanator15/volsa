@@ -9,6 +9,7 @@ use super::window::settled;
 use super::window::{Heard, Told, Window};
 use super::{measured_in_four, told_of, with_a_report};
 use crate::action::Action;
+use crate::action::CutAction;
 use crate::pictures::Pictures;
 use crate::reducer::reduce;
 use crate::state::{AppState, Layout};
@@ -192,7 +193,7 @@ fn the_3d_scene_and_the_planes_say_what_they_show() {
 fn the_handles_on_the_scene_are_named_for_what_they_move() {
     let mut state = thick_scan_ready();
     let _ = reduce(&mut state, Action::SetPictures(Pictures::Planes));
-    let _ = reduce(&mut state, Action::CutAdd);
+    let _ = reduce(&mut state, Action::Cut(CutAction::Add));
     let _ = reduce(&mut state, Action::ShowSliceInScene(true));
     let (told, _) = told_of(&state, Tab::View);
     let handles: Vec<&str> = told

@@ -8,9 +8,11 @@ use volsa_core::VolsaError;
 
 mod archive_file;
 mod folder;
+mod joined;
 mod zipped;
 
 use folder::FolderSource;
+pub use joined::{ADDED_MARK, Joined, Prefixed, added_prefix};
 use zipped::ZipSource;
 
 /// Largest single entry that will be read into memory. Whole multi-frame series fit in one

@@ -95,6 +95,10 @@ pub fn run(initial: Option<PathBuf>, labels: Option<PathBuf>) -> eframe::Result 
         ..Default::default()
     };
     crate::device::ask_for_what_volumes_need(&mut options.wgpu_options);
+    // This thread draws the window: it is run before the work behind it, which can keep every
+    // core busy, so that no frame waits for a turn (docs/measurements/2026-12-03-wipe.md).
+    let first = volsa_models::put_this_thread_first();
+    tracing::info!("the window's thread is put first: {first}");
     let create = move |creation: &eframe::CreationContext<'_>| -> Result<Box<dyn eframe::App>, _> {
         Ok(Box::new(VolsaApp::new(creation, initial, labels)))
     };

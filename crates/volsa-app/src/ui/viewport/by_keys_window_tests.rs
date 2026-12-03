@@ -42,6 +42,7 @@ fn window(tool: Tool, tab: bool, passes: Vec<Vec<Event>>) -> Vec<Action> {
                 read: &read,
                 labels: None,
                 volume: None,
+                compared: None,
             };
             show(
                 ui,

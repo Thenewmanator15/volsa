@@ -18,6 +18,8 @@ pub struct PlaneShader {
     pub(super) mirrored: wgpu::Sampler,
     /// What the shader is given to read when there are no labels: one voxel of nothing.
     pub(super) no_labels: (wgpu::TextureView, wgpu::TextureView),
+    /// What the shader is given to read when no scan is compared: one voxel of nothing.
+    pub(super) no_second: wgpu::TextureView,
     /// The colour table the values are coloured from: the shader's second group.
     pub(super) colours: ColourTable,
 }
@@ -87,6 +89,7 @@ impl PlaneShader {
             blended: sampler(device, wgpu::AddressMode::ClampToEdge),
             mirrored: sampler(device, wgpu::AddressMode::MirrorRepeat),
             no_labels: super::no_labels(device),
+            no_second: super::no_second(device),
             colours: colours.clone(),
         }
     }

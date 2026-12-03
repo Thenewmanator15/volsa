@@ -26,6 +26,11 @@ impl VolsaApp {
                     self.dispatch(opening);
                 }
             }
+            Request::Add(pick) => {
+                if let Some(path) = top::picked(pick) {
+                    self.dispatch(Action::AddPath(path));
+                }
+            }
             Request::Help(topic) => help::ask(ctx, &mut self.help_open, topic),
             Request::About => self.about_open = true,
             Request::Settings => settings::open(ctx),

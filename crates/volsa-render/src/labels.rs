@@ -220,6 +220,12 @@ impl LabelsOnDevice {
         self.dims
     }
 
+    /// The bytes the card holds of the parts: two a label voxel.
+    #[must_use]
+    pub fn card_bytes(&self) -> u64 {
+        self.dims.into_iter().map(u64::from).product::<u64>() * 2
+    }
+
     /// The least distance between neighbouring label voxels, in millimetres.
     pub(crate) fn finest_mm(&self) -> f64 {
         self.finest_mm

@@ -115,6 +115,11 @@ impl Grid for Volume {
     fn value(&self, col: u32, row: u32, slice: u32) -> Option<f32> {
         self.get(col, row, slice)
     }
+
+    fn slice_into(&self, slice: u32, into: &mut Vec<f32>) -> Option<()> {
+        into.extend_from_slice(self.slice_values(slice)?);
+        Some(())
+    }
 }
 
 impl std::fmt::Debug for Volume {

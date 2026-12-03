@@ -5,8 +5,9 @@
 //! on the processor or on a card, through ONNX Runtime loaded from a folder. It never fetches
 //! a network or the runtime: both folders are the person's own. And it starts a helper program
 //! in a job object that caps its memory, for a plugin's network to run apart from Volsa.
-// `unsafe` is allowed in two modules: `cards`, as the system's list of graphics cards has no
-// other door, and `process`, as a helper's job object has none either. Running a network
+// `unsafe` is allowed in three modules: `cards`, as the system's list of graphics cards has no
+// other door, `process`, as a helper's job object has none either, and `first`, as a thread's
+// priority has none. Running a network
 // needs none.
 #![deny(unsafe_code)]
 #![deny(missing_docs)]
@@ -22,6 +23,8 @@
 
 #[allow(unsafe_code)]
 mod cards;
+#[allow(unsafe_code)]
+mod first;
 mod model;
 mod network;
 #[allow(unsafe_code)]
@@ -36,6 +39,7 @@ pub use cards::{
     Card, CardId, CardKind, FreeMemory, budget, cards, free_memory, in_use, place_of, total_memory,
     unheld,
 };
+pub use first::put_this_thread_first;
 pub use model::{
     KIND_SYNTHSEG, Lists, MODEL_FORMAT, Model, ModelError, ModelSide, Role, Structure, file_sum,
     is_plain_name, read_model,

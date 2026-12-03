@@ -16,6 +16,7 @@ use super::preview::preview_slices;
 use super::volume::Build;
 use super::{Batch, Shared, lock};
 use crate::action::Action;
+use crate::compare::CompareAction;
 
 /// The most bytes in one slab of a held volume.
 pub(super) const SLAB_BYTES: usize = 32 << 20;
@@ -119,7 +120,7 @@ impl Shared {
         };
         // A long series' every eighth slice first, for a preview while the rest are decoded.
         let first = preview_slices(of);
-        if !first.is_empty() {
+        if !first.is_empty() && !build.second {
             self.preview_of((listed, &*held), first, build);
         }
         // Then slab by slab, so that each is finished, and past the budget put on disk,
@@ -309,10 +310,19 @@ impl<'a> Progress<'a> {
         let mut reported = lock(&self.reported);
         if done > *reported && shared.building(build) {
             *reported = done;
-            shared.report(Action::VolumeProgress {
-                series: self.series.clone(),
-                done,
-                of: self.of,
+            let series = self.series.clone();
+            shared.report(if build.second {
+                Action::Compare(CompareAction::Progress {
+                    series,
+                    done,
+                    of: self.of,
+                })
+            } else {
+                Action::VolumeProgress {
+                    series,
+                    done,
+                    of: self.of,
+                }
             });
         }
     }

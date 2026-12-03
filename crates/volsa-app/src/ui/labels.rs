@@ -260,6 +260,11 @@ impl Held {
         self.stamp
     }
 
+    /// Whether a set is on its way to the device.
+    pub fn is_coming(&self) -> bool {
+        self.coming.is_some()
+    }
+
     /// The labels on the device, if there are any to draw.
     pub fn on_device(&self) -> Option<&LabelsOnDevice> {
         self.placed.as_ref().map(|(_, placed)| placed)

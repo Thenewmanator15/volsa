@@ -18,6 +18,7 @@ use crate::smoothed::{Smoothed, SmoothedTexture};
 use crate::upload::{CardRoom, UPLOAD_BYTES_A_FRAME, UploadState};
 use crate::volume_pipeline::VolumePipeline;
 
+mod compared;
 mod planes;
 mod shown;
 
@@ -37,6 +38,8 @@ pub struct HeadlessScene {
     longest_step: Duration,
     /// What a window keeps for its picture, for drawing one as a window does.
     shown: shown::Shown,
+    /// The scan compared with the one shown, when there is one.
+    second: crate::second::SecondVolume,
 }
 
 impl HeadlessScene {
@@ -77,6 +80,7 @@ impl HeadlessScene {
             curve: None,
             longest_step: Duration::ZERO,
             shown: shown::Shown::new(),
+            second: crate::second::SecondVolume::default(),
         }
     }
 
@@ -319,6 +323,8 @@ impl HeadlessScene {
 
 #[cfg(test)]
 mod colour_tests;
+#[cfg(test)]
+mod compare_tests;
 #[cfg(test)]
 mod cut_tests;
 #[cfg(test)]

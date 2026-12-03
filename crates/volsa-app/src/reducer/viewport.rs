@@ -32,6 +32,10 @@ pub(super) fn reduce(state: &mut AppState, action: Action) -> Vec<Effect> {
             colour::reduce(state, about);
             Vec::new()
         }
+        its_window if super::compare::is_its_window(state, &its_window) => {
+            super::compare::window(state, &its_window);
+            Vec::new()
+        }
         other => {
             if !(about_the_window(&other) && in_colour(state, &other)) {
                 adjust(state, other);

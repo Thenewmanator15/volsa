@@ -5,6 +5,7 @@ use volsa_render::Look;
 
 use super::asks_for;
 use crate::action::Action;
+use crate::action::CutAction;
 use crate::colours::{ColourAction, ColourMap};
 use crate::pictures::Pictures;
 
@@ -17,7 +18,7 @@ pub fn pose(wanted: &str) -> Vec<Action> {
         ("mip", Action::SceneLook(Look::Mip)),
         ("even", Action::SceneLit(false)),
         ("turned", Action::SceneOrbit { by: [70.0, 35.0] }),
-        ("cut", Action::CutAdd),
+        ("cut", Action::Cut(CutAction::Add)),
         ("slice", Action::ShowSliceInScene(true)),
         ("filled", Action::SetOverlay(volsa_render::Overlay::Filled)),
         ("smooth", Action::SetSmooth(true)),

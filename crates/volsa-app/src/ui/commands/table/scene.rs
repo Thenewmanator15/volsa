@@ -8,6 +8,7 @@ use super::super::{Command, Does, Place, Request, Tab, Why};
 use super::pictures::no_3d_view;
 use super::{PLAIN, alone};
 use crate::action::Action;
+use crate::action::CutAction;
 use crate::labels::{look_drawn, on_this_series};
 use crate::scene::SceneStatus;
 use crate::state::AppState;
@@ -207,7 +208,7 @@ pub(super) const COMMANDS: &[Command] = &[
             let full = state.scene.cuts.len() >= MAX_CUTS;
             no_3d_view(state).or_else(|| full.then_some(Why::Borrowed("Three cuts at most.")))
         },
-        does: Does::Act(|_| Some(Action::CutAdd)),
+        does: Does::Act(|_| Some(Action::Cut(CutAction::Add))),
         ..PLAIN
     },
     Command {
@@ -218,7 +219,7 @@ pub(super) const COMMANDS: &[Command] = &[
         words: UNCUT,
         place: Place::Tab(Tab::Scene),
         why_not: |state| no_cut(state, 1, "There is no cut 1."),
-        does: Does::Act(|_| Some(Action::CutRemove { cut: 0 })),
+        does: Does::Act(|_| Some(Action::Cut(CutAction::Remove { cut: 0 }))),
         ..PLAIN
     },
     Command {
@@ -229,7 +230,7 @@ pub(super) const COMMANDS: &[Command] = &[
         words: UNCUT,
         place: Place::Tab(Tab::Scene),
         why_not: |state| no_cut(state, 2, "There is no cut 2."),
-        does: Does::Act(|_| Some(Action::CutRemove { cut: 1 })),
+        does: Does::Act(|_| Some(Action::Cut(CutAction::Remove { cut: 1 }))),
         ..PLAIN
     },
     Command {
@@ -240,7 +241,7 @@ pub(super) const COMMANDS: &[Command] = &[
         words: UNCUT,
         place: Place::Tab(Tab::Scene),
         why_not: |state| no_cut(state, 3, "There is no cut 3."),
-        does: Does::Act(|_| Some(Action::CutRemove { cut: 2 })),
+        does: Does::Act(|_| Some(Action::Cut(CutAction::Remove { cut: 2 }))),
         ..PLAIN
     },
     Command {

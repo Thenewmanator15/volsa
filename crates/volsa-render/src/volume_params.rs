@@ -119,13 +119,17 @@ pub(crate) fn shader_params(placed: &Placed, scene: &SceneParams, viewport: [f32
 /// one face to 1 at the other, as three rows the shaders multiply a point by: the point's
 /// voxel coordinate, counted from the face half a voxel before the first voxel's centre.
 pub(crate) fn texture_rows(placed: &Placed) -> [[f32; 4]; 3] {
-    let to_voxel = placed.patient_to_voxel;
+    rows_to_texture(&placed.patient_to_voxel, placed.dims)
+}
+
+/// As [`texture_rows`], for a volume of `dims` placed by `to_voxel`.
+pub(crate) fn rows_to_texture(to_voxel: &Affine<Patient, Voxel>, dims: [u32; 3]) -> [[f32; 4]; 3] {
     let along_axis = |pick: fn([f64; 3]) -> f64, count: u32| {
         let [x, y, z] = to_voxel.columns().map(pick);
         let from_face = pick(to_voxel.origin()) + 0.5;
         [x, y, z, from_face].map(|part| single(part / f64::from(count)))
     };
-    let [cols, rows, slices] = placed.dims;
+    let [cols, rows, slices] = dims;
     [
         along_axis(|[col, _, _]| col, cols),
         along_axis(|[_, row, _]| row, rows),

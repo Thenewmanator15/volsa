@@ -75,7 +75,7 @@ fn the_check_catches_each_banned_word_and_lets_the_disclaimer_through() {
 /// topic's title and body, the fixed sentences of the tabs and of the labelling and the
 /// measuring, and the mouse's rows. The words search finds a topic by are not here: they are
 /// never drawn, and a person who types "diagnosis" should reach "What Volsa is not for".
-fn texts() -> Vec<(String, String)> {
+pub(super) fn texts() -> Vec<(String, String)> {
     let mut texts = Vec::new();
     let mut add = |from: &str, text: &str| texts.push((from.to_owned(), text.to_owned()));
     let states = states();

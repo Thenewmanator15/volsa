@@ -19,9 +19,11 @@ pub(super) const READER_STOPPED: &str =
 /// One request for the volume of a series.
 pub(super) struct Build {
     /// Which source was open when the request was made.
-    opened: u64,
+    pub(super) opened: u64,
     /// Which request for a volume it is. Only the newest is carried through.
-    number: u64,
+    pub(super) number: u64,
+    /// Whether it is for the scan compared, which is counted apart from the scan shown.
+    pub(super) second: bool,
 }
 
 /// The volume being built for a request, known to the workers while it is.
@@ -133,12 +135,16 @@ impl Shared {
         Build {
             opened: self.opened.load(Ordering::SeqCst),
             number: self.builds.fetch_add(1, Ordering::SeqCst) + 1,
+            second: false,
         }
     }
 
     /// Make `volume` known as the one being built of `series` for `build`, so that a slice
     /// already decoded into it can be shown from it.
     pub(super) fn now_filling(&self, build: &Build, series: &SeriesId, volume: &Arc<HeldVolume>) {
+        if build.second {
+            return;
+        }
         *lock(&self.underway) = Some(Underway {
             of: (build.opened, build.number),
             series: series.clone(),
@@ -176,8 +182,13 @@ impl Shared {
 
     /// Whether a request for a volume is still the newest, in the source still open.
     pub(super) fn building(&self, build: &Build) -> bool {
+        let newest = if build.second {
+            &self.second.number
+        } else {
+            &self.builds
+        };
         self.opened.load(Ordering::SeqCst) == build.opened
-            && self.builds.load(Ordering::SeqCst) == build.number
+            && newest.load(Ordering::SeqCst) == build.number
     }
 
     /// Note that a request for a volume is over, so that slices of its series are decoded

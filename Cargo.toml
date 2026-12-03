@@ -108,6 +108,12 @@ cast_precision_loss = "allow"     # counts and indices become f64 for geometry; 
 debug-assertions = false
 opt-level = 3
 
+# Lining up two scans reads every voxel of their small copies some thousands of times. Built
+# without optimisation it takes ten times as long, so a debug build of the window would wait
+# seconds for a fit, and its tests too. Checks for overflow and debug assertions stay on.
+[profile.dev.package.volsa-volume]
+opt-level = 2
+
 [profile.release]
 lto = "thin"
 codegen-units = 4

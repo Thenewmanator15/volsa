@@ -12,6 +12,7 @@ use volsa_volume::{PlaneKind, pitch_along, rises_along};
 use super::super::planes::plane_colour;
 use super::super::theme;
 use crate::action::Action;
+use crate::action::CutAction;
 use crate::planes::{grid, in_sight, plane};
 use crate::state::AppState;
 
@@ -65,14 +66,14 @@ pub fn show(
             // The cut goes with the pointer along its normal; to remove more is to go
             // against it.
             let by_mm = -drag_to_mm(&scene.camera, plane.normal, by);
-            actions.push(Action::CutMove { cut, by_mm });
+            actions.push(Action::Cut(CutAction::Move { cut, by_mm }));
         }
         let end = Rect::from_center_size(knob, vec2(2.0 * KNOB, 2.0 * KNOB));
         let turned = ui.interact(end, ui.id().with(("cut knob", cut)), Sense::drag());
         named(&turned, &format!("Turn cut {}", cut + 1));
         painter.circle_filled(knob, KNOB, theme::ACCENT);
         if let Some(by) = dragged(&turned.on_hover_text("Drag to turn this cut")) {
-            actions.push(Action::CutTurn { cut, by });
+            actions.push(Action::Cut(CutAction::Turn { cut, by }));
         }
     }
     if scene.slice_shown {

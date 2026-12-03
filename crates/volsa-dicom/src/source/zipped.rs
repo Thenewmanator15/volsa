@@ -10,6 +10,7 @@ use zip::read::{ArchiveOffset, Config};
 use zip::result::ZipResult;
 
 use super::archive_file::ArchiveFile;
+use super::joined::ADDED_MARK;
 use super::{Entry, MAX_ENTRY_BYTES, SeriesSource, read_limited, within_limit};
 
 /// The files inside a zip archive, read straight from the archive. Its other readers share
@@ -28,7 +29,9 @@ impl ZipSource {
             let entry = archive.by_index_raw(at).map_err(archive_error)?;
             if entry.is_file() {
                 let name = entry.name().map_err(archive_error)?;
-                files.push((name.replace('\\', "/"), at));
+                // A name never holds the mark the names of an added export begin with.
+                let name = name.replace('\\', "/").replace(ADDED_MARK, "\u{fffd}");
+                files.push((name, at));
             }
         }
         files.sort();

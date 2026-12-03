@@ -30,6 +30,7 @@ fn drawn(
         read: &read,
         labels: None,
         volume: None,
+        compared: None,
     };
     show(ui, area, state, &slices, (&mut [], drafts), None, actions);
 }

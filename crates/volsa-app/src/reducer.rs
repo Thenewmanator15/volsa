@@ -6,7 +6,9 @@ use crate::pictures::Pictures;
 use crate::planes::Planes;
 use crate::state::{AppState, Notice};
 
+mod adding;
 mod annotations;
+mod compare;
 mod documents;
 mod found;
 mod frame;
@@ -24,6 +26,11 @@ mod viewport;
 mod views;
 mod volumes;
 
+#[cfg(test)]
+pub(crate) use adding::ALREADY_OPEN;
+pub(crate) use adding::why_not as adding_why_not;
+#[cfg(test)]
+pub(crate) use compare::NO_ROOM as NO_ROOM_TO_COMPARE;
 use viewport::settle_window;
 
 /// The key of the notice that counts skipped files.
@@ -55,6 +62,9 @@ pub fn reduce(state: &mut AppState, action: Action) -> Vec<Effect> {
     let before = link::Before::of(state, &action);
     let left = places::Before::of(state, &action);
     let smoothed = planes::smoothing(state);
+    let compared = state
+        .compared()
+        .map(|(_, comparing)| comparing.with.clone());
     let mut effects = act(state, action);
     if fit && state.pictures.given(&state.scene.status) == Pictures::Scene {
         // The key that shows the whole slice again shows the whole volume again too, while the
@@ -78,12 +88,14 @@ pub fn reduce(state: &mut AppState, action: Action) -> Vec<Effect> {
     effects.extend(places::keep(state, &left));
     effects.extend(link::keep(state, &before));
     effects.extend(planes::keep_curve(state, &smoothed));
+    effects.extend(compare::keep(state, compared.as_ref()));
     frame::keep(state);
     effects
 }
 
 fn act(state: &mut AppState, action: Action) -> Vec<Effect> {
     match action {
+        Action::AddPath(path) => adding::start(state, path),
         Action::OpenPath(_)
         | Action::IndexProgress(_)
         | Action::FrameReady { .. }
@@ -114,10 +126,7 @@ fn act(state: &mut AppState, action: Action) -> Vec<Effect> {
         | Action::SceneLook(_)
         | Action::SceneLit(_)
         | Action::SceneUploaded { .. }
-        | Action::CutAdd
-        | Action::CutMove { .. }
-        | Action::CutTurn { .. }
-        | Action::CutRemove { .. }
+        | Action::Cut(_)
         | Action::ShowSliceInScene(_)
         | Action::VolumeProgress { .. }
         | Action::PreviewReady { .. }
@@ -134,6 +143,7 @@ fn act(state: &mut AppState, action: Action) -> Vec<Effect> {
             annotations::reduce(state, about_annotations)
         }
         Action::Labelling(about_labelling) => labelling::reduce(state, about_labelling),
+        Action::Compare(about_comparing) => compare::reduce(state, about_comparing),
         Action::Plugins(about_plugins) => plugins::reduce(state, about_plugins),
         Action::Surface(about_surfaces) => surface::reduce(state, about_surfaces),
         about_a_document if documents::concerns(&about_a_document) => {
@@ -255,6 +265,8 @@ fn post(state: &mut AppState, key: &'static str, notice: Option<Notice>) {
 }
 
 #[cfg(test)]
+mod adding_tests;
+#[cfg(test)]
 mod annotations_awaited_tests;
 #[cfg(test)]
 mod annotations_left_tests;
@@ -262,6 +274,10 @@ mod annotations_left_tests;
 mod annotations_tests;
 #[cfg(test)]
 mod colour_tests;
+#[cfg(test)]
+mod compare_fit_tests;
+#[cfg(test)]
+mod compare_tests;
 #[cfg(test)]
 mod documents_tests;
 #[cfg(test)]

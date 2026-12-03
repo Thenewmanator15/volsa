@@ -5,6 +5,7 @@ use volsa_render::{Camera, Look, NamedView};
 
 use super::tests::{frames_around, loaded, showing};
 use super::*;
+use crate::action::CutAction;
 use crate::pictures::Pictures;
 use crate::scene::{Scene, SceneStatus};
 use crate::state::Layout;
@@ -157,7 +158,7 @@ fn scrolling_and_other_changes_to_the_same_series_build_nothing() {
 fn a_new_series_starts_the_scene_afresh() {
     let mut state = ready();
     reduce(&mut state, Action::SceneLook(Look::Mip));
-    reduce(&mut state, Action::CutAdd);
+    reduce(&mut state, Action::Cut(CutAction::Add));
     reduce(&mut state, Action::SceneUploaded { halved: 2 });
     reduce(
         &mut state,

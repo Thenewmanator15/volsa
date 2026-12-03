@@ -6,6 +6,7 @@ use volsa_render::Look;
 use super::scene_tests::{build, corners, select};
 use super::tests::frames_around;
 use super::*;
+use crate::action::CutAction;
 use crate::scene::SceneStatus;
 use crate::testing::{
     FIRST_ECHO, SECOND_ECHO, THICK_SCAN, id, indexed, three_series_files, two_echoes_files,
@@ -106,7 +107,7 @@ fn the_scene_takes_the_new_volume_and_keeps_its_camera_its_look_and_its_cuts() {
     let mut state = first_echo_ready();
     reduce(&mut state, Action::SceneOrbit { by: [30.0, 12.0] });
     reduce(&mut state, Action::SceneLook(Look::Mip));
-    reduce(&mut state, Action::CutAdd);
+    reduce(&mut state, Action::Cut(CutAction::Add));
     let (camera, cuts) = (state.scene.camera, state.scene.cuts.clone());
     let effects = step(&mut state, 1);
     assert!(effects.contains(&build(SECOND_ECHO)), "{effects:?}");

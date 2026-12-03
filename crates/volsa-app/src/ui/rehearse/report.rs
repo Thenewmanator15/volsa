@@ -58,6 +58,9 @@ pub struct StageReport {
     pub worst_phase: Option<&'static str>,
     /// How long that part took.
     pub worst_phase_ms: Option<f64>,
+    /// Every part of the longest frame that took a tenth of a millisecond or more, each with
+    /// how long it took, in the order a frame takes them.
+    pub worst_frame: Vec<(&'static str, f64)>,
 }
 
 impl StageReport {
@@ -75,8 +78,18 @@ impl StageReport {
             over_33_ms: summary.over_slow,
             worst_phase: summary.worst_in.map(|(phase, _)| phase.name()),
             worst_phase_ms: summary.worst_in.map(|(_, took)| milliseconds(took)),
+            worst_frame: worst_frame(frames),
         }
     }
+}
+
+/// The parts of the longest of `frames` that took a tenth of a millisecond or more.
+fn worst_frame(frames: &[Frame]) -> Vec<(&'static str, f64)> {
+    let worst = frames.iter().max_by_key(|frame| frame.whole());
+    let parts = worst.into_iter().flat_map(Frame::phases);
+    let long = parts.filter(|(_, took)| *took >= Duration::from_micros(100));
+    long.map(|(phase, took)| (phase.name(), milliseconds(took)))
+        .collect()
 }
 
 /// A time in milliseconds, to the microsecond.

@@ -157,6 +157,7 @@ fn pane_of(state: &AppState) -> Pane<'_> {
         at: 0,
         cell,
         shown: ViewTransform::fit(),
+        of_compared: false,
     }
 }
 

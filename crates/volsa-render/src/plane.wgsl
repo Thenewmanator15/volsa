@@ -36,6 +36,17 @@ struct View {
     // The row of the colour table the values are shown in (0 is grey), and 1 to read it
     // backwards.
     colour: vec4<f32>,
+    // The scan compared, drawn right of a line down the panel: where a point of the patient
+    // is in its texture, from 0 at one face to 1 at the other, through its own placement
+    // after any lining up: dot(row.xyz, point) + row.w.
+    second_u: vec4<f32>,
+    second_v: vec4<f32>,
+    second_w: vec4<f32>,
+    // Its texture value shown as black, the span from black to white, the pixel across the
+    // panel the line is at, and 1 when it is drawn.
+    second_view: vec4<f32>,
+    // The row of the colour table it is shown in, and 1 to read it backwards.
+    second_colour: vec4<f32>,
 }
 
 @group(0) @binding(0) var<uniform> shown: View;
@@ -49,6 +60,8 @@ struct View {
 // of each part's colour, with how solid it is as its alpha: 256 parts to a row.
 @group(0) @binding(5) var parts: texture_3d<u32>;
 @group(0) @binding(6) var looks: texture_2d<f32>;
+// The values of the scan compared, read by blending, in one texture.
+@group(0) @binding(7) var compared: texture_3d<f32>;
 
 struct Corner {
     @builtin(position) position: vec4<f32>,
@@ -146,10 +159,27 @@ fn labelled(under: vec3<f32>, patient: vec3<f32>) -> vec3<f32> {
     return edged(colour, here, part_at(patient + shown.down.xyz));
 }
 
+// The colour of the scan compared at a point of the patient: black where it does not reach.
+fn second_at(patient: vec3<f32>) -> vec3<f32> {
+    let at = vec3<f32>(
+        dot(shown.second_u.xyz, patient) + shown.second_u.w,
+        dot(shown.second_v.xyz, patient) + shown.second_v.w,
+        dot(shown.second_w.xyz, patient) + shown.second_w.w,
+    );
+    let value = textureSampleLevel(compared, blended, at, 0.0).r;
+    let outside = any(at < vec3<f32>(0.0)) || any(at > vec3<f32>(1.0));
+    let share = clamp((value - shown.second_view.x) / shown.second_view.y, 0.0, 1.0);
+    return select(coloured(share, shown.second_colour), vec3<f32>(0.0), outside);
+}
+
 @fragment
 fn fragment(corner: Corner) -> @location(0) vec4<f32> {
     let pixel = corner.across * shown.view.xy;
     let patient = shown.top_left.xyz + pixel.x * shown.across.xyz + pixel.y * shown.down.xyz;
+    // Right of the line, the scan compared.
+    if shown.second_view.w > 0.5 && pixel.x >= shown.second_view.z {
+        return vec4<f32>(second_at(patient), 1.0);
+    }
     let at = vec3<f32>(
         dot(shown.to_u.xyz, patient) + shown.to_u.w,
         dot(shown.to_v.xyz, patient) + shown.to_v.w,

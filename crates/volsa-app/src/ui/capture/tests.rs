@@ -1,18 +1,19 @@
 //! What a picture of the window can ask for.
 
 use super::*;
+use crate::action::CutAction;
 use crate::testing::held_of;
 
 #[test]
 fn a_picture_can_ask_for_the_scene_to_be_posed() {
     use volsa_render::Look;
     assert_eq!(pose("tags,keys"), []);
-    assert_eq!(pose("cut"), [Action::CutAdd]);
+    assert_eq!(pose("cut"), [Action::Cut(CutAction::Add)]);
     let all = pose("about, mip, turned, cut, slice");
     let expected = [
         Action::SceneLook(Look::Mip),
         Action::SceneOrbit { by: [70.0, 35.0] },
-        Action::CutAdd,
+        Action::Cut(CutAction::Add),
         Action::ShowSliceInScene(true),
     ];
     assert_eq!(

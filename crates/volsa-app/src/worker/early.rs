@@ -30,9 +30,12 @@ pub(super) struct Early {
 #[derive(Default)]
 pub(super) struct Kit {
     /// How many exports have been opened, as the state counts them.
-    exports: AtomicU64,
+    pub(super) exports: AtomicU64,
     /// The series that can be read now, while its export is being read.
     held: Mutex<Option<Early>>,
+    /// How many exports have been added to one open: each added export's files are named
+    /// with its number.
+    pub(super) added: AtomicU64,
 }
 
 /// One export being indexed, as its indexing thread knows it.

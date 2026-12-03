@@ -16,6 +16,7 @@ use volsa_core::{SeriesId, SeriesInfo};
 
 use super::walk;
 use crate::action::Action;
+use crate::compare::CompareAction;
 use crate::naming::{plain_name, printable};
 use crate::state::AppState;
 use crate::ui::browser::{THUMBNAIL, caption, hover, may_have_thumbnail, title};
@@ -317,6 +318,17 @@ pub(super) fn dots_button(ui: &mut Ui, rect: Rect, card: Id, name: &str) -> Resp
 /// A card's menu: show the tags of its first file. Showing the series is the card's own click,
 /// or dragging it onto a view, so the menu does not offer it again.
 fn menu(ui: &mut Ui, series: &SeriesId, asks: &mut Asks<'_>) {
+    let compare = commands::button_made(ui, "compare.card", asks.state, "", |command| {
+        Button::new(command.name)
+    });
+    let shown = asks.state.viewports.get(asks.state.active);
+    let itself = shown.is_some_and(|shown| shown.series.as_ref() == Some(series));
+    if let Some((_, Some(_))) = compare.filter(|_| !itself) {
+        let (viewport, with) = (asks.state.active, series.clone());
+        let start = CompareAction::Start { viewport, with };
+        asks.actions.push(Action::Compare(start));
+        ui.close();
+    }
     let tags = commands::button_made(ui, "tags.show", asks.state, "", |command| {
         Button::new(command.name)
     });

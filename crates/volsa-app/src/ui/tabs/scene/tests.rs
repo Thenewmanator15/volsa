@@ -6,6 +6,7 @@ use super::super::super::commands::Request;
 use super::super::super::hand::Hand;
 use super::super::super::scene::export;
 use super::*;
+use crate::action::CutAction;
 use crate::pictures::Pictures;
 
 /// Click all the way down the tab and gather everything that was asked for, once each, in
@@ -42,7 +43,7 @@ fn the_tab_offers_each_thing_once_from_top_to_bottom() {
     let looks = vec![Action::SceneLook(Look::Vr), Action::SceneLook(Look::Mip)];
     // The light is lit as Volsa starts, so Even is what there is to ask for.
     let light = vec![Action::SceneLit(false)];
-    let rest = vec![Action::CutAdd, Action::ShowSliceInScene(true)];
+    let rest = vec![Action::Cut(CutAction::Add), Action::ShowSliceInScene(true)];
     let (asked, requests) = sweep(&AppState::default());
     assert_eq!(asked, [looks, light, views(), rest].concat());
     assert_eq!(requests, [], "the Export menu is closed");
@@ -109,19 +110,25 @@ fn each_cut_has_a_button_that_removes_it_and_three_cuts_leave_no_room_for_more()
     let cut = volsa_render::CutPlane::facing(&state.scene.camera);
     state.scene.cuts = vec![cut; 2];
     let (asked, _) = sweep(&state);
-    let removed = [Action::CutRemove { cut: 0 }, Action::CutRemove { cut: 1 }];
+    let removed = [
+        Action::Cut(CutAction::Remove { cut: 0 }),
+        Action::Cut(CutAction::Remove { cut: 1 }),
+    ];
     assert!(
         removed.iter().all(|remove| asked.contains(remove)),
         "{asked:?}"
     );
-    assert!(asked.contains(&Action::CutAdd), "there is room for a third");
+    assert!(
+        asked.contains(&Action::Cut(CutAction::Add)),
+        "there is room for a third"
+    );
     state.scene.cuts = vec![cut; MAX_CUTS];
     let (asked, _) = sweep(&state);
     assert!(
-        !asked.contains(&Action::CutAdd),
+        !asked.contains(&Action::Cut(CutAction::Add)),
         "but not for a fourth: {asked:?}"
     );
-    assert!(asked.contains(&Action::CutRemove { cut: 2 }));
+    assert!(asked.contains(&Action::Cut(CutAction::Remove { cut: 2 })));
 }
 
 #[test]

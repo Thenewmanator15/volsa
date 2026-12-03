@@ -265,8 +265,8 @@ fn a_cards_menu_shows_its_tags_and_nothing_a_click_does() {
     (state.layout, state.active) = (Layout::TwoAcross, 1);
     let (ctx, mut rail) = (seen::context(1.0), RailState::default());
     let tags = commands::find("tags.show").expect("listed").name;
-    // By the other button: the menu's one item, Tags, which does what it says. Showing the
-    // scan in the selected view is the card's own click, so the menu does not offer it.
+    // By the other button: Compare and Tags, which do what they say. Showing the scan in the
+    // selected view is the card's own click, so the menu does not offer it.
     let closed = pass(&ctx, &state, &mut rail, Vec::new());
     let (opened, card) = menu_of(&ctx, &state, &mut rail, &scan);
     let new = |(name, _): &&(String, Rect)| !closed.seen.names.iter().any(|(was, _)| was == name);
@@ -277,7 +277,8 @@ fn a_cards_menu_shows_its_tags_and_nothing_a_click_does() {
         .filter(new)
         .map(|(n, _)| n)
         .collect();
-    assert_eq!(items, [tags], "the menu holds Tags alone");
+    let compare = commands::find("compare.card").expect("listed").name;
+    assert_eq!(items, [compare, tags], "the menu holds Compare and Tags");
     let found = opened.seen.place_of(tags).expect("in the menu");
     assert!(!card.contains(found.center()), "{found:?} on {card:?}");
     let chosen = click(&ctx, &state, &mut rail, found);

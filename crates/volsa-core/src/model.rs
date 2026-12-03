@@ -1,5 +1,6 @@
 //! What a scan export contains: studies, the series inside them, and anything wrong with a series.
 
+use crate::frame::FrameOfReference;
 use crate::scan::ScanFacts;
 use crate::space::{Affine, Patient, Voxel};
 
@@ -121,6 +122,9 @@ pub struct SeriesInfo {
     /// Volsa decodes for such a series are flipped about the middle of their range, so they are
     /// no longer the file's own and are not in its unit.
     pub inverted: bool,
+    /// The frame of reference its positions are given in, as a digest, when its files name one.
+    /// Two series with the same one were made in one sitting and share patient coordinates.
+    pub frame: Option<FrameOfReference>,
 }
 
 /// The place of one volume among the volumes of a series that holds several: the weightings
@@ -160,6 +164,7 @@ impl Default for SeriesInfo {
             colour: false,
             rescale_type: None,
             inverted: false,
+            frame: None,
         }
     }
 }

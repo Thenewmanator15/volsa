@@ -8,6 +8,7 @@ use crate::action::Action;
 use crate::state::AppState;
 
 mod colour;
+mod compare;
 mod labels;
 mod measure;
 mod panel;
@@ -37,6 +38,8 @@ pub(super) fn all() -> Vec<Command> {
         labels::COMMANDS,
         tools::COMMANDS,
         top::COMMANDS,
+        compare::COMMANDS,
+        compare::COMPARE,
         settings::COMMANDS,
     ]
     .concat()

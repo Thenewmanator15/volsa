@@ -35,6 +35,6 @@ pub use nesting::{MAX_NESTING, READING_STACK_BYTES, Refused};
 pub use segmentation::{
     MAX_SEGMENTATION_VOXELS, Segment, Segmentation, SegmentationError, read_segmentation,
 };
-pub use source::{Entry, SeriesSource, open_source};
+pub use source::{ADDED_MARK, Entry, Joined, Prefixed, SeriesSource, added_prefix, open_source};
 pub use tags::{TagRow, is_patient_identifying, list_tags};
 pub use volsa_core::VolsaError;

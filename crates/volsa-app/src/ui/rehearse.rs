@@ -37,6 +37,10 @@ pub const OPENING: &str = "open the scan";
 
 /// What a rehearsal sees of the window as a frame begins.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "what is seen of four parts of the window, each apart from the others"
+)]
 pub struct Seen {
     /// Whether the slice the first viewport shows is on the screen, in its own window.
     pub slice: bool,
@@ -48,6 +52,9 @@ pub struct Seen {
     pub scan: Option<Scan>,
     /// How many voxels the volume of the series shown has each way, once it is built.
     pub dims: Option<[u32; 3]>,
+    /// Whether a scan compared with the one shown is whole on the card and lined up, or
+    /// could not be had.
+    pub compared: bool,
 }
 
 impl Seen {
@@ -182,7 +189,8 @@ impl Rehearsal {
             match next {
                 None => self.at = (stage + 1, 0),
                 Some(Step::UntilShown) if !seen.shown() => return Next::Nothing,
-                Some(Step::UntilShown) => self.at.1 += 1,
+                Some(Step::UntilCompared) if !seen.compared => return Next::Nothing,
+                Some(Step::UntilShown | Step::UntilCompared) => self.at.1 += 1,
                 Some(Step::Rest(long)) => {
                     let since = *self.resting.get_or_insert(now);
                     if now.saturating_duration_since(since) < long {

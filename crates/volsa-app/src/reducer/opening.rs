@@ -8,7 +8,7 @@
 use volsa_core::{SeriesId, SeriesInfo};
 use volsa_dicom::{Index, best_series};
 
-use super::{OPENING, documents, post, viewport};
+use super::{OPENING, adding, documents, post, viewport};
 use crate::action::{Action, DocumentAction, Effect};
 use crate::naming::{Group, group_of};
 use crate::opening::{Opening, OpeningAction, is_a_touch};
@@ -19,6 +19,11 @@ use crate::state::{AppState, Notice, NoticeKind, ViewportState};
 /// longer the one being opened is ignored.
 pub(super) fn reduce(state: &mut AppState, action: OpeningAction) -> Vec<Effect> {
     match action {
+        OpeningAction::Failed(why) if state.besides.added_onto.is_some() => {
+            adding::failed(state, why);
+        }
+        OpeningAction::Added(so_far) => adding::so_far(state, &so_far),
+        OpeningAction::AddedAll => return adding::done(state),
         OpeningAction::Failed(why) => {
             let notice = Notice {
                 kind: NoticeKind::Error,

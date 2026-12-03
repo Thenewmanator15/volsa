@@ -63,7 +63,7 @@ impl Found {
 
 /// Where a series comes in its study's list: by its number, then its identifier, with the
 /// volumes of a series that holds several kept together and in their own order.
-fn in_the_list(info: &SeriesInfo) -> (i32, &SeriesId, usize) {
+pub(super) fn in_the_list(info: &SeriesInfo) -> (i32, &SeriesId, usize) {
     match &info.set {
         Some(set) => (info.number, &set.of, set.at),
         None => (info.number, &info.id, 0),

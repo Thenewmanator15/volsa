@@ -88,6 +88,16 @@ impl Cine {
     }
 }
 
+/// What is kept beside the export open.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct Besides {
+    /// While an export added to the one open is being read: the index as it was before.
+    pub added_onto: Option<Index>,
+    /// The pairs of scans Volsa has lined up while this export is open, each with the fit,
+    /// or `None` where it could not be used.
+    pub fits: Vec<crate::compare::Fitted>,
+}
+
 /// What one viewport shows and how.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ViewportState {
@@ -105,6 +115,8 @@ pub struct ViewportState {
     pub view: ViewTransform,
     /// Film-like playback, once it has been started.
     pub cine: Option<Cine>,
+    /// The scan compared with the one shown, beside it in one picture, when there is one.
+    pub compare: Option<Box<crate::compare::Comparing>>,
 }
 
 impl Default for ViewportState {
@@ -117,6 +129,7 @@ impl Default for ViewportState {
             wl_pending: true,
             view: ViewTransform::fit(),
             cine: None,
+            compare: None,
         }
     }
 }
@@ -217,6 +230,9 @@ pub struct AppState {
     pub colours: Colours,
     /// The export being opened, and what is shown of it before it has been read through.
     pub opening: Opening,
+    /// What is kept beside the export open: the index before an export was added to it, and
+    /// the pairs of scans lined up. Boxed: the state is copied whole in places.
+    pub besides: Box<Besides>,
 }
 
 impl Default for AppState {
@@ -249,6 +265,7 @@ impl Default for AppState {
             surfaces: crate::surface::Surfaces::default(),
             colours: Colours::default(),
             opening: Opening::default(),
+            besides: Box::default(),
         }
     }
 }

@@ -8,6 +8,7 @@ use super::super::keys::Held;
 use super::super::size::{SIZES, percent};
 use super::table::no_3d_view as pictures_no_3d_view;
 use super::*;
+use crate::action::CutAction;
 use crate::scene::SceneStatus;
 
 /// The size an entry asks for, if it asks for one.
@@ -65,7 +66,7 @@ fn each_cut_there_can_be_has_an_entry_that_removes_it() {
         let Does::Act(act) = command.does else {
             panic!("{id} changes the state");
         };
-        assert_eq!(act(&state), Some(Action::CutRemove { cut }));
+        assert_eq!(act(&state), Some(Action::Cut(CutAction::Remove { cut })));
     }
     assert!(find(&format!("scene.uncut.{}", MAX_CUTS + 1)).is_none());
 }
@@ -102,7 +103,7 @@ fn states_that_give_reasons() -> Vec<AppState> {
     };
     let mut cut = thick_scan_ready();
     for _ in 0..MAX_CUTS {
-        reduce(&mut cut, Action::CutAdd);
+        reduce(&mut cut, Action::Cut(CutAction::Add));
     }
     let (mut solid, _) = labelled_head();
     reduce(&mut solid, Action::SceneLook(volsa_render::Look::Parts));

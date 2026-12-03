@@ -85,6 +85,7 @@ impl VolsaApp {
             on_card: ready && held && !self.scene.is_uploading(),
             no_volume: in_scene && matches!(state.scene.status, SceneStatus::Unavailable(_)),
             dims: volume.map(|volume| volume.dims()),
+            compared: self.compared_shown(),
             scan: series.map(|series| Scan {
                 slices: state.slices_in(0),
                 series,
@@ -106,7 +107,7 @@ impl VolsaApp {
             return;
         };
         match rehearsal.next(&seen, Instant::now()) {
-            Next::Nothing | Next::Step(Step::Rest(_) | Step::UntilShown) => {}
+            Next::Nothing | Next::Step(Step::Rest(_) | Step::UntilShown | Step::UntilCompared) => {}
             Next::Step(Step::Act(action)) => self.watch.due.push(*action),
             Next::Step(Step::Point { cell, at, button }) => {
                 let cell = cell_in(floating::area(ctx), cell);

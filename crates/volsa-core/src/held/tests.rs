@@ -185,3 +185,45 @@ fn one_slice_can_be_read_as_held() {
     assert_eq!(second, Some(vec![1026, 1027, 1028, 1029]));
     assert_eq!(held.with_slice(3, |_| ()), None, "no such slice");
 }
+
+#[test]
+fn a_slice_read_whole_holds_the_values_read_one_by_one() {
+    let held = counted();
+    for slice in 0..3 {
+        let one_by_one: Vec<f32> = (0..2)
+            .flat_map(|row| (0..2).map(move |col| (col, row)))
+            .map(|(col, row)| held.value(col, row, slice).expect("inside"))
+            .collect();
+        let mut whole = vec![7.0];
+        held.slice_into(slice, &mut whole).expect("put");
+        assert_eq!(whole[1..], one_by_one, "held, slice {slice}");
+        let mut in_place = Vec::new();
+        held.in_place()
+            .slice_into(slice, &mut in_place)
+            .expect("put");
+        assert_eq!(in_place, one_by_one, "read where they lie, slice {slice}");
+        let volume = held.to_volume(0..3).expect("whole");
+        let mut from_volume = Vec::new();
+        volume.slice_into(slice, &mut from_volume).expect("there");
+        assert_eq!(from_volume, one_by_one, "as a volume, slice {slice}");
+    }
+}
+
+#[test]
+fn a_slice_that_is_not_there_is_not_read_and_leaves_what_was_read() {
+    // A slab of one slice each, so that the slice not put has no slab to read zeros from.
+    let held = HeldVolume::new([2, 2, 3], placed(), Stored::Unsigned16, ct(), 8).expect("a volume");
+    held.put_slice(0, SliceIn::Unsigned(&[1, 2, 3, 4]))
+        .expect("fits");
+    let mut into = vec![5.0];
+    assert!(
+        held.in_place().slice_into(1, &mut into).is_none(),
+        "not put"
+    );
+    assert!(
+        held.in_place().slice_into(3, &mut into).is_none(),
+        "past the last"
+    );
+    assert!(held.slice_into(1, &mut into).is_none(), "not put");
+    assert_eq!(into, [5.0]);
+}

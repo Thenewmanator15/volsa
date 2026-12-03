@@ -347,6 +347,10 @@ impl Grid for HeldVolume {
         let (slab, at) = self.place_of(col, row, slice)?;
         self.read_slab(slab, |values| values.value(at, self.rescale))?
     }
+
+    fn slice_into(&self, slice: u32, into: &mut Vec<f32>) -> Option<()> {
+        self.extend_with_slice(slice, into)
+    }
 }
 
 impl std::fmt::Debug for HeldVolume {

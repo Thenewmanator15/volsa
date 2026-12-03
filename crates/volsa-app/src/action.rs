@@ -11,7 +11,9 @@ use crate::annotations::{Annotation, Shape, Tool};
 pub use crate::effect::Effect;
 use crate::labels::NamesFrom;
 use crate::state::{Layout, Notice, PresetWindows};
+mod cut;
 mod document;
+pub use cut::CutAction;
 pub use document::DocumentAction;
 
 /// One thing the person did or a worker finished; only [`reduce`](crate::reduce) acts on these.
@@ -23,6 +25,8 @@ pub use document::DocumentAction;
 pub enum Action {
     /// Open a folder, zip or file in place of whatever is open.
     OpenPath(PathBuf),
+    /// Add the export in a folder, zip or file to the one open, changing nothing shown.
+    AddPath(PathBuf),
     /// The index of the source so far.
     IndexProgress(volsa_dicom::Index),
     /// Something a worker reports of the export being opened, besides its index.
@@ -203,27 +207,8 @@ pub enum Action {
         /// How many times it had to be halved, each way, to fit.
         halved: u32,
     },
-    /// Cut the volume open straight across the view, through the middle of the scene.
-    CutAdd,
-    /// Move a cut along its own direction.
-    CutMove {
-        /// Which cut, by its place in the list.
-        cut: usize,
-        /// How far, in millimetres; a positive distance removes more.
-        by_mm: f64,
-    },
-    /// Turn a cut with the pointer.
-    CutTurn {
-        /// Which cut, by its place in the list.
-        cut: usize,
-        /// How far the pointer was dragged, in pixels across and down.
-        by: [f32; 2],
-    },
-    /// Take a cut away.
-    CutRemove {
-        /// Which cut, by its place in the list.
-        cut: usize,
-    },
+    /// Something done to the cuts that open the 3D view.
+    Cut(CutAction),
     /// Draw the slice shown in the 2D viewport inside the scene, or stop drawing it.
     ShowSliceInScene(bool),
     /// More slices of a volume have been decoded.
@@ -397,4 +382,6 @@ pub enum Action {
     Surface(crate::surface::SurfaceAction),
     /// Something about the colours a scan is shown in.
     Colour(crate::colours::ColourAction),
+    /// Something about comparing two scans in one slice view.
+    Compare(crate::compare::CompareAction),
 }
