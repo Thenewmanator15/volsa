@@ -13,7 +13,7 @@ use super::search::{Found, Steps, climb};
 use super::verdict::verdict;
 use super::{
     FARTHEST_MOVE_SHARE, FARTHEST_TURN_DEGREES, Fit, FitOutcome, FitProgress, KEEP_COVER, PROBE_MM,
-    Rigid, STARTS_KEPT, STEPS, TRIAL,
+    RIVAL_SHARE, Rigid, STARTS_KEPT, STEPS, TRIAL,
 };
 
 /// What a fit works with: the copies, coarsest first, and where the search starts.
@@ -97,7 +97,7 @@ impl Setup {
     }
 
     /// The six numbers that stand for `rigid` (its turn the same, made about this setup's point).
-    #[cfg(test)]
+    #[cfg(any(test, feature = "testkit"))]
     pub(super) fn numbers_of(&self, rigid: &Rigid) -> [f64; 6] {
         let [ax, ay, az] = self.about;
         let there = rigid.first_to_second().apply(Point::new(ax, ay, az));
@@ -212,12 +212,13 @@ impl Setup {
     }
 
     /// The search, coarse to fine: every start climbed a little on the coarsest copies, the
-    /// best few climbed to the end there, and the best of those refined on each finer size.
+    /// best few climbed to the end there and on each size between, and the one the finest
+    /// copies find most alike refined there.
     pub(super) fn search(
         &self,
         give_up: &(dyn Fn() -> bool + Sync),
         said: &mut dyn FnMut(FitProgress),
-    ) -> Result<[f64; 6], GaveUp> {
+    ) -> Result<([f64; 6], bool), GaveUp> {
         // Each start on a thread of its own: the coarsest copies are too small to share out.
         let mut tried: Vec<Found> = self
             .starts
@@ -234,14 +235,7 @@ impl Setup {
             .par_iter()
             .map(|start| self.climb_at(0, start.at, steps, give_up, &mut |_| {}))
             .collect::<Result<_, _>>()?;
-        // The best; among equals, the one from the better start.
-        let mut best: Option<Found> = None;
-        for found in kept {
-            if best.is_none_or(|best| found.value > best.value) {
-                best = Some(found);
-            }
-        }
-        if let Some(found) = best {
+        if let Some(found) = kept.iter().max_by(|a, b| a.value.total_cmp(&b.value)) {
             said(FitProgress {
                 level: 1,
                 levels: u8::try_from(self.levels.len()).unwrap_or(u8::MAX),
@@ -249,8 +243,8 @@ impl Setup {
                 likeness: found.value,
             });
         }
-        let mut at = best.map_or([0.0; 6], |found| found.at);
-        for index in 1..self.levels.len() {
+        let (mut at, rivalled) = self.choose_finer(&kept, give_up)?;
+        if let Some(index) = self.levels.len().checked_sub(1).filter(|index| *index > 0) {
             let side = self.levels.get(index).map_or(0, |level| level.side);
             let steps = STEPS.get(side).copied().unwrap_or(TRIAL);
             at = self.climb_at(index, at, steps, give_up, said)?.at;
@@ -263,13 +257,61 @@ impl Setup {
             let value = score(&at).ok_or(GaveUp)?;
             at = polish(&mut score, at, value, finest.size).ok_or(GaveUp)?.0;
         }
-        Ok(at)
+        Ok((at, rivalled))
+    }
+
+    /// Which of the fits kept on the coarsest copies to refine on the finest, and whether
+    /// another rivals it: each is climbed on every size between the coarsest and the finest,
+    /// and the one most alike on the last of them is chosen. On the coarsest copies of a thin
+    /// slab a wrong turn can look as alike as the right one, or more, while finer copies tell
+    /// them apart. Among equals, the one found better coarsest. It is rivalled where another,
+    /// more than twice [`PROBE_MM`] from it, is at least [`RIVAL_SHARE`] as alike: two places
+    /// fit nearly as well, and nothing says which is right.
+    fn choose_finer(
+        &self,
+        kept: &[Found],
+        give_up: &(dyn Fn() -> bool + Sync),
+    ) -> Result<([f64; 6], bool), GaveUp> {
+        let mut ranked: Vec<&Found> = kept.iter().collect();
+        ranked.sort_by(|a, b| b.value.total_cmp(&a.value));
+        let between = 1..self.levels.len().saturating_sub(1);
+        let valued: Vec<([f64; 6], f64)> = ranked
+            .par_iter()
+            .map(|found| {
+                let mut last = (found.at, found.value);
+                for index in between.clone() {
+                    let side = self.levels.get(index).map_or(0, |level| level.side);
+                    let steps = STEPS.get(side).copied().unwrap_or(TRIAL);
+                    let climbed = self.climb_at(index, last.0, steps, give_up, &mut |_| {})?;
+                    last = (climbed.at, climbed.value);
+                }
+                Ok(last)
+            })
+            .collect::<Result<_, _>>()?;
+        let mut best: Option<([f64; 6], f64)> = None;
+        for (at, value) in &valued {
+            if best.is_none_or(|(_, most)| *value > most) {
+                best = Some((*at, *value));
+            }
+        }
+        let Some((at, most)) = best else {
+            return Ok(([0.0; 6], false));
+        };
+        let far = |other: &[f64; 6]| {
+            let gap: f64 = at.iter().zip(other).map(|(a, b)| (a - b).powi(2)).sum();
+            gap.sqrt() > 2.0 * PROBE_MM
+        };
+        let rivalled = valued
+            .iter()
+            .any(|(other, value)| far(other) && *value >= RIVAL_SHARE * most);
+        Ok((at, rivalled))
     }
 
     /// What the search found, measured on the finest copies, and whether it is to be used.
     pub(super) fn judge(
         &self,
         at: &[f64; 6],
+        rivalled: bool,
         give_up: &(dyn Fn() -> bool + Sync),
     ) -> Result<FitOutcome, GaveUp> {
         let Some(finest) = self.levels.last() else {
@@ -305,6 +347,30 @@ impl Setup {
             standout,
         };
         let moved = Rigid::NONE.farthest_apart(&rigid, &self.corners);
-        Ok(verdict(found, moved))
+        Ok(verdict(found, moved, rivalled))
+    }
+}
+
+#[cfg(feature = "testkit")]
+impl Setup {
+    /// For trying the fit out: what the search climbs at `rigid` at each size, coarsest
+    /// first, then the likeness and the cover on the finest copies.
+    pub(super) fn climbed_with(&self, rigid: &Rigid) -> (Vec<f64>, f64, f64) {
+        let at = self.numbers_of(rigid);
+        let mut parts = Vec::new();
+        let each = self
+            .levels
+            .iter()
+            .map(|level| self.climbed(level, &at, &mut parts))
+            .collect();
+        let finest = self
+            .levels
+            .last()
+            .map(|level| self.score(level, &at, &mut parts));
+        (
+            each,
+            finest.map_or(0.0, |f| f.value),
+            finest.map_or(0.0, |f| f.covered),
+        )
     }
 }

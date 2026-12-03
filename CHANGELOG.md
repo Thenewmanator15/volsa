@@ -91,6 +91,8 @@ Volsa was earlier called Voxa: the entries before 0.7.0 keep that name.
   up by Volsa, turning and moving one, never stretching it; the picture says how they were
   lined up, Line up switches it off and on, and Esc over the picture or Stop comparing ends
   it. Volsa shows how two scans look beside each other; it makes no judgement about them.
+  Thin slabs from different scanners are lined up more often, and where two places fit nearly
+  as well Volsa shows the scans as scanned instead of choosing one.
 - **Add another export beside the one open.** In the Open menu, "Add another export" puts the
   scans of a second folder, zip or disc in the list beside those open, under their dates,
   and what is shown stays as it is.

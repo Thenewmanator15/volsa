@@ -87,7 +87,7 @@ fn fits_near_the_thresholds_are_judged_right_or_wrong() {
             standout,
         };
         // Moved far: none of them is lined up already.
-        let outcome = verdict(found, 20.0);
+        let outcome = verdict(found, 20.0, false);
         assert_eq!(
             outcome.to_use().is_some(),
             right,

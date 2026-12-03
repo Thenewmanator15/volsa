@@ -65,6 +65,13 @@ pub const LEAST_LIKENESS: f64 = 0.08;
 /// thinner.
 pub const LEAST_STANDOUT: f64 = 0.14;
 
+/// Where several fits are climbed to finer copies, the one chosen is rivalled, and not used,
+/// when another more than 16 mm from it (in the move and the turn at the corners) is at least
+/// this share as alike: two places fit nearly as well and nothing says which is right. On
+/// public scans of heads from several visits, the fits found right had no rival above 0.6 of
+/// them, and one that looked wrong and passed every other test had a rival at 0.83.
+pub const RIVAL_SHARE: f64 = 0.8;
+
 /// How much a fit that moves the scans must improve the likeness on the scans as scanned to
 /// be used: a move must earn its place. Noise alone gained a made-up pair lined up already up
 /// to 0.012.
@@ -336,9 +343,21 @@ fn fit_here(
     };
     match setup
         .search(give_up, said)
-        .and_then(|at| setup.judge(&at, give_up))
+        .and_then(|(at, rivalled)| setup.judge(&at, rivalled, give_up))
     {
         Ok(outcome) => outcome,
         Err(GaveUp) => FitOutcome::GivenUp,
     }
+}
+
+/// For trying the fit out, not part of it: what the search would climb at `rigid` at each
+/// size, coarsest first, then the likeness and the cover on the finest copies.
+#[cfg(feature = "testkit")]
+pub fn climbed_with(
+    first: &(impl Grid + ?Sized),
+    second: &(impl Grid + ?Sized),
+    rigid: &Rigid,
+) -> Option<(Vec<f64>, f64, f64)> {
+    let setup = Setup::new(first, second, None, &|| false).ok()??;
+    Some(setup.climbed_with(rigid))
 }

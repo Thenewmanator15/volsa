@@ -248,9 +248,9 @@ fn found(after: f64, covered: f64, standout: f64) -> Fit {
 #[test]
 fn a_fit_is_used_only_when_it_is_clearly_better_alike_peaked_and_covering() {
     let good = found(0.5, 0.8, 0.3);
-    assert_eq!(verdict(good, 6.0), FitOutcome::Fitted(good));
+    assert_eq!(verdict(good, 6.0, false), FitOutcome::Fitted(good));
     assert_eq!(good.confidence(), Confidence::Sure);
-    let why = |fit: Fit, moved: f64| match verdict(fit, moved) {
+    let why = |fit: Fit, moved: f64| match verdict(fit, moved, false) {
         FitOutcome::Failed { why, .. } => Some(why),
         FitOutcome::Fitted(_) | FitOutcome::AsScanned(_) | FitOutcome::GivenUp => None,
     };
@@ -262,9 +262,25 @@ fn a_fit_is_used_only_when_it_is_clearly_better_alike_peaked_and_covering() {
 }
 
 #[test]
+fn a_fit_with_a_rival_far_from_it_nearly_as_alike_is_not_used() {
+    let good = found(0.5, 0.8, 0.3);
+    assert!(matches!(
+        verdict(good, 6.0, true),
+        FitOutcome::Failed {
+            why: Unfit::NoPeak,
+            ..
+        }
+    ));
+    assert!(matches!(
+        verdict(good, 6.0, true).confidence(),
+        Confidence::None
+    ));
+}
+
+#[test]
 fn a_fit_that_hardly_moves_and_gains_nothing_finds_the_scans_lined_up_already() {
     let still = found(0.305, 0.9, 0.3);
-    let outcome = verdict(still, 3.0);
+    let outcome = verdict(still, 3.0, false);
     assert_eq!(
         outcome,
         FitOutcome::AsScanned(still),
@@ -275,7 +291,7 @@ fn a_fit_that_hardly_moves_and_gains_nothing_finds_the_scans_lined_up_already() 
     assert_eq!(outcome.confidence(), Confidence::Sure);
     // Moved farther for nothing, it is not lined up already: it is a fit no better.
     assert!(matches!(
-        verdict(still, 5.0),
+        verdict(still, 5.0, false),
         FitOutcome::Failed {
             why: Unfit::NotBetter,
             ..
@@ -283,7 +299,7 @@ fn a_fit_that_hardly_moves_and_gains_nothing_finds_the_scans_lined_up_already() 
     ));
     // Lined up already, but not alike: a failure all the same.
     assert!(matches!(
-        verdict(found(0.05, 0.9, 0.3), 0.5),
+        verdict(found(0.05, 0.9, 0.3), 0.5, false),
         FitOutcome::Failed {
             why: Unfit::Unlike,
             ..
@@ -291,7 +307,7 @@ fn a_fit_that_hardly_moves_and_gains_nothing_finds_the_scans_lined_up_already() 
     ));
     // A small move that does gain is kept.
     let small = found(0.4, 0.9, 0.3);
-    assert_eq!(verdict(small, 0.6), FitOutcome::Fitted(small));
+    assert_eq!(verdict(small, 0.6, false), FitOutcome::Fitted(small));
 }
 
 #[test]
