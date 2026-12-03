@@ -5,13 +5,25 @@
 use volsa_core::{Affine, Patient, SeriesId};
 use volsa_volume::Rigid;
 
+use super::lining::{ELSEWHERE, FAIR};
+
 pub(super) mod why;
+#[cfg(test)]
+pub use why::{FINE_TUNE_NEEDS, TUNING_NOW};
 pub use why::{
-    why_not_adjust, why_not_cancel, why_not_switch, why_not_undo, why_not_while_adjusting,
+    why_not_adjust, why_not_cancel, why_not_switch, why_not_tune, why_not_undo,
+    why_not_while_adjusting,
 };
 
 /// What the view says while the person lines the two up by hand.
 pub const ADJUSTING: &str = "Lining up by hand: drag to move, Shift+drag to turn";
+
+/// What the view says while Volsa fine-tunes a line-up by hand.
+pub const FINE_TUNING: &str = "Fine-tuning";
+/// What it says once Volsa's checks passed what it fine-tuned.
+pub const FINE_TUNED: &str = "Lined up by hand, fine-tuned by Volsa";
+/// What it says when Volsa's checks refused what it fine-tuned.
+pub const NOT_CONFIRMED: &str = "Volsa could not confirm this: lined up by hand";
 
 /// The most steps of one go that Undo can take back: the oldest are let go of first.
 pub const MOST_STEPS: usize = 100;
@@ -133,6 +145,23 @@ pub enum HandAction {
     Lock(usize),
     /// Forget the line-up by hand and go back to Volsa's.
     Forget(usize),
+}
+
+/// What the view says of a go: that it is lining up by hand, then how Volsa's fine-tune went.
+#[must_use]
+pub fn go_words(go: &Adjusting) -> Vec<String> {
+    let mut said = vec![ADJUSTING.to_owned()];
+    match go.tuning {
+        Some(Tuning::Running) => said.push(FINE_TUNING.to_owned()),
+        Some(Tuning::Confirmed { fair, elsewhere }) => {
+            said.push(FINE_TUNED.to_owned());
+            said.extend(elsewhere.then(|| ELSEWHERE.to_owned()));
+            said.extend(fair.then(|| FAIR.to_owned()));
+        }
+        Some(Tuning::Refused) => said.push(NOT_CONFIRMED.to_owned()),
+        None => {}
+    }
+    said
 }
 
 /// The placement after `step`: what was shown at a point is shown where the step carries it.

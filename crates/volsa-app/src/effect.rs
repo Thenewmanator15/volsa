@@ -4,6 +4,7 @@ use std::path::PathBuf;
 
 use volsa_core::{SeriesId, StudyId};
 use volsa_models::{RunsOn, Wanted};
+use volsa_volume::Rigid;
 
 use crate::annotations::Annotation;
 use crate::choices::Choices;
@@ -29,6 +30,14 @@ pub enum Effect {
     FitSecond {
         /// Pairs of scans, one of each date.
         pairs: Vec<(SeriesId, SeriesId)>,
+    },
+    /// Fine-tune the line-up by hand of the dates of the scans compared, from `start`, on the
+    /// first of these pairs of their scans that can be: the most promising first.
+    FineTuneSecond {
+        /// Pairs of scans, one of each date.
+        pairs: Vec<(SeriesId, SeriesId)>,
+        /// The person's placement, to search near.
+        start: Rigid,
     },
     /// Decode the slices of a series, those nearest `around` first.
     RequestFrames {

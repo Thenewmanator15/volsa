@@ -2,12 +2,14 @@
 //! cancelled. Every arm changes six numbers at most and asks nothing of the workers, except
 //! the fine-tune.
 
+use volsa_core::SeriesId;
 use volsa_volume::Rigid;
 
 use crate::action::Effect;
 use crate::compare::{
-    Adjusting, Comparing, HandAction, HandStep, Lining, MOST_STEPS, Who, stepped, why_not_adjust,
-    why_not_cancel, why_not_undo, why_not_while_adjusting,
+    Adjusting, Comparing, HandAction, HandStep, Lining, MOST_STEPS, Tuned, Tuning, Who,
+    pairs_to_fit, sitting_of, stepped, why_not_adjust, why_not_cancel, why_not_tune, why_not_undo,
+    why_not_while_adjusting,
 };
 use crate::state::AppState;
 
@@ -38,12 +40,61 @@ pub(super) fn reduce(state: &mut AppState, action: &HandAction) -> Vec<Effect> {
                 change(state, at, cancel);
             }
         }
-        HandAction::FineTune(_)
-        | HandAction::Tuned { .. }
-        | HandAction::Lock(_)
-        | HandAction::Forget(_) => {}
+        HandAction::FineTune(at) => return fine_tune(state, at),
+        HandAction::Tuned {
+            ref of,
+            ref with,
+            found,
+        } => take_tuned(state, (of, with), found),
+        HandAction::Lock(_) | HandAction::Forget(_) => {}
     }
     Vec::new()
+}
+
+/// Ask a worker to fine-tune the go from where the person put the scan, on the two dates'
+/// anatomical pairs.
+fn fine_tune(state: &mut AppState, at: usize) -> Vec<Effect> {
+    if why_not_tune(state, at).is_some() {
+        return Vec::new();
+    }
+    let Some(it) = state.comparing(at) else {
+        return Vec::new();
+    };
+    let pairs = pairs_to_fit(state, &it.of, &it.with);
+    let Some(start) = it.hand.as_ref().map(|go| go.placement) else {
+        return Vec::new();
+    };
+    go_of(state, at, |go| go.tuning = Some(Tuning::Running));
+    vec![Effect::FineTuneSecond { pairs, start }]
+}
+
+/// What a worker found when it fine-tuned: taken only by the go still waiting for it, whose
+/// two dates it was found on. A late answer, after Cancel or for other dates, changes nothing.
+fn take_tuned(state: &mut AppState, (of, with): (&SeriesId, &SeriesId), found: Tuned) {
+    let sittings = (sitting_of(state, of), sitting_of(state, with));
+    let waiting = (0..state.viewports.len()).find(|at| {
+        state.comparing(*at).is_some_and(|it| {
+            let running = it.hand.as_ref().and_then(|go| go.tuning) == Some(Tuning::Running);
+            running && (sitting_of(state, &it.of), sitting_of(state, &it.with)) == sittings
+        })
+    });
+    let Some(at) = waiting else {
+        return;
+    };
+    change(state, at, |it| {
+        let elsewhere = (of, with) != (&it.of, &it.with);
+        let Some(go) = it.hand.as_mut() else {
+            return;
+        };
+        match found {
+            Tuned::Confirmed { rigid, fair } => {
+                keep_step(go);
+                go.placement = rigid;
+                go.tuning = Some(Tuning::Confirmed { fair, elsewhere });
+            }
+            Tuned::Refused => go.tuning = Some(Tuning::Refused),
+        }
+    });
 }
 
 /// Begin a go from what is shown: Volsa's line-up or guess, or the two as scanned.
@@ -68,13 +119,18 @@ fn begin(it: &mut Comparing) {
 /// A step of a drag or a key; one that starts a drag or is a key can be taken back.
 fn step_by(go: &mut Adjusting, step: &HandStep, starts: bool) {
     if starts {
-        if go.steps.len() >= MOST_STEPS {
-            go.steps.remove(0);
-        }
-        go.steps.push(go.placement);
+        keep_step(go);
     }
     go.placement = stepped(&go.placement, step);
     go.tuning = None;
+}
+
+/// Keep the placement now for Undo, letting go of the oldest past [`MOST_STEPS`].
+fn keep_step(go: &mut Adjusting) {
+    if go.steps.len() >= MOST_STEPS {
+        go.steps.remove(0);
+    }
+    go.steps.push(go.placement);
 }
 
 /// Take back the last drag or key.

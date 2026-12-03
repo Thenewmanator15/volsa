@@ -1,6 +1,6 @@
 //! Why a button or key of lining up by hand cannot be used, in a sentence; `None` when it can.
 
-use crate::compare::{Lining, Readiness};
+use crate::compare::{Lining, Readiness, pairs_to_fit};
 use crate::state::AppState;
 
 use super::{Adjusting, Tuning};
@@ -19,6 +19,8 @@ pub const NOT_ADJUSTING: &str = "Press Line up by hand first.";
 pub const TUNING_NOW: &str = "Wait until Volsa has finished fine-tuning.";
 /// No drag or key of this go to take back.
 pub const NOTHING_TO_UNDO: &str = "There is no move to take back.";
+/// The two dates have no anatomical pair to fine-tune on.
+pub const FINE_TUNE_NEEDS: &str = "Volsa fine-tunes on a matching T1, T2, FLAIR or PD scan from each date, and these dates have none.";
 /// The switch waits until the go is ended.
 pub const FINISH_FIRST: &str = "Lock or cancel the line-up by hand first.";
 
@@ -47,6 +49,18 @@ pub fn why_not_while_adjusting(state: &AppState, viewport: usize) -> Option<&'st
         Ok(go) if go.tuning == Some(Tuning::Running) => Some(TUNING_NOW),
         Ok(_) => None,
     }
+}
+
+/// Why Volsa cannot fine-tune a go: as [`why_not_while_adjusting`], or no anatomical pair of the
+/// two dates to fine-tune on.
+#[must_use]
+pub fn why_not_tune(state: &AppState, viewport: usize) -> Option<&'static str> {
+    why_not_while_adjusting(state, viewport).or_else(|| {
+        let it = state.comparing(viewport)?;
+        pairs_to_fit(state, &it.of, &it.with)
+            .is_empty()
+            .then_some(FINE_TUNE_NEEDS)
+    })
 }
 
 /// Why the last drag or key cannot be taken back.

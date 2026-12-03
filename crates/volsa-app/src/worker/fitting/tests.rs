@@ -9,6 +9,7 @@ use volsa_volume::testkit::{Head, centred};
 
 use super::*;
 use crate::action::Effect;
+use crate::compare::{HandAction, HandStep, Tuned, stepped};
 use crate::testing::{FINE_SCAN, THICK_SCAN, held_of, id};
 use crate::worker::tests::{Bench, folder_of};
 
@@ -113,6 +114,58 @@ fn a_fit_is_given_up_when_the_comparison_stops_and_nothing_of_it_is_said() {
         .iter()
         .any(|said| matches!(said, Action::Compare(CompareAction::Fitted { .. })));
     assert!(!fitted, "{said:?}");
+}
+
+#[test]
+fn a_worker_fine_tunes_from_the_placement_given_and_says_what_it_found() {
+    let bench = keeping_a_pair();
+    let start = stepped(
+        &truth(),
+        &HandStep::Move {
+            mm: [6.0, -4.0, 0.0],
+        },
+    );
+    let pairs = vec![(id(THICK_SCAN), id(FINE_SCAN))];
+    let index = listing(&[THICK_SCAN, FINE_SCAN]);
+    bench
+        .workers
+        .run(Effect::FineTuneSecond { pairs, start }, Some(&index));
+    let found = loop {
+        match bench.next() {
+            Action::Compare(CompareAction::Hand(HandAction::Tuned { found, .. })) => break found,
+            Action::Compare(CompareAction::Progress { .. }) => {}
+            other => panic!("{other:?}"),
+        }
+    };
+    let Tuned::Confirmed { rigid, .. } = found else {
+        panic!("the made-up pair is fine-tuned: {found:?}");
+    };
+    within_a_voxel(&FitFound::Lined { rigid, fair: false });
+}
+
+#[test]
+fn a_fine_tune_is_given_up_when_the_comparison_stops_and_nothing_of_it_is_said() {
+    let bench = keeping_a_pair();
+    let index = listing(&[THICK_SCAN, FINE_SCAN]);
+    let start = stepped(
+        &truth(),
+        &HandStep::Move {
+            mm: [6.0, -4.0, 0.0],
+        },
+    );
+    let pairs = vec![(id(THICK_SCAN), id(FINE_SCAN))];
+    bench
+        .workers
+        .run(Effect::FineTuneSecond { pairs, start }, Some(&index));
+    bench.workers.run(Effect::DropSecond, None);
+    let said = bench.drain();
+    let tuned = said.iter().any(|said| {
+        matches!(
+            said,
+            Action::Compare(CompareAction::Hand(HandAction::Tuned { .. }))
+        )
+    });
+    assert!(!tuned, "{said:?}");
 }
 
 /// The files of the made-up head on a made-up day, as one axial series: in another contrast

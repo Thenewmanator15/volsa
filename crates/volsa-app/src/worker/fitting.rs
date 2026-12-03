@@ -8,7 +8,7 @@ use std::sync::atomic::Ordering;
 
 use volsa_core::{Grid, HeldVolume, Patient, Point, SeriesId};
 use volsa_dicom::{Index, IndexedSeries};
-use volsa_volume::{FitOutcome, FitProgress, Guessed, fit_guessing};
+use volsa_volume::{FitOutcome, FitProgress, Guessed, Guesses, Rigid, fine_tune, fit_guessing};
 
 use super::held::Built;
 use super::volume::Build;
@@ -26,6 +26,20 @@ impl Workers {
     /// two lined up already, is said; if none is, that they could not be lined up. Given up
     /// once the comparison stops or moves to another scan.
     pub(super) fn fit_second(&self, index: Option<&Index>, pairs: &[(SeriesId, SeriesId)]) {
+        self.try_pairs(index, pairs, None, |(of, with), found| {
+            CompareAction::Fitted { of, with, found }
+        });
+    }
+
+    /// Fit `pairs` in turn, from `start` alone where it is given, until [`choose::WANTED`]
+    /// can be used, and report what [`choose::choose`] makes of them, as `said` puts it.
+    pub(super) fn try_pairs(
+        &self,
+        index: Option<&Index>,
+        pairs: &[(SeriesId, SeriesId)],
+        start: Option<Rigid>,
+        said: impl FnOnce((SeriesId, SeriesId), FitFound) -> CompareAction + Send + 'static,
+    ) {
         let listed = |series: &SeriesId| {
             index.and_then(|index| index.series.iter().find(|s| s.info.id == *series).cloned())
         };
@@ -44,52 +58,64 @@ impl Workers {
         };
         self.spawn_build(move || {
             let given_up = || !shared.building(&build);
-            let mut tried = Vec::new();
-            for (of, with) in &pairs {
-                let used = tried
-                    .iter()
-                    .filter(|it: &&Tried| it.outcome.to_use().is_some());
-                if used.count() >= choose::WANTED {
-                    break;
-                }
-                let Some((guessed, middle)) = shared.fit_pair((of, with), &build, &given_up) else {
-                    continue;
-                };
-                let Guessed { outcome, guesses } = guessed;
-                if given_up() {
-                    return;
-                }
-                tracing::info!("two dates were lined up: {}", in_words(&outcome));
-                let pair = (of.info.id.clone(), with.info.id.clone());
-                tried.push(Tried {
-                    pair,
-                    outcome,
-                    middle,
-                    guesses,
-                });
-            }
+            let tried = shared.tried(&pairs, &build, &given_up, start.as_ref());
             // Given up, nothing is said: not even that the two dates could not be lined up.
-            if given_up() {
+            let Some(tried) = tried.filter(|_| !given_up()) else {
                 return;
-            }
+            };
             let fallback = (first.info.id, second.info.id);
-            let ((of, with), found) = match choose::choose(&tried) {
+            let (pair, found) = match choose::choose(&tried) {
                 Some((pair, found)) => (pair.clone(), found),
                 None => (fallback, FitFound::Failed),
             };
-            shared.report(Action::Compare(CompareAction::Fitted { of, with, found }));
+            shared.report(Action::Compare(said(pair, found)));
         });
     }
 }
 
 impl Shared {
-    /// Fit the pair, saying how far it has got; `None` when either could not be had, or the
-    /// fit was given up.
+    /// Each pair fitted in turn until [`choose::WANTED`] can be used; `None` once given up.
+    fn tried(
+        &self,
+        pairs: &[(IndexedSeries, IndexedSeries)],
+        build: &Build,
+        given_up: &(dyn Fn() -> bool + Sync),
+        start: Option<&Rigid>,
+    ) -> Option<Vec<Tried>> {
+        let mut tried: Vec<Tried> = Vec::new();
+        for (of, with) in pairs {
+            let used = tried.iter().filter(|it| it.outcome.to_use().is_some());
+            if used.count() >= choose::WANTED {
+                break;
+            }
+            let Some((guessed, middle)) = self.fit_pair((of, with), build, given_up, start) else {
+                continue;
+            };
+            if given_up() {
+                return None;
+            }
+            let Guessed { outcome, guesses } = guessed;
+            tracing::info!("two dates were lined up: {}", in_words(&outcome));
+            let pair = (of.info.id.clone(), with.info.id.clone());
+            tried.push(Tried {
+                pair,
+                outcome,
+                middle,
+                guesses,
+            });
+        }
+        Some(tried)
+    }
+
+    /// Fit the pair, saying how far it has got; with a `start`, fine-tune from it, saying
+    /// nothing until it is done and with no guesses. `None` when either could not be had, or
+    /// the fit was given up.
     fn fit_pair(
         &self,
         (of, with): (&IndexedSeries, &IndexedSeries),
         build: &Build,
         given_up: &(dyn Fn() -> bool + Sync),
+        start: Option<&Rigid>,
     ) -> Option<(Guessed, Point<Patient>)> {
         let first = self.for_the_fit(of, build)?;
         let corners = first.corners();
@@ -97,9 +123,23 @@ impl Shared {
             Point::new(sum.x + at.x / 8.0, sum.y + at.y / 8.0, sum.z + at.z / 8.0)
         });
         let second = self.for_the_fit(with, build)?;
-        let series = with.info.id.clone();
+        let guessed = if let Some(start) = start {
+            Guessed {
+                outcome: fine_tune(&*first, &*second, None, start, given_up, &mut |_| {}),
+                guesses: Guesses::NONE,
+            }
+        } else {
+            let mut said = self.saying_how_far(with.info.id.clone());
+            fit_guessing(&*first, &*second, None, given_up, &mut said)
+        };
+        (guessed.outcome != FitOutcome::GivenUp).then_some((guessed, middle))
+    }
+
+    /// What tells the window how far a fit of the scan compared `series` has got: a twentieth
+    /// at a time.
+    fn saying_how_far(&self, series: SeriesId) -> impl FnMut(FitProgress) + Send + '_ {
         let mut last = 0.0;
-        let mut said = |progress: FitProgress| {
+        move |progress: FitProgress| {
             let level = f32::from(progress.level.saturating_sub(1));
             #[expect(
                 clippy::cast_precision_loss,
@@ -114,9 +154,7 @@ impl Shared {
             last = done;
             let series = series.clone();
             self.report(Action::Compare(CompareAction::Fitting { series, done }));
-        };
-        let guessed = fit_guessing(&*first, &*second, None, given_up, &mut said);
-        (guessed.outcome != FitOutcome::GivenUp).then_some((guessed, middle))
+        }
     }
 
     /// The volume of a scan for a fit: the one kept, as the scan shown or the scan compared,
@@ -157,6 +195,7 @@ fn in_words(outcome: &FitOutcome) -> String {
 }
 
 mod choose;
+mod tuning;
 use choose::Tried;
 
 #[cfg(test)]

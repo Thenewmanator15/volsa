@@ -14,9 +14,13 @@ mod lining;
 mod pairs;
 #[cfg(test)]
 mod said;
+#[cfg(test)]
+pub(crate) use by_hand::{
+    ADJUSTING, FINE_TUNE_NEEDS, FINE_TUNED, FINE_TUNING, NOT_CONFIRMED, TUNING_NOW,
+};
 pub use by_hand::{
-    ADJUSTING, Adjusting, HandAction, HandStep, MOST_STEPS, Who, stepped, why_not_adjust,
-    why_not_cancel, why_not_switch, why_not_undo, why_not_while_adjusting,
+    Adjusting, HandAction, HandStep, MOST_STEPS, Tuned, Tuning, Who, stepped, why_not_adjust,
+    why_not_cancel, why_not_switch, why_not_tune, why_not_undo, why_not_while_adjusting,
 };
 #[cfg(test)]
 pub(crate) use lining::{ALREADY, COULD_NOT, ELSEWHERE, FAIR, LINED_UP, LinedUp};
@@ -303,8 +307,8 @@ impl Comparing {
     /// What the view says of how the two scans are lined up, in lines.
     #[must_use]
     pub fn lining_words(&self) -> Vec<String> {
-        if self.hand.is_some() {
-            return vec![ADJUSTING.to_owned()];
+        if let Some(go) = &self.hand {
+            return by_hand::go_words(go);
         }
         lining::words(&self.lining, self.same_sitting, self.fit_on)
     }

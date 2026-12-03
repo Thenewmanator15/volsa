@@ -209,6 +209,7 @@ impl Workers {
             Effect::BuildSecond { series } => self.build_second(index, &series),
             Effect::DropSecond => self.drop_second(),
             Effect::FitSecond { pairs } => self.fit_second(index, &pairs),
+            Effect::FineTuneSecond { pairs, start } => self.fine_tune_second(index, &pairs, start),
             Effect::RequestFrames { series, around } => {
                 let listed =
                     index.and_then(|index| index.series.iter().find(|s| s.info.id == series));

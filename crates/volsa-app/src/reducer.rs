@@ -328,6 +328,8 @@ mod scene_tests;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]
+mod tune_tests;
+#[cfg(test)]
 mod viewport_tests;
 #[cfg(test)]
 mod views_tests;
