@@ -14,6 +14,7 @@ use super::super::panel::Tab;
 use super::super::volumes;
 use super::{more, offer, row, section};
 use crate::action::Action;
+use crate::compare::Lining;
 use crate::naming::{ABOUT_HEADING, about};
 use crate::profile::{Unit, unit_of};
 use crate::state::{AppState, Cine};
@@ -233,15 +234,42 @@ fn picture(ui: &mut Ui, state: &AppState, actions: &mut Vec<Action>, asked: &mut
     });
 }
 
-/// The buttons that compare the scan of the active viewport with another, flick between the
-/// two, and stop comparing.
-fn compare(ui: &mut Ui, state: &AppState, actions: &mut Vec<Action>, asked: &mut Vec<Request>) {
-    let ids = [
+/// The ids of the compare section: the four of comparing, then what fits what the view is
+/// doing: Volsa's next guess where it shows one of several; while lining up by hand,
+/// Fine-tune, Lock, Cancel and Undo; a locked line-up's Unlock and Forget; otherwise, while
+/// comparing, Line up by hand.
+fn compare_ids(state: &AppState) -> Vec<&'static str> {
+    let mut ids = vec![
         "compare.start",
         "compare.flick",
         "compare.fit",
         "compare.stop",
     ];
+    let Some(it) = state.comparing(state.active) else {
+        return ids;
+    };
+    if matches!(it.lining, Lining::Guessed { guesses, .. } if guesses.len() > 1) && it.fit_on {
+        ids.push("compare.next_guess");
+    }
+    if it.hand.is_some() {
+        ids.extend([
+            "compare.finetune",
+            "compare.lock",
+            "compare.cancel",
+            "compare.hand_undo",
+        ]);
+    } else if matches!(it.lining, Lining::ByHand(_)) {
+        ids.extend(["compare.unlock", "compare.forget"]);
+    } else {
+        ids.push("compare.adjust");
+    }
+    ids
+}
+
+/// The buttons that compare the scan of the active viewport with another, flick between the
+/// two, and stop comparing.
+fn compare(ui: &mut Ui, state: &AppState, actions: &mut Vec<Action>, asked: &mut Vec<Request>) {
+    let ids = compare_ids(state);
     super::even::buttons(ui, &ids, state, |ui, id| {
         offer(ui, id, state, None, actions, asked);
     });
@@ -283,6 +311,8 @@ mod sliders;
 
 #[cfg(test)]
 mod about_tests;
+#[cfg(test)]
+mod compare_tests;
 #[cfg(test)]
 mod looping_tests;
 #[cfg(test)]

@@ -39,30 +39,13 @@ pub(super) fn draw(
     if state.scene.series.as_ref() != Some(series) || !one_grey_volume {
         return false;
     }
-    let (Some(place), Ok(slices_in), Ok(depth)) = (
-        info.voxel_to_patient.as_ref(),
-        u32::try_from(state.slices_in(pane.at)),
-        u32::try_from(view.slice),
-    ) else {
+    let Ok(slices_in) = u32::try_from(state.slices_in(pane.at)) else {
+        return false;
+    };
+    let Some((corner, sides)) = picture_in_patient(pane) else {
         return false;
     };
     let image = [info.cols, info.rows];
-    let size = [pane.cell.width(), pane.cell.height()];
-    let to_screen = pane
-        .shown
-        .image_to_screen(image, size, pixel_aspect(state, pane.at));
-    let Some(to_image) = to_screen.inverse() else {
-        return false;
-    };
-    // The point of the patient a pixel of the viewport shows: through the image the 2D view
-    // lays out, at the depth of the slice.
-    let at = |x: f64, y: f64| {
-        let pixel = to_image.apply(Point::new(x, y, 0.0));
-        place.apply(Point::<Voxel>::new(pixel.x, pixel.y, f64::from(depth)))
-    };
-    let corner = at(0.0, 0.0);
-    let step = |to: Point<Patient>| [to.x - corner.x, to.y - corner.y, to.z - corner.z];
-    let sides = [step(at(1.0, 0.0)), step(at(0.0, 1.0))];
     let labels = slices.labels.filter(|_| on_study(state, series));
     pipeline.labels(labels, state.labels.overlay);
     pipeline.compare(second_layer(pane, slices));
@@ -74,6 +57,31 @@ pub(super) fn draw(
         (corner, sides),
         (view.wl, state.colour_in(pane.at)),
     )
+}
+
+/// Where the picture of `pane` lies in the patient: the point its cell's top-left corner shows,
+/// and how far in the patient one screen point along x and along y moves, through the image
+/// the 2D view lays out at the depth of the slice. `None` when the view shows no slice placed
+/// in the patient.
+pub(super) fn picture_in_patient(pane: &Pane<'_>) -> Option<(Point<Patient>, [[f64; 3]; 2])> {
+    let state = pane.state;
+    let view = state.viewports.get(pane.at)?;
+    let (info, _) = pane.series()?;
+    let place = info.voxel_to_patient.as_ref()?;
+    let depth = u32::try_from(view.slice).ok()?;
+    let image = [info.cols, info.rows];
+    let size = [pane.cell.width(), pane.cell.height()];
+    let to_screen = pane
+        .shown
+        .image_to_screen(image, size, pixel_aspect(state, pane.at));
+    let to_image = to_screen.inverse()?;
+    let at = |x: f64, y: f64| {
+        let pixel = to_image.apply(Point::new(x, y, 0.0));
+        place.apply(Point::<Voxel>::new(pixel.x, pixel.y, f64::from(depth)))
+    };
+    let corner = at(0.0, 0.0);
+    let step = |to: Point<Patient>| [to.x - corner.x, to.y - corner.y, to.z - corner.z];
+    Some((corner, [step(at(1.0, 0.0)), step(at(0.0, 1.0))]))
 }
 
 /// The scan this view compares with, as the card holds it, and how it is drawn: `None` when

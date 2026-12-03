@@ -18,6 +18,7 @@ use crate::ui::commands::Request;
 pub use dropped::Carried;
 
 mod annotate;
+mod by_hand;
 mod by_keys;
 mod colour;
 mod drawn;
@@ -31,6 +32,7 @@ mod tools;
 mod value;
 mod wipe;
 
+pub(in crate::ui) use by_hand::view_axes;
 pub(super) use mouse::turned as wheel_turned;
 pub use picture::save as save_slice;
 pub use tools::Drafts;
@@ -372,6 +374,8 @@ fn slice(
     true
 }
 
+#[cfg(test)]
+mod by_hand_tests;
 #[cfg(test)]
 mod by_keys_tests;
 #[cfg(test)]

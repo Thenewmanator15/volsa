@@ -271,6 +271,8 @@ pub fn hint(command: &Command) -> String {
 #[cfg(test)]
 mod button_tests;
 #[cfg(test)]
+mod by_hand_tests;
+#[cfg(test)]
 mod colour_tests;
 #[cfg(test)]
 mod keys_tests;

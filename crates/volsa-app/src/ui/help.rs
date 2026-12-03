@@ -51,7 +51,7 @@ fn forget_the_topic(ctx: &egui::Context) {
 }
 
 /// What the mouse does over a viewport, for the same window.
-pub const MOUSE: [(&str, &str); 15] = [
+pub const MOUSE: [(&str, &str); 17] = [
     ("Wheel", "Move through the slices"),
     ("Ctrl + wheel", "Zoom about the pointer"),
     ("Middle drag", "Move the picture"),
@@ -87,6 +87,14 @@ pub const MOUSE: [(&str, &str); 15] = [
     (
         "Click Stop, in the Tools tab",
         "Stop labelling the scan now. No labels are made",
+    ),
+    (
+        "Drag, lining up by hand",
+        "Move the scan on the right of the line",
+    ),
+    (
+        "Shift + drag, lining up by hand",
+        "Turn the scan on the right about where the drag began",
     ),
 ];
 
@@ -265,7 +273,7 @@ mod tests {
         // No renderer is behind this pass to take the font texture.
         output.textures_delta.clear();
         assert!(open);
-        assert_eq!(keys_listed().len() + MOUSE.len(), 54);
+        assert_eq!(keys_listed().len() + MOUSE.len(), 64);
         let parts = MOUSE
             .iter()
             .find(|(input, _)| input.contains("labelled part"));

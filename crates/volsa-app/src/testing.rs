@@ -4,11 +4,13 @@ use volsa_core::SeriesId;
 use volsa_dicom::testkit::{MemorySource, SliceOptions, classic_slice};
 use volsa_dicom::{Index, index};
 
+mod comparing;
 pub mod documents;
 pub mod patient;
 pub mod spill;
 mod volumes;
 
+pub use comparing::thick_scan_compared;
 pub use volumes::{cube, held_of};
 
 /// Thirty 4 × 4 slices, series number 1.

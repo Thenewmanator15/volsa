@@ -6,7 +6,7 @@ use egui::Key;
 use super::super::{Command, Does, Pick, Place, Request, Tab, Why};
 use super::{PLAIN, alone};
 use crate::action::Action;
-use crate::compare::{CompareAction, other_to_compare, why_not};
+use crate::compare::{CompareAction, other_to_compare, why_not, why_not_switch};
 use crate::state::AppState;
 
 /// The words comparing is found by.
@@ -123,7 +123,7 @@ pub(super) const COMPARE: &[Command] = &[
             "compare",
         ],
         place: Place::Tab(Tab::View),
-        why_not: not_comparing,
+        why_not: |state| why_not_switch(state, state.active).map(Why::Borrowed),
         does: Does::Act(|state| Some(Action::Compare(CompareAction::ToggleFit(state.active)))),
         ..PLAIN
     },

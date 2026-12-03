@@ -369,6 +369,8 @@ fn other_heading(ui: &mut Ui, rect: Rect, count: usize, open: bool) -> bool {
 }
 
 #[cfg(test)]
+mod card_compare_tests;
+#[cfg(test)]
 mod card_tests;
 #[cfg(test)]
 mod documents_tests;

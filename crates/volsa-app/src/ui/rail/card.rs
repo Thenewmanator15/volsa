@@ -16,7 +16,7 @@ use volsa_core::{SeriesId, SeriesInfo};
 
 use super::walk;
 use crate::action::Action;
-use crate::compare::CompareAction;
+use crate::compare::{CompareAction, Lining};
 use crate::naming::{plain_name, printable};
 use crate::state::AppState;
 use crate::ui::browser::{THUMBNAIL, caption, hover, may_have_thumbnail, title};
@@ -315,15 +315,22 @@ pub(super) fn dots_button(ui: &mut Ui, rect: Rect, card: Id, name: &str) -> Resp
     response.on_hover_text(said)
 }
 
-/// A card's menu: show the tags of its first file. Showing the series is the card's own click,
-/// or dragging it onto a view, so the menu does not offer it again.
+/// A card's menu: compare, or line up by hand on the card of the scan compared, and show the
+/// tags of its first file. Showing the series is the card's own click, or dragging it onto a
+/// view, so the menu does not offer it again.
 fn menu(ui: &mut Ui, series: &SeriesId, asks: &mut Asks<'_>) {
-    let compare = commands::button_made(ui, "compare.card", asks.state, "", |command| {
+    let entry = compare_entry(asks.state, series);
+    let compare = commands::button_made(ui, entry, asks.state, "", |command| {
         Button::new(command.name)
     });
     let shown = asks.state.viewports.get(asks.state.active);
     let itself = shown.is_some_and(|shown| shown.series.as_ref() == Some(series));
-    if let Some((_, Some(_))) = compare.filter(|_| !itself) {
+    if entry != "compare.card" {
+        if let Some((_, Some(does))) = compare {
+            asks.requests.extend(does.run(asks.state, asks.actions));
+            ui.close();
+        }
+    } else if let Some((_, Some(_))) = compare.filter(|_| !itself) {
         let (viewport, with) = (asks.state.active, series.clone());
         let start = CompareAction::Start { viewport, with };
         asks.actions.push(Action::Compare(start));
@@ -336,5 +343,17 @@ fn menu(ui: &mut Ui, series: &SeriesId, asks: &mut Asks<'_>) {
         asks.requests
             .push(Request::Tags(TagsOf::Series(series.clone())));
         ui.close();
+    }
+}
+
+/// The compare entry of a card's menu: on the card of the scan the active view compares,
+/// Line up by hand, or Unlock while the line-up is locked; on any other, Compare.
+pub(super) fn compare_entry(state: &AppState, series: &SeriesId) -> &'static str {
+    match state.comparing(state.active) {
+        Some(it) if it.with == *series && matches!(it.lining, Lining::ByHand(_)) => {
+            "compare.unlock.card"
+        }
+        Some(it) if it.with == *series => "compare.adjust.card",
+        _ => "compare.card",
     }
 }

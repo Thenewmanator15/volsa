@@ -7,6 +7,8 @@ use super::{Command, Does, Place, Shortcut, Why};
 use crate::action::Action;
 use crate::state::AppState;
 
+mod by_hand;
+mod by_hand_keys;
 mod colour;
 mod compare;
 mod labels;
@@ -40,6 +42,8 @@ pub(super) fn all() -> Vec<Command> {
         top::COMMANDS,
         compare::COMMANDS,
         compare::COMPARE,
+        by_hand::COMMANDS,
+        by_hand_keys::COMMANDS,
         settings::COMMANDS,
     ]
     .concat()
@@ -77,6 +81,16 @@ const fn alone(key: Key, shown: &'static str) -> Shortcut {
         key,
         command: false,
         shift: false,
+        shown,
+    }
+}
+
+/// A key pressed with Shift, and no Ctrl, written in the help as `shown`.
+const fn shifted(key: Key, shown: &'static str) -> Shortcut {
+    Shortcut {
+        key,
+        command: false,
+        shift: true,
         shown,
     }
 }
