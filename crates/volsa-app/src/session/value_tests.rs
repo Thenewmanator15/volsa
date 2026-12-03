@@ -24,6 +24,22 @@ fn session_holding_a_volume_and_no_slices() -> Session {
     open_until(&mut session, &path, |session| {
         ready_in_3d(session, FINE_SCAN)
     });
+    // Slices asked for while opening may still be decoding on the workers: let them land
+    // first, or one landing late is taken for a slice the value read put in the cache. Under
+    // a loaded test run this was seen once (a 64-byte frame arriving mid-test).
+    let started = std::time::Instant::now();
+    let bytes = |session: &Session| session.cache().lock().expect("no worker panicked").bytes();
+    loop {
+        let before = bytes(&session);
+        let taken = session.wait(std::time::Duration::from_millis(200));
+        if taken == 0 && bytes(&session) == before {
+            break;
+        }
+        assert!(
+            started.elapsed().as_secs() < 60,
+            "the workers never went quiet"
+        );
+    }
     let mut cache = session.cache().lock().expect("no worker panicked");
     cache.forget(&id(FINE_SCAN));
     drop(cache);
