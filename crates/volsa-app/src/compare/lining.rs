@@ -11,6 +11,7 @@
 use volsa_core::{FrameOfReference, SeriesId};
 use volsa_volume::{Guesses, Rigid};
 
+use super::by_hand::{ByHand, who_words};
 use crate::state::AppState;
 
 /// What is said once Volsa has lined the two up.
@@ -67,6 +68,9 @@ pub enum Lining {
         /// Whether they were found on other scans of the two dates than the two shown.
         elsewhere: bool,
     },
+    /// The person locked a line-up for the two dates: nothing moves it, and Volsa does not
+    /// line them up again.
+    ByHand(ByHand),
 }
 
 /// What a worker found when it lined two scans up.
@@ -132,6 +136,7 @@ pub fn words(lining: &Lining, same_sitting: bool, fit_on: bool) -> Vec<String> {
         }
         (Lining::Already, true) => vec![ALREADY.to_owned()],
         (Lining::Failed, true) => vec![COULD_NOT.to_owned()],
+        (Lining::ByHand(locked), true) => who_words(locked.who),
         (
             Lining::Guessed {
                 guesses,

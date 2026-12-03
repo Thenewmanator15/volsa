@@ -7,12 +7,16 @@ use volsa_volume::Rigid;
 
 use super::lining::{ELSEWHERE, FAIR};
 
+mod locked;
 pub(super) mod why;
+#[cfg(test)]
+pub use locked::{BY_HAND, GUESS_LOCKED, VOLSA_LOCKED};
+pub use locked::{ByHand, Locked, locked_for, who_words};
 #[cfg(test)]
 pub use why::{FINE_TUNE_NEEDS, TUNING_NOW};
 pub use why::{
-    why_not_adjust, why_not_cancel, why_not_switch, why_not_tune, why_not_undo,
-    why_not_while_adjusting,
+    why_not_adjust, why_not_cancel, why_not_forget, why_not_lock, why_not_switch, why_not_tune,
+    why_not_undo, why_not_unlock, why_not_while_adjusting,
 };
 
 /// What the view says while the person lines the two up by hand.
@@ -145,6 +149,8 @@ pub enum HandAction {
     Lock(usize),
     /// Forget the line-up by hand and go back to Volsa's.
     Forget(usize),
+    /// Begin lining up by hand again from the line-up locked.
+    Unlock(usize),
 }
 
 /// What the view says of a go: that it is lining up by hand, then how Volsa's fine-tune went.

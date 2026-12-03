@@ -308,6 +308,8 @@ mod labels_tests;
 #[cfg(test)]
 mod link_tests;
 #[cfg(test)]
+mod lock_tests;
+#[cfg(test)]
 mod opening_tests;
 #[cfg(test)]
 mod pictures_tests;

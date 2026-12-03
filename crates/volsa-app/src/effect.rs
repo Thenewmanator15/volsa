@@ -2,12 +2,13 @@
 
 use std::path::PathBuf;
 
-use volsa_core::{SeriesId, StudyId};
+use volsa_core::{FrameOfReference, SeriesId, StudyId};
 use volsa_models::{RunsOn, Wanted};
 use volsa_volume::Rigid;
 
 use crate::annotations::Annotation;
 use crate::choices::Choices;
+use crate::compare::ByHand;
 use crate::places::Place;
 use crate::views::SavedView;
 
@@ -38,6 +39,14 @@ pub enum Effect {
         pairs: Vec<(SeriesId, SeriesId)>,
         /// The person's placement, to search near.
         start: Rigid,
+    },
+    /// Keep a line-up locked for two dates on this computer, under the digests of their
+    /// Frames of Reference, or forget it (`None`).
+    KeepLock {
+        /// The Frame of Reference of the scan shown, then that of the scan compared.
+        frames: (FrameOfReference, FrameOfReference),
+        /// The lock, or `None` to forget it.
+        lock: Option<ByHand>,
     },
     /// Decode the slices of a series, those nearest `around` first.
     RequestFrames {

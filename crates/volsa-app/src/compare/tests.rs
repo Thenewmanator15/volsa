@@ -68,3 +68,30 @@ fn two_scans_of_one_study_are_one_persons_and_no_frame_of_reference_is_no_sittin
         "no frame given"
     );
 }
+
+#[test]
+fn a_line_up_by_hand_says_who_lined_it_up_while_the_switch_is_on() {
+    let rigid = Rigid::from_degrees([0.0, 0.0, 5.0], [0.0; 3], [1.0, 2.0, 3.0]);
+    let by = |who| {
+        Lining::ByHand(ByHand {
+            placement: rigid,
+            who,
+        })
+    };
+    let fine = |fair| Who::FineTuned { fair };
+    let cases: [(bool, bool, Lining, &[&str]); 7] = [
+        (false, true, by(Who::Hand), &[BY_HAND]),
+        (false, true, by(fine(false)), &[FINE_TUNED]),
+        (false, true, by(fine(true)), &[FINE_TUNED, FAIR]),
+        (false, true, by(Who::Guess), &[GUESS_LOCKED]),
+        (false, true, by(Who::Volsa), &[VOLSA_LOCKED]),
+        (false, false, by(Who::Hand), &[NOT_LINED_UP]),
+        (true, false, by(Who::Hand), &[AS_SCANNED]),
+    ];
+    for (same, on, lining, said) in cases {
+        let it = comparing(same, on, &lining);
+        assert_eq!(it.lining_words(), said, "{same} {on} {lining:?}");
+        let used = it.lined_up() == rigid.first_to_second();
+        assert_eq!(used, on, "{same} {on} {lining:?}");
+    }
+}

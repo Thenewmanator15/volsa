@@ -260,7 +260,8 @@ impl Workers {
             | Effect::StoreChoices(_)) => self.kept(kept),
             Effect::Plugins(effect) => self.plugins(effect),
             Effect::FindSurface(ask) => self.find_surface(*ask),
-            Effect::None => {}
+            // A lock is kept on this computer from the next change on.
+            Effect::KeepLock { .. } | Effect::None => {}
         }
     }
 

@@ -13,6 +13,10 @@ pub const WAIT_FOR_SCAN: &str = "Wait until the scan compared has been read.";
 pub const WAIT_FOR_VOLSA: &str = "Wait until Volsa has finished lining these up.";
 /// The view is being lined up by hand already.
 pub const ADJUSTING_ALREADY: &str = "This view is being lined up by hand already.";
+/// The line-up is locked.
+pub const LOCKED_FIRST: &str = "This line-up is locked: unlock it to adjust it.";
+/// The line-up is not locked.
+pub const NOT_LOCKED: &str = "This line-up is not locked.";
 /// The view is not being lined up by hand.
 pub const NOT_ADJUSTING: &str = "Press Line up by hand first.";
 /// Volsa is fine-tuning.
@@ -36,9 +40,38 @@ pub fn why_not_adjust(state: &AppState, viewport: usize) -> Option<&'static str>
         Some(WAIT_FOR_VOLSA)
     } else if it.hand.is_some() {
         Some(ADJUSTING_ALREADY)
+    } else if matches!(it.lining, Lining::ByHand(_)) {
+        Some(LOCKED_FIRST)
     } else {
         None
     }
+}
+
+/// Why a go cannot be locked: as [`why_not_while_adjusting`].
+#[must_use]
+pub fn why_not_lock(state: &AppState, viewport: usize) -> Option<&'static str> {
+    why_not_while_adjusting(state, viewport)
+}
+
+/// Why a locked line-up cannot be unlocked: no comparison, a go under way, or no lock.
+#[must_use]
+pub fn why_not_unlock(state: &AppState, viewport: usize) -> Option<&'static str> {
+    let Some(it) = state.comparing(viewport) else {
+        return Some(NOT_COMPARING);
+    };
+    if it.hand.is_some() {
+        Some(FINISH_FIRST)
+    } else if matches!(it.lining, Lining::ByHand(_)) {
+        None
+    } else {
+        Some(NOT_LOCKED)
+    }
+}
+
+/// Why a locked line-up cannot be forgotten: as [`why_not_unlock`].
+#[must_use]
+pub fn why_not_forget(state: &AppState, viewport: usize) -> Option<&'static str> {
+    why_not_unlock(state, viewport)
 }
 
 /// Why a drag, a key or a button of a go cannot be used: no go, or Volsa fine-tuning.

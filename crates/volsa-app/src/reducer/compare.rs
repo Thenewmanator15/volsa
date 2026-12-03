@@ -7,7 +7,7 @@ use volsa_volume::PRESETS;
 use crate::action::{Action, Effect};
 use crate::compare::{
     CompareAction, Comparing, FitFound, Fitted, HALF, Lining, Readiness, cannot_be_compared,
-    from_kept, one_sitting, pairs_to_fit, sitting_of, why_not, why_not_switch,
+    from_kept, locked_for, one_sitting, pairs_to_fit, sitting_of, why_not, why_not_switch,
 };
 use crate::state::AppState;
 
@@ -104,7 +104,7 @@ fn toggle_fit(state: &mut AppState, viewport: usize) -> Vec<Effect> {
 /// Line the two scans of the comparison up where the person wants them lined up and the scan
 /// compared is ready: with the fit kept for their two sittings, if there is one, and otherwise
 /// by asking a worker for one, found on the two sittings' scans most alike.
-fn line_up(state: &mut AppState) -> Vec<Effect> {
+pub(super) fn line_up(state: &mut AppState) -> Vec<Effect> {
     let Some((at, it)) = state.compared() else {
         return Vec::new();
     };
@@ -114,6 +114,11 @@ fn line_up(state: &mut AppState) -> Vec<Effect> {
         return Vec::new();
     }
     let sittings = (sitting_of(state, &it.of), sitting_of(state, &it.with));
+    if let Some(by_hand) = locked_for(state, &sittings) {
+        // A lock wins over Volsa's line-up, and nothing is asked of the workers.
+        change(state, at, |it| it.lining = Lining::ByHand(by_hand));
+        return Vec::new();
+    }
     let kept = state
         .besides
         .fits

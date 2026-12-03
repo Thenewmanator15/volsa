@@ -16,15 +16,17 @@ mod pairs;
 mod said;
 #[cfg(test)]
 pub(crate) use by_hand::{
-    ADJUSTING, FINE_TUNE_NEEDS, FINE_TUNED, FINE_TUNING, NOT_CONFIRMED, TUNING_NOW,
+    ADJUSTING, BY_HAND, FINE_TUNE_NEEDS, FINE_TUNED, FINE_TUNING, GUESS_LOCKED, NOT_CONFIRMED,
+    TUNING_NOW, VOLSA_LOCKED,
 };
 pub use by_hand::{
-    Adjusting, HandAction, HandStep, MOST_STEPS, Tuned, Tuning, Who, stepped, why_not_adjust,
-    why_not_cancel, why_not_switch, why_not_tune, why_not_undo, why_not_while_adjusting,
+    Adjusting, ByHand, HandAction, HandStep, Locked, MOST_STEPS, Tuned, Tuning, Who, locked_for,
+    stepped, why_not_adjust, why_not_cancel, why_not_forget, why_not_lock, why_not_switch,
+    why_not_tune, why_not_undo, why_not_unlock, why_not_while_adjusting,
 };
 #[cfg(test)]
 pub(crate) use lining::{ALREADY, COULD_NOT, ELSEWHERE, FAIR, LINED_UP, LinedUp};
-pub use lining::{FitFound, Fitted, Lining, from_kept, sitting_of};
+pub use lining::{FitFound, Fitted, Lining, Sitting, from_kept, sitting_of};
 #[cfg(test)]
 pub(crate) use lining::{GUESS, guess_count};
 pub use pairs::pairs_to_fit;
@@ -324,6 +326,7 @@ impl Comparing {
         match (self.lining, self.fit_on) {
             (Lining::Fitted(lined), true) => Some(lined.rigid),
             (Lining::Guessed { guesses, at, .. }, true) => guesses.get(at).map(|g| g.rigid),
+            (Lining::ByHand(locked), true) => Some(locked.placement),
             _ => None,
         }
     }

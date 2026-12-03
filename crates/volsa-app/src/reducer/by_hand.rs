@@ -1,15 +1,15 @@
-//! Lining the scan compared up by hand: begun from what is shown, stepped, taken back and
-//! cancelled. Every arm changes six numbers at most and asks nothing of the workers, except
-//! the fine-tune.
+//! Lining the scan compared up by hand: begun from what is shown, stepped, taken back,
+//! cancelled, fine-tuned, locked, unlocked and forgotten. Every arm changes six numbers at most
+//! and asks nothing of the workers, except the fine-tune and keeping a lock.
 
 use volsa_core::SeriesId;
 use volsa_volume::Rigid;
 
 use crate::action::Effect;
 use crate::compare::{
-    Adjusting, Comparing, HandAction, HandStep, Lining, MOST_STEPS, Tuned, Tuning, Who,
-    pairs_to_fit, sitting_of, stepped, why_not_adjust, why_not_cancel, why_not_tune, why_not_undo,
-    why_not_while_adjusting,
+    Adjusting, ByHand, Comparing, HandAction, HandStep, Lining, Locked, MOST_STEPS, Sitting, Tuned,
+    Tuning, Who, pairs_to_fit, sitting_of, stepped, why_not_adjust, why_not_cancel, why_not_forget,
+    why_not_lock, why_not_tune, why_not_undo, why_not_unlock, why_not_while_adjusting,
 };
 use crate::state::AppState;
 
@@ -46,9 +46,103 @@ pub(super) fn reduce(state: &mut AppState, action: &HandAction) -> Vec<Effect> {
             ref with,
             found,
         } => take_tuned(state, (of, with), found),
-        HandAction::Lock(_) | HandAction::Forget(_) => {}
+        HandAction::Lock(at) => return lock(state, at),
+        HandAction::Forget(at) => return forget(state, at),
+        HandAction::Unlock(at) => {
+            if why_not_unlock(state, at).is_none() {
+                change(state, at, unlock);
+            }
+        }
     }
     Vec::new()
+}
+
+/// Lock the go as it is, for every scan of the two dates, and ask for it to be kept on this
+/// computer where the two have Frames of Reference.
+fn lock(state: &mut AppState, at: usize) -> Vec<Effect> {
+    if why_not_lock(state, at).is_some() {
+        return Vec::new();
+    }
+    let Some((it, go)) = state
+        .comparing(at)
+        .and_then(|it| Some((it, it.hand.as_ref()?)))
+    else {
+        return Vec::new();
+    };
+    let who = match go.tuning {
+        Some(Tuning::Confirmed { fair, .. }) => Who::FineTuned { fair },
+        _ if go.placement == go.began => go.began_who.unwrap_or(Who::Hand),
+        _ => Who::Hand,
+    };
+    let by_hand = ByHand {
+        placement: go.placement,
+        who,
+    };
+    let sittings = (sitting_of(state, &it.of), sitting_of(state, &it.with));
+    let locks = &mut state.besides.locks;
+    locks.retain(|kept| !one_pair(&kept.sittings, &sittings));
+    locks.push(Locked {
+        sittings: sittings.clone(),
+        by_hand,
+    });
+    change(state, at, |it| {
+        it.lining = Lining::ByHand(by_hand);
+        it.hand = None;
+        it.fit_on = true;
+    });
+    kept(&sittings, Some(by_hand))
+}
+
+/// Forget the lock of the two dates, here and on this computer, and line them up as Volsa
+/// does.
+fn forget(state: &mut AppState, at: usize) -> Vec<Effect> {
+    if why_not_forget(state, at).is_some() {
+        return Vec::new();
+    }
+    let Some(it) = state.comparing(at) else {
+        return Vec::new();
+    };
+    let sittings = (sitting_of(state, &it.of), sitting_of(state, &it.with));
+    state
+        .besides
+        .locks
+        .retain(|kept| !one_pair(&kept.sittings, &sittings));
+    change(state, at, |it| it.lining = Lining::Unfitted);
+    let mut effects = kept(&sittings, None);
+    effects.extend(super::compare::line_up(state));
+    effects
+}
+
+/// Begin a go from the line-up locked: Cancel then leaves it locked as it was.
+fn unlock(it: &mut Comparing) {
+    if let Lining::ByHand(locked) = it.lining {
+        it.hand = Some(Adjusting {
+            began: locked.placement,
+            began_who: Some(locked.who),
+            fit_was: it.fit_on,
+            placement: locked.placement,
+            steps: Vec::new(),
+            tuning: None,
+        });
+        it.fit_on = true;
+    }
+}
+
+/// Whether two pairs of sittings are the same two, either way round.
+fn one_pair(one: &(Sitting, Sitting), other: &(Sitting, Sitting)) -> bool {
+    one == other || (one.0 == other.1 && one.1 == other.0)
+}
+
+/// Ask for a lock to be kept on this computer, or forgotten, where both sittings have a Frame
+/// of Reference; a lock of dates without one is kept while the export is open only.
+fn kept(sittings: &(Sitting, Sitting), lock: Option<ByHand>) -> Vec<Effect> {
+    match sittings {
+        (Sitting::Frame(one), Sitting::Frame(other)) => vec![Effect::KeepLock {
+            frames: (*one, *other),
+            lock,
+        }],
+        _ => Vec::new(),
+    }
 }
 
 /// Ask a worker to fine-tune the go from where the person put the scan, on the two dates'
