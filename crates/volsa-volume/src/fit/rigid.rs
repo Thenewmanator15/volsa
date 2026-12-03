@@ -39,6 +39,52 @@ impl Rigid {
         }
     }
 
+    /// The turn and move a map makes, read back from it with the turn made about `about`; or
+    /// `None` when the map stretches, squashes or mirrors, which no turn does.
+    pub fn from_affine(map: &Affine<Patient, Patient>, about: [f64; 3]) -> Option<Self> {
+        let cols = map.columns();
+        let rows = columns(&cols);
+        let orthonormal = (0..3).all(|i| {
+            (0..3).all(|k| {
+                let dot: f64 = (0..3).map(|j| at(&cols, i, j) * at(&cols, k, j)).sum();
+                let want = if i == k { 1.0 } else { 0.0 };
+                (dot - want).abs() <= 1e-6
+            })
+        });
+        let [a, b, c] = cols;
+        let det = a[0] * (b[1] * c[2] - b[2] * c[1]) - b[0] * (a[1] * c[2] - a[2] * c[1])
+            + c[0] * (a[1] * b[2] - a[2] * b[1]);
+        // A column that is not a number fails the orthonormal test, so `det` is one here.
+        if !orthonormal || det <= 0.0 || !map.origin().iter().all(|v| v.is_finite()) {
+            return None;
+        }
+        let r = |row, col| at(&rows, row, col);
+        let turn = if r(2, 0).abs() < 1.0 - 1e-9 {
+            [
+                r(2, 1).atan2(r(2, 2)),
+                (-r(2, 0)).asin(),
+                r(1, 0).atan2(r(0, 0)),
+            ]
+        } else {
+            // The turns about x and z meet: all of it is put on x.
+            [
+                (-r(1, 2)).atan2(r(1, 1)),
+                (-r(2, 0)).clamp(-1.0, 1.0).asin(),
+                0.0,
+            ]
+        };
+        let shift = plus(minus(map.origin(), about), times(&rows, about));
+        Some(Self { turn, about, shift })
+    }
+
+    /// The turn and move that undo this one: from the second scan's patient space back to the
+    /// first's, turned about where this one sends its own point.
+    #[must_use]
+    pub fn inverse(&self) -> Self {
+        Self::from_affine(&self.second_to_first(), plus(self.about, self.shift))
+            .unwrap_or(Self::NONE)
+    }
+
     /// The turn as a matrix, by rows: `R = Rz Ry Rx`.
     fn rows(&self) -> [[f64; 3]; 3] {
         let [(sx, cx), (sy, cy), (sz, cz)] = self.turn.map(f64::sin_cos);
@@ -217,5 +263,52 @@ mod tests {
         let far = Rigid::NONE.farthest_apart(&turned, &points);
         assert!((far - 100.0 * 2.0_f64.sqrt()).abs() < 1e-9, "{far}");
         assert_eq!(Rigid::NONE.farthest_apart(&turned, &[]), 0.0);
+    }
+
+    #[test]
+    fn a_turn_read_back_from_its_map_sends_every_point_where_the_map_does() {
+        let points = [
+            Point::new(0.0, 0.0, 0.0),
+            Point::new(-80.0, 120.0, 45.0),
+            Point::new(90.0, -60.0, -70.0),
+        ];
+        for fit in [
+            Rigid::from_degrees([7.0, -3.0, 11.0], [-5.0, 30.0, 12.0], [14.0, -9.0, 4.5]),
+            // The turns meet.
+            Rigid::from_degrees([0.0, 90.0, 0.0], [1.0, 2.0, 3.0], [4.0, 5.0, 6.0]),
+            Rigid::from_degrees([20.0, -90.0, 35.0], [0.0; 3], [0.0; 3]),
+        ] {
+            let about = [10.0, -20.0, 5.0];
+            let back = Rigid::from_affine(&fit.first_to_second(), about).expect("a turn");
+            assert_eq!(back.about, about);
+            for p in points {
+                let (a, b) = (
+                    back.first_to_second().apply(p),
+                    fit.first_to_second().apply(p),
+                );
+                assert!(apart(a, b) < 1e-9, "{fit:?}: {a:?} against {b:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_map_that_stretches_or_mirrors_is_not_a_turn() {
+        let stretched =
+            Affine::from_columns([1.1, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0], [0.0; 3]);
+        let mirrored =
+            Affine::from_columns([-1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0], [0.0; 3]);
+        assert_eq!(Rigid::from_affine(&stretched, [0.0; 3]), None);
+        assert_eq!(Rigid::from_affine(&mirrored, [0.0; 3]), None);
+    }
+
+    #[test]
+    fn the_inverse_undoes_the_turn_and_the_move() {
+        let fit = Rigid::from_degrees([7.0, -3.0, 11.0], [-5.0, 30.0, 12.0], [14.0, -9.0, 4.5]);
+        let p = Point::new(33.0, -7.0, 91.0);
+        let (a, b) = (
+            fit.inverse().first_to_second().apply(p),
+            fit.second_to_first().apply(p),
+        );
+        assert!(apart(a, b) < 1e-9);
     }
 }

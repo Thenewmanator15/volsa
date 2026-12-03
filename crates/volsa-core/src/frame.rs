@@ -21,6 +21,18 @@ impl FrameOfReference {
         });
         Self(hashed)
     }
+
+    /// The digest as a number, to be kept on this computer in place of the identifier.
+    #[must_use]
+    pub const fn digest(self) -> u64 {
+        self.0
+    }
+
+    /// A digest kept by [`FrameOfReference::digest`], read back.
+    #[must_use]
+    pub const fn from_digest(digest: u64) -> Self {
+        Self(digest)
+    }
 }
 
 #[cfg(test)]
@@ -44,5 +56,11 @@ mod tests {
         assert!(!printed.contains("9999"), "{printed}");
         // The published test value of 64-bit FNV-1a for the one letter "a".
         assert_eq!(FrameOfReference::of("a").0, 0xaf63_dc4c_8601_ec8c);
+    }
+
+    #[test]
+    fn the_digest_is_read_back_as_it_was_kept() {
+        let made_up = FrameOfReference::of("1.2.826.0.1.3680043.9.9999.77");
+        assert_eq!(FrameOfReference::from_digest(made_up.digest()), made_up);
     }
 }
