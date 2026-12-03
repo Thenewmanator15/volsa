@@ -1,33 +1,41 @@
-//! What a fit works with, and the fit itself: the copies at each size, the starts, the
-//! search from coarse to fine, and the judgment of what it found.
+//! What a fit works with, and the fit itself: the copies at each size, the starts and the
+//! search from coarse to fine. What it found is judged in `judge`.
 
 use rayon::prelude::*;
 use volsa_core::{Grid, Patient, Point};
 
 use super::copies::{GaveUp, NoCopy, level_sizes};
+use super::guesses::far_apart;
 use super::levels::{Level, copies_of, levels, longest_side, scan_copies, together};
 use super::likeness::{Likeness, likeness};
 use super::places::{distance, middle, shared_middle, starts};
 use super::polish::polish;
 use super::search::{Found, Steps, climb};
-use super::verdict::verdict;
 use super::{
-    FARTHEST_MOVE_SHARE, FARTHEST_TURN_DEGREES, Fit, FitOutcome, FitProgress, KEEP_COVER, PROBE_MM,
-    RIVAL_SHARE, Rigid, STARTS_KEPT, STEPS, TRIAL,
+    FARTHEST_MOVE_SHARE, FARTHEST_TURN_DEGREES, FitProgress, KEEP_COVER, PROBE_MM, RIVAL_SHARE,
+    Rigid, STARTS_KEPT, STEPS, TRIAL,
 };
+
+/// What the search found: the place chosen, whether another rivals it, and the other places
+/// climbed to the finer copies, best first, none of them the same hill as one before it.
+pub(super) struct Searched {
+    pub at: [f64; 6],
+    pub rivalled: bool,
+    pub others: Vec<[f64; 6]>,
+}
 
 /// What a fit works with: the copies, coarsest first, and where the search starts.
 pub(super) struct Setup {
-    levels: Vec<Level>,
+    pub(super) levels: Vec<Level>,
     /// The point the turn is made about: the middle of what the two scans share as scanned.
-    about: [f64; 3],
+    pub(super) about: [f64; 3],
     /// How far the first scan's farthest corner is from that point: a turn is counted in the
     /// millimetres it moves them, so that one step means as much along an axis as about it.
-    reach: f64,
-    corners: [Point<Patient>; 8],
-    starts: Vec<[f64; 6]>,
+    pub(super) reach: f64,
+    pub(super) corners: [Point<Patient>; 8],
+    pub(super) starts: Vec<[f64; 6]>,
     /// How far, in millimetres, a fit may move from every start before it is not looked at.
-    farthest_move: f64,
+    pub(super) farthest_move: f64,
 }
 
 impl Setup {
@@ -83,7 +91,7 @@ impl Setup {
 
     /// The fit six numbers stand for: the move, then the turns counted in millimetres at
     /// the corners.
-    fn rigid(&self, at: &[f64; 6]) -> Rigid {
+    pub(super) fn rigid(&self, at: &[f64; 6]) -> Rigid {
         let [x, y, z, about_x, about_y, about_z] = *at;
         Rigid {
             turn: [about_x, about_y, about_z].map(|arc| arc / self.reach),
@@ -92,7 +100,7 @@ impl Setup {
         }
     }
 
-    fn score(&self, level: &Level, at: &[f64; 6], parts: &mut Vec<f64>) -> Likeness {
+    pub(super) fn score(&self, level: &Level, at: &[f64; 6], parts: &mut Vec<f64>) -> Likeness {
         likeness(&level.fixed, &level.moving, &self.rigid(at), parts)
     }
 
@@ -218,7 +226,7 @@ impl Setup {
         &self,
         give_up: &(dyn Fn() -> bool + Sync),
         said: &mut dyn FnMut(FitProgress),
-    ) -> Result<([f64; 6], bool), GaveUp> {
+    ) -> Result<Searched, GaveUp> {
         // Each start on a thread of its own: the coarsest copies are too small to share out.
         let mut tried: Vec<Found> = self
             .starts
@@ -243,7 +251,8 @@ impl Setup {
                 likeness: found.value,
             });
         }
-        let (mut at, rivalled) = self.choose_finer(&kept, give_up)?;
+        let mut searched = self.choose_finer(&kept, give_up)?;
+        let mut at = searched.at;
         if let Some(index) = self.levels.len().checked_sub(1).filter(|index| *index > 0) {
             let side = self.levels.get(index).map_or(0, |level| level.side);
             let steps = STEPS.get(side).copied().unwrap_or(TRIAL);
@@ -257,7 +266,8 @@ impl Setup {
             let value = score(&at).ok_or(GaveUp)?;
             at = polish(&mut score, at, value, finest.size).ok_or(GaveUp)?.0;
         }
-        Ok((at, rivalled))
+        searched.at = at;
+        Ok(searched)
     }
 
     /// Which of the fits kept on the coarsest copies to refine on the finest, and whether
@@ -271,7 +281,7 @@ impl Setup {
         &self,
         kept: &[Found],
         give_up: &(dyn Fn() -> bool + Sync),
-    ) -> Result<([f64; 6], bool), GaveUp> {
+    ) -> Result<Searched, GaveUp> {
         let mut ranked: Vec<&Found> = kept.iter().collect();
         ranked.sort_by(|a, b| b.value.total_cmp(&a.value));
         let between = 1..self.levels.len().saturating_sub(1);
@@ -288,14 +298,18 @@ impl Setup {
                 Ok(last)
             })
             .collect::<Result<_, _>>()?;
-        let mut best: Option<([f64; 6], f64)> = None;
-        for (at, value) in &valued {
-            if best.is_none_or(|(_, most)| *value > most) {
-                best = Some((*at, *value));
+        let mut best: Option<(usize, [f64; 6], f64)> = None;
+        for (index, (at, value)) in valued.iter().enumerate() {
+            if best.is_none_or(|(_, _, most)| *value > most) {
+                best = Some((index, *at, *value));
             }
         }
-        let Some((at, most)) = best else {
-            return Ok(([0.0; 6], false));
+        let Some((chosen, at, most)) = best else {
+            return Ok(Searched {
+                at: [0.0; 6],
+                rivalled: false,
+                others: Vec::new(),
+            });
         };
         let far = |other: &[f64; 6]| {
             let gap: f64 = at.iter().zip(other).map(|(a, b)| (a - b).powi(2)).sum();
@@ -304,50 +318,24 @@ impl Setup {
         let rivalled = valued
             .iter()
             .any(|(other, value)| far(other) && *value >= RIVAL_SHARE * most);
-        Ok((at, rivalled))
-    }
-
-    /// What the search found, measured on the finest copies, and whether it is to be used.
-    pub(super) fn judge(
-        &self,
-        at: &[f64; 6],
-        rivalled: bool,
-        give_up: &(dyn Fn() -> bool + Sync),
-    ) -> Result<FitOutcome, GaveUp> {
-        let Some(finest) = self.levels.last() else {
-            return Err(GaveUp);
-        };
-        let rigid = self.rigid(at);
-        let mut parts = Vec::new();
-        let before = self.score(finest, &[0.0; 6], &mut parts);
-        let after = self.score(finest, at, &mut parts);
-        let mut around = 0.0;
-        for axis in 0..6 {
-            for way in [PROBE_MM, -PROBE_MM] {
-                if give_up() {
-                    return Err(GaveUp);
-                }
-                let mut probe = *at;
-                if let Some(number) = probe.get_mut(axis) {
-                    *number += way;
-                }
-                around += self.score(finest, &probe, &mut parts).value / 12.0;
-            }
-        }
-        let standout = if after.value > 0.0 {
-            (after.value - around) / after.value
-        } else {
-            0.0
-        };
-        let found = Fit {
-            rigid,
-            before: before.value,
-            after: after.value,
-            covered: after.covered,
-            standout,
-        };
-        let moved = Rigid::NONE.farthest_apart(&rigid, &self.corners);
-        Ok(verdict(found, moved, rivalled))
+        // The others, best first (among equals, the one found better coarsest), each left out
+        // where it is the same hill as the chosen one or a better other.
+        let mut others: Vec<(usize, [f64; 6], f64)> = valued
+            .iter()
+            .enumerate()
+            .filter(|(index, _)| *index != chosen)
+            .map(|(index, (place, value))| (index, *place, *value))
+            .collect();
+        others.sort_by(|a, b| b.2.total_cmp(&a.2).then(a.0.cmp(&b.0)));
+        let ranked: Vec<[f64; 6]> = std::iter::once(at)
+            .chain(others.iter().map(|(_, place, _)| *place))
+            .collect();
+        let others = far_apart(&ranked).into_iter().skip(1).collect();
+        Ok(Searched {
+            at,
+            rivalled,
+            others,
+        })
     }
 }
 

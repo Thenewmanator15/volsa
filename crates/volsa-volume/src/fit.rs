@@ -13,7 +13,9 @@ mod cases;
 #[cfg(test)]
 mod cases_more;
 mod copies;
+mod guesses;
 mod head;
+mod judge;
 mod levels;
 mod likeness;
 #[cfg(test)]
@@ -25,6 +27,7 @@ mod measure_tests;
 mod places;
 mod polish;
 mod rigid;
+mod running;
 mod search;
 mod setup;
 mod shading;
@@ -42,9 +45,9 @@ mod verdict;
 use volsa_core::Grid;
 
 pub use copies::FIT_SIDES;
-use copies::{GaveUp, NoCopy};
+pub use guesses::{Guess, Guessed, Guesses, MOST_GUESSES};
 pub use rigid::Rigid;
-use setup::Setup;
+use running::{fit_here, nothing, on_own_threads};
 
 /// The least share of the first scan (of its mask, where there is one) the second must cover
 /// once fitted for the fit to be used: below a tenth there is too little of the two in one
@@ -296,58 +299,23 @@ pub fn fit(
     give_up: &(dyn Fn() -> bool + Sync),
     said: &mut (dyn FnMut(FitProgress) + Send),
 ) -> FitOutcome {
-    if give_up() {
-        return FitOutcome::GivenUp;
-    }
-    let pool = rayon::ThreadPoolBuilder::new()
-        .num_threads(rayon::current_num_threads())
-        .thread_name(|index| format!("volsa-fit-{index}"))
-        .build();
-    match pool {
-        Ok(pool) => pool.install(|| fit_here(first, second, mask, give_up, said)),
-        // Without threads of its own it still fits, on the threads it was called from.
-        Err(_) => fit_here(first, second, mask, give_up, said),
-    }
+    fit_guessing(first, second, mask, give_up, said).outcome
 }
 
-/// [`fit`], on the threads it is called from.
-fn fit_here(
+/// As [`fit`], and the places its search found besides (see [`Guesses`]): kept whether the fit
+/// is used or not, so that a refused fit can be shown as a best guess; none where there is
+/// nothing to offer (too little overlap, a scan too coarse or not read, a bad mask, given up).
+pub fn fit_guessing(
     first: &(impl Grid + ?Sized),
     second: &(impl Grid + ?Sized),
     mask: Option<&dyn Grid>,
     give_up: &(dyn Fn() -> bool + Sync),
     said: &mut (dyn FnMut(FitProgress) + Send),
-) -> FitOutcome {
-    let not_fitted = |why| FitOutcome::Failed {
-        found: Fit {
-            rigid: Rigid::NONE,
-            before: 0.0,
-            after: 0.0,
-            covered: 0.0,
-            standout: 0.0,
-        },
-        why,
-    };
-    if mask.is_some_and(|mask| mask.dims() != first.dims()) {
-        return not_fitted(Unfit::BadMask);
+) -> Guessed {
+    if give_up() {
+        return nothing(FitOutcome::GivenUp);
     }
-    let longest = |dims: [u32; 3]| dims.into_iter().max().unwrap_or(0);
-    if longest(first.dims()) < FEWEST_VOXELS || longest(second.dims()) < FEWEST_VOXELS {
-        return not_fitted(Unfit::TooCoarse);
-    }
-    let setup = match Setup::new(first, second, mask, give_up) {
-        Ok(Some(setup)) => setup,
-        Ok(None) => return not_fitted(Unfit::BadMask),
-        Err(NoCopy::GaveUp) => return FitOutcome::GivenUp,
-        Err(NoCopy::Unread) => return not_fitted(Unfit::Unread),
-    };
-    match setup
-        .search(give_up, said)
-        .and_then(|(at, rivalled)| setup.judge(&at, rivalled, give_up))
-    {
-        Ok(outcome) => outcome,
-        Err(GaveUp) => FitOutcome::GivenUp,
-    }
+    on_own_threads(|| fit_here(first, second, mask, give_up, said))
 }
 
 /// For trying the fit out, not part of it: what the search would climb at `rigid` at each
@@ -358,6 +326,6 @@ pub fn climbed_with(
     second: &(impl Grid + ?Sized),
     rigid: &Rigid,
 ) -> Option<(Vec<f64>, f64, f64)> {
-    let setup = Setup::new(first, second, None, &|| false).ok()??;
+    let setup = setup::Setup::new(first, second, None, &|| false).ok()??;
     Some(setup.climbed_with(rigid))
 }
