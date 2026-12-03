@@ -9,7 +9,7 @@ use super::*;
 use crate::compare::{COULD_NOT, CompareAction, FitFound, GUESS, NOT_LINED_UP, guess_count};
 
 /// `count` made-up guesses, 20 mm apart along x, each less alike than the one before.
-fn guesses(count: usize) -> Guesses {
+pub(super) fn guesses(count: usize) -> Guesses {
     let made_up = [(20.0, 0.2), (40.0, 0.15), (60.0, 0.1)];
     Guesses::of(made_up.into_iter().take(count).map(|(x, likeness)| Guess {
         rigid: Rigid::from_degrees([0.0; 3], [0.0; 3], [x, 0.0, 0.0]),

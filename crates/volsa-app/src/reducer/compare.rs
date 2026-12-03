@@ -7,7 +7,7 @@ use volsa_volume::PRESETS;
 use crate::action::{Action, Effect};
 use crate::compare::{
     CompareAction, Comparing, FitFound, Fitted, HALF, Lining, Readiness, cannot_be_compared,
-    from_kept, one_sitting, pairs_to_fit, sitting_of, why_not,
+    from_kept, one_sitting, pairs_to_fit, sitting_of, why_not, why_not_switch,
 };
 use crate::state::AppState;
 
@@ -28,6 +28,7 @@ pub(super) fn reduce(state: &mut AppState, action: CompareAction) -> Vec<Effect>
         }
         CompareAction::ToggleFit(viewport) => return toggle_fit(state, viewport),
         CompareAction::NextGuess(viewport) => change(state, viewport, next_guess),
+        CompareAction::Hand(action) => return super::by_hand::reduce(state, &action),
         said => return said_of_the_scan(state, said),
     }
     Vec::new()
@@ -85,6 +86,9 @@ fn next_guess(it: &mut Comparing) {
 /// Switch the lining up off, or on. Switched on where the two dates could not be lined up, it
 /// is tried again: the fit that failed is forgotten.
 fn toggle_fit(state: &mut AppState, viewport: usize) -> Vec<Effect> {
+    if why_not_switch(state, viewport).is_some() {
+        return Vec::new();
+    }
     change(state, viewport, |it| it.fit_on = !it.fit_on);
     let again = state
         .comparing(viewport)
@@ -179,6 +183,7 @@ fn start(state: &mut AppState, at: usize, with: SeriesId) -> Vec<Effect> {
         fit_on: !same_sitting,
         lining: Lining::Unfitted,
         ready: Readiness::Reading { done: 0, of: 0 },
+        hand: None,
     };
     if let Some(shown) = state.viewports.get_mut(at) {
         shown.compare = Some(Box::new(comparing));

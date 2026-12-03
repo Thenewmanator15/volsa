@@ -1,5 +1,10 @@
 //! Every fixed sentence and name the window says of two scans compared, for the wording tests.
 
+use super::by_hand::ADJUSTING;
+use super::by_hand::why::{
+    ADJUSTING_ALREADY, FINISH_FIRST, NOT_ADJUSTING, NOT_COMPARING, NOTHING_TO_UNDO, TUNING_NOW,
+    WAIT_FOR_SCAN, WAIT_FOR_VOLSA,
+};
 use super::lining::{ALREADY, COULD_NOT, ELSEWHERE, FAIR, GUESS, LINED_UP};
 use super::{
     AS_SCANNED, CHOOSE_THIS_VIEW, COMPARED, HALF_DETAIL, IN_COLOUR, LINING_UP, NEWER, NO_OTHER,
@@ -8,7 +13,7 @@ use super::{
 };
 
 /// Every fixed sentence and name the window says of two scans compared.
-pub(crate) const SAID: [&str; 25] = [
+pub(crate) const SAID: [&str; 34] = [
     RIGHT_OF_THE_LINE,
     ELSEWHERE,
     STILL_READING,
@@ -34,4 +39,13 @@ pub(crate) const SAID: [&str; 25] = [
     NEWER,
     SHOWN,
     COMPARED,
+    ADJUSTING,
+    NOT_COMPARING,
+    WAIT_FOR_SCAN,
+    WAIT_FOR_VOLSA,
+    ADJUSTING_ALREADY,
+    NOT_ADJUSTING,
+    TUNING_NOW,
+    NOTHING_TO_UNDO,
+    FINISH_FIRST,
 ];

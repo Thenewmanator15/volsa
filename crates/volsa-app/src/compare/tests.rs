@@ -17,6 +17,7 @@ fn comparing(same_sitting: bool, fit_on: bool, lining: &Lining) -> Comparing {
         fit_on,
         lining: *lining,
         ready: Readiness::Ready { halved: 0 },
+        hand: None,
     }
 }
 

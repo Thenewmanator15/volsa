@@ -8,6 +8,7 @@ use crate::state::{AppState, Notice};
 
 mod adding;
 mod annotations;
+mod by_hand;
 mod compare;
 mod documents;
 mod found;
@@ -284,6 +285,8 @@ mod documents_tests;
 mod frame_tests;
 #[cfg(test)]
 mod guess_tests;
+#[cfg(test)]
+mod hand_tests;
 #[cfg(test)]
 mod labelling_choices_tests;
 #[cfg(test)]

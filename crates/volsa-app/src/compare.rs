@@ -9,10 +9,15 @@ use volsa_volume::Rigid;
 
 use crate::state::AppState;
 
+mod by_hand;
 mod lining;
 mod pairs;
 #[cfg(test)]
 mod said;
+pub use by_hand::{
+    ADJUSTING, Adjusting, HandAction, HandStep, MOST_STEPS, Who, stepped, why_not_adjust,
+    why_not_cancel, why_not_switch, why_not_undo, why_not_while_adjusting,
+};
 #[cfg(test)]
 pub(crate) use lining::{ALREADY, COULD_NOT, ELSEWHERE, FAIR, LINED_UP, LinedUp};
 pub use lining::{FitFound, Fitted, Lining, from_kept, sitting_of};
@@ -109,14 +114,12 @@ pub struct Comparing {
     pub lining: Lining,
     /// How far the scan compared has got.
     pub ready: Readiness,
+    /// A go of lining up by hand, while there is one.
+    pub hand: Option<Adjusting>,
 }
 
 /// Something done to a comparison, by the person or by a worker.
 #[derive(Debug, Clone, PartialEq)]
-#[expect(
-    clippy::large_enum_variant,
-    reason = "a worker's guesses, a few hundred bytes, handed on once a fit; boxing gains nothing"
-)]
 pub enum CompareAction {
     /// Compare the scan a slice view shows with another.
     Start {
@@ -154,6 +157,8 @@ pub enum CompareAction {
     ToggleFit(usize),
     /// Show the next of Volsa's guesses, round to the best again after the last.
     NextGuess(usize),
+    /// Lining up by hand.
+    Hand(HandAction),
     /// How far a worker has read the scan compared.
     Progress {
         /// The scan.
@@ -298,13 +303,20 @@ impl Comparing {
     /// What the view says of how the two scans are lined up, in lines.
     #[must_use]
     pub fn lining_words(&self) -> Vec<String> {
+        if self.hand.is_some() {
+            return vec![ADJUSTING.to_owned()];
+        }
         lining::words(&self.lining, self.same_sitting, self.fit_on)
     }
 
-    /// The turn and move the scan compared is shown with: Volsa's line-up or the guess shown,
-    /// when the switch is on; `None` while the two are shown as scanned.
+    /// The turn and move the scan compared is shown with: the go by hand's while there is one,
+    /// or Volsa's line-up or the guess shown when the switch is on; `None` while the two are
+    /// shown as scanned.
     #[must_use]
     pub fn placement(&self) -> Option<Rigid> {
+        if let Some(go) = &self.hand {
+            return Some(go.placement);
+        }
         match (self.lining, self.fit_on) {
             (Lining::Fitted(lined), true) => Some(lined.rigid),
             (Lining::Guessed { guesses, at, .. }, true) => guesses.get(at).map(|g| g.rigid),
