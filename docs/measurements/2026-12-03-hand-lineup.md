@@ -53,3 +53,19 @@ up by hand was as fast as dragging the line, to within the runs' own spread, and
 frames were spread over the bars, the panel, the pictures and painting, not in the pictures.
 What made the whole window slower was not found: the computer was not otherwise measured, and
 the base commit was not timed again beside it. No frame was longer than 16.7 ms.
+
+### Timed again beside the base, on a quiet machine
+
+The same rehearsal, `--release`, the made-up pair, nothing else running, the build before this
+work (e9307ce) and this one taken in turn, two runs each. Milliseconds at the 99th, then the
+median:
+
+| Stage | Before, run 1 | Before, run 2 | After, run 1 | After, run 2 |
+|---|---|---|---|---|
+| line the scan compared up by hand | | | 0.83 / 0.51 | 0.64 / 0.50 |
+| drag the line | 0.67 / 0.55 | 0.82 / 0.55 | 0.78 / 0.55 | 0.61 / 0.54 |
+| step through the slices while comparing | 0.78 / 0.64 | 0.79 / 0.63 | 0.84 / 0.65 | 0.71 / 0.62 |
+| step through the slices | 1.69 / 0.71 | 1.30 / 0.61 | 1.60 / 0.61 | 1.10 / 0.63 |
+
+Lining up by hand is within the 2 ms budget, and nothing is slower than before. The slow runs
+above were the machine's other work.
