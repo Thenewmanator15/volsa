@@ -36,30 +36,9 @@ pub(super) fn fit_here(
     give_up: &(dyn Fn() -> bool + Sync),
     said: &mut (dyn FnMut(FitProgress) + Send),
 ) -> Guessed {
-    let not_fitted = |why| {
-        nothing(FitOutcome::Failed {
-            found: Fit {
-                rigid: Rigid::NONE,
-                before: 0.0,
-                after: 0.0,
-                covered: 0.0,
-                standout: 0.0,
-            },
-            why,
-        })
-    };
-    if mask.is_some_and(|mask| mask.dims() != first.dims()) {
-        return not_fitted(Unfit::BadMask);
-    }
-    let longest = |dims: [u32; 3]| dims.into_iter().max().unwrap_or(0);
-    if longest(first.dims()) < FEWEST_VOXELS || longest(second.dims()) < FEWEST_VOXELS {
-        return not_fitted(Unfit::TooCoarse);
-    }
-    let setup = match Setup::new(first, second, mask, give_up) {
-        Ok(Some(setup)) => setup,
-        Ok(None) => return not_fitted(Unfit::BadMask),
-        Err(NoCopy::GaveUp) => return nothing(FitOutcome::GivenUp),
-        Err(NoCopy::Unread) => return not_fitted(Unfit::Unread),
+    let setup = match set_up(first, second, mask, None, give_up) {
+        Ok(setup) => setup,
+        Err(outcome) => return nothing(outcome),
     };
     let judged = setup.search(give_up, said).and_then(|searched| {
         let outcome = setup.judge(&searched.at, searched.rivalled, give_up)?;
@@ -75,5 +54,39 @@ pub(super) fn fit_here(
         )) => nothing(outcome),
         Ok((outcome, guesses)) => Guessed { outcome, guesses },
         Err(GaveUp) => nothing(FitOutcome::GivenUp),
+    }
+}
+
+/// What a fit or a fine-tune works with, searching close to `near` alone where it is given;
+/// or the outcome where there is nothing to work with.
+pub(super) fn set_up(
+    first: &(impl Grid + ?Sized),
+    second: &(impl Grid + ?Sized),
+    mask: Option<&dyn Grid>,
+    near: Option<&Rigid>,
+    give_up: &(dyn Fn() -> bool + Sync),
+) -> Result<Setup, FitOutcome> {
+    let not_fitted = |why| FitOutcome::Failed {
+        found: Fit {
+            rigid: Rigid::NONE,
+            before: 0.0,
+            after: 0.0,
+            covered: 0.0,
+            standout: 0.0,
+        },
+        why,
+    };
+    if mask.is_some_and(|mask| mask.dims() != first.dims()) {
+        return Err(not_fitted(Unfit::BadMask));
+    }
+    let longest = |dims: [u32; 3]| dims.into_iter().max().unwrap_or(0);
+    if longest(first.dims()) < FEWEST_VOXELS || longest(second.dims()) < FEWEST_VOXELS {
+        return Err(not_fitted(Unfit::TooCoarse));
+    }
+    match Setup::new(first, second, mask, near, give_up) {
+        Ok(Some(setup)) => Ok(setup),
+        Ok(None) => Err(not_fitted(Unfit::BadMask)),
+        Err(NoCopy::GaveUp) => Err(FitOutcome::GivenUp),
+        Err(NoCopy::Unread) => Err(not_fitted(Unfit::Unread)),
     }
 }

@@ -12,8 +12,8 @@ use super::places::{distance, middle, shared_middle, starts};
 use super::polish::polish;
 use super::search::{Found, Steps, climb};
 use super::{
-    FARTHEST_MOVE_SHARE, FARTHEST_TURN_DEGREES, FitProgress, KEEP_COVER, PROBE_MM, RIVAL_SHARE,
-    Rigid, STARTS_KEPT, STEPS, TRIAL,
+    FARTHEST_MOVE_SHARE, FARTHEST_TURN_DEGREES, FitProgress, KEEP_COVER, NEAR_MOVE_MM,
+    NEAR_TURN_DEGREES, PROBE_MM, RIVAL_SHARE, Rigid, STARTS_KEPT, STEPS, TRIAL,
 };
 
 /// What the search found: the place chosen, whether another rivals it, and the other places
@@ -34,17 +34,22 @@ pub(super) struct Setup {
     pub(super) reach: f64,
     pub(super) corners: [Point<Patient>; 8],
     pub(super) starts: Vec<[f64; 6]>,
+    /// How far, in degrees about each axis, a fit may turn from every start before it is not
+    /// looked at.
+    pub(super) farthest_turn: f64,
     /// How far, in millimetres, a fit may move from every start before it is not looked at.
     pub(super) farthest_move: f64,
 }
 
 impl Setup {
-    /// The copies of both scans and of the mask, and the starts. `None` when the mask counts
-    /// nothing.
+    /// The copies of both scans and of the mask, and the starts: with `near`, that place alone,
+    /// searched only within [`NEAR_TURN_DEGREES`] and [`NEAR_MOVE_MM`] of it. `None` when the
+    /// mask counts nothing.
     pub(super) fn new(
         first: &(impl Grid + ?Sized),
         second: &(impl Grid + ?Sized),
         mask: Option<&dyn Grid>,
+        near: Option<&Rigid>,
         give_up: &(dyn Fn() -> bool + Sync),
     ) -> Result<Option<Self>, NoCopy> {
         let sizes = level_sizes(first);
@@ -72,18 +77,30 @@ impl Setup {
             .iter()
             .map(|c| distance(*c, about))
             .fold(1.0, f64::max);
-        let starts = starts(first, second, &firsts, &seconds, reach);
-        let smaller = longest_side(first).min(longest_side(second));
+        let about = [about.x, about.y, about.z];
+        let (starts, farthest_turn, farthest_move) = match near {
+            Some(start) => (
+                vec![numbers(about, reach, start)],
+                NEAR_TURN_DEGREES,
+                NEAR_MOVE_MM,
+            ),
+            None => (
+                starts(first, second, &firsts, &seconds, reach),
+                FARTHEST_TURN_DEGREES,
+                FARTHEST_MOVE_SHARE * longest_side(first).min(longest_side(second)),
+            ),
+        };
         if give_up() {
             return Err(NoCopy::GaveUp);
         }
         let mut setup = Self {
             levels: levels(&sizes, &firsts, &seconds, masks.as_ref()),
-            about: [about.x, about.y, about.z],
+            about,
             reach,
             corners,
             starts,
-            farthest_move: FARTHEST_MOVE_SHARE * smaller,
+            farthest_turn,
+            farthest_move,
         };
         setup.hold_to_cover(give_up)?;
         Ok(Some(setup))
@@ -105,12 +122,8 @@ impl Setup {
     }
 
     /// The six numbers that stand for `rigid` (its turn the same, made about this setup's point).
-    #[cfg(any(test, feature = "testkit"))]
     pub(super) fn numbers_of(&self, rigid: &Rigid) -> [f64; 6] {
-        let [ax, ay, az] = self.about;
-        let there = rigid.first_to_second().apply(Point::new(ax, ay, az));
-        let [tx, ty, tz] = rigid.turn.map(|angle| angle * self.reach);
-        [there.x - ax, there.y - ay, there.z - az, tx, ty, tz]
+        numbers(self.about, self.reach, rigid)
     }
 
     /// On the finest copies, the likeness at six numbers and what the search climbs there.
@@ -132,6 +145,12 @@ impl Setup {
             .filter(|start| start.iter().skip(3).all(|turn| *turn == 0.0))
             .copied()
             .collect();
+        // A fine-tune's one start is turned: it is the place to cover from.
+        let places = if places.is_empty() {
+            self.starts.clone()
+        } else {
+            places
+        };
         let mut parts = Vec::new();
         let mut covered = Vec::with_capacity(self.levels.len());
         for level in &self.levels {
@@ -150,10 +169,10 @@ impl Setup {
         Ok(())
     }
 
-    /// Whether six numbers lie within [`FARTHEST_TURN_DEGREES`] and the farthest move of some
-    /// start: the search does not look beyond.
+    /// Whether six numbers lie within the farthest turn and the farthest move of some start
+    /// (see [`FARTHEST_TURN_DEGREES`]): the search does not look beyond.
     pub(super) fn within(&self, at: &[f64; 6]) -> bool {
-        let turn = FARTHEST_TURN_DEGREES.to_radians() * self.reach;
+        let turn = self.farthest_turn.to_radians() * self.reach;
         self.starts.iter().any(|start| {
             let moved: f64 = at
                 .iter()
@@ -361,4 +380,13 @@ impl Setup {
             finest.map_or(0.0, |f| f.covered),
         )
     }
+}
+
+/// The six numbers that stand for `rigid`, its turn made about `about`, with turns counted in
+/// the millimetres they move points `reach` away.
+fn numbers(about: [f64; 3], reach: f64, rigid: &Rigid) -> [f64; 6] {
+    let [ax, ay, az] = about;
+    let there = rigid.first_to_second().apply(Point::new(ax, ay, az));
+    let [tx, ty, tz] = rigid.turn.map(|angle| angle * reach);
+    [there.x - ax, there.y - ay, there.z - az, tx, ty, tz]
 }

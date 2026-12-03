@@ -42,7 +42,9 @@ pub use fit::{
     RIVAL_SHARE, Rigid, START_TURN_DEGREES, STILL_MM, SURE_COVERED, SURE_LIKENESS, SURE_STANDOUT,
     Unfit, fit,
 };
-pub use fit::{Guess, Guessed, Guesses, MOST_GUESSES, fit_guessing};
+pub use fit::{
+    Guess, Guessed, Guesses, MOST_GUESSES, NEAR_MOVE_MM, NEAR_TURN_DEGREES, fine_tune, fit_guessing,
+};
 pub use histogram::Histogram;
 pub use measure::{RegionStats, angle_degrees, distance_mm, ellipse_stats};
 pub use plane::{

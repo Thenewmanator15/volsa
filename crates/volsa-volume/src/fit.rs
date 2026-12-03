@@ -24,6 +24,7 @@ mod looks;
 mod looks_tests;
 #[cfg(test)]
 mod measure_tests;
+mod near;
 mod places;
 mod polish;
 mod rigid;
@@ -46,6 +47,7 @@ use volsa_core::Grid;
 
 pub use copies::FIT_SIDES;
 pub use guesses::{Guess, Guessed, Guesses, MOST_GUESSES};
+pub use near::{NEAR_MOVE_MM, NEAR_TURN_DEGREES, fine_tune};
 pub use rigid::Rigid;
 use running::{fit_here, nothing, on_own_threads};
 
@@ -225,8 +227,12 @@ pub enum Unfit {
     /// The fit does not stand out from fits around it (see [`LEAST_STANDOUT`]).
     NoPeak,
     /// The fit is worse than the scans as scanned, or moves them and does not improve on
-    /// them by enough (see [`LEAST_GAIN`] and [`STILL_MM`]).
+    /// them by enough (see [`LEAST_GAIN`] and [`STILL_MM`]); a fine-tune, less alike than the
+    /// person left them.
     NotBetter,
+    /// A fine-tune that ends beyond its bounds of the start (see [`NEAR_TURN_DEGREES`] and
+    /// [`NEAR_MOVE_MM`]).
+    FarFromStart,
 }
 
 /// How a fit ended.
@@ -326,6 +332,6 @@ pub fn climbed_with(
     second: &(impl Grid + ?Sized),
     rigid: &Rigid,
 ) -> Option<(Vec<f64>, f64, f64)> {
-    let setup = setup::Setup::new(first, second, None, &|| false).ok()??;
+    let setup = setup::Setup::new(first, second, None, None, &|| false).ok()??;
     Some(setup.climbed_with(rigid))
 }

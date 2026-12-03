@@ -4,7 +4,7 @@
 use super::copies::GaveUp;
 use super::guesses::{Guess, Guesses, MOST_GUESSES};
 use super::setup::{Searched, Setup};
-use super::verdict::verdict;
+use super::verdict::{verdict, verdict_near};
 use super::{Fit, FitOutcome, LEAST_COVERED, PROBE_MM, Rigid};
 
 impl Setup {
@@ -18,6 +18,22 @@ impl Setup {
         let found = self.measured(at, give_up)?;
         let moved = Rigid::NONE.farthest_apart(&found.rigid, &self.corners);
         Ok(verdict(found, moved, rivalled))
+    }
+
+    /// What a fine-tune found at `at`, measured on the finest copies, judged against the
+    /// person's placement at `start` (see [`verdict_near`]).
+    pub(super) fn judge_near(
+        &self,
+        at: &[f64; 6],
+        start: &[f64; 6],
+        give_up: &(dyn Fn() -> bool + Sync),
+    ) -> Result<FitOutcome, GaveUp> {
+        let found = self.measured(at, give_up)?;
+        let Some(finest) = self.levels.last() else {
+            return Err(GaveUp);
+        };
+        let person = self.score(finest, start, &mut Vec::new()).value;
+        Ok(verdict_near(found, person, self.within(at)))
     }
 
     /// The fit at six numbers, measured on the finest copies: how alike as scanned and with

@@ -11,7 +11,7 @@ const APART: f64 = 3.0;
 #[test]
 fn the_likeness_the_search_climbs_falls_as_the_overlap_does() {
     let case = turned(APART);
-    let setup = Setup::new(&case.first, &case.second, None, &|| false)
+    let setup = Setup::new(&case.first, &case.second, None, None, &|| false)
         .expect("made")
         .expect("no mask");
     let truth = case.truth.expect("a truth");
@@ -48,7 +48,7 @@ fn the_likeness_the_search_climbs_falls_as_the_overlap_does() {
 #[test]
 fn the_search_looks_no_farther_than_its_bounds_from_every_start() {
     let case = turned(APART);
-    let setup = Setup::new(&case.first, &case.second, None, &|| false)
+    let setup = Setup::new(&case.first, &case.second, None, None, &|| false)
         .expect("made")
         .expect("no mask");
     assert!(setup.within(&[0.0; 6]));
