@@ -2,7 +2,10 @@
 //! be read.
 
 use super::*;
-use volsa_core::SeriesId;
+use volsa_core::{FrameOfReference, SeriesId};
+use volsa_volume::Rigid;
+
+use crate::compare::{ByHand, Who};
 
 use crate::kept_file::aside;
 use crate::views::series_key;
@@ -114,6 +117,7 @@ fn a_file_with_far_too_many_entries_is_cut_to_the_most_in_one_write() {
         written: 3000,
         series: series.collect(),
         studies: BTreeMap::new(),
+        locks: BTreeMap::new(),
     };
     let text = serde_json::to_string(&crowded).expect("writes");
     std::fs::write(folder.path().join(FILE), text).expect("writes");
@@ -167,4 +171,122 @@ fn a_number_too_large_to_be_one_is_read_and_then_refused_as_a_place() {
     let read = load(folder.path()).place("one").expect("still a place");
     assert!(read.zoom.is_infinite());
     assert_eq!(read.fitted(30), None);
+}
+
+fn frames() -> (FrameOfReference, FrameOfReference) {
+    (
+        FrameOfReference::of("1.2.826.0.1.3680043.9.9999.41.900"),
+        FrameOfReference::of("1.2.826.0.1.3680043.9.9999.42.900"),
+    )
+}
+
+fn a_lock() -> KeptLock {
+    let placement = Rigid::from_degrees([1.0, 2.0, 3.0], [0.0; 3], [4.0, 5.0, 6.0]);
+    let who = Who::Hand;
+    KeptLock::of(&ByHand { placement, who }).expect("numbers")
+}
+
+#[test]
+fn a_lock_is_kept_under_the_two_frames_read_back_and_forgotten() {
+    let folder = tempfile::tempdir().expect("a folder");
+    save_lock(folder.path(), frames(), Some(a_lock())).expect("written");
+    assert_eq!(load(folder.path()).locks(), vec![(frames(), a_lock())]);
+    let (a, b) = frames();
+    save_lock(folder.path(), (b, a), None).expect("written");
+    assert_eq!(
+        load(folder.path()).locks(),
+        vec![],
+        "forgotten either way round"
+    );
+}
+
+#[test]
+fn a_lock_holds_six_numbers_and_who_and_nothing_from_the_files() {
+    let folder = tempfile::tempdir().expect("a folder");
+    keep(folder.path(), "one", 1);
+    save_lock(folder.path(), frames(), Some(a_lock())).expect("written");
+    let text = std::fs::read_to_string(folder.path().join(FILE)).expect("reads");
+    assert!(
+        !text.contains("9999") && !text.contains("1.2.826"),
+        "{text}"
+    );
+    let read: serde_json::Value = serde_json::from_str(&text).expect("is json");
+    let locks = read["locks"].as_object().expect("locks");
+    let (key, entry) = locks.iter().next().expect("one lock");
+    let hex = |part: &str| part.len() == 16 && part.chars().all(|c| c.is_ascii_hexdigit());
+    let parts: Vec<&str> = key.split('-').collect();
+    assert!(
+        parts.len() == 2 && parts.iter().all(|part| hex(part)),
+        "{key}"
+    );
+    let lock = entry["lock"].as_object().expect("a lock");
+    let mut fields: Vec<&str> = lock.keys().map(String::as_str).collect();
+    fields.sort_unstable();
+    assert_eq!(fields, ["shift", "turn", "who"]);
+    assert_eq!(
+        load(folder.path()).place("one"),
+        Some(place(1)),
+        "places kept"
+    );
+}
+
+#[test]
+fn a_lock_that_is_not_numbers_is_never_written() {
+    let placement = Rigid::from_degrees([1.0, 2.0, 3.0], [0.0; 3], [f64::NAN, 5.0, 6.0]);
+    let who = Who::Volsa;
+    assert_eq!(KeptLock::of(&ByHand { placement, who }), None);
+}
+
+#[test]
+fn at_most_500_locks_are_kept_the_oldest_dropped_first() {
+    let folder = tempfile::tempdir().expect("a folder");
+    let pair = |n: u64| {
+        (
+            FrameOfReference::from_digest(n),
+            FrameOfReference::from_digest(n + 10_000),
+        )
+    };
+    for n in 1..=501 {
+        save_lock(folder.path(), pair(n), Some(a_lock())).expect("written");
+    }
+    let locks = load(folder.path()).locks();
+    assert_eq!(locks.len(), MAX_PLACES);
+    assert!(
+        !locks.iter().any(|(frames, _)| *frames == pair(1)),
+        "the first went"
+    );
+    assert!(locks.iter().any(|(frames, _)| *frames == pair(501)));
+}
+
+#[test]
+fn a_file_without_locks_or_with_a_lock_changed_by_hand_keeps_its_places() {
+    let folder = tempfile::tempdir().expect("a folder");
+    let file = folder.path().join(FILE);
+    keep(folder.path(), "one", 1);
+    assert_eq!(load(folder.path()).locks(), vec![], "a file with no locks");
+    let lock = |turn: f64, who: u8| serde_json::json!({ "number": 1, "lock": { "turn": [turn, 0.0, 0.0], "shift": [0.0, 0.0, 0.0], "who": who } });
+    let mut read: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(&file).expect("reads")).expect("json");
+    read["locks"] = serde_json::json!({
+        "0000000000000001-0000000000000002": lock(9.0, 0),
+        "0000000000000003-0000000000000004": lock(0.1, 9),
+        "not-a-digest": lock(0.1, 0),
+        "0000000000000005-0000000000000006": { "number": 2, "lock": { "turn": "a turn" } },
+        "0000000000000007-0000000000000008": lock(0.1, 1),
+    });
+    std::fs::write(&file, read.to_string()).expect("writes");
+    let kept = load(folder.path());
+    assert_eq!(kept.place("one"), Some(place(1)), "the places are kept");
+    let usable: Vec<_> = kept
+        .locks()
+        .into_iter()
+        .filter_map(|(frames, lock)| Some((frames, lock.taken()?)))
+        .collect();
+    let good = (
+        FrameOfReference::from_digest(7),
+        FrameOfReference::from_digest(8),
+    );
+    assert_eq!(usable.len(), 1, "{usable:?}");
+    assert_eq!(usable[0].0, good);
+    assert_eq!(usable[0].1.who, Who::FineTuned { fair: false });
 }

@@ -4,12 +4,13 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::Duration;
 
-use volsa_core::{SeriesId, StudyId};
+use volsa_core::{FrameOfReference, SeriesId, StudyId};
 
 use super::newest::Newest;
 use super::{Workers, lock};
 use crate::action::{Action, Effect};
-use crate::places::{self, Place, PlacesAction};
+use crate::compare::ByHand;
+use crate::places::{self, KeptLock, Place, PlacesAction};
 use crate::views::series_key;
 
 /// What the work on the kept places keeps between one piece of it and the next.
@@ -78,20 +79,23 @@ impl Workers {
                 studies,
             } => self.load_places(opened, series, studies),
             Effect::StorePlaces { places, first } => self.store_places(places, first, false),
+            Effect::KeepLock { frames, lock } => self.keep_lock(frames, lock),
             _ => {}
         }
     }
 
     /// Read what is kept for these series and studies and report it: the place of each
-    /// series that has one, and the series kept as the first of whichever of the studies was
-    /// written last, if it is among these. With nowhere to keep settings there is nothing to
-    /// read and nothing is reported.
+    /// series that has one, the series kept as the first of whichever of the studies was
+    /// written last, if it is among these, and every line-up locked whose numbers read as one.
+    /// Writes asked for before are let land first, so that a lock made a moment ago is read.
+    /// With nowhere to keep settings there is nothing to read and nothing is reported.
     fn load_places(&self, opened: u64, series: Vec<SeriesId>, studies: Vec<StudyId>) {
         let Some(folder) = self.shared.settings.clone() else {
             return;
         };
         let shared = Arc::clone(&self.shared);
         self.spawn(move || {
+            wait_for_writes(&shared.places);
             // Not while the file is half written.
             let _written = lock(&shared.places.written);
             let kept = places::load(&folder);
@@ -106,11 +110,45 @@ impl Workers {
                 .filter_map(|id| Some((kept.place(&series_key(&id))?, id)))
                 .map(|(place, id)| (id, place))
                 .collect();
+            let locks = kept.locks().into_iter();
+            let locks = locks.filter_map(|(frames, lock)| Some((frames, lock.taken()?)));
             shared.report(Action::Places(PlacesAction::Loaded {
                 opened,
                 places,
                 first,
+                locks: locks.collect(),
             }));
+        });
+    }
+
+    /// Keep a line-up locked for two dates, or forget it, as places are kept: on a worker's
+    /// thread, counted until it is done, the later of two asked for close together left in the
+    /// file, and a failure logged once.
+    fn keep_lock(&self, frames: (FrameOfReference, FrameOfReference), by_hand: Option<ByHand>) {
+        let Some(folder) = self.shared.settings.clone() else {
+            return;
+        };
+        // A lock that is not numbers is never written; one already kept is still forgotten.
+        let kept = by_hand.as_ref().map(KeptLock::of);
+        if kept == Some(None) {
+            return;
+        }
+        let number = self.shared.places.asked.fetch_add(1, Ordering::SeqCst) + 1;
+        let shared = Arc::clone(&self.shared);
+        let flying = Flying::start(&self.shared);
+        self.spawn(move || {
+            let mut newest = lock(&shared.places.written);
+            // One count for the two dates, whichever way round they were compared.
+            let (one, other) = (frames.0.digest(), frames.1.digest());
+            let key = format!("lock {:016x}-{:016x}", one.min(other), one.max(other));
+            if newest.takes(&key, number)
+                && places::save_lock(&folder, frames, kept.flatten()).is_err()
+                && !shared.places.failed.swap(true, Ordering::SeqCst)
+            {
+                tracing::warn!("a locked line-up could not be written");
+            }
+            drop(newest);
+            drop(flying);
         });
     }
 
@@ -164,3 +202,6 @@ impl Workers {
         }
     }
 }
+
+#[cfg(test)]
+mod tests;

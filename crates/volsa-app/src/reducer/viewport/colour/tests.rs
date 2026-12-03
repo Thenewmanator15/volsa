@@ -44,6 +44,7 @@ fn read(state: &mut AppState, places: &[(&str, Place)]) -> Vec<Effect> {
         opened: state.opened,
         places: places.collect(),
         first: None,
+        locks: Vec::new(),
     };
     reduce(state, Action::Places(report))
 }

@@ -9,6 +9,9 @@ use std::path::Path;
 
 use serde::{Deserialize, Serialize};
 
+use volsa_core::FrameOfReference;
+
+use super::locked::KeptLock;
 use super::{MAX_PLACES, Place};
 use crate::kept_file::{self, Read};
 
@@ -25,6 +28,50 @@ pub(crate) struct Kept {
     series: BTreeMap<String, KeptPlace>,
     /// The series last shown in the first viewport, under each study's key.
     studies: BTreeMap<String, KeptFirst>,
+    /// The line-ups locked for two dates, under the digests of their two Frames of Reference.
+    /// A file without them, as an older Volsa wrote, holds none; a lock that does not read as
+    /// one is left out, and the rest of the file kept.
+    #[serde(
+        default,
+        skip_serializing_if = "BTreeMap::is_empty",
+        deserialize_with = "readable_locks"
+    )]
+    locks: BTreeMap<String, KeptLockEntry>,
+}
+
+/// A locked line-up, and the number it was written with.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+struct KeptLockEntry {
+    number: u64,
+    lock: KeptLock,
+}
+
+/// The locks of a file, those that read as locks.
+fn readable_locks<'de, D: serde::Deserializer<'de>>(
+    reader: D,
+) -> Result<BTreeMap<String, KeptLockEntry>, D::Error> {
+    let all = BTreeMap::<String, serde_json::Value>::deserialize(reader)?;
+    let readable = all
+        .into_iter()
+        .filter_map(|(key, entry)| Some((key, serde_json::from_value(entry).ok()?)));
+    Ok(readable.collect())
+}
+
+/// The key a lock is kept under: the two digests, the scan shown's first.
+fn lock_key((one, other): (FrameOfReference, FrameOfReference)) -> String {
+    format!("{:016x}-{:016x}", one.digest(), other.digest())
+}
+
+/// The two Frames of Reference of a key, where it reads as two digests.
+fn frames_of(key: &str) -> Option<(FrameOfReference, FrameOfReference)> {
+    let (one, other) = key.split_once('-')?;
+    let digest = |part: &str| {
+        let hex = part.len() == 16 && part.chars().all(|c| c.is_ascii_hexdigit());
+        hex.then(|| u64::from_str_radix(part, 16).ok())
+            .flatten()
+            .map(FrameOfReference::from_digest)
+    };
+    Some((digest(one)?, digest(other)?))
 }
 
 /// Where one series was left, and the number it was written with.
@@ -53,6 +100,13 @@ impl Kept {
         let kept = studies.iter().filter_map(|study| self.studies.get(study));
         let newest = kept.max_by_key(|first| first.number);
         newest.map(|first| first.series.as_str())
+    }
+
+    /// Every lock the file holds whose key reads as two digests, with its numbers not yet
+    /// checked (see [`KeptLock::taken`]).
+    pub(crate) fn locks(&self) -> Vec<((FrameOfReference, FrameOfReference), KeptLock)> {
+        let read = |(key, entry): (&String, &KeptLockEntry)| Some((frames_of(key)?, entry.lock));
+        self.locks.iter().filter_map(read).collect()
     }
 
     /// The next running number.
@@ -102,6 +156,34 @@ pub(crate) fn save(
     }
     bound(&mut all.series, |kept| kept.number);
     bound(&mut all.studies, |kept| kept.number);
+    let text = serde_json::to_string_pretty(&all)?;
+    kept_file::write(&folder.join(FILE), &text, unread)
+}
+
+/// Keep `lock` for two dates by their Frames of Reference, in place of any kept for the two
+/// either way round, or forget it (`None`); the rest of the file as it is, and no more than
+/// [`MAX_PLACES`] locks, those written longest ago dropped first.
+///
+/// # Errors
+///
+/// When the folder cannot be made or the file cannot be written.
+pub(crate) fn save_lock(
+    folder: &Path,
+    frames: (FrameOfReference, FrameOfReference),
+    lock: Option<KeptLock>,
+) -> std::io::Result<()> {
+    let was = read(folder);
+    let unread = was.is_unread();
+    let mut all = was.held().unwrap_or_default();
+    let (one, other) = frames;
+    all.locks.remove(&lock_key((one, other)));
+    all.locks.remove(&lock_key((other, one)));
+    if let Some(lock) = lock {
+        let number = all.next();
+        all.locks
+            .insert(lock_key(frames), KeptLockEntry { number, lock });
+    }
+    bound(&mut all.locks, |kept| kept.number);
     let text = serde_json::to_string_pretty(&all)?;
     kept_file::write(&folder.join(FILE), &text, unread)
 }

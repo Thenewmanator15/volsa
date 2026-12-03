@@ -238,7 +238,9 @@ impl Workers {
             Effect::StoreViews { series, views } => self.store_views(&series, views),
             Effect::LoadAnnotations { series } => self.load_annotations(series),
             Effect::StoreAnnotations { series, items } => self.store_annotations(&series, items),
-            kept @ (Effect::LoadPlaces { .. } | Effect::StorePlaces { .. }) => self.places(kept),
+            kept @ (Effect::LoadPlaces { .. }
+            | Effect::StorePlaces { .. }
+            | Effect::KeepLock { .. }) => self.places(kept),
             Effect::ReadLabels { labels, table } => self.read_labels(labels, table),
             Effect::FindVeins {
                 series,
@@ -260,8 +262,7 @@ impl Workers {
             | Effect::StoreChoices(_)) => self.kept(kept),
             Effect::Plugins(effect) => self.plugins(effect),
             Effect::FindSurface(ask) => self.find_surface(*ask),
-            // A lock is kept on this computer from the next change on.
-            Effect::KeepLock { .. } | Effect::None => {}
+            Effect::None => {}
         }
     }
 

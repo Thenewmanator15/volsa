@@ -215,6 +215,7 @@ fn kept_first(state: &mut AppState) -> Vec<Effect> {
         opened: state.opened,
         places: Vec::new(),
         first: Some(id(THICK_SCAN)),
+        locks: Vec::new(),
     };
     reduce(state, Action::Places(report))
 }

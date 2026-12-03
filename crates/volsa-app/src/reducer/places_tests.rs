@@ -25,6 +25,7 @@ fn read(state: &mut AppState, places: &[(&str, Place)], first: Option<&str>) -> 
         opened: state.opened,
         places: places.collect(),
         first: first.map(id),
+        locks: Vec::new(),
     };
     reduce(state, Action::Places(report))
 }
@@ -155,6 +156,7 @@ fn nothing_is_written_before_what_is_kept_has_been_read() {
         opened: state.opened - 1,
         places: Vec::new(),
         first: None,
+        locks: Vec::new(),
     };
     reduce(&mut state, Action::Places(for_another));
     assert!(!state.places.read);

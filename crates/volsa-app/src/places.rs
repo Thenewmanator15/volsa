@@ -7,15 +7,18 @@
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
-use volsa_core::{SeriesId, WindowLevel};
+use volsa_core::{FrameOfReference, SeriesId, WindowLevel};
 use volsa_render::{Colour, ColourMap, MAX_ZOOM, MIN_ZOOM, ViewTransform};
 
+use crate::compare::ByHand;
 use crate::state::ViewportState;
 
 mod colour;
 mod kept;
+mod locked;
 
-pub(crate) use kept::{load, save};
+pub(crate) use kept::{load, save, save_lock};
+pub(crate) use locked::KeptLock;
 
 /// The most series a place is kept for, and the most studies a first series is kept for.
 /// Keeping one more drops the one written longest ago.
@@ -37,6 +40,9 @@ pub enum PlacesAction {
         places: Vec<(SeriesId, Place)>,
         /// The series last shown in the first viewport, if it was kept and is in the export.
         first: Option<SeriesId>,
+        /// Every line-up locked on this computer, by the Frames of Reference of its two dates:
+        /// those of a pair across another export too, which may be added to this one.
+        locks: Vec<((FrameOfReference, FrameOfReference), ByHand)>,
     },
     /// Keep the place of every series shown now, where it is not the one kept already.
     Keep,

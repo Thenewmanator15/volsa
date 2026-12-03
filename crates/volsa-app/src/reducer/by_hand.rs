@@ -2,14 +2,15 @@
 //! cancelled, fine-tuned, locked, unlocked and forgotten. Every arm changes six numbers at most
 //! and asks nothing of the workers, except the fine-tune and keeping a lock.
 
-use volsa_core::SeriesId;
+use volsa_core::{FrameOfReference, SeriesId};
 use volsa_volume::Rigid;
 
 use crate::action::Effect;
 use crate::compare::{
     Adjusting, ByHand, Comparing, HandAction, HandStep, Lining, Locked, MOST_STEPS, Sitting, Tuned,
-    Tuning, Who, pairs_to_fit, sitting_of, stepped, why_not_adjust, why_not_cancel, why_not_forget,
-    why_not_lock, why_not_tune, why_not_undo, why_not_unlock, why_not_while_adjusting,
+    Tuning, Who, locked_for, pairs_to_fit, sitting_of, stepped, why_not_adjust, why_not_cancel,
+    why_not_forget, why_not_lock, why_not_tune, why_not_undo, why_not_unlock,
+    why_not_while_adjusting,
 };
 use crate::state::AppState;
 
@@ -125,6 +126,29 @@ fn unlock(it: &mut Comparing) {
             tuning: None,
         });
         it.fit_on = true;
+    }
+}
+
+/// The locks kept on this computer, read with an export's places: each kept for its two
+/// dates unless one made in this run is kept for them, and shown at once by a comparison of
+/// the two that is not being lined up by hand.
+pub(super) fn take_locks(
+    state: &mut AppState,
+    locks: Vec<((FrameOfReference, FrameOfReference), ByHand)>,
+) {
+    for ((one, other), by_hand) in locks {
+        let sittings = (Sitting::Frame(one), Sitting::Frame(other));
+        let kept = &mut state.besides.locks;
+        if !kept.iter().any(|it| one_pair(&it.sittings, &sittings)) {
+            kept.push(Locked { sittings, by_hand });
+        }
+    }
+    let Some((at, it)) = state.compared().filter(|(_, it)| it.hand.is_none()) else {
+        return;
+    };
+    let sittings = (sitting_of(state, &it.of), sitting_of(state, &it.with));
+    if let Some(by_hand) = locked_for(state, &sittings) {
+        change(state, at, |it| it.lining = Lining::ByHand(by_hand));
     }
 }
 

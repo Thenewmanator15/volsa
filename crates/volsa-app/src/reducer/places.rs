@@ -76,7 +76,11 @@ pub(super) fn reduce(state: &mut AppState, action: PlacesAction) -> Vec<Effect> 
             opened,
             places,
             first,
-        } if opened == state.opened => loaded(state, places, first),
+            locks,
+        } if opened == state.opened => {
+            super::by_hand::take_locks(state, locks);
+            loaded(state, places, first)
+        }
         // Keeping is done after the action, with every other leaving: see `keep`.
         PlacesAction::Loaded { .. } | PlacesAction::Keep => Vec::new(),
     }
