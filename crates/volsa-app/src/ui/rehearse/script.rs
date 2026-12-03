@@ -6,7 +6,7 @@ use std::time::Duration;
 use volsa_core::SeriesId;
 
 use crate::action::Action;
-use crate::compare::CompareAction;
+use crate::compare::{CompareAction, HandAction};
 use crate::pictures::Pictures;
 
 /// How many times the window is changed, half of them one way and half back.
@@ -50,6 +50,8 @@ pub enum Step {
         /// Whether the main button goes down (`true`) or comes up; `None` leaves it.
         button: Option<bool>,
     },
+    /// Hold these keys, as Shift is held for a drag that turns, until another `Hold`.
+    Hold(egui::Modifiers),
     /// Take the pointer off the window.
     Leave,
     /// Draw frames, doing nothing, for this long.
@@ -232,6 +234,7 @@ fn comparing(scan: &Scan) -> Vec<Stage> {
             name: "drag the line",
             steps: drag,
         },
+        by_hand(),
         stepped,
         Stage {
             name: "stop comparing",
@@ -263,4 +266,43 @@ fn another_series(scan: &Scan) -> Vec<Stage> {
         show("show another series", other),
         show("show the first series again", &scan.series),
     ]
+}
+
+/// Line the scan compared up by hand: drag it across the picture, then turn it with Shift
+/// held, a place a frame, and cancel, leaving the comparison as it was.
+fn by_hand() -> Stage {
+    let drag = |from: [f32; 2], to: [f32; 2]| {
+        let ([x0, y0], [x1, y1]) = (from, to);
+        let mut steps = vec![Step::Point {
+            cell: Cell::Slices,
+            at: from,
+            button: Some(true),
+        }];
+        steps.extend((1..LINE_STEPS).map(|place| {
+            let share = place as f32 / (LINE_STEPS - 1) as f32;
+            let at = [x0 + (x1 - x0) * share, y0 + (y1 - y0) * share];
+            Step::Point {
+                cell: Cell::Slices,
+                at,
+                button: None,
+            }
+        }));
+        steps.push(Step::Point {
+            cell: Cell::Slices,
+            at: to,
+            button: Some(false),
+        });
+        steps
+    };
+    let hand = |action| Step::act(Action::Compare(CompareAction::Hand(action)));
+    let mut steps = vec![hand(HandAction::Begin(0))];
+    steps.extend(drag([0.3, 0.5], [0.6, 0.4]));
+    steps.push(Step::Hold(egui::Modifiers::SHIFT));
+    steps.extend(drag([0.3, 0.5], [0.6, 0.4]));
+    steps.push(Step::Hold(egui::Modifiers::NONE));
+    steps.extend([Step::Leave, hand(HandAction::Cancel(0)), Step::Rest(REST)]);
+    Stage {
+        name: "line the scan compared up by hand",
+        steps,
+    }
 }

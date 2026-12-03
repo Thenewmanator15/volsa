@@ -12,6 +12,7 @@ use crate::reducer::reduce;
 use crate::stopwatch::{Frame, Phase};
 use crate::testing::{FINE_SCAN, THICK_SCAN, id};
 
+mod by_hand;
 mod pointer;
 
 /// A whole number of milliseconds.
@@ -140,7 +141,7 @@ fn every_stage_has_a_name_of_its_own_and_does_what_the_design_lists() {
         other: None,
         ..scan()
     });
-    assert_eq!(alone.len(), stages.len() - 6);
+    assert_eq!(alone.len(), stages.len() - 7);
     assert!(alone.iter().all(|stage| !stage.name.contains("series")));
 }
 

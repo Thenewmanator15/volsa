@@ -64,6 +64,8 @@ From captures of 0.6.0 with made-up studies (2026-10-27, 2026-10-28 and 2026-10-
 - S-05. Tell the patient's left from their right.
 - S-06. Label a brain scan with Volsa, and say who made the labels.
 - S-07. Do S-01 and S-02 with the keyboard alone.
+- S-08. Line up a pair Volsa refused, by hand, in under a minute, never having done it.
+- S-09. Say who lined the two dates up.
 
 ## 5. Test script
 
@@ -513,6 +515,34 @@ export added beside the one open.
   not tried in the real window at all, only in tests. These are for the next formative
   session: "compare this scan with the one from the other date", "show only the older one",
   "what did Volsa do to line them up?".
+
+### Recorded check: lining up by hand, by the builder (2026-12-03)
+
+Volsa's best guess, lining up by hand, Fine-tune and Lock (requirements WP-H1 to WP-H15; use
+scenarios S-08 and S-09).
+
+- **What is on screen.** Where Volsa's checks refuse its line-up, the top left corner says
+  "Volsa's best guess, not confirmed: check it" in amber, and "Guess 2 of 3" where there are
+  several. In the View tab's Compare section, after Compare, Flick, Line up and Stop comparing:
+  Next guess (a guess of several), and Line up by hand; while lining up by hand, Fine-tune,
+  Lock, Cancel and Undo; once locked, Unlock and Forget. The compared scan's card menu offers
+  "Line this scan up by hand", or "Unlock this scan to adjust it again". While lining up by
+  hand the corner says "Lining up by hand: drag to move, Shift+drag to turn", then "Fine-tuning",
+  "Lined up by hand, fine-tuned by Volsa" or "Volsa could not confirm this: lined up by hand";
+  locked, who lined it up, with a padlock beside it that unlocks. The keys (Q, E, A, Z, five
+  times as far with Shift) are in the help's list of keys, and dragging and Shift+dragging in
+  its mouse list. Every sentence is in the wording tests.
+- **What was looked at.** The rehearsal (`VOLSA_REHEARSE`) on the made-up pair of
+  `write_phantom pair`, three runs, now has a stage that begins lining up by hand, drags the scan
+  across the picture, drags again with Shift held, and cancels; its frames were timed, not
+  watched (`docs/measurements/2026-12-03-hand-lineup.md`). No picture of the window lining up
+  by hand was taken or looked at: the amber guess, the padlock's place and look, and the scan
+  following the pointer were checked by tests only.
+- **What it does not show.** Nobody has lined a pair up by hand but the builder's tests and
+  script. Whether a first-timer finds "Line up by hand", gets a refused pair lined up in under a
+  minute (S-08), and reads who lined it up (S-09), is not known; nor whether the padlock is
+  seen and understood. These are for the next formative session: "Volsa could not line these
+  up: put the right one where it belongs", "who lined these two up?".
 
 ### Summative: the redesign
 

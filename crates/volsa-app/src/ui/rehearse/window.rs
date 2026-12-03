@@ -115,6 +115,7 @@ impl VolsaApp {
                     .extend(cell.into_iter().flat_map(|cell| pointed(cell, at, button)));
             }
             Next::Step(Step::Leave) => raw.events.push(Event::PointerGone),
+            Next::Step(Step::Hold(held)) => raw.events.push(Event::ModifiersChanged(held)),
             Next::Finished => {
                 // Nothing can be said to anyone if writing fails: the window is about to close.
                 let _ = rehearsal.report().write(rehearsal.path());

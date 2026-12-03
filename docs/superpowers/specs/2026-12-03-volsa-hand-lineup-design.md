@@ -208,3 +208,45 @@ hand in 3D; stretching.
 - Fine-tune uses the same anatomical pairs as Volsa's line-up, and is unavailable, with a
   reason, when the dates have none.
 - Through-slice moves by keys; tilts left to Fine-tune (the owner chose this).
+
+## As built
+
+Built on `next/hand-lineup`, 3 December 2026, as the plan
+(`docs/superpowers/plans/2026-12-03-volsa-hand-lineup.md`) set out, with these calls and
+changes:
+
+- **Keys.** Ctrl+Z, Esc and the arrows belong to other entries of the list, so while a view is
+  lined up by hand the view takes the arrows (1 mm, 5 with Shift), Enter (Lock), Ctrl+Z (Undo)
+  and Esc (Cancel) itself; Q and E turn 1 degree about the middle of the view, A and Z move
+  1 mm through the slices, five times as far with Shift, as entries of the list.
+- **Line up by hand is greyed while Volsa is still lining the two up**, and the Line up switch
+  while lining up by hand. Unlock begins a go from the lock; Cancel then leaves it locked.
+- **Volsa's own line-up locked unchanged says "Lined up by Volsa, locked by you"**, a sentence
+  this design did not have, so that the corner stays truthful.
+- **A lock holds six numbers**, its turn made about the patient's origin, and who as a small
+  number, in `places.json` beside the places; a lock that does not read as one is left out and
+  the file's places kept; the places are read only once writes asked for before have landed.
+  Locks of dates with no Frame of Reference are kept while the export is open.
+- **Guesses.** The one Volsa chose first, the others by likeness on the finest copies; one
+  covering less than a tenth is left out; too little overlap keeps none; with several pairs
+  tried, the guesses of the first pair that has any.
+- **Fine-tune** ending past its bounds is refused as `FarFromStart`; how far it has got is not
+  said ("Fine-tuning" alone); its answer after Cancel, or for other dates, is ignored.
+- **A Shift+drag turns only once the pointer, and the pointer before it, are 8 points from
+  where the drag began.** Stopping the comparison mid-go drops the go. Undo keeps 100 steps.
+- **Names in the list.** Search finds every action in its first eight results by its name and
+  each of its words; to keep that, the entries' names are "Keep the scan on the right where it
+  is" (Lock), "Put the scan on the right where it was before adjusting" (Cancel), "Undo the last
+  move of the scan", "Unlock the scan on the right to adjust it again", "Forget the lining by
+  hand and use Volsa's again", "Let Volsa fine-tune from where you put the scan", and on the card
+  "Line this scan up by hand" and "Unlock this scan to adjust it again"; their labels are the
+  design's. On the card of the scan compared, these take the place of "Compare with the scan
+  shown".
+- **The help has no topic for comparing**, so the plain words are in the entries' hints and two
+  rows of the help's mouse list.
+- **Measured.** Fine-tune 0.48 s at full size, 0.21 mm from the truth, given up in 0.8 ms. The
+  window's frames while lining up by hand missed 2 ms at the 99th in the runs made, as did every
+  other stage of those runs, unchanged ones included; see
+  `docs/measurements/2026-12-03-hand-lineup.md`.
+- **Not done.** No picture of the window lining up by hand was looked at; nobody but the
+  builder's tests and script has used it.

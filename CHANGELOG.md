@@ -81,6 +81,15 @@ Volsa was earlier called Voxa: the entries before 0.7.0 keep that name.
 
 ### Added
 
+- **Line two dates up by hand, and let Volsa fine-tune.** Where Volsa cannot confirm how two
+  dates line up, it shows its best guess, in amber: "Volsa's best guess, not confirmed: check
+  it", and Next guess steps through the others it found. Line up by hand (in the View tab, or
+  the compared scan's menu) lets you drag the scan on the right to where it belongs; Shift+drag
+  turns it; the arrows move it a millimetre, Q and E turn it, A and Z move it through the
+  slices, five times as far with Shift. Fine-tune asks Volsa to search close to where you put
+  it, and says whether it could confirm it. Lock keeps the line-up for every scan of the two
+  dates, and remembers it on this computer; Unlock and Forget undo it. The corner always says
+  who lined the two up.
 - **Compare two scans in one picture.** Choose Compare in the View tab (or "Compare with the
   scan shown" in a scan's menu in the list, or let a scan go over a view with Alt held): the
   picture shows the scan you were looking at on the left of a line and the other on the right,
