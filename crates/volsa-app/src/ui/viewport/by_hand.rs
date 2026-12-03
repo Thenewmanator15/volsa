@@ -27,14 +27,25 @@ pub(super) fn lining_by_hand(state: &AppState, at: usize) -> bool {
 /// What the pointer and the keys do while view `pane` is lined up by hand: left drags move
 /// the scan compared, with Shift turn it; in the active view the arrows move it, Enter locks
 /// and Ctrl+Z takes back, those keys taken so that nothing else sees them. And the padlock of
-/// a locked line-up, which unlocks it. Nothing else is worked out than the six numbers.
+/// a locked line-up, which unlocks it. Nothing else is worked out than the six numbers. While
+/// Volsa fine-tunes, nothing is dragged and the keys are taken and do nothing: Ctrl+Z then
+/// takes back no measurement.
 pub(super) fn take(ui: &Ui, pane: &Pane<'_>, view: &Response) -> Vec<Action> {
     let mut actions: Vec<Action> = padlock::padlock(ui, pane).into_iter().collect();
-    if lining_by_hand(pane.state, pane.at) {
+    if !adjusting(pane.state, pane.at) {
+        return actions;
+    }
+    let moving = lining_by_hand(pane.state, pane.at);
+    if moving {
         actions.extend(pointer::dragged(ui, pane, view));
-        if pane.state.active == pane.at && !crate::ui::typing::keys_are_taken(ui.ctx()) {
-            actions.extend(pointer::keys(ui, pane));
-        }
+    }
+    // Only while the view, or nothing, has the keyboard: a button that has it keeps Enter.
+    let focused = ui.memory(egui::Memory::focused);
+    let ours = focused.is_none_or(|id| id == view.id);
+    let free = ours && !crate::ui::typing::keys_are_taken(ui.ctx());
+    if pane.state.active == pane.at && free {
+        let keyed = pointer::keys(ui, pane);
+        actions.extend(keyed.into_iter().filter(|_| moving));
     }
     actions
 }
@@ -50,7 +61,7 @@ pub(in crate::ui) struct ViewAxes {
     /// Out of the screen, towards the person: `down × right`, so that a turn about it by the
     /// right-hand rule is anticlockwise as seen.
     pub out: [f64; 3],
-    /// The patient point at the middle of the view.
+    /// The patient point at the middle of the slice shown, wherever the view is moved.
     pub middle: [f64; 3],
 }
 
@@ -58,7 +69,11 @@ pub(in crate::ui) struct ViewAxes {
 /// `None` when it shows no slice placed in the patient.
 pub(in crate::ui) fn view_axes(state: &AppState, at: usize) -> Option<ViewAxes> {
     let cell = Rect::from_min_size(pos2(0.0, 0.0), vec2(100.0, 100.0));
-    let (corner, [across, along]) = from_card::picture_in_patient(&pane(state, at, cell))?;
+    // The middle of the slice, not of the view as it is moved: a pan is in screen points,
+    // and this cell is not the view's own. Zoom turns about the middle, so it is kept.
+    let mut pane = pane(state, at, cell);
+    pane.shown.pan = [0.0, 0.0];
+    let (corner, [across, along]) = from_card::picture_in_patient(&pane)?;
     let right = unit(across)?;
     let down = unit(along)?;
     let out = cross(down, right);

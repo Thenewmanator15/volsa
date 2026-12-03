@@ -140,6 +140,7 @@ fn who_is_said_as_it_was_locked() {
         hand(HandAction::Tuned {
             of: uid(1, Kind::Phase),
             with: uid(2, Kind::Phase),
+            from: Rigid::NONE,
             found,
         }),
     );

@@ -290,3 +290,23 @@ fn a_file_without_locks_or_with_a_lock_changed_by_hand_keeps_its_places() {
     assert_eq!(usable[0].0, good);
     assert_eq!(usable[0].1.who, Who::FineTuned { fair: false });
 }
+
+#[test]
+fn locks_written_as_nothing_or_as_a_list_keep_the_places_and_hold_no_lock() {
+    let folder = tempfile::tempdir().expect("a folder");
+    let file = folder.path().join(FILE);
+    keep(folder.path(), "one", 1);
+    let text = std::fs::read_to_string(&file).expect("reads");
+    for locks in [
+        serde_json::json!(null),
+        serde_json::json!([]),
+        serde_json::json!(7),
+    ] {
+        let mut read: serde_json::Value = serde_json::from_str(&text).expect("json");
+        read["locks"] = locks.clone();
+        std::fs::write(&file, read.to_string()).expect("writes");
+        let kept = load(folder.path());
+        assert_eq!(kept.place("one"), Some(place(1)), "{locks}");
+        assert_eq!(kept.locks(), vec![], "{locks}");
+    }
+}

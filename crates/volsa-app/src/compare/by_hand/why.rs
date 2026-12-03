@@ -11,6 +11,9 @@ pub const NOT_COMPARING: &str = "This view is not comparing two scans.";
 pub const WAIT_FOR_SCAN: &str = "Wait until the scan compared has been read.";
 /// Volsa is still lining the two up.
 pub const WAIT_FOR_VOLSA: &str = "Wait until Volsa has finished lining these up.";
+/// The two scans share one sitting's placement: a lock of them would be one of every pair of
+/// that sitting's scans.
+pub const ONE_SITTING: &str = "These two scans were made in one sitting and lie as scanned: there is nothing to line up by hand.";
 /// The view is being lined up by hand already.
 pub const ADJUSTING_ALREADY: &str = "This view is being lined up by hand already.";
 /// The line-up is locked.
@@ -34,7 +37,9 @@ pub fn why_not_adjust(state: &AppState, viewport: usize) -> Option<&'static str>
     let Some(it) = state.comparing(viewport) else {
         return Some(NOT_COMPARING);
     };
-    if !matches!(it.ready, Readiness::Ready { .. }) {
+    if it.same_sitting {
+        Some(ONE_SITTING)
+    } else if !matches!(it.ready, Readiness::Ready { .. }) {
         Some(WAIT_FOR_SCAN)
     } else if matches!(it.lining, Lining::Fitting(_)) {
         Some(WAIT_FOR_VOLSA)

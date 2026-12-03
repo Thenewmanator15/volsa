@@ -2,7 +2,7 @@
 
 use super::by_hand::why::{
     ADJUSTING_ALREADY, FINE_TUNE_NEEDS, FINISH_FIRST, LOCKED_FIRST, NOT_ADJUSTING, NOT_COMPARING,
-    NOT_LOCKED, NOTHING_TO_UNDO, TUNING_NOW, WAIT_FOR_SCAN, WAIT_FOR_VOLSA,
+    NOT_LOCKED, NOTHING_TO_UNDO, ONE_SITTING, TUNING_NOW, WAIT_FOR_SCAN, WAIT_FOR_VOLSA,
 };
 use super::by_hand::{
     ADJUSTING, BY_HAND, FINE_TUNED, FINE_TUNING, GUESS_LOCKED, NOT_CONFIRMED, VOLSA_LOCKED,
@@ -15,7 +15,7 @@ use super::{
 };
 
 /// Every fixed sentence and name the window says of two scans compared.
-pub(crate) const SAID: [&str; 43] = [
+pub(crate) const SAID: [&str; 44] = [
     RIGHT_OF_THE_LINE,
     ELSEWHERE,
     STILL_READING,
@@ -59,4 +59,5 @@ pub(crate) const SAID: [&str; 43] = [
     VOLSA_LOCKED,
     LOCKED_FIRST,
     NOT_LOCKED,
+    ONE_SITTING,
 ];

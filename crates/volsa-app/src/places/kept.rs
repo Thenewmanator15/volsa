@@ -50,7 +50,10 @@ struct KeptLockEntry {
 fn readable_locks<'de, D: serde::Deserializer<'de>>(
     reader: D,
 ) -> Result<BTreeMap<String, KeptLockEntry>, D::Error> {
-    let all = BTreeMap::<String, serde_json::Value>::deserialize(reader)?;
+    // Anything but a map of locks (nothing, a list, a number) holds none, and spoils nothing.
+    let serde_json::Value::Object(all) = serde_json::Value::deserialize(reader)? else {
+        return Ok(BTreeMap::new());
+    };
     let readable = all
         .into_iter()
         .filter_map(|(key, entry)| Some((key, serde_json::from_value(entry).ok()?)));

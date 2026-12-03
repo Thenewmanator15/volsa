@@ -45,8 +45,9 @@ pub(super) fn reduce(state: &mut AppState, action: &HandAction) -> Vec<Effect> {
         HandAction::Tuned {
             ref of,
             ref with,
+            from,
             found,
-        } => take_tuned(state, (of, with), found),
+        } => take_tuned(state, (of, with), &from, found),
         HandAction::Lock(at) => return lock(state, at),
         HandAction::Forget(at) => return forget(state, at),
         HandAction::Unlock(at) => {
@@ -186,13 +187,23 @@ fn fine_tune(state: &mut AppState, at: usize) -> Vec<Effect> {
     vec![Effect::FineTuneSecond { pairs, start }]
 }
 
-/// What a worker found when it fine-tuned: taken only by the go still waiting for it, whose
-/// two dates it was found on. A late answer, after Cancel or for other dates, changes nothing.
-fn take_tuned(state: &mut AppState, (of, with): (&SeriesId, &SeriesId), found: Tuned) {
+/// What a worker found when it fine-tuned: taken only by the go still waiting for it, from the
+/// placement it was asked from, whose two dates it was found on. A late answer, after Cancel or for other dates, changes nothing.
+fn take_tuned(
+    state: &mut AppState,
+    (of, with): (&SeriesId, &SeriesId),
+    from: &Rigid,
+    found: Tuned,
+) {
     let sittings = (sitting_of(state, of), sitting_of(state, with));
     let waiting = (0..state.viewports.len()).find(|at| {
         state.comparing(*at).is_some_and(|it| {
-            let running = it.hand.as_ref().and_then(|go| go.tuning) == Some(Tuning::Running);
+            // Only the go fine-tuning from the placement it was asked from: a go begun after
+            // Cancel, from elsewhere, does not take another's answer.
+            let running = it
+                .hand
+                .as_ref()
+                .is_some_and(|go| go.tuning == Some(Tuning::Running) && go.placement == *from);
             running && (sitting_of(state, &it.of), sitting_of(state, &it.with)) == sittings
         })
     });

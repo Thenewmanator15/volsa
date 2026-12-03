@@ -8,7 +8,8 @@ use super::compare_fit_tests::{Kind, act, fitted_on_the_t1s, ready, two_visits, 
 use super::*;
 use crate::compare::{
     ADJUSTING, CompareAction, ELSEWHERE, FAIR, FINE_TUNE_NEEDS, FINE_TUNED, FINE_TUNING, FitFound,
-    HandAction, HandStep, NOT_CONFIRMED, TUNING_NOW, Tuned, why_not_tune, why_not_while_adjusting,
+    HandAction, HandStep, NOT_CONFIRMED, TUNING_NOW, Tuned, stepped, why_not_tune,
+    why_not_while_adjusting,
 };
 
 fn hand(action: HandAction) -> CompareAction {
@@ -32,10 +33,26 @@ fn found_by_volsa() -> Rigid {
 }
 
 /// What a worker says when it has fine-tuned on the two visits' anatomical scans.
+/// The person's placement in [`adjusting_the_phase_scans`]: 3 mm from the two as scanned.
+fn person() -> Rigid {
+    stepped(
+        &Rigid::NONE,
+        &HandStep::Move {
+            mm: [3.0, 0.0, 0.0],
+        },
+    )
+}
+
 fn tuned_on_the_t1s(found: Tuned) -> CompareAction {
+    tuned_from(person(), found)
+}
+
+/// What a worker says when it has fine-tuned from `from` on the two visits' anatomical scans.
+fn tuned_from(from: Rigid, found: Tuned) -> CompareAction {
     hand(HandAction::Tuned {
         of: uid(1, Kind::T1),
         with: uid(2, Kind::T1),
+        from,
         found,
     })
 }
@@ -130,6 +147,7 @@ fn a_late_answer_after_cancel_or_for_other_dates_changes_nothing() {
         hand(HandAction::Tuned {
             of: uid(1, Kind::T1),
             with: uid(1, Kind::Phase),
+            from: person(),
             found: Tuned::Refused,
         }),
     );
@@ -144,4 +162,29 @@ fn fine_tune_cannot_be_used_on_dates_with_no_anatomical_pair_and_says_why() {
     assert_eq!(why_not_tune(&state, 0), Some(FINE_TUNE_NEEDS));
     assert_eq!(act(&mut state, hand(HandAction::FineTune(0))), []);
     assert_eq!(words(&state), [ADJUSTING]);
+}
+
+#[test]
+fn an_answer_for_a_go_cancelled_is_not_taken_by_the_next() {
+    let mut state = adjusting_the_phase_scans();
+    act(&mut state, hand(HandAction::FineTune(0)));
+    act(&mut state, hand(HandAction::Cancel(0)));
+    act(&mut state, hand(HandAction::Begin(0)));
+    act(&mut state, step_by(5.0));
+    act(&mut state, hand(HandAction::FineTune(0)));
+    let running = state.clone();
+    let confirmed = Tuned::Confirmed {
+        rigid: found_by_volsa(),
+        fair: false,
+    };
+    // The first go's answer, from the placement it was asked from, comes late.
+    act(&mut state, tuned_from(person(), confirmed));
+    assert_eq!(state, running, "taken by no go but its own");
+    let now = placement(&state).expect("placed");
+    act(&mut state, tuned_from(now, confirmed));
+    assert_eq!(
+        placement(&state),
+        Some(found_by_volsa()),
+        "its own answer is"
+    );
 }

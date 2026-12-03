@@ -93,3 +93,15 @@ fn a_mirrored_view_turns_its_axes_as_its_picture_is_turned() {
     assert!(close(flipped.down, plain.down));
     assert!(close(flipped.out, plain.out.map(|v| -v)));
 }
+
+#[test]
+fn the_keys_turn_about_the_middle_of_the_slice_however_the_view_is_zoomed_and_moved() {
+    let middle = |view| view_axes(&viewed(view, false), 0).expect("placed").middle;
+    let fitted = middle(ViewTransform::fit());
+    let moved = middle(ViewTransform {
+        zoom: 3.0,
+        pan: [300.0, -120.0],
+        ..ViewTransform::fit()
+    });
+    assert!(close(moved, fitted), "{moved:?} against {fitted:?}");
+}

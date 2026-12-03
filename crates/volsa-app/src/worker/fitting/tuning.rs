@@ -18,9 +18,15 @@ impl Workers {
         pairs: &[(SeriesId, SeriesId)],
         start: Rigid,
     ) {
-        self.try_pairs(index, pairs, Some(start), |(of, with), found| {
+        self.try_pairs(index, pairs, Some(start), move |(of, with), found| {
             let found = tuned(&found);
-            CompareAction::Hand(HandAction::Tuned { of, with, found })
+            let from = start;
+            CompareAction::Hand(HandAction::Tuned {
+                of,
+                with,
+                from,
+                found,
+            })
         });
     }
 }

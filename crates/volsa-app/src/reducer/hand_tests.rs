@@ -188,3 +188,17 @@ fn stopping_the_comparison_drops_the_go() {
     );
     assert_eq!(adjusting(&state), None);
 }
+
+#[test]
+fn two_scans_of_one_sitting_are_not_lined_up_by_hand_and_say_why() {
+    let mut state = two_visits(Kind::Phase, true);
+    // The first visit's two scans share its Frame of Reference.
+    ready(&mut state, &uid(1, Kind::T1));
+    let why = crate::compare::why_not_adjust(&state, 0);
+    assert!(
+        why.is_some_and(|why| why.contains("one sitting") && why.ends_with('.')),
+        "{why:?}"
+    );
+    act(&mut state, hand(HandAction::Begin(0)));
+    assert_eq!(adjusting(&state), None);
+}

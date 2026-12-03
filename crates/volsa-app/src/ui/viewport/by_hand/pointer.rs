@@ -82,11 +82,16 @@ pub(super) fn dragged(ui: &Ui, pane: &Pane<'_>, view: &Response) -> Vec<Action> 
 }
 
 /// How far, in degrees, the pointer turned about `origin` going from `before` to `now`,
-/// anticlockwise as seen being more than none; `None` until both are [`TURN_CLEAR`] from it,
-/// or when it did not turn.
+/// anticlockwise as seen being more than none; `None` until both, and the way between them,
+/// are [`TURN_CLEAR`] from it, or when it did not turn.
 fn turned(origin: Pos2, before: Pos2, now: Pos2) -> Option<f64> {
     let clear = |p: Pos2| (p - origin).length() >= TURN_CLEAR;
-    if !clear(before) || !clear(now) {
+    // And the way between them: a pointer passing over the start in one frame went round it
+    // by no angle a hand can have meant.
+    let path = now - before;
+    let along = ((origin - before).dot(path) / path.length_sq().max(f32::EPSILON)).clamp(0.0, 1.0);
+    let nearest = before + path * along;
+    if !clear(before) || !clear(now) || !clear(nearest) {
         return None;
     }
     // Screen y runs down: up the screen is anticlockwise from its right.

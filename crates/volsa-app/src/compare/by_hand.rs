@@ -142,6 +142,8 @@ pub enum HandAction {
         of: SeriesId,
         /// The scan of the sitting of the scan compared it was found on.
         with: SeriesId,
+        /// The placement it was asked to fine-tune from: only the go still there takes it.
+        from: Rigid,
         /// What it found.
         found: Tuned,
     },

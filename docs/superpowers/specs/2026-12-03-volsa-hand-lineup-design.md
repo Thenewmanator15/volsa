@@ -250,3 +250,13 @@ changes:
   `docs/measurements/2026-12-03-hand-lineup.md`.
 - **Not done.** No picture of the window lining up by hand was looked at; nobody but the
   builder's tests and script has used it.
+- **After the whole-branch review.** A fine-tune's answer carries the placement it was asked
+  from, and only the go still there takes it: an answer for a go cancelled is not taken by a
+  go begun since. A Shift+drag turns only while the way the pointer went, not only its two
+  ends, stays 8 points clear of where the drag began. Q and E turn about the middle of the
+  slice, wherever the view is moved. The view takes the arrows, Enter and Ctrl+Z only while it,
+  or nothing, has the keyboard; while Volsa fine-tunes they do nothing, so Ctrl+Z takes back no
+  measurement. Two scans of one sitting are not lined up by hand ("These two scans were made in
+  one sitting and lie as scanned: there is nothing to line up by hand."), since a lock of them
+  would be one of every pair of that sitting's scans. A places file whose locks are not a map
+  (nothing, a list) keeps its places.
