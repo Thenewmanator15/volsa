@@ -431,6 +431,49 @@ export has been read through. It changes the first seconds a person has with Vol
   window and say what you see first" and, with something kept from a run before, "say what
   happened to the picture".
 
+### Recorded check: the real window with the system's own pointer and keys (2026-12-02)
+
+Asked for by the owner as a test "with a real mouse". Not a formative session: nobody new to
+Volsa took part. The assistant that built the work drove the real window (the release build
+of the branch, on the made-up disc of forty series) through the operating system's pointer,
+wheel and keys, and looked at pictures of the screen after each step. Nobody else watched.
+
+- **What was done and answered as it should.** The Folder button on the empty window opened
+  the dialog for choosing a folder. With the disc open: the wheel stepped through the slices
+  and the value under the pointer was said; a scan dragged from the list onto a second view
+  was shown there, and the two views then stepped together; the Brightness slider was
+  dragged; the buttons for one and two views and for the slices beside the 3D view, a scan
+  in the list and the fold of the list were pressed; Warm, Sea and Grey were chosen and I
+  inverted them, with the colours' bar drawn in the picture; the 3D view was turned by
+  dragging and L switched it between Lit and Even, the words in its corner going and coming;
+  Ctrl+K, "speed" and Enter put the speed line along the bottom. Closed and started again,
+  Volsa came back to the scan, the slice, the colours and the arrangement it was left with.
+- **Found: a second view pulls the first back.** With the first view moved off its middle
+  slice, dragging another scan onto the second view showed that scan at its own middle
+  slice and moved the first view back to match it, since linked views keep one position. A
+  person comparing two scans loses the slice they had found. Not changed here.
+- **Found, and not explained: presses the program never saw.** A press and release with no
+  movement between them, sent by the tool that drove the pointer, did not reach Volsa when
+  it was made on the right-hand third of the screen: on the side panel, the help button and
+  the right of the pictures alike. A temporary print in the window showed that no press
+  arrived at all, so nothing in Volsa refused it. The same press followed by one point of
+  movement arrived, and every control tried there then answered. Presses on the left two
+  thirds arrived either way. Whether a person's own click is ever lost there is not known,
+  and is the first thing to try by hand.
+- **Found, and not explained: a slow frame said by the speed line.** With the slices beside
+  the 3D view the speed line said a worst frame of 105 to 148 ms, its longest part
+  "actions", after a colour was chosen and after the line itself was switched on. Applying
+  each action was timed by a temporary print at under 3 ms, so the time is not in the
+  change of state or in handing work to the workers. Whether the frame was that long or the
+  stopwatch charged it wrongly is not known.
+- **What was not done.** Dropping a folder or a zip onto the window, and choosing one in the
+  dialog: the tool that drove the pointer may not drag from the file manager or type in a
+  dialog. Dragging with the right button for the window and with the middle one to move the
+  picture: it has only the left. Measuring, the planes, labels and the Tools tab. And all of
+  it on a person's own export. A check that could be run again by itself, sending the same
+  presses from a script, was not written: it would meet the same lost presses, and would
+  fail for them and not for Volsa.
+
 ### Summative: the redesign
 
 None recorded yet.

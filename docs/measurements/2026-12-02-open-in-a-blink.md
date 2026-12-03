@@ -8,7 +8,8 @@ Requirements BL-01 to BL-15. Nothing was tuned to meet a budget, and none was mo
 ## What was run
 
 - **Machine.** As in the earlier records: Windows 11, 20 threads, 32 GB of memory, an NVMe
-  disk, an NVIDIA GeForce RTX 5070 Ti. The made-up disc is on that disk. Nothing here says
+  disk, an NVIDIA GeForce RTX 5070 Ti. The made-up disc is on that disk. Two hard disks of
+  the same computer were timed afterwards (the last part of this record); nothing here says
   how an optical drive, a memory stick or a network share behaves.
 - **Build.** `--release`, Rust 1.99.0. "After" is this branch; "before" is the tree of
   `8ea3d3a` with the same `measure_open.rs` copied into its examples, built into a target
@@ -142,8 +143,8 @@ refused file and document of the index.
 - On this computer the first slice comes after a fortieth of a second where it came after
   about a seventh, warm, which a person would hardly see; cold, after about a twentieth
   where it came after nearly four tenths. The
-  design is for slower places: a disc in a drive, a download on a slow disk. None was
-  measured. There the wait before was the reading of every header, and the wait now is the
+  design is for slower places: a disc in a drive, a download on a slow disk. Two hard
+  disks were measured afterwards, in the last part of this record. There the wait before was the reading of every header, and the wait now is the
   scouts and one series.
 - Whether the index should be finished first and the 3D view begun after, as before, is a
   choice this work did not make differently from the design, which has the 3D view come as
@@ -160,3 +161,49 @@ refused file and document of the index.
 - `measure_big` still waits for the index before it looks for the first slice, so its
   "first slice" line now says when the index was finished and the slice was there, not when
   the slice first was. `measure_open` says the first.
+
+## On two slow drives
+
+Added later on 2 December 2026, when the owner asked for a test on a slow drive. The made-up
+disc was copied to two hard disks of the same computer whose platters turn: one in a case on
+USB, and one inside on SATA. Before (`8ea3d3a`) and after (the branch at `9e6d228`), with
+`tools/measure/open.ps1 -Cold`: one run not counted, then three of each build in turn, every
+file dropped from Windows' file cache before each run. Seconds from asking for the export:
+the median, and the least and the most.
+
+| Drive | Layout | | Before | After |
+|---|---|---|---|---|
+| USB hard disk | a folder for each series | first slice of the series chosen | 19.4 (18.2 to 20.3) | 2.2 (2.2 to 2.3) |
+| | | 3D view built | 22.2 (21.0 to 23.0) | 6.4 (6.0 to 6.6) |
+| | | finished index | 19.4 (18.2 to 20.3) | 22.6 (22.1 to 22.7) |
+| | a compressed zip | first slice of the series chosen | 2.8 (2.7 to 3.2) | 1.5 (1.4 to 1.5) |
+| | | 3D view built | 3.8 (3.7 to 3.9) | 5.1 (5.1 to 5.2) |
+| | | finished index | 2.7 (2.4 to 2.9) | 4.9 (4.8 to 5.0) |
+| SATA hard disk | a folder for each series | first slice of the series chosen | 37.9 (36.8 to 39.0) | 3.8 (3.1 to 4.3) |
+| | | 3D view built | 40.1 (39.5 to 41.3) | 9.3 (9.1 to 10.3) |
+| | | finished index | 37.6 (36.7 to 38.8) | 23.6 (22.6 to 24.3) |
+| | a compressed zip | first slice of the series chosen | 4.8 (4.7 to 4.9) | 2.0 (2.0 to 2.1) |
+| | | 3D view built | 6.0 (5.9 to 6.2) | 5.0 (4.9 to 5.1) |
+| | | finished index | 4.6 (4.6 to 4.8) | 5.5 (5.5 to 5.6) |
+
+- **This is where the work tells.** With a folder for each series the picture came after 2.2 s
+  where it came after 19.4 on the USB disk, and after 3.8 s where it came after 37.9 on the
+  SATA one: about a ninth and a tenth of the wait. The 3D view was built in about a quarter of
+  the time. In every run the series shown first was the series shown at the end, and the
+  finished index had the digest it has on the fast disk.
+- **A zip gains less.** It is one file, read mostly in order, so reading every header was
+  never as slow: the picture came in about half the time.
+- **The budget on the whole export is missed here too, and by more.** While the picture is
+  decoded and its volume built, the reading of the rest shares one disk head with them. On
+  the USB disk the index of the folders was finished 3.2 s later than before (a sixth), and of
+  the zip 2.2 s later; and for the zip there the 3D view itself was built 1.3 s later than
+  before, the one place where anything a person waits for came later. On the SATA disk the
+  index of the folders was finished sooner than before, by 14 s; why was not looked into.
+  Nothing was tuned for these drives.
+- **What these runs do not show.** Three runs of each, on a computer whose processor was up
+  to a third busy with other work. The files had been written to each disk in one go just
+  before, so they lie one after another; a disc or a disk whose files are scattered was not
+  timed. `-Cold` drops the files' contents from memory, not the list of files and what the
+  system keeps of each, so a drive just plugged in is slower at first than this. The flat
+  folder was not run on these drives. No optical drive, memory stick or network share was
+  timed: none with a disc in it was to hand.

@@ -54,7 +54,9 @@ cargo build --release -p volsa-app --example measure_open
   reads the export through and shows nothing. To compare with an earlier commit, build that
   commit's `measure_open` into a target folder of its own: two copies of the workspace built
   into one target folder take each other's libraries, and the comparison is then of a build
-  with itself.
+  with itself. To time a slow drive, copy a made-up disc onto it (`write_phantom disc DIR`
+  writes one) and give its path with `-Cold`: on a disk that turns, a run of the build before
+  open in a blink takes most of a minute.
 - `win.ps1` holds the window helpers the others use.
 
 Busy machines give noisy numbers: note what else is running. A run that peaks at several
