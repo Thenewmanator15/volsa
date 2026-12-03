@@ -8,7 +8,7 @@ use std::sync::atomic::Ordering;
 
 use volsa_core::{Grid, HeldVolume, Patient, Point, SeriesId};
 use volsa_dicom::{Index, IndexedSeries};
-use volsa_volume::{FitOutcome, FitProgress, fit};
+use volsa_volume::{FitOutcome, FitProgress, Guessed, fit_guessing};
 
 use super::held::Built;
 use super::volume::Build;
@@ -52,9 +52,10 @@ impl Workers {
                 if used.count() >= choose::WANTED {
                     break;
                 }
-                let Some((outcome, middle)) = shared.fit_pair((of, with), &build, &given_up) else {
+                let Some((guessed, middle)) = shared.fit_pair((of, with), &build, &given_up) else {
                     continue;
                 };
+                let Guessed { outcome, guesses } = guessed;
                 if given_up() {
                     return;
                 }
@@ -64,6 +65,7 @@ impl Workers {
                     pair,
                     outcome,
                     middle,
+                    guesses,
                 });
             }
             // Given up, nothing is said: not even that the two dates could not be lined up.
@@ -88,7 +90,7 @@ impl Shared {
         (of, with): (&IndexedSeries, &IndexedSeries),
         build: &Build,
         given_up: &(dyn Fn() -> bool + Sync),
-    ) -> Option<(FitOutcome, Point<Patient>)> {
+    ) -> Option<(Guessed, Point<Patient>)> {
         let first = self.for_the_fit(of, build)?;
         let corners = first.corners();
         let middle = corners.iter().fold(Point::new(0.0, 0.0, 0.0), |sum, at| {
@@ -113,8 +115,8 @@ impl Shared {
             let series = series.clone();
             self.report(Action::Compare(CompareAction::Fitting { series, done }));
         };
-        let outcome = fit(&*first, &*second, None, given_up, &mut said);
-        (outcome != FitOutcome::GivenUp).then_some((outcome, middle))
+        let guessed = fit_guessing(&*first, &*second, None, given_up, &mut said);
+        (guessed.outcome != FitOutcome::GivenUp).then_some((guessed, middle))
     }
 
     /// The volume of a scan for a fit: the one kept, as the scan shown or the scan compared,

@@ -3,7 +3,7 @@
 //! the same two dates that agree are trusted more than either alone.
 
 use volsa_core::{Patient, Point, SeriesId};
-use volsa_volume::{Confidence, Fit, FitOutcome, Rigid};
+use volsa_volume::{Confidence, Fit, FitOutcome, Guesses, Rigid};
 
 use crate::compare::FitFound;
 
@@ -23,9 +23,12 @@ pub(super) struct Tried {
     pub(super) outcome: FitOutcome,
     /// The middle of the first date's scan, in the patient.
     pub(super) middle: Point<Patient>,
+    /// The places the fit found, best first, used or not.
+    pub(super) guesses: Guesses,
 }
 
-/// The fit to use of those tried, and the pair it was found on; `None` when none can be used.
+/// The fit to use of those tried, and the pair it was found on. Where none can be used, the
+/// guesses of the first pair tried (the most promising) that has any; `None` where none has.
 /// One fit that can be used is used, said to be fair unless the fit itself is sure. Of two,
 /// if they agree (no corner of a 180 mm box about the first scan's middle moves 4 mm or more
 /// between them) the better is used and nothing more is said; if they do not, the one that
@@ -36,7 +39,10 @@ pub(super) fn choose(tried: &[Tried]) -> Option<(&(SeriesId, SeriesId), FitFound
         .filter_map(|tried| Some((tried, tried.outcome.to_use()?, fit_of(&tried.outcome)?)))
         .collect();
     match used.as_slice() {
-        [] => None,
+        [] => tried
+            .iter()
+            .find(|tried| !tried.guesses.is_empty())
+            .map(|tried| (&tried.pair, FitFound::Guessed(tried.guesses))),
         [(one, rigid, _)] => {
             let fair = one.outcome.confidence() != Confidence::Sure;
             Some((&one.pair, found(*rigid, fair)))
@@ -72,10 +78,7 @@ fn found(rigid: Rigid, fair: bool) -> FitFound {
     if rigid == Rigid::NONE {
         FitFound::Already
     } else {
-        FitFound::Lined {
-            first_to_second: rigid.first_to_second(),
-            fair,
-        }
+        FitFound::Lined { rigid, fair }
     }
 }
 
@@ -95,6 +98,8 @@ fn box_about(middle: Point<Patient>) -> [Point<Patient>; 8] {
 
 #[cfg(test)]
 mod tests {
+    use volsa_volume::Guesses;
+
     use super::*;
 
     fn fit(rigid: Rigid, standout: f64, after: f64) -> Fit {
@@ -108,10 +113,15 @@ mod tests {
     }
 
     fn tried(name: &str, outcome: FitOutcome) -> Tried {
+        guessing(name, outcome, &Guesses::NONE)
+    }
+
+    fn guessing(name: &str, outcome: FitOutcome, guesses: &Guesses) -> Tried {
         Tried {
             pair: (SeriesId(format!("{name}.1")), SeriesId(format!("{name}.2"))),
             outcome,
             middle: Point::new(0.0, 0.0, 0.0),
+            guesses: *guesses,
         }
     }
 
@@ -140,15 +150,11 @@ mod tests {
         let tried = [one, two];
         let (pair, found) = choose(&tried).expect("used");
         assert_eq!(pair.0.0, "a.1", "the one that stands out");
-        let FitFound::Lined {
-            first_to_second,
-            fair,
-        } = found
-        else {
+        let FitFound::Lined { rigid, fair } = found else {
             panic!("{found:?}");
         };
         assert!(fair);
-        assert_eq!(first_to_second, moved(10.0).first_to_second());
+        assert_eq!(rigid, moved(10.0));
     }
 
     #[test]
@@ -174,5 +180,27 @@ mod tests {
         );
         let none = [tried("d", FitOutcome::GivenUp)];
         assert!(choose(&none).is_none());
+    }
+
+    #[test]
+    fn none_used_gives_the_guesses_of_the_first_pair_that_has_any() {
+        let failed = FitOutcome::Failed {
+            found: fit(Rigid::NONE, 0.0, 0.0),
+            why: volsa_volume::Unfit::NoPeak,
+        };
+        let guess = |mm: f64, likeness| volsa_volume::Guess {
+            rigid: moved(mm),
+            likeness,
+        };
+        let guesses_b = Guesses::of([guess(10.0, 0.2), guess(40.0, 0.1)]);
+        let guesses_c = Guesses::of([guess(20.0, 0.3)]);
+        let tried = [
+            tried("a", failed),
+            guessing("b", failed, &guesses_b),
+            guessing("c", failed, &guesses_c),
+        ];
+        let (pair, found) = choose(&tried).expect("a guess");
+        assert_eq!(pair, &tried[1].pair);
+        assert_eq!(found, FitFound::Guessed(guesses_b));
     }
 }

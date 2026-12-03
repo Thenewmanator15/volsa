@@ -283,6 +283,8 @@ mod documents_tests;
 #[cfg(test)]
 mod frame_tests;
 #[cfg(test)]
+mod guess_tests;
+#[cfg(test)]
 mod labelling_choices_tests;
 #[cfg(test)]
 mod labelling_kept_tests;

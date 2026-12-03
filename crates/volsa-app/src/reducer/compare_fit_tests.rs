@@ -3,8 +3,9 @@
 //! export is open, and switched off and on. A fit that finds nothing to put right is not a
 //! failure, and a failure is tried again when the person asks.
 
-use volsa_core::{Affine, Patient, SeriesId};
+use volsa_core::{Affine, SeriesId};
 use volsa_dicom::testkit::{SliceOptions, classic_slice};
+use volsa_volume::Rigid;
 
 use super::*;
 use crate::compare::{
@@ -13,12 +14,12 @@ use crate::compare::{
 };
 use crate::testing::indexed;
 
-fn act(state: &mut AppState, action: CompareAction) -> Vec<Effect> {
+pub(super) fn act(state: &mut AppState, action: CompareAction) -> Vec<Effect> {
     reduce(state, Action::Compare(action))
 }
 
 /// The scan in view 0 compared with `with`, which a worker has ready.
-fn ready(state: &mut AppState, with: &SeriesId) -> Vec<Effect> {
+pub(super) fn ready(state: &mut AppState, with: &SeriesId) -> Vec<Effect> {
     let start = CompareAction::Start {
         viewport: 0,
         with: with.clone(),
@@ -28,33 +29,25 @@ fn ready(state: &mut AppState, with: &SeriesId) -> Vec<Effect> {
     act(state, CompareAction::Ready { series, halved: 0 })
 }
 
-fn moved() -> Affine<Patient, Patient> {
-    Affine::from_columns(
-        [1.0, 0.0, 0.0],
-        [0.0, 1.0, 0.0],
-        [0.0, 0.0, 1.0],
-        [2.0, -3.0, 1.0],
-    )
+pub(super) fn moved() -> Rigid {
+    Rigid::from_degrees([0.0; 3], [0.0; 3], [2.0, -3.0, 1.0])
 }
 
-fn lined(first_to_second: Affine<Patient, Patient>, fair: bool) -> FitFound {
-    FitFound::Lined {
-        first_to_second,
-        fair,
-    }
+pub(super) fn lined(rigid: Rigid, fair: bool) -> FitFound {
+    FitFound::Lined { rigid, fair }
 }
 
-fn words(state: &AppState) -> Vec<String> {
+pub(super) fn words(state: &AppState) -> Vec<String> {
     state.comparing(0).expect("comparing").lining_words()
 }
 
-fn lined_up(state: &AppState) -> Affine<Patient, Patient> {
+pub(super) fn lined_up(state: &AppState) -> Affine<volsa_core::Patient, volsa_core::Patient> {
     state.comparing(0).expect("comparing").lined_up()
 }
 
 /// The kinds of made-up scan a made-up visit holds.
 #[derive(Clone, Copy, PartialEq)]
-enum Kind {
+pub(super) enum Kind {
     /// An anatomical scan: "T1" in its description.
     T1,
     /// A phase scan, of noise alone.
@@ -91,14 +84,14 @@ fn series(visit: u8, kind: Kind) -> Vec<(String, Vec<u8>)> {
         .collect()
 }
 
-fn uid(visit: u8, kind: Kind) -> SeriesId {
+pub(super) fn uid(visit: u8, kind: Kind) -> SeriesId {
     let number = u8::from(kind == Kind::T1) + 1;
     SeriesId(format!("1.2.826.0.1.3680043.9.9999.4{visit}.{number}"))
 }
 
 /// Two made-up visits, each with a phase scan of noise and, with `anatomical`, an anatomical
 /// scan; the first visit's scan of `kind` shown.
-fn two_visits(kind: Kind, anatomical: bool) -> AppState {
+pub(super) fn two_visits(kind: Kind, anatomical: bool) -> AppState {
     let mut files = [series(1, Kind::Phase), series(2, Kind::Phase)].concat();
     if anatomical {
         files.extend([series(1, Kind::T1), series(2, Kind::T1)].concat());
@@ -117,11 +110,11 @@ fn two_visits(kind: Kind, anatomical: bool) -> AppState {
 }
 
 /// What a worker says when it has lined the two visits up on their anatomical scans.
-fn fitted_on_the_t1s(found: FitFound) -> CompareAction {
+pub(super) fn fitted_on_the_t1s(found: &FitFound) -> CompareAction {
     CompareAction::Fitted {
         of: uid(1, Kind::T1),
         with: uid(2, Kind::T1),
-        found,
+        found: *found,
     }
 }
 
@@ -137,13 +130,13 @@ fn a_phase_scan_of_one_date_is_lined_up_with_the_other_by_the_fit_of_their_anato
         [asked],
         "the anatomical scans, never the phase ones"
     );
-    act(&mut state, fitted_on_the_t1s(lined(moved(), false)));
+    act(&mut state, fitted_on_the_t1s(&lined(moved(), false)));
     assert_eq!(words(&state), [LINED_UP, ELSEWHERE]);
-    assert_eq!(lined_up(&state), moved());
+    assert_eq!(lined_up(&state), moved().first_to_second());
     // Any other scan of the two dates rides on the same fit, asked of no one.
     act(&mut state, CompareAction::Stop(0));
     assert_eq!(ready(&mut state, &uid(2, Kind::T1)), []);
-    assert_eq!(lined_up(&state), moved());
+    assert_eq!(lined_up(&state), moved().first_to_second());
 }
 
 #[test]
@@ -156,7 +149,7 @@ fn the_fit_is_switched_off_and_on_and_kept_while_the_export_is_open() {
     act(&mut state, CompareAction::Fitting { series, done: 0.4 });
     let lining = state.comparing(0).expect("comparing").lining;
     assert_eq!(lining, Lining::Fitting(0.4));
-    act(&mut state, fitted_on_the_t1s(lined(moved(), true)));
+    act(&mut state, fitted_on_the_t1s(&lined(moved(), true)));
     assert_eq!(words(&state).len(), 2, "a fair match says so");
     assert_eq!(act(&mut state, CompareAction::ToggleFit(0)), []);
     assert_eq!(words(&state), [NOT_LINED_UP]);
@@ -172,13 +165,13 @@ fn nothing_to_put_right_is_already_lined_up_and_a_failure_is_tried_again_when_as
     for (found, said) in [(FitFound::Already, ALREADY), (FitFound::Failed, COULD_NOT)] {
         let mut state = two_visits(Kind::T1, true);
         ready(&mut state, &uid(2, Kind::T1));
-        act(&mut state, fitted_on_the_t1s(found));
+        act(&mut state, fitted_on_the_t1s(&found));
         assert_eq!(words(&state), [said]);
         assert_eq!(lined_up(&state), Affine::identity());
     }
     let mut state = two_visits(Kind::T1, true);
     ready(&mut state, &uid(2, Kind::T1));
-    act(&mut state, fitted_on_the_t1s(FitFound::Failed));
+    act(&mut state, fitted_on_the_t1s(&FitFound::Failed));
     act(&mut state, CompareAction::ToggleFit(0));
     let again = act(&mut state, CompareAction::ToggleFit(0));
     assert!(matches!(again[..], [Effect::FitSecond { .. }]), "{again:?}");

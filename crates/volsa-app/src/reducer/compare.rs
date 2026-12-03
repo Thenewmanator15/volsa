@@ -27,6 +27,7 @@ pub(super) fn reduce(state: &mut AppState, action: CompareAction) -> Vec<Effect>
             change(state, viewport, |it| it.right_last = right);
         }
         CompareAction::ToggleFit(viewport) => return toggle_fit(state, viewport),
+        CompareAction::NextGuess(viewport) => change(state, viewport, next_guess),
         said => return said_of_the_scan(state, said),
     }
     Vec::new()
@@ -72,6 +73,13 @@ fn said_of_the_scan(state: &mut AppState, said: CompareAction) -> Vec<Effect> {
         _ => {}
     }
     Vec::new()
+}
+
+/// Show the next of Volsa's guesses, shown with the switch on, round to the best after the last.
+fn next_guess(it: &mut Comparing) {
+    if let (Lining::Guessed { guesses, at, .. }, true) = (&mut it.lining, it.fit_on) {
+        *at = (*at + 1) % guesses.len().max(1);
+    }
 }
 
 /// Switch the lining up off, or on. Switched on where the two dates could not be lined up, it

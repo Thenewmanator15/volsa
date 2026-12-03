@@ -57,13 +57,11 @@ fn until_fitted(bench: &Bench) -> (usize, FitFound) {
     }
 }
 
-fn within_a_voxel(found: FitFound) {
-    let FitFound::Lined {
-        first_to_second, ..
-    } = found
-    else {
+fn within_a_voxel(found: &FitFound) {
+    let FitFound::Lined { rigid, .. } = *found else {
         panic!("the made-up pair lines up: {found:?}");
     };
+    let first_to_second = rigid.first_to_second();
     let corner = Point::new(100.0, -90.0, 80.0);
     let (a, b) = (
         first_to_second.apply(corner),
@@ -101,7 +99,7 @@ fn a_worker_lines_the_scans_kept_up_and_says_how_far_it_has_got() {
         fitting > 0 && fitting <= 21,
         "said a twentieth at a time: {fitting}"
     );
-    within_a_voxel(found);
+    within_a_voxel(&found);
 }
 
 #[test]
@@ -196,7 +194,7 @@ fn the_pairs_are_tried_in_turn_on_scans_built_for_the_fit_alone_until_one_lines_
         id("1.2.3.71"),
         "the noise could not be lined up; the heads were"
     );
-    within_a_voxel(found);
+    within_a_voxel(&found);
     let built = lock(&bench.volumes).get(&id("1.2.3.71"));
     assert!(built.is_none(), "built for the fit alone");
 }
@@ -250,13 +248,10 @@ fn measure_the_pair() {
         .run(fit_asked(), Some(&listing(&[THICK_SCAN, FINE_SCAN])));
     let (_, found) = until_fitted(&bench);
     let took = began.elapsed();
-    let FitFound::Lined {
-        first_to_second,
-        fair,
-    } = found
-    else {
+    let FitFound::Lined { rigid, fair } = found else {
         panic!("{found:?}");
     };
+    let first_to_second = rigid.first_to_second();
     let wanted = truth.second_to_first();
     let corners = [-1.0, 1.0].iter().flat_map(|x| {
         [-1.0, 1.0]

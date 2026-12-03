@@ -5,15 +5,22 @@
 //! never that anything in them differs: Volsa compares how two scans look and finds nothing.
 
 use volsa_core::{Affine, Patient, SeriesId, SeriesInfo, StudyInfo, WindowLevel};
+use volsa_volume::Rigid;
 
 use crate::state::AppState;
 
 mod lining;
 mod pairs;
 #[cfg(test)]
+mod said;
+#[cfg(test)]
 pub(crate) use lining::{ALREADY, COULD_NOT, ELSEWHERE, FAIR, LINED_UP, LinedUp};
 pub use lining::{FitFound, Fitted, Lining, from_kept, sitting_of};
+#[cfg(test)]
+pub(crate) use lining::{GUESS, guess_count};
 pub use pairs::pairs_to_fit;
+#[cfg(test)]
+pub(crate) use said::SAID;
 
 /// Where the line starts: half and half.
 pub const HALF: f32 = 0.5;
@@ -53,35 +60,6 @@ pub const OLDER: &str = "Older scan";
 pub const NEWER: &str = "Newer scan";
 pub const SHOWN: &str = "Scan shown";
 pub const COMPARED: &str = "Scan compared";
-
-/// Every fixed sentence and name the window says of two scans compared.
-#[cfg(test)]
-pub(crate) const SAID: [&str; 24] = [
-    RIGHT_OF_THE_LINE,
-    ELSEWHERE,
-    STILL_READING,
-    AS_SCANNED,
-    NOT_LINED_UP,
-    LINING_UP,
-    LINED_UP,
-    COULD_NOT,
-    FAIR,
-    ALREADY,
-    HALF_DETAIL,
-    TWO_PEOPLE,
-    READING,
-    NOTHING_SHOWN,
-    CHOOSE_THIS_VIEW,
-    REDUCED,
-    NO_OTHER,
-    IN_COLOUR,
-    ONE_OF_SEVERAL,
-    NOT_PLACED,
-    OLDER,
-    NEWER,
-    SHOWN,
-    COMPARED,
-];
 
 /// How far the scan compared has got to the graphics card.
 #[derive(Debug, Clone, PartialEq)]
@@ -135,6 +113,10 @@ pub struct Comparing {
 
 /// Something done to a comparison, by the person or by a worker.
 #[derive(Debug, Clone, PartialEq)]
+#[expect(
+    clippy::large_enum_variant,
+    reason = "a worker's guesses, a few hundred bytes, handed on once a fit; boxing gains nothing"
+)]
 pub enum CompareAction {
     /// Compare the scan a slice view shows with another.
     Start {
@@ -170,6 +152,8 @@ pub enum CompareAction {
     },
     /// Switch Volsa's lining up off, or on.
     ToggleFit(usize),
+    /// Show the next of Volsa's guesses, round to the best again after the last.
+    NextGuess(usize),
     /// How far a worker has read the scan compared.
     Progress {
         /// The scan.
@@ -314,17 +298,26 @@ impl Comparing {
     /// What the view says of how the two scans are lined up, in lines.
     #[must_use]
     pub fn lining_words(&self) -> Vec<String> {
-        lining::words(self.lining, self.same_sitting, self.fit_on)
+        lining::words(&self.lining, self.same_sitting, self.fit_on)
+    }
+
+    /// The turn and move the scan compared is shown with: Volsa's line-up or the guess shown,
+    /// when the switch is on; `None` while the two are shown as scanned.
+    #[must_use]
+    pub fn placement(&self) -> Option<Rigid> {
+        match (self.lining, self.fit_on) {
+            (Lining::Fitted(lined), true) => Some(lined.rigid),
+            (Lining::Guessed { guesses, at, .. }, true) => guesses.get(at).map(|g| g.rigid),
+            _ => None,
+        }
     }
 
     /// From a point as the scan shown places it to the same point as the scan compared
-    /// places it: the fit, when it is used, and otherwise the files' own placement.
+    /// places it: the placement shown, and otherwise the files' own placement.
     #[must_use]
     pub fn lined_up(&self) -> Affine<Patient, Patient> {
-        match (self.lining, self.fit_on) {
-            (Lining::Fitted(lined), true) => lined.first_to_second,
-            _ => Affine::identity(),
-        }
+        self.placement()
+            .map_or_else(Affine::identity, |rigid| rigid.first_to_second())
     }
 
     /// Whether the scan compared is held at less than its whole detail.

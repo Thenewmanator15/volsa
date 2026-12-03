@@ -1,9 +1,11 @@
 //! What a comparison says of itself: how the two were lined up, and whose the files are.
 
+use volsa_volume::Rigid;
+
 use super::*;
 use crate::testing::{FINE_SCAN, THICK_SCAN, id, thick_scan_ready};
 
-fn comparing(same_sitting: bool, fit_on: bool, lining: Lining) -> Comparing {
+fn comparing(same_sitting: bool, fit_on: bool, lining: &Lining) -> Comparing {
     Comparing {
         of: id(THICK_SCAN),
         with: id(FINE_SCAN),
@@ -13,16 +15,17 @@ fn comparing(same_sitting: bool, fit_on: bool, lining: Lining) -> Comparing {
         right_last: false,
         same_sitting,
         fit_on,
-        lining,
+        lining: *lining,
         ready: Readiness::Ready { halved: 0 },
     }
 }
 
 #[test]
 fn the_view_says_how_the_two_were_lined_up_and_uses_the_fit_only_when_it_says_so() {
-    let moved = Affine::from_columns([1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0], [3.0; 3]);
+    let rigid = Rigid::from_degrees([0.0; 3], [0.0; 3], [3.0; 3]);
+    let moved = rigid.first_to_second();
     let fit = Lining::Fitted(LinedUp {
-        first_to_second: moved,
+        rigid,
         fair: false,
         elsewhere: false,
     });
@@ -38,7 +41,7 @@ fn the_view_says_how_the_two_were_lined_up_and_uses_the_fit_only_when_it_says_so
         (false, true, Lining::Already, ALREADY, false),
     ];
     for (same, on, lining, said, used) in cases {
-        let it = comparing(same, on, lining);
+        let it = comparing(same, on, &lining);
         assert_eq!(it.lining_words(), [said], "{same} {on} {lining:?}");
         assert_eq!(it.lined_up() == moved, used, "{same} {on} {lining:?}");
     }
@@ -47,11 +50,11 @@ fn the_view_says_how_the_two_were_lined_up_and_uses_the_fit_only_when_it_says_so
 #[test]
 fn a_fair_fit_and_one_found_on_other_scans_say_so() {
     let fit = Lining::Fitted(LinedUp {
-        first_to_second: Affine::identity(),
+        rigid: Rigid::NONE,
         fair: true,
         elsewhere: true,
     });
-    let said = comparing(false, true, fit).lining_words();
+    let said = comparing(false, true, &fit).lining_words();
     assert_eq!(said, [LINED_UP, ELSEWHERE, FAIR]);
 }
 
