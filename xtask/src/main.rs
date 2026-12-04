@@ -20,6 +20,7 @@
 
 mod dist;
 mod notices;
+mod records;
 
 use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
