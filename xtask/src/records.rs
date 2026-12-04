@@ -3,3 +3,6 @@
 mod tables;
 #[cfg(test)]
 mod tables_tests;
+mod tags;
+#[cfg(test)]
+mod tags_tests;
