@@ -69,7 +69,6 @@ fn main() -> ExitCode {
         "check-models" => check_models(),
         "notices" => notices::write(),
         "records" => records::write(),
-        "move-tags" => records::move_tags(std::env::args().any(|a| a == "--apply")),
         "dist" => dist::make(&std::env::args().skip(2).collect::<Vec<_>>()),
         _ => {
             Err("usage: cargo xtask <check|coverage|check-models|notices|records|dist>".to_owned())

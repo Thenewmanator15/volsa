@@ -16,9 +16,6 @@ mod tables_tests;
 mod tags;
 #[cfg(test)]
 mod tags_tests;
-// The one-time move: a script run once and then deleted, so not held to the lints.
-#[allow(clippy::all, clippy::pedantic)]
-mod move_once;
 mod trace;
 #[cfg(test)]
 mod trace_tests;
@@ -145,9 +142,4 @@ fn relative(root: &Path, path: &Path) -> String {
 fn read(path: &Path) -> Result<String, String> {
     let unread = |error| format!("could not read {}: {error}", path.display());
     fs::read_to_string(path).map_err(unread)
-}
-
-/// `cargo xtask move-tags`: the one-time move (see `move_once`).
-pub fn move_tags(apply: bool) -> Result<(), String> {
-    move_once::run(apply)
 }
