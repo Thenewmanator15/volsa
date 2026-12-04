@@ -316,4 +316,6 @@ mod compare_tests;
 #[cfg(test)]
 mod looping_tests;
 #[cfg(test)]
+mod numbers_tests;
+#[cfg(test)]
 mod tests;

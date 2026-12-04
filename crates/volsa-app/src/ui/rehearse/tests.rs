@@ -13,6 +13,7 @@ use crate::stopwatch::{Frame, Phase};
 use crate::testing::{FINE_SCAN, THICK_SCAN, id};
 
 mod by_hand;
+mod file;
 mod pointer;
 
 /// A whole number of milliseconds.
@@ -310,83 +311,6 @@ fn a_scan_with_no_volume_and_a_rehearsal_out_of_patience_write_what_they_have() 
     slow.began(Some(Frame::of_pictures(ms(2))));
     assert_eq!(slow.next(&open(scan()), late), Next::Finished);
     assert_eq!(slow.report().stages.len(), 2);
-}
-
-/// Shows ST-09.
-#[test]
-fn the_file_holds_times_counts_and_names_and_nothing_that_says_whose_scan_it_was() {
-    let started = Instant::now();
-    let mut rehearsal = rehearsal(started);
-    let private = Scan {
-        series: id("1.2.840.99999.7"),
-        slices: 3,
-        other: Some(id("1.2.840.99999.8")),
-    };
-    let _ = played(&mut rehearsal, &open(private.clone()), started, 0);
-    let text = rehearsal.report().text();
-    for secret in ["Jane", "Doe", "scans", "timings", "99999", "C:"] {
-        assert!(!text.contains(secret), "{secret} is in the file");
-    }
-    // Every name in it is one of these, and every word in it is the card's or Volsa's own.
-    let names = [
-        "adapter",
-        "scan",
-        "columns",
-        "rows",
-        "slices",
-        "first_slice_ms",
-        "on_card_ms",
-        "stages",
-        "name",
-        "frames",
-        "lasted_ms",
-        "median_ms",
-        "p99_ms",
-        "worst_ms",
-        "over_16_7_ms",
-        "over_33_ms",
-        "worst_phase",
-        "worst_phase_ms",
-        "worst_frame",
-    ];
-    let mut words = vec!["Made-up Card 9000", OPENING];
-    words.extend(script::of(&private).iter().map(|stage| stage.name));
-    words.extend(Phase::ALL.iter().map(|phase| phase.name()));
-    let read: serde_json::Value = serde_json::from_str(&text).expect("the file is JSON");
-    let (mut seen_names, mut seen_words) = (Vec::new(), Vec::new());
-    gather(&read, &mut seen_names, &mut seen_words);
-    for name in &seen_names {
-        assert!(names.contains(&name.as_str()), "{name} is in the file");
-    }
-    for word in &seen_words {
-        assert!(words.contains(&word.as_str()), "{word:?} is in the file");
-    }
-    assert!(
-        seen_words
-            .iter()
-            .any(|word| word == "step through the slices")
-    );
-    assert_eq!(read["scan"]["slices"], 30);
-    assert_eq!(read["stages"][1]["frames"], 3);
-}
-
-/// Every name and every piece of text in a JSON value.
-fn gather(value: &serde_json::Value, names: &mut Vec<String>, words: &mut Vec<String>) {
-    match value {
-        serde_json::Value::String(text) => words.push(text.clone()),
-        serde_json::Value::Array(items) => {
-            for item in items {
-                gather(item, names, words);
-            }
-        }
-        serde_json::Value::Object(fields) => {
-            for (name, value) in fields {
-                names.push(name.clone());
-                gather(value, names, words);
-            }
-        }
-        _ => {}
-    }
 }
 
 /// Shows ST-10.

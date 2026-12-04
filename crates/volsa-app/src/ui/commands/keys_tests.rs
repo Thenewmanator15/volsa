@@ -1,11 +1,13 @@
-//! The keys that arrange the pictures: S for the slices, T for the three planes, D for 3D.
+//! The keys that arrange the pictures: S for the slices, T for the three planes, D for 3D; and
+//! no key of an action is taken while a text field has the keyboard.
 
-use egui::Key;
+use egui::{Event, Key, Modifiers, RawInput};
 
 use super::super::keys::{self, Held};
 use super::*;
 use crate::pictures::Pictures;
 use crate::scene::SceneStatus;
+use crate::state::Layout;
 use crate::testing::thick_scan_ready;
 
 /// What pressing `key` alone does in `state`, while its action can be used.
@@ -73,4 +75,60 @@ fn l_switches_the_light_between_lit_and_even_and_back() {
     let mut flat = thick_scan_ready();
     flat.scene.status = SceneStatus::Unavailable(Vec::new());
     assert_eq!(pressed(Key::L, &flat), None);
+}
+
+/// A key pressed with nothing held.
+fn down(key: Key) -> Event {
+    Event::Key {
+        key,
+        physical_key: None,
+        pressed: true,
+        repeat: false,
+        modifiers: Modifiers::NONE,
+    }
+}
+
+/// What the window's key path takes from a frame in which H, 1, M and / are pressed, after
+/// a frame in which a text field was drawn, and given the keyboard if `typing`.
+fn typed(typing: bool) -> (Vec<Action>, Vec<Request>) {
+    let state = thick_scan_ready();
+    let ctx = egui::Context::default();
+    let mut text = String::new();
+    let field = egui::Id::new("a field");
+    let mut taken = (Vec::new(), Vec::new());
+    let pressed = [Key::H, Key::Num1, Key::M, Key::Slash].map(down);
+    for events in [Vec::new(), pressed.to_vec()] {
+        let input = RawInput {
+            events,
+            ..RawInput::default()
+        };
+        let mut output = ctx.run_ui(input, |ui| {
+            let drawn = ui.add(egui::TextEdit::singleline(&mut text).id(field));
+            if typing {
+                drawn.request_focus();
+            }
+            taken = keys::answered(ui.ctx(), &state);
+        });
+        // No renderer is behind this pass to take the font texture.
+        output.textures_delta.clear();
+    }
+    taken
+}
+
+/// Shows UI-04 and UI-05.
+#[test]
+fn keys_do_nothing_while_a_text_field_has_focus() {
+    let (actions, requests) = typed(true);
+    assert_eq!((actions, requests), (Vec::new(), Vec::new()));
+    let (actions, requests) = typed(false);
+    let flip = Action::Flip {
+        viewport: 0,
+        horizontal: true,
+    };
+    assert_eq!(actions, [flip, Action::SetLayout(Layout::One)]);
+    assert_eq!(
+        requests,
+        [Request::ShowTab(Tab::Measure), Request::Search],
+        "with the field let go"
+    );
 }

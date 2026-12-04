@@ -74,10 +74,10 @@ Every button, menu item and key reads its name, hint and key from that list; a c
 - `crates/volsa-app/src/ui/commands/button_tests.rs::a_mark_with_no_letter_or_digit_is_a_picture_and_the_name_stands_alone`
 - `crates/volsa-app/src/ui/commands/button_tests.rs::a_button_made_for_the_action_is_named_by_the_words_it_writes`
 - `crates/volsa-app/src/ui/commands/button_tests.rs::a_label_that_follows_the_state_keeps_the_name`
+- `crates/volsa-app/src/ui/commands/keys_tests.rs::keys_do_nothing_while_a_text_field_has_focus`
 - `crates/volsa-app/src/ui/commands/menus.rs::a_screen_reader_calls_a_menu_button_by_a_name_that_holds_the_words_it_writes`
 - `crates/volsa-app/src/ui/commands/tests.rs::every_key_of_0_6_0_still_does_what_it_did`
 - `crates/volsa-app/src/ui/commands/tests.rs::the_help_lists_every_command_with_a_key`
-- `crates/volsa-app/src/ui/commands/tests.rs::keys_do_nothing_while_a_text_field_has_focus`
 - `crates/volsa-app/src/ui/commands/tests.rs::a_hint_is_the_name_and_key_then_what_explains_it`
 - `crates/volsa-app/src/ui/described_tests.rs::the_top_bar_names_its_buttons_for_a_screen_reader`
 - `crates/volsa-app/src/ui/tabs/measure/tests.rs::the_tab_draws_its_buttons_from_the_list`
@@ -88,7 +88,7 @@ Every button, menu item and key reads its name, hint and key from that list; a c
 
 Search, opened by Ctrl+K, `/` or a click, finds every action by its name and by each of its other words, and finds parts, scans and help topics; Enter runs the chosen action.
 
-- `crates/volsa-app/src/ui/commands/tests.rs::keys_do_nothing_while_a_text_field_has_focus`
+- `crates/volsa-app/src/ui/commands/keys_tests.rs::keys_do_nothing_while_a_text_field_has_focus`
 - `crates/volsa-app/src/ui/commands/tests.rs::ctrl_k_and_a_slash_open_the_search_and_nothing_else_does`
 - `crates/volsa-app/src/ui/keys.rs::once_a_key_asks_for_the_search_the_keys_after_it_in_the_frame_are_not_taken`
 - `crates/volsa-app/src/ui/search/box_tests.rs::no_key_is_taken_in_the_pass_after_the_box_opens`
@@ -121,7 +121,7 @@ An action that cannot be used now is listed with the reason, and running it post
 - `crates/volsa-app/src/ui/search/box_tests.rs::an_unavailable_command_is_listed_and_says_why`
 - `crates/volsa-app/src/ui/search/run_tests.rs::an_action_not_offered_for_the_scan_shown_says_so`
 - `crates/volsa-app/src/ui/search/run_tests.rs::every_action_in_the_list_runs_through_search_without_a_panic`
-- `crates/volsa-app/src/ui/tabs/view/tests.rs::with_no_picture_there_are_no_numbers_to_set_and_the_tab_says_why`
+- `crates/volsa-app/src/ui/tabs/view/numbers_tests.rs::with_no_picture_there_are_no_numbers_to_set_and_the_tab_says_why`
 
 ### UI-07
 
@@ -226,8 +226,8 @@ While patient details are off, the patient's name and identifier appear nowhere 
 - `crates/volsa-app/src/ui/document/private_tests.rs::a_note_under_the_heading_says_when_something_was_left_out`
 - `crates/volsa-app/src/ui/notices/masking_tests.rs::while_the_details_are_hidden_no_notice_names_the_patient_on_the_line_or_in_the_list`
 - `crates/volsa-app/src/ui/overlay/tests.rs::the_corners_say_what_is_shown_and_keep_the_patient_out_unless_asked`
-- `crates/volsa-app/src/ui/rail/card_tests.rs::pages_show_an_icon_not_a_thumbnail_while_details_are_off`
-- `crates/volsa-app/src/ui/rail/card_tests.rs::radiotherapy_images_and_doses_show_an_icon_too_while_details_are_off`
+- `crates/volsa-app/src/ui/rail/card_icon_tests.rs::pages_show_an_icon_not_a_thumbnail_while_details_are_off`
+- `crates/volsa-app/src/ui/rail/card_icon_tests.rs::radiotherapy_images_and_doses_show_an_icon_too_while_details_are_off`
 - `crates/volsa-app/src/ui/rail/documents_tests.rs::a_title_that_holds_the_patients_name_is_hidden_on_the_card_in_its_hover_and_to_a_screen_reader`
 - `crates/volsa-app/src/ui/rail/documents_tests.rs::the_title_of_a_pdf_in_an_export_of_documents_alone_hides_the_name_its_file_gives`
 - `crates/volsa-app/src/ui/rail/whose_tests.rs::the_patients_name_is_nowhere_in_the_rail_while_details_are_off`
@@ -315,7 +315,7 @@ The value under the pointer is shown; for a CT scan whose rescale says HU or say
 - `crates/volsa-app/src/session/value_tests.rs::a_decoded_slice_is_read_in_place_and_a_picture_in_colour_has_no_value`
 - `crates/volsa-app/src/ui/planes/tests.rs::the_value_under_the_pointer_on_a_plane_is_read_from_the_volume_in_the_scans_unit`
 - `crates/volsa-app/src/ui/planes/tests.rs::the_value_is_written_in_the_top_right_corner_of_a_panel_and_nothing_without_one`
-- `crates/volsa-app/src/ui/tabs/view/tests.rs::the_fine_tune_fields_say_hu_when_the_values_are_in_hounsfield_units`
+- `crates/volsa-app/src/ui/tabs/view/numbers_tests.rs::the_fine_tune_fields_say_hu_when_the_values_are_in_hounsfield_units`
 - `crates/volsa-app/src/ui/viewport/tests.rs::the_value_under_the_pointer_is_in_hu_for_ct`
 - `crates/volsa-app/src/ui/viewport/tests.rs::a_non_hu_ct_value_has_no_unit`
 - `crates/volsa-app/src/ui/viewport/tests.rs::a_value_of_any_other_scan_is_never_in_hu`
@@ -574,13 +574,13 @@ A DICOM structured report is listed in Other files and opens as text, headed "Sh
 - `crates/volsa-app/src/worker/documents/tests.rs::a_report_that_cannot_be_read_is_said_in_the_windows_own_words`
 - `crates/volsa-app/src/worker/documents/tests.rs::a_report_read_for_an_export_since_replaced_is_not_reported`
 - `crates/volsa-app/src/worker/documents/tests.rs::a_report_is_cleared_of_characters_that_turn_or_hide_text_once_where_it_is_read`
+- `crates/volsa-dicom/src/document/report_damage_tests.rs::a_damaged_report_is_an_error_not_a_panic`
+- `crates/volsa-dicom/src/document/report_damage_tests.rs::what_is_not_a_report_is_an_error`
 - `crates/volsa-dicom/src/document/report_tests.rs::a_report_reads_as_lines_in_its_order`
 - `crates/volsa-dicom/src/document/report_tests.rs::a_report_nested_too_deep_is_cut_short_and_says_so`
 - `crates/volsa-dicom/src/document/report_tests.rs::a_report_of_too_many_lines_is_cut_short_after_the_last_it_may_hold`
 - `crates/volsa-dicom/src/document/report_tests.rs::a_report_of_too_many_characters_is_cut_short_at_the_limit`
 - `crates/volsa-dicom/src/document/report_tests.rs::a_line_cut_at_the_character_limit_ends_in_an_ellipsis`
-- `crates/volsa-dicom/src/document/report_tests.rs::a_damaged_report_is_an_error_not_a_panic`
-- `crates/volsa-dicom/src/document/report_tests.rs::what_is_not_a_report_is_an_error`
 - `crates/volsa-dicom/src/document/tests.rs::a_report_is_listed_as_a_document_not_skipped`
 - `crates/volsa-dicom/src/document/tests.rs::images_are_still_indexed_as_before`
 - `crates/volsa-dicom/src/document/tests.rs::other_documents_are_named_in_words_where_the_class_is_known`
@@ -1868,7 +1868,7 @@ Each stage is summed up apart, the frames before the script as a stage of their 
 
 The file a rehearsal writes holds times, counts, the names of its stages and of the phases, the scan's dimensions and the graphics adapter's name, and nothing else: no path, no file's name and no tag of the scan.
 
-- `crates/volsa-app/src/ui/rehearse/tests.rs::the_file_holds_times_counts_and_names_and_nothing_that_says_whose_scan_it_was`
+- `crates/volsa-app/src/ui/rehearse/tests/file.rs::the_file_holds_times_counts_and_names_and_nothing_that_says_whose_scan_it_was`
 
 ### ST-10
 

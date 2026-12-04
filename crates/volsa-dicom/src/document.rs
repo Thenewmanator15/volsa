@@ -232,6 +232,8 @@ fn stated_length(file: &DefaultDicomObject) -> Option<usize> {
 }
 
 #[cfg(test)]
+mod report_damage_tests;
+#[cfg(test)]
 mod report_tests;
 #[cfg(test)]
 mod tests;

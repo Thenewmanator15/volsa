@@ -303,3 +303,5 @@ mod surface_tests;
 mod tests;
 #[cfg(test)]
 mod value_tests;
+#[cfg(test)]
+mod views_tests;
