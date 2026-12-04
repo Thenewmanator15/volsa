@@ -71,8 +71,10 @@ runtime folder, runs them.
 
 `cargo xtask check` runs, in order: `cargo fmt --check`, `cargo clippy` on every target and
 feature with warnings as errors, the 400-line limit on source files, a check that
-`THIRD-PARTY-NOTICES.txt` is current (`cargo xtask notices` writes it again),
-`cargo test --workspace --all-features --no-fail-fast`, `cargo deny check`, and the
+`THIRD-PARTY-NOTICES.txt` is current (`cargo xtask notices` writes it again), the records
+(every tag `/// Shows ID.` names a requirement and stands on a test, the risks and requirements
+name each other truly, and `docs/quality/trace.md` and `sbom.cdx.json` are current; see
+`docs/quality/README.md`), `cargo test --workspace --all-features --no-fail-fast`, `cargo deny check`, and the
 documentation build with warnings as errors. Every test program runs to its end even after one
 has failed, so that one failure does not hide another, and the gate fails if any test did. Any
 other step that fails stops the gate there.
@@ -95,6 +97,9 @@ other step that fails stops the gate there.
   published from, in `HOLDERS` in `xtask/src/notices/upstream.rs`; `cargo xtask notices` says
   so, and asks again when its version changes. Of a choice of licences, the notices take the
   most permissive that `deny.toml` allows, as `xtask/src/notices/choice.rs` ranks them.
+- A test that shows a requirement says so in its doc comment, `/// Shows UI-05.`, and
+  `cargo xtask records` writes `docs/quality/trace.md` from the tags; commit it with the test.
+  When the dependencies change, `cargo xtask sbom` writes `sbom.cdx.json` again, as the notices.
 
 ## Rules the checks cannot enforce
 

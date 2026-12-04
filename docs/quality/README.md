@@ -1,0 +1,73 @@
+# How the records work
+
+Volsa keeps its records in the spirit of IEC 62304 and ISO 14971, so that approval for doctors
+stays possible later. Certification is not a goal. The records are:
+
+- [requirements.md](requirements.md): what Volsa must do, each requirement under a number that
+  never changes or is reused, with the risks it controls;
+- [risk-register.md](risk-register.md): what could mislead or harm someone, what controls it
+  (naming the requirements) and how that is checked;
+- [usability.md](usability.md): the use specification and the recorded checks;
+- [`docs/measurements/`](../measurements/): the measurements against the designs' budgets;
+- [trace.md](trace.md): for each requirement, every test, recorded check and measurement that
+  shows it is met. **It is written by `cargo xtask records`; do not edit it.**
+
+## Showing that a test meets a requirement
+
+Put a line in the test's doc comment, directly above `#[test]` or its other attributes:
+
+```rust
+/// Shows UI-05.
+#[test]
+fn every_command_is_found_by_its_name_and_each_of_its_words() {
+```
+
+A test that shows more than one names them all, `/// Shows UI-05 and UI-07.` or
+`/// Shows UI-05, UI-06 and UI-07.`, or on several such lines. Write the numbers as the
+requirements table has them. When you rename or move the test, the line goes with it; nothing
+else needs to change. Then run `cargo xtask records` and commit `trace.md` with the test.
+
+A recorded check in `usability.md`, or a measurement in `docs/measurements/`, shows a
+requirement by a line of its own in its entry, under the entry's heading:
+
+```text
+Shows LT-10.
+```
+
+The trace names the entry by the heading above the line. A requirement that nothing shows is
+listed as not yet met, in its place and at the end of the trace: that is allowed, and says
+plainly what is still to do.
+
+## What `cargo xtask check` holds the records to
+
+The gate fails, naming the file and the line and saying what to do, when:
+
+- a tag names a requirement that is not in the requirements table;
+- a tag is not on a test (it must stand directly above a `#[test]` function or its attributes,
+  with no blank line between);
+- a line starts like a tag and does not read as one;
+- a requirement's Risk column names a risk that is not in the register;
+- a risk's Control or Checked by column names a requirement that is not in the table (a word
+  such as `UI-99` of a series the requirements use; `UTF-8` is not taken for one);
+- a requirement's number is used twice;
+- `trace.md` is not what `cargo xtask records` would write now;
+- `sbom.cdx.json` is not what `cargo xtask sbom` would write now.
+
+Tags are read in the Rust files under `crates/` and `xtask/`, and in `usability.md` and
+`docs/measurements/*.md`. The checker is in `xtask/src/records/`, a small file for each part.
+
+## The parts list
+
+`sbom.cdx.json`, at the root of the repository, lists every part built into the program for
+64-bit Windows, as CycloneDX 1.5 JSON: each package with its version, licence, `pkg:cargo`
+identifier and the checksum `Cargo.lock` gives it, and the typefaces the interface library
+builds in. It comes from the same packages as `THIRD-PARTY-NOTICES.txt`. When the dependencies
+change, run `cargo xtask notices` and `cargo xtask sbom` and commit both files.
+
+## A release record
+
+On the commit to be released, with nothing uncommitted, run `cargo xtask record`. It runs the
+whole gate and, only if it passes, writes `docs/releases/<version>.md`: the version, commit and
+date, how many tests passed, failed and were ignored, the requirements met and those not yet
+met, the number of risks, and the parts list's count and SHA-256. Commit it. The hand-written
+`docs/acceptance-*.md` stay as they are.

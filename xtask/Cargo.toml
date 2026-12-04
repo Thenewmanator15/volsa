@@ -1,6 +1,6 @@
 [package]
 name = "xtask"
-description = "Project tasks for Volsa: `cargo xtask check`, `coverage`, `check-models`, `notices` and `dist`."
+description = "Project tasks for Volsa: `cargo xtask check`, `coverage`, `check-models`, `notices`, `records`, `sbom`, `record` and `dist`."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

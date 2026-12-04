@@ -81,6 +81,13 @@ Volsa was earlier called Voxa: the entries before 0.7.0 keep that name.
 
 ### Added
 
+- **The records are held to the code.** Each test that shows a requirement says so in a line of
+  its own, and `docs/quality/trace.md`, built from those lines, lists for every requirement the
+  tests, recorded checks and measurements that show it, and those not yet met. The gate fails
+  when a line names a requirement that does not exist, when risks and requirements name ones
+  that do not exist, or when the trace is out of date. `sbom.cdx.json` lists every part built
+  into the program (CycloneDX), and `cargo xtask record` writes a release record after the gate
+  passes. `docs/quality/README.md` says how it works.
 - **Line two dates up by hand, and let Volsa fine-tune.** Where Volsa cannot confirm how two
   dates line up, it shows its best guess, in amber: "Volsa's best guess, not confirmed: check
   it", and Next guess steps through the others it found. Line up by hand (in the View tab, or

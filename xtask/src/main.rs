@@ -1,8 +1,9 @@
 //! Project tasks for Volsa.
 //!
 //! `cargo xtask check` runs every quality gate in order: formatting, lints, file length, the
-//! third-party notices, tests, licence and advisory checks, documentation. Every test program
-//! runs even when one fails; any other failing step stops it there.
+//! third-party notices, the records and the parts list, tests, licence and advisory checks,
+//! documentation. Every test program runs even when one fails; any other failing step stops it
+//! there.
 //! `cargo xtask coverage` measures line coverage of the crates that need no GPU and fails
 //! below the floor. The few files that cannot run without a graphics card or the networks'
 //! runtime are left out of the count.
@@ -11,6 +12,11 @@
 //! which need a model folder and the networks' runtime. Without them it does nothing.
 //! `cargo xtask notices` writes `THIRD-PARTY-NOTICES.txt`, the licences of everything built
 //! into the program, and `cargo xtask check` fails when the committed file is out of date.
+//! `cargo xtask records` checks the requirements, the risks and the tags `/// Shows UI-05.` in
+//! the tests against each other and writes `docs/quality/trace.md`; `cargo xtask sbom` writes
+//! the parts list `sbom.cdx.json`; `cargo xtask check` fails on a problem in the records and
+//! when either file is out of date. `cargo xtask record` runs the gate and, if it passes,
+//! writes the release record `docs/releases/<version>.md` (the module `records`).
 //! `cargo xtask dist` builds the program for 64-bit Windows with Microsoft's C runtime inside
 //! it and makes the zip a release offers, in `target/dist`; `--runtime FOLDER` puts ONNX
 //! Runtime from that folder in it too, with its licence and notices, and `--local` lets a
