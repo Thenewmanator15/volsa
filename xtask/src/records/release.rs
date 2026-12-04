@@ -1,6 +1,6 @@
 //! The release record, `docs/releases/<version>.md`: `cargo xtask record` runs the gate and,
 //! only if it passes, writes what was released and what was checked: the version, commit and
-//! date, the gate's counts, the requirements met and not yet met, the risks, and the parts
+//! date, the gate's counts, the requirements shown and those nothing shows, the risks, and the parts
 //! list's count and checksum. It refuses a working tree with changes not committed, since the
 //! record names a commit.
 
@@ -15,7 +15,7 @@ use sha2::{Digest, Sha256};
 use super::checks::Records;
 use super::tables::first_sentence;
 use super::trace::{shown, unmet};
-use super::{RISKS, TRACE, sbom};
+use super::{REQUIREMENTS, RISKS, TRACE, sbom};
 use crate::Counts;
 
 /// The folder of the release records, from the root of the repository.
@@ -123,8 +123,9 @@ pub fn record(facts: &Facts, records: &Records) -> String {
          - The gate, `cargo xtask check`: {passed} tests passed, {failed} failed, {ignored} \
          ignored.\n\n\
          ## Requirements\n\n\
-         {} of {total} requirements are met: a test, a recorded check or a measurement shows \
-         each (`{TRACE}`). Not yet met, {}:\n\n",
+         {} of {total} requirements are shown by a test, recorded check or measurement \
+         (`{TRACE}`). The other {} are listed here; the Notes of each in `{REQUIREMENTS}` say \
+         whether it is shown another way, such as by reading, or is not yet met:\n\n",
         facts.version,
         facts.version,
         facts.commit,

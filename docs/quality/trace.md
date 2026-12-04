@@ -2,7 +2,7 @@
 
 `cargo xtask records` writes this file from the requirements in `docs/quality/requirements.md` and the tags that say what shows each: `/// Shows UI-05.` above a test, and `Shows UI-05.` in an entry of `docs/quality/usability.md` or `docs/measurements/`. Do not edit it by hand: `docs/quality/README.md` says how to tag a test.
 
-282 requirements: 278 shown, 4 not yet met.
+282 requirements: 277 shown by a test, recorded check or measurement, 5 not.
 
 ## UI: the window (design: 2026-10-30-voxa-ui-redesign-design.md)
 
@@ -954,7 +954,7 @@ Pairing the left and right parts of a label set takes work in proportion to the 
 
 Memory for a label file's values is asked for in a way that can be refused; a header that claims more than can be had is a file too large.
 
-Not yet met: no test, recorded check or measurement shows it.
+Not shown by a test, recorded check or measurement: its Notes say whether it is shown another way, such as by reading, or is not yet met.
 
 ## SW: showing what is there (code review of 9 November 2026)
 
@@ -987,7 +987,7 @@ The tags window never lists a file of an export that is no longer the one open: 
 
 Once a volume is on the graphics card, by whichever way it was put there, it is the volume that is drawn and not the preview before it.
 
-Not yet met: no test, recorded check or measurement shows it.
+Not shown by a test, recorded check or measurement: its Notes say whether it is shown another way, such as by reading, or is not yet met.
 
 ### SW-06
 
@@ -1103,7 +1103,7 @@ A plugin's memory is measured when it is added and on any new device or runtime;
 - `crates/volsa-plugins/src/measure/tests.rs::measuring_runs_one_made_up_block_and_reports_the_jobs_peak`
 - `crates/volsa-plugins/src/measure/tests.rs::measuring_ends_at_once_when_stopped`
 - `crates/volsa-plugins/src/run/tests.rs::a_place_not_measured_is_not_run`
-- `crates/volsa-plugins/tests/with_runtime.rs::a_cap_below_the_networks_need_is_refused_not_obeyed` (ignored; run by `cargo xtask check-models`)
+- `crates/volsa-plugins/tests/with_runtime.rs::a_cap_below_the_networks_need_is_refused_not_obeyed` (ignored: the gate does not run it)
 
 ### PL-07
 
@@ -1215,7 +1215,7 @@ In blocks, each voxel takes its label from the nearest block's centre, and Volsa
 - `crates/volsa-plugins/src/measure/tests.rs::volsas_own_part_is_a_block_the_labels_and_the_statistics`
 - `crates/volsa-plugins/src/run/tests.rs::a_block_run_gives_the_same_labels_and_the_blocks_note`
 - `crates/volsa-plugins/src/scaling/tests.rs::gathering_a_long_scan_holds_one_slab`
-- `crates/volsa-plugins/tests/with_runtime.rs::the_same_network_in_blocks_gives_the_same_labels` (ignored; run by `cargo xtask check-models`)
+- `crates/volsa-plugins/tests/with_runtime.rs::the_same_network_in_blocks_gives_the_same_labels` (ignored: the gate does not run it)
 
 ### PL-16
 
@@ -1270,7 +1270,7 @@ No scan value is written to disk to run a plugin.
 
 Each plugin is an action "Run *name*" in the list of actions, found by search.
 
-- `crates/volsa-app/src/plugins/tests.rs::tool_entries_carry_every_field_the_tools_tab_draws`
+Not shown by a test, recorded check or measurement: its Notes say whether it is shown another way, such as by reading, or is not yet met.
 
 ### PL-23
 
@@ -1283,7 +1283,7 @@ A plugin run and a labelling run never run at once; a new one stops the old.
 The plugin screens work pressed in order in the window as it now is: "Add a plugin…" in the Tools tab asks for a folder and adds nothing; the card's Add adds the plugin and it is listed once measured; Run runs it on the scan in the scene, after Run anyway where it warns, and the labels say which plugin made them; Remove asks first and its Remove takes the plugin off the list.
 
 - `crates/volsa-app/src/ui/plugins/pressed_tests.rs::a_plugin_is_added_run_and_removed_by_pressing_the_buttons_in_order`
-- `crates/volsa-app/src/worker/plugins_run_tests.rs::a_real_plugin_is_added_and_run_through_volsa_itself` (ignored; run by `cargo xtask check-models`)
+- `crates/volsa-app/src/worker/plugins_run_tests.rs::a_real_plugin_is_added_and_run_through_volsa_itself` (ignored: the gate does not run it)
 
 ### PL-25
 
@@ -1489,7 +1489,7 @@ The filter keeps thin dark tubes inside the head and not dark sheets, dark balls
 
 The result says who made it ("Dark-tube filter (no trained model)", on the processor, the day) and, when the series is not named as SWI or T2* in the series list, that what is highlighted may not be veins at all.
 
-Not yet met: no test, recorded check or measurement shows it.
+Not shown by a test, recorded check or measurement: its Notes say whether it is shown another way, such as by reading, or is not yet met.
 
 ### VN-05
 
@@ -1881,7 +1881,7 @@ A rehearsal, like a picture of the window, reads and writes none of what Volsa k
 
 For the made-up CT of 512 x 512 x 600 on a discrete card: a step through slices, a window change and a pointer move each take under 8 ms on the window's thread at the 99th frame in a hundred, and no frame takes over 33 ms anywhere in the rehearsal once the scan is on the card.
 
-Not yet met: no test, recorded check or measurement shows it.
+Not shown by a test, recorded check or measurement: its Notes say whether it is shown another way, such as by reading, or is not yet met.
 
 ## NV: the window never waits (design: 2026-12-02-volsa-stage-design.md, part 2)
 
@@ -2457,7 +2457,7 @@ Labels named when Volsa is started are opened on the series shown when the expor
 
 The fit finds the turn and move a made-up pair was made with, within 1 mm at the worst corner of the first scan and within 1 degree: the same head on two dates, 256 x 256 x 200 voxels of 1 mm, the second turned a few degrees about each axis and moved 1 to 2 cm, with a bead more and noise and shading of its own.
 
-- `crates/volsa-volume/src/fit/measure_tests.rs::measure_the_fit_at_full_size` (ignored; run by `cargo xtask check-models`)
+- `crates/volsa-volume/src/fit/measure_tests.rs::measure_the_fit_at_full_size` (ignored: the gate does not run it)
 - `crates/volsa-volume/src/fit/tests.rs::a_turn_and_a_move_between_two_dates_are_found`
 - `docs/measurements/2026-12-03-the-fit.md`: Measurements: the fit
 
@@ -2465,7 +2465,7 @@ The fit finds the turn and move a made-up pair was made with, within 1 mm at the
 
 The same holds for a pair whose second scan's brightness is turned upside down, for thick slices (0.9 x 0.9 x 3 mm) against 1 mm cubes, and for two kinds of scan little alike.
 
-- `crates/volsa-volume/src/fit/measure_tests.rs::measure_the_fit_at_full_size` (ignored; run by `cargo xtask check-models`)
+- `crates/volsa-volume/src/fit/measure_tests.rs::measure_the_fit_at_full_size` (ignored: the gate does not run it)
 - `crates/volsa-volume/src/fit/tests.rs::scans_whose_contrast_is_turned_upside_down_are_lined_up`
 - `crates/volsa-volume/src/fit/tests.rs::thick_slices_are_lined_up_with_cubes`
 - `crates/volsa-volume/src/fit/tests.rs::a_slab_is_lined_up_where_it_is`
@@ -2520,7 +2520,7 @@ The fit is bounded and can be given up: a fixed most of likenesses at each size 
 - `crates/volsa-core/src/held/tests.rs::a_slice_read_whole_holds_the_values_read_one_by_one`
 - `crates/volsa-volume/src/fit/copies.rs::a_held_volume_gives_the_copy_its_values_give`
 - `crates/volsa-volume/src/fit/copies.rs::a_copy_given_up_is_not_made_and_a_slice_not_there_is_said`
-- `crates/volsa-volume/src/fit/measure_tests.rs::measure_giving_up_at_full_size` (ignored; run by `cargo xtask check-models`)
+- `crates/volsa-volume/src/fit/measure_tests.rs::measure_giving_up_at_full_size` (ignored: the gate does not run it)
 - `crates/volsa-volume/src/fit/search.rs::the_search_asks_no_more_than_it_is_given`
 - `crates/volsa-volume/src/fit/search.rs::a_search_given_up_stops_at_once`
 - `crates/volsa-volume/src/fit/tests.rs::a_fit_given_up_does_no_more_work_than_it_takes_to_hear_it`
@@ -2571,14 +2571,14 @@ Two scans of different voxel sizes are compared as the coarser sees the head: al
 
 Every pair of six looks of the made-up head (T1-, T2-, FLAIR-, PD- and diffusion-like, and pure noise standing for a phase map) on two visits, in four layouts of axial, coronal and sagittal stacks, thin and thick, with and without a slope of brightness, ends within 1 mm of the truth or refused; no fit used is wrong by more than 2 mm; the noise look is always refused.
 
-- `crates/volsa-volume/src/fit/looks_tests.rs::measure_every_pair_of_looks` (ignored; run by `cargo xtask check-models`)
+- `crates/volsa-volume/src/fit/looks_tests.rs::measure_every_pair_of_looks` (ignored: the gate does not run it)
 - `crates/volsa-volume/src/fit/looks_tests.rs::pairs_of_unlike_looks_are_lined_up_or_refused_and_noise_is_refused`
 
 ### WP-F15
 
 The thresholds hold on scans as unclean as real heads, and on made-up fits near the thresholds: made-up pairs with tissue texture, a visit's blotches of brightness, softer edges and eight times the noise, whose true fits are 0.22 to 0.25 alike, are used and the head against unrelated shapes refused; fourteen made-up fits near the thresholds (likeness before and after, standout) are judged right or wrong as they are marked, and none of the right ones is sure.
 
-- `crates/volsa-volume/src/fit/unclean_tests.rs::measure_the_unclean_pairs` (ignored; run by `cargo xtask check-models`)
+- `crates/volsa-volume/src/fit/unclean_tests.rs::measure_the_unclean_pairs` (ignored: the gate does not run it)
 - `crates/volsa-volume/src/fit/unclean_tests.rs::unclean_pairs_are_used_when_right_and_refused_when_unrelated`
 - `crates/volsa-volume/src/fit/unclean_tests.rs::fits_near_the_thresholds_are_judged_right_or_wrong`
 - `docs/measurements/2026-12-03-the-fit.md`: Measurements: the fit
@@ -2707,7 +2707,7 @@ Two scans of different sittings are lined up on a worker once the scan compared 
 - `crates/volsa-app/src/reducer/compare_fit_tests.rs::two_scans_of_one_sitting_are_as_scanned_until_the_person_asks_for_the_fit`
 - `crates/volsa-app/src/worker/fitting/tests.rs::a_worker_lines_the_scans_kept_up_and_says_how_far_it_has_got`
 - `crates/volsa-app/src/worker/fitting/tests.rs::a_fit_is_given_up_when_the_comparison_stops_and_nothing_of_it_is_said`
-- `crates/volsa-app/src/worker/fitting/tests.rs::measure_the_pair` (ignored; run by `cargo xtask check-models`)
+- `crates/volsa-app/src/worker/fitting/tests.rs::measure_the_pair` (ignored: the gate does not run it)
 - `docs/measurements/2026-12-03-wipe.md`: Measurements: the wipe between two dates
 
 ### WP-15
@@ -2861,7 +2861,7 @@ Fine-tune searches from the person's placement alone, within 10 degrees about ea
 - `crates/volsa-volume/src/fit/near/tests.rs::shapes_that_are_not_a_head_are_not_confirmed_from_any_start`
 - `crates/volsa-volume/src/fit/near/tests.rs::a_fine_tune_is_judged_by_the_floors_the_bounds_and_the_persons_placement`
 - `crates/volsa-volume/src/fit/near/tests.rs::a_fine_tune_given_up_does_no_more_work_than_it_takes_to_hear_it`
-- `crates/volsa-volume/src/fit/near/tests.rs::measure_fine_tuning_at_full_size` (ignored; run by `cargo xtask check-models`)
+- `crates/volsa-volume/src/fit/near/tests.rs::measure_fine_tuning_at_full_size` (ignored: the gate does not run it)
 
 ### WP-H11
 
@@ -2907,9 +2907,10 @@ While lining up by hand, the tool in hand draws nothing and the left drag is the
 - `crates/volsa-app/src/ui/viewport/by_hand_drag_tests/keys.rs::nothing_is_dragged_while_volsa_fine_tunes`
 - `crates/volsa-app/src/ui/viewport/by_hand_drag_tests/keys.rs::a_locked_line_up_shows_a_padlock_that_unlocks_it`
 
-## Not yet met
+## Not shown by a test, recorded check or measurement
 
 - SF-05
 - SW-05
+- PL-22
 - VN-04
 - ST-11

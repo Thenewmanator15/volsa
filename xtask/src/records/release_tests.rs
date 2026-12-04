@@ -74,9 +74,12 @@ fn the_record_says_what_was_released_and_what_the_gate_counted() {
 }
 
 #[test]
-fn the_record_lists_the_requirements_not_yet_met_and_counts_the_risks() {
+fn the_record_lists_the_requirements_nothing_shows_and_counts_the_risks() {
     let written = record(&facts(), &made_up());
-    assert!(written.contains("2 of 3 requirements are met"), "{written}");
+    assert!(
+        written.contains("2 of 3 requirements are shown by a test, recorded check or measurement"),
+        "{written}"
+    );
     assert!(
         written.contains("\n- UI-02: The disclaimer is on screen.\n"),
         "{written}"

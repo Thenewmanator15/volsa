@@ -122,11 +122,6 @@ pub fn is_id(word: &str) -> bool {
         && word.chars().all(allowed)
 }
 
-/// The series an id belongs to: the id without its last digits (`WP-F` of `WP-F12`).
-pub fn series(id: &str) -> &str {
-    id.trim_end_matches(|c: char| c.is_ascii_digit())
-}
-
 /// The first sentence of a requirement: up to the first full stop that a space follows.
 pub fn first_sentence(words: &str) -> &str {
     words.find(". ").map_or(words, |end| &words[..=end])

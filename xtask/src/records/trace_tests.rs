@@ -68,10 +68,11 @@ fn made_up() -> Records {
 fn each_requirement_is_listed_under_its_section_with_what_shows_it() {
     let written = trace(&made_up());
     let ui = "## UI: the window\n\n### UI-01\n\nThe window has a bar.\n\n\
-              - `crates/a/src/tests.rs::a_slow_test` (ignored; run by `cargo xtask check-models`)\n\
+              - `crates/a/src/tests.rs::a_slow_test` (ignored: the gate does not run it)\n\
               - `crates/b/src/tests.rs::b_test`\n\n\
               ### UI-02\n\nThe disclaimer is on screen.\n\n\
-              Not yet met: no test, recorded check or measurement shows it.\n\n";
+              Not shown by a test, recorded check or measurement: its Notes say whether it is \
+              shown another way, such as by reading, or is not yet met.\n\n";
     assert!(written.contains(ui), "{written}");
     let sl = "## SL: sliders\n\n### SL-01\n\nThe View tab has sliders.\n\n\
               - `crates/b/src/tests.rs::b_test`\n\
@@ -80,16 +81,12 @@ fn each_requirement_is_listed_under_its_section_with_what_shows_it() {
 }
 
 #[test]
-fn the_trace_ends_with_the_requirements_not_yet_met() {
+fn the_trace_ends_with_the_requirements_nothing_shows() {
     let written = trace(&made_up());
-    assert!(
-        written.contains("3 requirements: 2 shown, 1 not yet met.\n"),
-        "{written}"
-    );
-    assert!(
-        written.ends_with("## Not yet met\n\n- UI-02\n"),
-        "{written}"
-    );
+    let counted = "3 requirements: 2 shown by a test, recorded check or measurement, 1 not.\n";
+    assert!(written.contains(counted), "{written}");
+    let listed = "## Not shown by a test, recorded check or measurement\n\n- UI-02\n";
+    assert!(written.ends_with(listed), "{written}");
 }
 
 #[test]

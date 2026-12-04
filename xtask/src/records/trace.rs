@@ -10,8 +10,12 @@ use super::checks::Records;
 use super::tables::first_sentence;
 use super::tags::{By, Tag};
 
-/// What the trace says of a requirement nothing shows yet.
-const UNMET: &str = "Not yet met: no test, recorded check or measurement shows it.\n";
+/// What shows a requirement, in the trace's words.
+const SHOWN_BY: &str = "a test, recorded check or measurement";
+/// What the trace says of a requirement nothing shows. Some are shown by reading the code, as
+/// their Notes say; the others are not yet met.
+const UNMET: &str = "Not shown by a test, recorded check or measurement: its Notes say whether it \
+                     is shown another way, such as by reading, or is not yet met.\n";
 
 /// What shows each requirement, by its number, sorted by file and line.
 pub fn shown(records: &Records) -> BTreeMap<&str, Vec<&Tag>> {
@@ -27,7 +31,7 @@ pub fn shown(records: &Records) -> BTreeMap<&str, Vec<&Tag>> {
     shown
 }
 
-/// The requirements nothing shows yet, in the order of the list.
+/// The requirements no test, recorded check or measurement shows, in the order of the list.
 pub fn unmet<'a>(records: &'a Records, shown: &BTreeMap<&str, Vec<&Tag>>) -> Vec<&'a str> {
     let ids = records.requirements.iter().map(|one| one.id.as_str());
     ids.filter(|id| !shown.contains_key(id)).collect()
@@ -44,7 +48,7 @@ pub fn trace(records: &Records) -> String {
          the tags that say what shows each: `/// Shows UI-05.` above a test, and `Shows UI-05.` \
          in an entry of `docs/quality/usability.md` or `docs/measurements/`. Do not edit it by \
          hand: `docs/quality/README.md` says how to tag a test.\n\n\
-         {count} requirements: {} shown, {} not yet met.\n",
+         {count} requirements: {} shown by {SHOWN_BY}, {} not.\n",
         count - unmet.len(),
         unmet.len()
     );
@@ -64,7 +68,7 @@ pub fn trace(records: &Records) -> String {
             text.push_str(UNMET);
         }
     }
-    text.push_str("\n## Not yet met\n\n");
+    let _ = write!(text, "\n## Not shown by {SHOWN_BY}\n\n");
     for id in unmet {
         let _ = writeln!(text, "- {id}");
     }
@@ -76,7 +80,7 @@ fn bullet(tag: &Tag) -> String {
     match &tag.by {
         By::Test { name, ignored } => {
             let note = if *ignored {
-                " (ignored; run by `cargo xtask check-models`)"
+                " (ignored: the gate does not run it)"
             } else {
                 ""
             };

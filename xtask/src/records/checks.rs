@@ -5,7 +5,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use super::tables::{Requirement, Risk, ids_in, series};
+use super::tables::{Requirement, Risk, ids_in};
 use super::tags::{By, Tag};
 use super::{REQUIREMENTS, RISKS};
 
@@ -51,20 +51,30 @@ fn tags(records: &Records) -> Vec<String> {
     found
 }
 
+/// Each number used again in `file`, after its first row: `rows` are each row's number and
+/// line, in order.
+fn used_again<'a>(file: &str, rows: impl Iterator<Item = (&'a str, usize)>) -> Vec<String> {
+    let mut first = BTreeMap::new();
+    let mut found = Vec::new();
+    for (id, line) in rows {
+        let before = *first.entry(id).or_insert(line);
+        if before != line {
+            found.push(format!(
+                "{file}:{line}: {id} is used again, first on line {before}; give one of them \
+                 the next free number, or remove the row written twice"
+            ));
+        }
+    }
+    found
+}
+
 /// A requirement whose number was used before, or that names a risk not in the register.
 fn requirements(records: &Records) -> Vec<String> {
     let known: BTreeSet<&str> = records.risks.iter().map(|risk| risk.id.as_str()).collect();
-    let mut first = BTreeMap::new();
-    let mut found = Vec::new();
+    let rows = records.requirements.iter();
+    let mut found = used_again(REQUIREMENTS, rows.map(|one| (one.id.as_str(), one.line)));
     for requirement in &records.requirements {
         let (id, line) = (&requirement.id, requirement.line);
-        let before = *first.entry(id.as_str()).or_insert(line);
-        if before != line {
-            found.push(format!(
-                "{REQUIREMENTS}:{line}: {id} is used again, first on line {before}; give one \
-                 of them the next free number"
-            ));
-        }
         for risk in ids_in(&requirement.risks)
             .into_iter()
             .filter(|r| !known.contains(r))
@@ -78,19 +88,24 @@ fn requirements(records: &Records) -> Vec<String> {
     found
 }
 
-/// A risk that names a requirement not in the list: a number of a series the requirements
-/// use (so that `UTF-8` is not taken for one) that no requirement has.
+/// Words in the risk register shaped like a requirement's number that are not one: budgets of
+/// the large-scans design, and a security note.
+const NOT_REQUIREMENTS: [&str; 2] = ["B5-B7", "S-DICOM-01"];
+
+/// A risk whose number was used before, or that names a requirement not in the list: any word
+/// shaped like a number that is not a risk's (`R-…`), nor in [`NOT_REQUIREMENTS`].
 fn risks(records: &Records) -> Vec<String> {
     let known: BTreeSet<&str> = records.requirements.iter().map(|r| r.id.as_str()).collect();
-    let used: BTreeSet<&str> = known.iter().map(|id| series(id)).collect();
-    let mut found = Vec::new();
+    let rows = records.risks.iter();
+    let mut found = used_again(RISKS, rows.map(|risk| (risk.id.as_str(), risk.line)));
+    let other = |id: &&str| id.starts_with("R-") || NOT_REQUIREMENTS.contains(id);
     for risk in &records.risks {
         let named = ids_in(&risk.names).into_iter();
-        let missing = named.filter(|id| used.contains(series(id)) && !known.contains(id));
-        for id in missing {
+        for id in named.filter(|id| !other(id) && !known.contains(id)) {
             found.push(format!(
                 "{RISKS}:{}: {} names {id}, which is not a requirement in {REQUIREMENTS}; \
-                 {NO_REQUIREMENT}",
+                 {NO_REQUIREMENT}, or add it to NOT_REQUIREMENTS in xtask/src/records/checks.rs \
+                 if it is not meant as one",
                 risk.line, risk.id
             ));
         }

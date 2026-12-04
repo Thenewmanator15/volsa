@@ -34,9 +34,11 @@ requirement by a line of its own in its entry, under the entry's heading:
 Shows LT-10.
 ```
 
-The trace names the entry by the heading above the line. A requirement that nothing shows is
-listed as not yet met, in its place and at the end of the trace: that is allowed, and says
-plainly what is still to do.
+The trace names the entry by the heading above the line. A requirement that no test, recorded
+check or measurement shows is said to be so, in its place and at the end of the trace: that is
+allowed. Its Notes say whether it is shown another way, such as by reading the code, or is not
+yet met. A test that bears on a requirement without showing it is met carries no tag; its Notes
+can say so in words.
 
 ## What `cargo xtask check` holds the records to
 
@@ -47,9 +49,10 @@ The gate fails, naming the file and the line and saying what to do, when:
   with no blank line between);
 - a line starts like a tag and does not read as one;
 - a requirement's Risk column names a risk that is not in the register;
-- a risk's Control or Checked by column names a requirement that is not in the table (a word
-  such as `UI-99` of a series the requirements use; `UTF-8` is not taken for one);
-- a requirement's number is used twice;
+- a risk's Control or Checked by column names a requirement that is not in the table: any word
+  shaped like a number (`UI-99`, `WPF-3`) that is not a risk's (`R-…`) and not one of the few
+  listed in `NOT_REQUIREMENTS` in `xtask/src/records/checks.rs`, such as the budgets `B5-B7`;
+- a requirement's number, or a risk's, is used twice;
 - `trace.md` is not what `cargo xtask records` would write now;
 - `sbom.cdx.json` is not what `cargo xtask sbom` would write now.
 

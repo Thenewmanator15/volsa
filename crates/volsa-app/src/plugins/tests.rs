@@ -56,7 +56,6 @@ fn a_card_names_the_version_it_replaces() {
     );
 }
 
-/// Shows PL-22.
 #[test]
 fn tool_entries_carry_every_field_the_tools_tab_draws() {
     let entry = PluginEntry::of_offered(&offered(), "the processor");

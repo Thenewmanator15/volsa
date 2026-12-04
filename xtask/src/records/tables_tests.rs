@@ -1,6 +1,6 @@
 //! The tests of reading the requirements and risks tables, on made-up tables.
 
-use super::tables::{first_sentence, ids_in, requirements, risks, series};
+use super::tables::{first_sentence, ids_in, requirements, risks};
 
 const REQUIREMENTS: &str = "# Requirements
 
@@ -67,13 +67,6 @@ fn an_id_is_a_capitalised_word_with_a_hyphen_that_ends_in_a_digit() {
     let found = ids_in(text);
     let ids = ["UI-05", "WP-F1", "UTF-8", "R-UI-02", "SHA-256", "UT-B-04"];
     assert_eq!(found, ids);
-}
-
-#[test]
-fn the_series_of_an_id_is_the_id_without_its_last_digits() {
-    assert_eq!(series("WP-F12"), "WP-F");
-    assert_eq!(series("UI-05"), "UI-");
-    assert_eq!(series("UT-B-04"), "UT-B-");
 }
 
 #[test]

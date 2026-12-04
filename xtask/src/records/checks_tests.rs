@@ -49,7 +49,7 @@ fn sound() -> Records {
         risks: vec![
             risk(
                 "R-UI-01",
-                "Names from words (UI-01, WP-F1); UTF-8 and SHA-256.",
+                "Names from words (UI-01, WP-F1), as R-UI-02 does; budget B5-B7.",
                 20,
             ),
             risk("R-UI-02", "UI-01 to UI-02's tests.", 21),
@@ -102,7 +102,8 @@ fn a_risk_that_names_a_requirement_not_in_the_list_is_a_problem() {
         .push(risk("R-UI-03", "WP-F2 and UI-02's tests.", 22));
     let said = "docs/quality/risk-register.md:22: R-UI-03 names WP-F2, which is not a \
                 requirement in docs/quality/requirements.md; write the number as the \
-                requirements table has it, or add the requirement";
+                requirements table has it, or add the requirement, or add it to \
+                NOT_REQUIREMENTS in xtask/src/records/checks.rs if it is not meant as one";
     assert_eq!(problems(&records), [said]);
 }
 
@@ -111,6 +112,35 @@ fn a_requirement_number_used_twice_is_a_problem() {
     let mut records = sound();
     records.requirements.push(requirement("UI-02", "", 30));
     let said = "docs/quality/requirements.md:30: UI-02 is used again, first on line 11; give \
-                one of them the next free number";
+                one of them the next free number, or remove the row written twice";
     assert_eq!(problems(&records), [said]);
+}
+
+#[test]
+fn a_risk_number_used_twice_is_a_problem() {
+    let mut records = sound();
+    records.risks.push(risk("R-UI-02", "UI-01.", 40));
+    let said = "docs/quality/risk-register.md:40: R-UI-02 is used again, first on line 21; give \
+                one of them the next free number, or remove the row written twice";
+    assert_eq!(problems(&records), [said]);
+}
+
+#[test]
+fn a_risk_that_names_a_series_no_requirement_has_is_a_problem() {
+    // A series given up, or a number mistyped, is still a link that leads nowhere.
+    let mut records = sound();
+    records.risks.push(risk("R-UI-03", "XY-01 and WPF-3.", 22));
+    let problems = problems(&records);
+    assert_eq!(problems.len(), 2, "{problems:?}");
+    assert!(
+        problems[0].contains("R-UI-03 names XY-01, which is not a requirement"),
+        "{problems:?}"
+    );
+    assert!(problems[1].contains("R-UI-03 names WPF-3,"), "{problems:?}");
+    // Numbers that are not requirements' are passed by: risks', and those listed as not one.
+    records.risks.truncate(2);
+    records
+        .risks
+        .push(risk("R-UI-04", "As R-UI-01; budgets B5-B7.", 23));
+    assert_eq!(super::checks::problems(&records), Vec::<String>::new());
 }

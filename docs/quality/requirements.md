@@ -5,10 +5,10 @@ words a tester can check. What shows it is met is named where it is: a test by a
 `/// Shows UI-05.` above it, a recorded check in the [usability file](usability.md) or a
 measurement in `docs/measurements/` by a line `Shows UI-05.` in its entry. The
 [trace table](trace.md), which `cargo xtask records` writes from those lines and the gate keeps
-up to date, lists for each requirement every test, check and measurement that shows it; a
-requirement that nothing shows is not yet met. The Notes column says in words what the tests
-cover ("a test", "tests" stand where their paths were written before the trace was made), and
-what is shown by reading or not at all. [README.md](README.md) says how the records work.
+up to date, lists for each requirement every test, check and measurement that shows it. The
+Notes column says in words what the tests cover ("a test", "tests" stand where their paths were
+written before the trace was made), and, for a requirement none of them shows, whether it is
+shown by reading or is not yet met. [README.md](README.md) says how the records work.
 
 Kept in the spirit of IEC 62304: software requirements traced to their verification.
 Certification is not a goal; this keeps the door open.
