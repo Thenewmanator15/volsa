@@ -40,8 +40,10 @@ use std::process::{Command, Stdio};
 use serde_json::Value;
 
 use entry::entry;
-use package::{Package, packages, read};
-use standard::{FONTS, FONTS_FOLDER, TYPEFACES};
+pub use package::Package;
+use package::{packages, read};
+use standard::FONTS_FOLDER;
+pub use standard::{FONTS, TYPEFACES};
 use texts::{Texts, tidy};
 use upstream::{KNOWN, Known, with_generated};
 
@@ -88,6 +90,20 @@ pub fn held_to(committed: Option<&str>, now: &str) -> Result<(), String> {
 
 /// The notices, from what cargo says of the workspace now.
 fn generate() -> Result<String, String> {
+    let (metadata, shipped) = described()?;
+    notices(&metadata, &shipped, &KNOWN)
+}
+
+/// The packages built into the program, as cargo says now, with those whose files their
+/// builds compile in: what the notices list, for the parts list.
+pub fn shipped_packages() -> Result<Vec<Package>, String> {
+    let (metadata, shipped) = described()?;
+    packages(&metadata, &with_generated(&metadata, &shipped, &KNOWN)?)
+}
+
+/// What `cargo metadata` says of the workspace, and the name and version of each package
+/// `cargo tree` says the program is built from.
+fn described() -> Result<(Value, BTreeSet<(String, String)>), String> {
     let described = cargo(&[
         "metadata",
         "--format-version",
@@ -101,7 +117,7 @@ fn generate() -> Result<String, String> {
         "--edges", "normal", "--target", TARGET, "--prefix", "none", "--format", "{p}",
     ];
     let listing = cargo(&[["tree", "--package", PROGRAM].as_slice(), &edges].concat())?;
-    notices(&metadata, &shipped(&listing), &KNOWN)
+    Ok((metadata, shipped(&listing)))
 }
 
 /// What cargo prints when run with `args` at the root of the repository, with `--locked` so
