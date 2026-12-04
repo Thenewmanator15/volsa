@@ -184,6 +184,7 @@ mod tests {
     use crate::action::CutAction;
     use crate::testing::{THICK_SCAN, id};
 
+    /// Shows BL-09.
     #[test]
     fn what_the_person_does_to_a_picture_is_a_touch_and_what_a_worker_reports_is_not() {
         let viewport = 0;

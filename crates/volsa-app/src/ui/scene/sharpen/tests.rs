@@ -46,6 +46,7 @@ fn holding(render: &RenderState, volume: &std::sync::Arc<volsa_core::HeldVolume>
     view
 }
 
+/// Shows LT-06.
 #[test]
 fn a_still_view_is_drawn_48_times_and_then_asks_for_no_more() {
     let mut sharpening = Sharpening::default();
@@ -68,6 +69,7 @@ fn a_still_view_is_drawn_48_times_and_then_asks_for_no_more() {
     }
 }
 
+/// Shows LT-07.
 #[test]
 fn any_change_starts_the_pictures_again_from_the_first() {
     let still = scene(Light::SHARPENED);
@@ -115,6 +117,7 @@ fn any_change_starts_the_pictures_again_from_the_first() {
     }
 }
 
+/// Shows LT-07.
 #[test]
 fn a_change_part_way_starts_again_too() {
     let mut sharpening = Sharpening::default();
@@ -129,6 +132,7 @@ fn a_change_part_way_starts_again_too() {
     assert_eq!(picture(&lit_again), Some(0));
 }
 
+/// Shows LT-07.
 #[test]
 fn a_moving_view_is_the_first_picture_alone() {
     let mut sharpening = Sharpening::default();
@@ -154,6 +158,7 @@ fn a_moving_view_is_the_first_picture_alone() {
     );
 }
 
+/// Shows LT-02.
 #[test]
 fn the_other_looks_are_not_sharpened() {
     let mut sharpening = Sharpening::default();
@@ -167,6 +172,7 @@ fn the_other_looks_are_not_sharpened() {
     }
 }
 
+/// Shows LT-06 and LT-09.
 #[test]
 fn the_device_draws_48_pictures_of_a_still_view_and_then_none_until_it_changes() {
     let Some(render) = a_render_state() else {
@@ -239,6 +245,7 @@ fn ball() -> std::sync::Arc<volsa_core::HeldVolume> {
     std::sync::Arc::new(crate::testing::held_of(&volume))
 }
 
+/// Shows LT-14.
 #[test]
 fn a_lit_picture_drawn_for_saving_is_the_sharpened_one() {
     let Some(render) = a_render_state() else {
@@ -294,6 +301,7 @@ fn until_quiet(mut frame: impl FnMut() -> (std::time::Duration, u32), at_most: u
     panic!("frames were asked for at once without end");
 }
 
+/// Shows LT-06.
 #[test]
 fn the_window_is_asked_to_draw_again_while_a_still_view_sharpens_and_not_once_it_has() {
     use std::time::Duration;
@@ -356,6 +364,7 @@ fn the_window_is_asked_to_draw_again_while_a_still_view_sharpens_and_not_once_it
     }
 }
 
+/// Shows LT-06.
 #[test]
 fn a_lit_view_is_unfinished_from_when_it_moves_until_its_last_picture() {
     let mut sharpening = Sharpening::default();

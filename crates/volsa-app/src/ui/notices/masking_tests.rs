@@ -42,6 +42,7 @@ fn everything_of(state: &AppState) -> String {
     words.chain(names).collect::<Vec<_>>().join("\n")
 }
 
+/// Shows UI-13.
 #[test]
 fn while_the_details_are_hidden_no_notice_names_the_patient_on_the_line_or_in_the_list() {
     let hidden = naming_the_patient(false);

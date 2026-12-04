@@ -38,6 +38,7 @@ fn close(a: Point<Patient>, b: [f64; 3]) -> bool {
     (a.x - b[0]).abs() < 1e-6 && (a.y - b[1]).abs() < 1e-6 && (a.z - b[2]).abs() < 1e-6
 }
 
+/// Shows SG-04.
 #[test]
 fn an_oblique_grid_puts_each_voxel_centre_where_its_frame_says() {
     // Columns run along (0.6, 0.8, 0) and rows straight down; slices step 3 mm along the
@@ -74,6 +75,7 @@ fn an_oblique_grid_puts_each_voxel_centre_where_its_frame_says() {
     assert_eq!(read.numbers.get(15 + 1), Some(&1));
 }
 
+/// Shows SG-04.
 #[test]
 fn frames_stored_out_of_order_go_to_their_own_slices() {
     let opts = one_segment(vec![frame(5.0, 1, &[2]), frame(0.0, 1, &[1])]);
@@ -85,6 +87,7 @@ fn frames_stored_out_of_order_go_to_their_own_slices() {
     assert!(close(origin, [-10.0, -20.0, 0.0]), "{origin:?}");
 }
 
+/// Shows SG-04.
 #[test]
 fn whole_slices_with_no_frame_are_kept_empty() {
     // Frames only where something is marked: 0, 2 and 8 mm, every 2 mm, five slices.
@@ -98,6 +101,7 @@ fn whole_slices_with_no_frame_are_kept_empty() {
     assert!(close(top, [-10.0, -20.0, 8.0]), "{top:?}");
 }
 
+/// Shows SG-04.
 #[test]
 fn unevenly_spaced_frames_are_refused_in_a_sentence() {
     let why = refusal(&at_heights(&[0.0, 5.0, 12.0]));
@@ -108,6 +112,7 @@ fn unevenly_spaced_frames_are_refused_in_a_sentence() {
     );
 }
 
+/// Shows SG-04.
 #[test]
 fn frames_shifted_within_their_plane_are_refused() {
     // With three frames the one in the middle cannot be on the line through the other two.
@@ -118,6 +123,7 @@ fn frames_shifted_within_their_plane_are_refused() {
     assert!(refusal(&opts).contains("do not lie on one grid"));
 }
 
+/// Shows SG-04.
 #[test]
 fn one_frame_steps_by_the_spacing_the_file_states() {
     let opts = SegOptions {
@@ -130,6 +136,7 @@ fn one_frame_steps_by_the_spacing_the_file_states() {
     assert!(close(next, [-10.0, -20.0, 5.5]), "{next:?}");
 }
 
+/// Shows SG-04.
 #[test]
 fn a_grid_too_large_is_refused_before_room_is_made_for_it() {
     let why = refusal(&at_heights(&[0.0, 0.01, 1_000_000.0]));

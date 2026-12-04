@@ -196,6 +196,7 @@ fn with_no_volume_a_plane_is_black_and_a_new_volume_takes_the_place_of_the_old()
     );
 }
 
+/// Shows LS-21.
 #[test]
 fn a_plane_given_in_the_patient_is_drawn_as_the_same_plane_given_as_a_view() {
     let Some(mut gpu) = headless_scene() else {

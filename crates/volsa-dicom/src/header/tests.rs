@@ -65,6 +65,7 @@ fn missing_geometry_is_absent_not_an_error() {
     assert_eq!(header.pixel_spacing, None);
 }
 
+/// Shows UI-24.
 #[test]
 fn a_detectors_spacing_is_not_read_as_the_pixel_spacing() {
     let opts = SliceOptions {
@@ -89,6 +90,7 @@ fn the_rescale_type_of_a_plain_file_is_read_and_trimmed() {
     assert_eq!(named(None).rescale_type, None);
 }
 
+/// Shows UI-19.
 #[test]
 fn a_monochrome1_header_is_read_as_inverted() {
     let inverted = |monochrome1: bool| {
@@ -142,6 +144,7 @@ fn a_header_cannot_claim_more_frames_than_the_file_has_bytes() {
     );
 }
 
+/// Shows WP-01.
 #[test]
 fn the_frame_of_reference_is_kept_as_a_digest_and_never_as_the_identifier() {
     let made_up = "1.2.826.0.1.3680043.9.9999.42";

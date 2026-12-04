@@ -28,6 +28,7 @@ fn value_of<'a>(listing: &'a Listing, keyword: &str) -> Option<&'a str> {
     row.map(|row| row.value.as_str())
 }
 
+/// Shows UI-09.
 #[test]
 fn the_tags_of_a_file_named_by_its_entry_are_listed_and_follow_the_entry() {
     let folder = tempfile::tempdir().expect("a temporary folder");
@@ -67,6 +68,7 @@ fn the_tags_of_a_file_named_by_its_entry_are_listed_and_follow_the_entry() {
     until(&mut panel, &mut session, Result::is_err);
 }
 
+/// Shows SW-04.
 #[test]
 fn a_file_named_for_the_window_is_let_go_of_when_another_export_is_opened() {
     let folder = tempfile::tempdir().expect("a temporary folder");

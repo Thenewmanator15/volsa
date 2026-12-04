@@ -182,6 +182,7 @@ fn over(col: f64, row: f64) -> egui::Pos2 {
     pos2(x, y)
 }
 
+/// Shows UI-19.
 #[test]
 fn the_value_under_the_pointer_is_in_hu_for_ct() {
     let state = showing_a_scan_of("CT", None);
@@ -195,6 +196,7 @@ fn the_value_under_the_pointer_is_in_hu_for_ct() {
     );
 }
 
+/// Shows UI-19.
 #[test]
 fn a_non_hu_ct_value_has_no_unit() {
     for (rescale, said) in [
@@ -209,6 +211,7 @@ fn a_non_hu_ct_value_has_no_unit() {
     }
 }
 
+/// Shows UI-19.
 #[test]
 fn a_value_of_any_other_scan_is_never_in_hu() {
     for modality in ["MR", "US", "PT", ""] {
@@ -235,6 +238,7 @@ fn with_nothing_under_the_pointer_the_corner_says_no_value() {
     }
 }
 
+/// Shows UI-19.
 #[test]
 fn the_pixel_under_the_pointer_is_found_however_the_picture_is_placed() {
     let fit = ViewTransform::fit();
@@ -276,6 +280,7 @@ fn off_the_picture_the_pointer_is_over_no_pixel() {
     assert_eq!(nothing, None, "a picture of no pixels");
 }
 
+/// Shows UI-19.
 #[test]
 fn the_hover_asks_for_the_one_pixel_under_the_pointer_and_only_while_it_is_over_the_picture() {
     let state = showing_a_scan_of("CT", None);
@@ -308,6 +313,7 @@ fn the_hover_asks_for_the_one_pixel_under_the_pointer_and_only_while_it_is_over_
     );
 }
 
+/// Shows UI-19.
 #[test]
 fn the_value_is_written_in_the_bottom_left_corner_while_the_pointer_is_over_the_picture() {
     let state = showing_a_scan_of("CT", None);
@@ -324,6 +330,7 @@ fn the_value_is_written_in_the_bottom_left_corner_while_the_pointer_is_over_the_
     assert!(!without.words.iter().any(|word| word.starts_with("Value")));
 }
 
+/// Shows CM-08.
 #[test]
 fn a_slice_in_colour_has_its_legend_above_the_window_and_one_in_grey_has_none() {
     use crate::colours::{ColourAction, ColourMap};

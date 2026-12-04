@@ -65,6 +65,7 @@ fn table(apart: f64) -> Vec<(&'static str, Run)> {
     runs
 }
 
+/// Shows WP-F1 and WP-F2.
 #[test]
 #[ignore = "a measurement at full size: run in a release build with --nocapture"]
 fn measure_the_fit_at_full_size() {
@@ -100,6 +101,7 @@ fn measure_the_fit_at_test_size() {
     table(3.0);
 }
 
+/// Shows WP-F8.
 #[test]
 #[ignore = "a measurement at full size: run in a release build with --nocapture"]
 fn measure_giving_up_at_full_size() {

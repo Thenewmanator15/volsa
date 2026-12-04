@@ -67,6 +67,7 @@ fn the_light_theme_has_light_panels_the_accent_on_its_selections_and_the_same_co
     assert_eq!(style.visuals.weak_text_color(), Palette::DARK.quiet_text);
 }
 
+/// Shows UI-29.
 #[test]
 fn each_theme_meets_aa_contrast() {
     for (theme, palette) in [("dark", Palette::DARK), ("light", Palette::LIGHT)] {
@@ -100,6 +101,7 @@ fn the_themes_are_not_the_same_and_the_text_is_louder_than_the_quiet_text() {
     }
 }
 
+/// Shows UI-29.
 #[test]
 fn contrast_is_the_ratio_of_luminances_the_wcag_way() {
     let ratio = contrast(Color32::BLACK, Color32::WHITE);
@@ -116,6 +118,7 @@ fn contrast_is_the_ratio_of_luminances_the_wcag_way() {
     assert!((ratio - 4.48).abs() < 0.02, "{ratio}");
 }
 
+/// Shows UI-29.
 #[test]
 fn the_pictures_stay_dark_in_the_light_theme() {
     assert_eq!(BACKGROUND, Color32::from_rgb(14, 16, 20), "today's colour");
@@ -146,6 +149,7 @@ fn the_pictures_stay_dark_in_the_light_theme() {
     }
 }
 
+/// Shows UI-29.
 #[test]
 fn system_follows_the_operating_system_and_light_and_dark_do_not() {
     let (light, dark) = (Some(Theme::Light), Some(Theme::Dark));
@@ -159,6 +163,7 @@ fn system_follows_the_operating_system_and_light_and_dark_do_not() {
     }
 }
 
+/// Shows UI-29.
 #[test]
 fn the_window_changes_theme_when_the_choice_does() {
     let ctx = Context::default();
@@ -217,6 +222,7 @@ fn a_short_window_has_its_bars_set_closer() {
     assert_eq!(padding(680.0), vec2(8.0, 2.0));
 }
 
+/// Shows UT-C-02.
 #[test]
 fn the_themes_offered_are_the_systems_then_light_then_dark_and_the_systems_comes_first() {
     assert_eq!(ThemeChoice::default(), ThemeChoice::System);
@@ -229,6 +235,7 @@ fn the_themes_offered_are_the_systems_then_light_then_dark_and_the_systems_comes
     }
 }
 
+/// Shows UI-02.
 #[test]
 fn the_disclaimer_is_word_for_word() {
     assert_eq!(
@@ -237,6 +244,7 @@ fn the_disclaimer_is_word_for_word() {
     );
 }
 
+/// Shows UI-29.
 #[test]
 fn text_in_fields_on_buttons_and_in_selections_reads_in_each_theme() {
     for (name, theme) in [("dark", Theme::Dark), ("light", Theme::Light)] {
@@ -271,6 +279,7 @@ fn text_in_fields_on_buttons_and_in_selections_reads_in_each_theme() {
     }
 }
 
+/// Shows UI-29.
 #[test]
 fn the_strip_over_the_pictures_is_drawn_dark_and_reads_on_their_ground_in_both_themes() {
     let state = crate::testing::thick_scan_ready();
@@ -296,6 +305,7 @@ fn the_strip_over_the_pictures_is_drawn_dark_and_reads_on_their_ground_in_both_t
     }
 }
 
+/// Shows UI-29.
 #[test]
 fn a_focused_field_keeps_an_outline_that_shows_in_each_theme() {
     // egui outlines the field that has the keyboard in the selection's stroke, and an unfocused

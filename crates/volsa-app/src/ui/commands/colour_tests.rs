@@ -28,6 +28,7 @@ fn on_pictures_in_colour() -> AppState {
     state
 }
 
+/// Shows CM-06.
 #[test]
 fn each_map_is_an_entry_of_the_view_tab_that_shows_the_scan_in_it() {
     let mut state = thick_scan_ready();
@@ -64,6 +65,7 @@ fn each_map_is_an_entry_of_the_view_tab_that_shows_the_scan_in_it() {
     assert_eq!(listed, ids, "one entry a map, in the maps' order");
 }
 
+/// Shows CM-06.
 #[test]
 fn every_map_but_grey_says_that_it_is_a_way_of_looking_and_where_its_values_are() {
     for map in ColourMap::ALL.into_iter().skip(1) {
@@ -74,6 +76,7 @@ fn every_map_but_grey_says_that_it_is_a_way_of_looking_and_where_its_values_are(
     }
 }
 
+/// Shows CM-06.
 #[test]
 fn invert_is_an_entry_with_the_key_i_that_turns_the_colours_of_the_active_viewport() {
     let state = thick_scan_ready();
@@ -90,6 +93,7 @@ fn invert_is_an_entry_with_the_key_i_that_turns_the_colours_of_the_active_viewpo
     assert!(invert.explains.contains("inverted"), "{}", invert.explains);
 }
 
+/// Shows CM-06.
 #[test]
 fn the_colours_are_found_by_the_words_a_person_would_look_for() {
     let found = |word: &str| {
@@ -110,6 +114,7 @@ fn the_colours_are_found_by_the_words_a_person_would_look_for() {
     assert_eq!(found("diverging"), ["colour.blue_to_red"]);
 }
 
+/// Shows CM-07.
 #[test]
 fn a_picture_stored_in_colour_is_offered_no_map_and_says_why() {
     let pictures = on_pictures_in_colour();

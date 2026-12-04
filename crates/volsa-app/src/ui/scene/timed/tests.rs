@@ -36,6 +36,7 @@ fn until_settled(timing: &mut Timing, render: &RenderState) {
     panic!("the time never came");
 }
 
+/// Shows NW-06.
 #[test]
 fn a_picture_in_full_is_timed_without_waiting_and_the_moving_scene_is_paced_by_its_time() {
     let Some(render) = a_render_state() else {
@@ -78,6 +79,7 @@ fn a_picture_in_full_is_timed_without_waiting_and_the_moving_scene_is_paced_by_i
     assert!(!timing.wants(&VR, 1.0), "timed: no need to draw it again");
 }
 
+/// Shows NW-06.
 #[test]
 fn pictures_in_full_are_timed_again_every_so_often_and_after_a_coarser_one() {
     let Some(render) = a_render_state() else {
@@ -113,6 +115,7 @@ fn pictures_in_full_are_timed_again_every_so_often_and_after_a_coarser_one() {
     );
 }
 
+/// Shows NW-06.
 #[test]
 fn a_time_on_its_way_when_the_volume_changes_is_dropped_when_it_comes() {
     let Some(render) = a_render_state() else {
@@ -130,6 +133,7 @@ fn a_time_on_its_way_when_the_volume_changes_is_dropped_when_it_comes() {
     );
 }
 
+/// Shows LT-10.
 #[test]
 fn a_lit_picture_is_timed_apart_from_an_even_one_and_not_at_all_with_rough_shadows() {
     let Some(render) = a_render_state() else {
@@ -177,6 +181,7 @@ fn a_lit_picture_is_timed_apart_from_an_even_one_and_not_at_all_with_rough_shado
     assert!(full_picture(&mut timing, &render, lit));
 }
 
+/// Shows NW-06.
 #[test]
 fn a_picture_the_card_gives_up_without_a_time_is_a_try_and_the_tries_come_to_an_end() {
     let Some(render) = a_render_state() else {

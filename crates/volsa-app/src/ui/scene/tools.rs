@@ -340,6 +340,7 @@ mod tests {
         (state, names)
     }
 
+    /// Shows UI-25.
     #[test]
     fn measurements_in_the_scene_are_written_apart_and_clear_of_the_pictures_own_writing() {
         use crate::ui::hand::Hand;

@@ -104,6 +104,7 @@ pub(super) fn at(lines: &[&str], is: impl Fn(&str) -> bool) -> usize {
     found.expect("the line is written")
 }
 
+/// Shows UI-27.
 #[test]
 fn with_no_labels_open_the_button_and_what_it_will_do_are_the_top_of_the_tool() {
     let state = able();
@@ -149,6 +150,7 @@ fn where_labelling_cannot_run_the_button_is_greyed_and_the_sentence_says_why() {
     }
 }
 
+/// Shows UI-27.
 #[test]
 fn while_a_run_is_on_the_strip_says_the_stage_and_offers_stop_and_not_the_button() {
     let mut state = able();
@@ -184,6 +186,7 @@ fn each_stage_is_said_in_plain_words() {
     assert_eq!(said(Stage::Tidying), "Tidying up");
 }
 
+/// Shows UI-07.
 #[test]
 fn a_result_kept_for_the_series_is_said_with_show_make_again_and_delete() {
     let state = kept_with_labels_open();

@@ -47,6 +47,7 @@ fn drawing_with(tool: Tool) -> Drawing {
     drawing
 }
 
+/// Shows SW-02.
 #[test]
 fn an_angle_begun_on_one_layer_is_given_up_when_the_panel_shows_another() {
     let kind = PlaneKind::Axial;
@@ -87,6 +88,7 @@ fn an_angle_begun_on_one_layer_is_given_up_when_the_panel_shows_another() {
     );
 }
 
+/// Shows SW-02.
 #[test]
 fn a_ruler_or_a_region_held_while_the_layer_changes_is_not_finished_on_the_new_layer() {
     let kind = PlaneKind::Axial;
@@ -116,6 +118,7 @@ fn a_ruler_or_a_region_held_while_the_layer_changes_is_not_finished_on_the_new_l
     assert!(drawing.step(kind, &let_go(end), &moved_aside).is_some());
 }
 
+/// Shows SW-03.
 #[test]
 fn a_region_is_drawn_along_its_own_half_widths_however_the_panel_is_turned() {
     let plane = axial_at(7.0);
@@ -154,6 +157,7 @@ fn a_region_is_drawn_along_its_own_half_widths_however_the_panel_is_turned() {
     assert_eq!(reach(&region(plane.down, plane.across)), [8.0, 16.0]);
 }
 
+/// Shows PL-11.
 #[test]
 fn the_planes_say_labels_a_plugin_made_were_added_by_you() {
     let mut state = crate::state::AppState::default();

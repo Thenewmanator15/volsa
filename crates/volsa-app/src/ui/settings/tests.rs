@@ -48,6 +48,7 @@ fn click(name: &str, theme: ThemeChoice) -> Given {
     last
 }
 
+/// Shows UT-C-01.
 #[test]
 fn ctrl_comma_and_the_menu_ask_for_the_settings() {
     let command = commands::find("settings.open").expect("listed");
@@ -64,6 +65,7 @@ fn ctrl_comma_and_the_menu_ask_for_the_settings() {
     assert_eq!(shown, Some("Ctrl+,"));
 }
 
+/// Shows UT-C-01.
 #[test]
 fn the_window_is_drawn_only_while_open_with_each_heading_and_esc_closes_it() {
     let (hand, mut draw) = opened(ThemeChoice::System);
@@ -105,6 +107,7 @@ fn the_window_is_drawn_only_while_open_with_each_heading_and_esc_closes_it() {
     assert!(!is_open(&hand.ctx), "Esc closes it");
 }
 
+/// Shows UT-C-01.
 #[test]
 fn choosing_a_theme_asks_for_that_theme() {
     for (name, choice) in [
@@ -121,6 +124,7 @@ fn choosing_a_theme_asks_for_that_theme() {
     }
 }
 
+/// Shows UI-31 and UT-C-01.
 #[test]
 fn choosing_a_size_asks_for_it() {
     for (name, size) in [
@@ -132,6 +136,7 @@ fn choosing_a_size_asks_for_it() {
     }
 }
 
+/// Shows UT-C-01.
 #[test]
 fn the_patients_left_switch_turns_the_convention_round() {
     let command = commands::find(RADIOLOGICAL).expect("listed");

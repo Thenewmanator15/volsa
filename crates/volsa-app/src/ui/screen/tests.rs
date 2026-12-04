@@ -33,6 +33,7 @@ fn the_free_area_of_a_screen_leaves_room_for_the_taskbar_along_its_bottom() {
     );
 }
 
+/// Shows UI-31.
 #[test]
 fn a_remembered_size_that_fits_is_taken_and_the_window_left_where_it_is() {
     let placed = fit(
@@ -63,6 +64,7 @@ fn a_remembered_size_that_fits_but_hangs_off_the_screen_is_centred() {
     assert!(near(at, [132.0, 16.5]), "{at:?}");
 }
 
+/// Shows UI-31.
 #[test]
 fn a_remembered_size_too_large_for_the_screen_gives_most_of_it_centred() {
     // The 1440 by 900 Volsa used to open at, on a 1080p laptop at 150%.
@@ -72,6 +74,7 @@ fn a_remembered_size_too_large_for_the_screen_gives_most_of_it_centred() {
     assert!(near(at, [64.0, 33.6]), "{at:?}");
 }
 
+/// Shows UI-31.
 #[test]
 fn with_nothing_remembered_the_window_takes_most_of_the_screen_centred() {
     let large = Area {
@@ -84,6 +87,7 @@ fn with_nothing_remembered_the_window_takes_most_of_the_screen_centred() {
     assert!(near(at, [192.0, 105.6]), "{at:?}");
 }
 
+/// Shows UI-31.
 #[test]
 fn a_window_on_a_second_screen_is_placed_on_that_screen() {
     let second = Area {
@@ -95,6 +99,7 @@ fn a_window_on_a_second_screen_is_placed_on_that_screen() {
     assert!(near(at, [-1824.0, 51.6]), "{at:?}");
 }
 
+/// Shows UI-31.
 #[test]
 fn on_a_screen_too_small_for_the_smallest_window_its_title_bar_stays_on_the_screen() {
     let tiny = Area {
@@ -126,6 +131,7 @@ fn the_series_list_starts_hidden_in_a_narrow_window() {
     assert!(list_starts_shown(1440.0, 0.75));
 }
 
+/// Shows UI-32.
 #[test]
 fn choosing_a_tab_is_remembered() {
     use super::super::panel::Tab;
@@ -165,6 +171,7 @@ fn a_panel_width_is_kept_only_once_it_has_been_dragged() {
     assert_eq!(screen.panel.share, 0.3);
     assert_eq!(screen.arrangement(1.0).panel_share, Some(0.3));
 }
+/// Shows UI-30.
 #[test]
 fn at_640_by_480_both_columns_fold_and_the_top_bar_keeps_open_search_and_the_menu() {
     use egui::{Pos2, Rect, vec2};
@@ -202,6 +209,7 @@ fn at_640_by_480_both_columns_fold_and_the_top_bar_keeps_open_search_and_the_men
     }
 }
 
+/// Shows UI-32.
 #[test]
 fn widths_and_folds_are_remembered() {
     use crate::prefs::{self, Prefs};
@@ -244,6 +252,7 @@ fn widths_and_folds_are_remembered() {
     );
 }
 
+/// Shows UI-32.
 #[test]
 fn a_fold_the_window_made_is_not_remembered_as_the_persons_but_a_persons_is() {
     use crate::state::AppState;

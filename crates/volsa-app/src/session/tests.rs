@@ -361,6 +361,7 @@ fn views_that_cannot_be_written_are_said_to_be_lost_next_time() {
     );
 }
 
+/// Shows LS-01.
 #[test]
 fn a_series_shown_in_3d_is_held_once_and_its_slices_are_read_from_the_volume() {
     let mut session = session();

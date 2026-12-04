@@ -24,6 +24,7 @@ fn floor_and_open() -> ([f64; 2], [f64; 2]) {
     (along(1.0), in_picture(across + 14.0, up + 6.0))
 }
 
+/// Shows LT-05.
 #[test]
 fn the_floor_of_a_pit_is_darker_than_open_surface_of_the_same_value() {
     let Some(mut gpu) = headless_scene() else {
@@ -47,6 +48,7 @@ fn the_floor_of_a_pit_is_darker_than_open_surface_of_the_same_value() {
     );
 }
 
+/// Shows LT-05.
 #[test]
 fn a_hollow_is_darker_but_not_black() {
     let Some(mut gpu) = headless_scene() else {

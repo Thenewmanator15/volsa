@@ -7,6 +7,7 @@ use super::*;
 
 const APART: f64 = 3.0;
 
+/// Shows WP-H1.
 #[test]
 fn places_within_16_mm_of_a_better_one_are_left_out() {
     let ranked = [
@@ -18,6 +19,7 @@ fn places_within_16_mm_of_a_better_one_are_left_out() {
     assert_eq!(far_apart(&ranked), vec![ranked[0], ranked[2], ranked[3]]);
 }
 
+/// Shows WP-H1.
 #[test]
 fn a_used_fit_keeps_its_guesses_the_one_used_first() {
     let case = turned(APART);
@@ -39,6 +41,7 @@ fn a_used_fit_keeps_its_guesses_the_one_used_first() {
     );
 }
 
+/// Shows WP-H1.
 #[test]
 fn a_refused_fit_keeps_its_guesses_and_nothing_to_offer_has_none() {
     let case = flat(APART);
@@ -70,6 +73,7 @@ fn a_refused_fit_keeps_its_guesses_and_nothing_to_offer_has_none() {
     assert_eq!(none.guesses, Guesses::NONE);
 }
 
+/// Shows WP-H1.
 #[test]
 fn fit_is_the_outcome_of_fit_guessing() {
     let case = turned(APART);

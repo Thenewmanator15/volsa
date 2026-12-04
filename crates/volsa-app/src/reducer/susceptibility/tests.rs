@@ -62,6 +62,7 @@ fn said(state: &AppState, key: &str) -> Option<String> {
     notice.map(|notice| notice.text.clone())
 }
 
+/// Shows QS-02.
 #[test]
 fn the_button_asks_for_a_map_only_of_a_phase_series_with_its_volume_built() {
     let mut state = phase_ready(true, true);
@@ -84,6 +85,7 @@ fn the_button_asks_for_a_map_only_of_a_phase_series_with_its_volume_built() {
     assert!(!made(&make(&mut state)));
 }
 
+/// Shows QS-02.
 #[test]
 fn a_map_is_not_asked_for_and_the_reason_is_said_when_it_cannot_be_made() {
     // Not named as phase.
@@ -105,6 +107,7 @@ fn a_map_is_not_asked_for_and_the_reason_is_said_when_it_cannot_be_made() {
     assert!(why.contains("3D view"), "{why}");
 }
 
+/// Shows QS-04.
 #[test]
 fn a_map_ready_is_shown_through_its_own_window_in_place_of_the_phase() {
     let mut state = phase_ready(true, true);
@@ -156,6 +159,7 @@ fn a_map_ready_is_shown_through_its_own_window_in_place_of_the_phase() {
     assert_eq!(state.viewports[0].wl, crate::susceptibility::window());
 }
 
+/// Shows QS-03.
 #[test]
 fn a_map_that_could_not_be_made_leaves_the_phase_shown_and_says_why() {
     let mut state = phase_ready(true, true);
@@ -173,6 +177,7 @@ fn a_map_that_could_not_be_made_leaves_the_phase_shown_and_says_why() {
     assert_eq!(notice.map(|notice| notice.kind), Some(NoticeKind::Warning));
 }
 
+/// Shows QS-05.
 #[test]
 fn opening_another_series_gives_up_the_map_and_the_state_no_longer_claims_one() {
     let mut state = map_shown();
@@ -213,6 +218,7 @@ fn opening_another_series_gives_up_the_map_and_the_state_no_longer_claims_one() 
     assert_eq!(state.scene.map, MapState::Off);
 }
 
+/// Shows QS-05.
 #[test]
 fn opening_another_export_leaves_no_map_claimed() {
     let mut state = map_shown();
@@ -223,6 +229,7 @@ fn opening_another_export_leaves_no_map_claimed() {
     assert_eq!(state.scene.map, MapState::Off);
 }
 
+/// Shows QS-05.
 #[test]
 fn back_to_the_phase_asks_for_its_volume_built_the_usual_way_and_keeps_the_view() {
     let mut state = map_shown();
@@ -265,6 +272,7 @@ fn back_to_the_phase_asks_for_its_volume_built_the_usual_way_and_keeps_the_view(
     assert!(again.is_empty(), "{again:?}");
 }
 
+/// Shows QS-04.
 #[test]
 fn a_region_is_not_measured_on_a_map() {
     let mut state = map_shown();

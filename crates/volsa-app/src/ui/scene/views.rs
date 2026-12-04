@@ -129,6 +129,7 @@ mod tests {
         state
     }
 
+    /// Shows UI-07.
     #[test]
     fn the_menu_saves_the_scene_and_offers_each_saved_view_with_a_way_to_forget_it() {
         let (asked, wanted) = sweep(&with_views(&["Front", "Ear"]));

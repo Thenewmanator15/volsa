@@ -44,6 +44,7 @@ fn compare(bench: &Bench, index: &Index) -> Vec<Action> {
     }
 }
 
+/// Shows WP-07.
 #[test]
 fn the_scan_compared_is_built_beside_the_scan_shown_which_is_never_given_up() {
     let (bench, index, _folder) = showing_one();
@@ -85,6 +86,7 @@ fn stored_second(store: &crate::volume_store::VolumeStore) -> Arc<HeldVolume> {
         .expect("the scan compared is kept")
 }
 
+/// Shows WP-07.
 #[test]
 fn a_scan_compared_too_large_for_the_room_left_is_halved_and_one_too_large_to_halve_is_refused() {
     let held = cube(16, 1.0);
@@ -108,6 +110,7 @@ fn a_scan_compared_too_large_for_the_room_left_is_halved_and_one_too_large_to_ha
     );
 }
 
+/// Shows WP-08.
 #[test]
 fn a_scan_compared_let_go_of_before_it_is_built_is_not_kept() {
     let (bench, index, _folder) = showing_one();

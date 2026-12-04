@@ -45,6 +45,7 @@ fn labels_opened_with_nothing_to_put_them_on_are_not_read_and_the_person_is_told
     assert_eq!(said(&state), Vec::<String>::new());
 }
 
+/// Shows VN-02.
 #[test]
 fn highlighting_veins_starts_once_there_is_a_volume_and_not_twice_at_once() {
     let find = || Action::Labelling(crate::labelling::LabellingAction::FindVeins);
@@ -66,6 +67,7 @@ fn highlighting_veins_starts_once_there_is_a_volume_and_not_twice_at_once() {
     );
 }
 
+/// Shows VN-05.
 #[test]
 fn veins_are_put_onto_labels_open_on_the_study_and_open_alone_otherwise() {
     let find = || Action::Labelling(crate::labelling::LabellingAction::FindVeins);
@@ -89,6 +91,7 @@ fn veins_are_put_onto_labels_open_on_the_study_and_open_alone_otherwise() {
     );
 }
 
+/// Shows VN-06.
 #[test]
 fn the_veins_found_are_drawn_through_the_other_parts_in_3d_and_no_other_part_is() {
     let part = |name: &str| volsa_labels::Part {
@@ -117,6 +120,7 @@ fn the_veins_found_are_drawn_through_the_other_parts_in_3d_and_no_other_part_is(
     );
 }
 
+/// Shows VN-06.
 #[test]
 fn labels_start_a_little_see_through_and_the_veins_found_fainter_still() {
     let part = |name: &str| volsa_labels::Part {

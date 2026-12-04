@@ -15,6 +15,7 @@ fn pictures() -> Rect {
     Rect::from_min_size(pos2(260.0, 30.0), vec2(860.0, 800.0))
 }
 
+/// Shows ST-07.
 #[test]
 fn each_part_of_the_pictures_is_where_the_window_draws_it() {
     let inside = pictures().shrink(viewport::GAP);
@@ -32,6 +33,7 @@ fn each_part_of_the_pictures_is_where_the_window_draws_it() {
     assert_eq!(cell_in(pictures(), Cell::Plane(3)), None, "there are three");
 }
 
+/// Shows ST-07.
 #[test]
 fn the_pointer_is_moved_to_a_share_of_a_part_and_the_button_goes_down_or_up_there() {
     let cell = Rect::from_min_size(pos2(100.0, 200.0), vec2(400.0, 300.0));
@@ -52,6 +54,7 @@ fn the_pointer_is_moved_to_a_share_of_a_part_and_the_button_goes_down_or_up_ther
     ));
 }
 
+/// Shows ST-07.
 #[test]
 fn the_pointer_stays_on_the_pictures_and_the_button_is_held_only_to_move_the_position() {
     let scan = Scan {
@@ -107,6 +110,7 @@ fn planes_after(events: Vec<Event>) -> (Vec<Action>, Vec<String>) {
     (actions, seen.words)
 }
 
+/// Shows ST-07.
 #[test]
 fn the_planes_take_the_scripts_pointer_as_they_take_a_persons() {
     for place in 0..3 {

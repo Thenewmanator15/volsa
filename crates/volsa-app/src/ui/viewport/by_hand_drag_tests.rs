@@ -94,6 +94,7 @@ fn close_by(a: [f64; 3], b: [f64; 3], within: f64) -> bool {
     a.iter().zip(b).all(|(x, y)| (x - y).abs() < within)
 }
 
+/// Shows WP-H3.
 #[test]
 fn a_drag_moves_the_scan_as_far_as_the_pointer_at_any_zoom() {
     for zoom in [1.0, 2.0] {
@@ -122,6 +123,7 @@ fn a_drag_moves_the_scan_as_far_as_the_pointer_at_any_zoom() {
     }
 }
 
+/// Shows WP-H4.
 #[test]
 fn a_shift_drag_turns_the_scan_about_where_the_drag_began_about_the_axis_out_of_the_screen() {
     let state = thick_scan_compared(true);
@@ -146,6 +148,7 @@ fn a_shift_drag_turns_the_scan_about_where_the_drag_began_about_the_axis_out_of_
     }
 }
 
+/// Shows WP-H4.
 #[test]
 fn a_turn_waits_until_the_pointer_is_clear_of_where_the_drag_began() {
     let state = thick_scan_compared(true);
@@ -175,6 +178,7 @@ fn a_turn_waits_until_the_pointer_is_clear_of_where_the_drag_began() {
     }
 }
 
+/// Shows WP-H3.
 #[test]
 fn a_drag_follows_the_pointer_in_a_mirrored_and_turned_view() {
     let view = ViewTransform {
@@ -201,6 +205,7 @@ fn a_drag_follows_the_pointer_in_a_mirrored_and_turned_view() {
     assert!(turned_by(&asked) > 0.0, "anticlockwise as seen: {asked:?}");
 }
 
+/// Shows WP-H15.
 #[test]
 fn a_drag_on_the_lines_grip_moves_the_line_and_not_the_scan() {
     let state = thick_scan_compared(true);
@@ -211,6 +216,7 @@ fn a_drag_on_the_lines_grip_moves_the_line_and_not_the_scan() {
     assert_eq!(steps(&asked), [], "{asked:?}");
 }
 
+/// Shows WP-H15.
 #[test]
 fn right_and_middle_drags_and_the_wheel_are_left_as_they_were() {
     let state = thick_scan_compared(true);
@@ -234,6 +240,7 @@ fn right_and_middle_drags_and_the_wheel_are_left_as_they_were() {
     }
 }
 
+/// Shows WP-H15.
 #[test]
 fn with_a_ruler_in_hand_a_drag_while_lining_up_by_hand_moves_the_scan_and_draws_nothing() {
     let state = AppState {
@@ -255,6 +262,7 @@ fn with_a_ruler_in_hand_a_drag_while_lining_up_by_hand_moves_the_scan_and_draws_
     assert!(tools::drawing(&measuring, 0));
 }
 
+/// Shows WP-H4.
 #[test]
 fn a_shift_drag_that_passes_over_where_it_began_in_one_frame_turns_nothing_for_it() {
     let state = thick_scan_compared(true);
@@ -270,6 +278,7 @@ fn a_shift_drag_that_passes_over_where_it_began_in_one_frame_turns_nothing_for_i
     assert!((turned_by(&asked) - 90.0).abs() < 1e-3, "{asked:?}");
 }
 
+/// Shows WP-H5.
 #[test]
 fn the_view_leaves_enter_and_the_arrows_to_a_button_that_has_the_keyboard() {
     let state = thick_scan_compared(true);
@@ -300,6 +309,7 @@ fn the_view_leaves_enter_and_the_arrows_to_a_button_that_has_the_keyboard() {
     assert_eq!(hand_of(&asked), [], "{asked:?}");
 }
 
+/// Shows WP-H5.
 #[test]
 fn ctrl_z_while_volsa_fine_tunes_takes_nothing_back_of_the_measurements() {
     let mut state = thick_scan_compared(true);

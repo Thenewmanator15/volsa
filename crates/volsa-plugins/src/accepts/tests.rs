@@ -19,6 +19,7 @@ fn t1() -> Accepts {
     mr(Contrasts::Only(vec![Contrast::T1]))
 }
 
+/// Shows PL-08.
 #[test]
 fn a_ct_scan_is_refused_by_an_mr_plugin_in_words() {
     let refused = decide("CT", "Head CT", &t1());
@@ -32,6 +33,7 @@ fn a_ct_scan_is_refused_by_an_mr_plugin_in_words() {
     assert_eq!(decide(" ct ", "", &both), Decision::Refuse(words));
 }
 
+/// Shows PL-08.
 #[test]
 fn a_scan_with_no_modality_is_refused() {
     let words = "This plugin is for MR scans; this scan does not say what kind it is.".to_owned();
@@ -64,6 +66,7 @@ fn mprage_matches_a_t1_plugin() {
     assert_eq!(contrasts_named("T1 MPRAGE"), [Contrast::T1In3d]);
 }
 
+/// Shows PL-09.
 #[test]
 fn a_t2_scan_warns_a_t1_plugin_with_the_exact_words() {
     let warned = decide("MR", "Ax T2 TSE", &t1());
@@ -75,6 +78,7 @@ fn a_t2_scan_warns_a_t1_plugin_with_the_exact_words() {
     assert_eq!(warned, expected);
 }
 
+/// Shows PL-09.
 #[test]
 fn diffusion_warns_a_t1_plugin() {
     let Decision::Warn { warning, .. } = decide("MR", "DWI b1000 ADC", &t1()) else {
@@ -86,6 +90,7 @@ fn diffusion_warns_a_t1_plugin() {
     );
 }
 
+/// Shows PL-10.
 #[test]
 fn t1_and_t2_together_are_not_said() {
     let unsaid = "Contrast not confirmed: the scan's description does not say.".to_owned();
@@ -95,6 +100,7 @@ fn t1_and_t2_together_are_not_said() {
     );
 }
 
+/// Shows PL-10.
 #[test]
 fn no_contrast_word_is_not_said() {
     let unsaid = "Contrast not confirmed: the scan's description does not say.".to_owned();

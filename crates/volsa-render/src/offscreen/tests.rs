@@ -252,6 +252,7 @@ fn labelled_slice(overlay: Overlay) -> Option<Vec<u8>> {
     ))
 }
 
+/// Shows VN-07.
 #[test]
 fn labels_open_are_outlined_on_a_slice_with_the_inside_left_as_it_is() {
     let Some(rgba) = labelled_slice(Overlay::Outline) else {
@@ -263,6 +264,7 @@ fn labels_open_are_outlined_on_a_slice_with_the_inside_left_as_it_is() {
     assert_eq!(at(&rgba, 52, 52), [0, 0, 0], "outside it");
 }
 
+/// Shows VN-07.
 #[test]
 fn labels_filled_tint_the_inside_of_the_part_on_a_slice() {
     let Some(rgba) = labelled_slice(Overlay::Filled) else {
@@ -273,6 +275,7 @@ fn labels_filled_tint_the_inside_of_the_part_on_a_slice() {
     assert_eq!((green, blue), (0, 0));
 }
 
+/// Shows VN-07.
 #[test]
 fn labels_turned_off_leave_a_slice_untouched() {
     let Some(rgba) = labelled_slice(Overlay::Off) else {

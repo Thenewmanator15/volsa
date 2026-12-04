@@ -46,6 +46,7 @@ fn lengths_and_frequencies() {
     assert!((frequency(9, 10, 2.0) + 0.05).abs() < 1e-12);
 }
 
+/// Shows QS-03.
 #[test]
 fn phase_is_read_as_radians_thousandths_or_twelve_bit_turns() {
     let spread = |top: f32| (0..2000).map(move |at| (at as f32 / 1000.0 - 1.0) * top);
@@ -66,6 +67,7 @@ fn phase_is_read_as_radians_thousandths_or_twelve_bit_turns() {
     );
 }
 
+/// Shows QS-03.
 #[test]
 fn the_main_field_runs_head_to_foot_along_whichever_side_lies_so() {
     let axial = main_field_along(
@@ -148,6 +150,7 @@ fn means(map: &Volume, within: f64, beyond: f64) -> (f64, f64) {
     (inner.0 / inner.1.max(1.0), outer.0 / outer.1.max(1.0))
 }
 
+/// Shows QS-03.
 #[test]
 fn a_ball_drawn_into_the_field_is_given_back_whichever_way_the_phase_turns() {
     for sign in [1.0, -1.0] {
@@ -163,6 +166,7 @@ fn a_ball_drawn_into_the_field_is_given_back_whichever_way_the_phase_turns() {
     }
 }
 
+/// Shows QS-03.
 #[test]
 fn what_cannot_be_mapped_is_refused_in_a_sentence() {
     let phase = made_up_phase(1.0);

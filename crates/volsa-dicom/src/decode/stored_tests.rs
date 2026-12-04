@@ -69,6 +69,7 @@ fn rescale_of(frame: &StoredFrame) -> Option<Rescale> {
     }
 }
 
+/// Shows LS-02.
 #[test]
 fn stored_ct_values_read_as_their_hounsfield_numbers() {
     let bytes = slice(|options| {
@@ -89,6 +90,7 @@ fn stored_ct_values_read_as_their_hounsfield_numbers() {
     assert_eq!(frame.values()[0], -1024.0);
 }
 
+/// Shows LS-02.
 #[test]
 fn signed_values_read_below_zero() {
     let stored = [
@@ -105,6 +107,7 @@ fn signed_values_read_below_zero() {
     assert_eq!(samples[..7], stored[..7]);
 }
 
+/// Shows LS-02.
 #[test]
 fn a_fractional_slope_and_intercept_read_as_the_ordinary_decoding_does() {
     let bytes = slice(|options| {
@@ -122,6 +125,7 @@ fn a_fractional_slope_and_intercept_read_as_the_ordinary_decoding_does() {
     );
 }
 
+/// Shows LS-02.
 #[test]
 fn bits_above_bits_stored_are_ignored() {
     let bytes = slice(|options| {
@@ -132,6 +136,7 @@ fn bits_above_bits_stored_are_ignored() {
     assert_eq!(frame.values()[1], 255.0);
 }
 
+/// Shows LS-02.
 #[test]
 fn a_signed_twelve_bit_sample_is_sign_extended() {
     let bytes = slice(|options| {
@@ -145,6 +150,7 @@ fn a_signed_twelve_bit_sample_is_sign_extended() {
     assert_eq!(frame.values()[..3], [-2048.0, -1.0, 2047.0]);
 }
 
+/// Shows LS-02.
 #[test]
 fn eight_bit_samples_are_read_unsigned_and_signed() {
     let unsigned = read_the_same(&eight_bit(0), None);
@@ -154,6 +160,7 @@ fn eight_bit_samples_are_read_unsigned_and_signed() {
     assert_eq!(signed.values()[15], -1.0, "255 stored is -1 signed");
 }
 
+/// Shows LS-02.
 #[test]
 fn each_frame_of_a_many_frame_file_has_its_own_rescale() {
     let frames = (0..8)
@@ -178,6 +185,7 @@ fn each_frame_of_a_many_frame_file_has_its_own_rescale() {
     );
 }
 
+/// Shows LS-02.
 #[test]
 fn monochrome1_and_a_slope_of_zero_are_read_as_numbers() {
     let inverted = read_the_same(&slice(|options| options.monochrome1 = true), None);

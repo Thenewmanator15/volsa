@@ -24,6 +24,7 @@ fn built_with(budget: usize, free: u64, slab_bytes: usize) -> Built {
     (bench, reports, index, folder)
 }
 
+/// Shows LS-16.
 #[test]
 fn too_little_memory_refuses_the_build_in_a_sentence() {
     let (_, reports, _, _) = built_with(1 << 20, 100 << 20, 32 << 20);
@@ -38,6 +39,7 @@ fn too_little_memory_refuses_the_build_in_a_sentence() {
     );
 }
 
+/// Shows LS-16.
 #[test]
 fn a_series_past_the_budget_is_not_refused_for_its_size() {
     // It needs the budget, a slab and the margin: 512 MiB and 224 bytes, of 512 MiB and 500.
@@ -49,6 +51,7 @@ fn a_series_past_the_budget_is_not_refused_for_its_size() {
     );
 }
 
+/// Shows LS-19.
 #[test]
 fn the_processors_curve_is_refused_past_the_budget() {
     // Its 32-bit copy is 1,920 bytes, past a budget of 1,024.

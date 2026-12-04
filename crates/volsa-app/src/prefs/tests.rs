@@ -41,6 +41,7 @@ fn changed() -> Prefs {
     }
 }
 
+/// Shows LS-14.
 #[test]
 fn a_preferences_file_without_a_budget_takes_the_default() {
     let folder = tempfile::tempdir().expect("a temporary folder");
@@ -48,6 +49,7 @@ fn a_preferences_file_without_a_budget_takes_the_default() {
     assert_eq!(load(folder.path()).memory_mib, None);
 }
 
+/// Shows LS-14.
 #[test]
 fn a_budget_out_of_range_is_held_within_it() {
     let folder = tempfile::tempdir().expect("a temporary folder");
@@ -60,6 +62,7 @@ fn a_budget_out_of_range_is_held_within_it() {
     assert_eq!(budget_of(r#"{"memory_mib": 9999999}"#), Some(65_536));
 }
 
+/// Shows LS-14.
 #[test]
 fn a_budget_set_by_hand_is_kept_when_the_rest_is_saved() {
     // Nothing in the window sets it yet, so what the window saves never has it.
@@ -70,6 +73,7 @@ fn a_budget_set_by_hand_is_kept_when_the_rest_is_saved() {
     assert_eq!(load(folder.path()).memory_mib, Some(1024));
 }
 
+/// Shows UI-31 and UI-32.
 #[test]
 fn what_is_kept_comes_back_as_it_was() {
     let folder = tempfile::tempdir().expect("a temporary folder");
@@ -139,6 +143,7 @@ fn the_interface_size_and_the_shares_start_as_volsa_has_them() {
     assert_eq!(start, Arrangement::default());
 }
 
+/// Shows UI-31.
 #[test]
 fn an_interface_size_or_a_share_that_makes_no_sense_is_not_taken() {
     let folder = tempfile::tempdir().expect("a temporary folder");
@@ -222,6 +227,7 @@ fn the_panel_starts_open_on_the_view_tab_at_the_width_volsa_gives_it() {
     assert_eq!(read.tab, "View");
 }
 
+/// Shows UI-32.
 #[test]
 fn choosing_a_tab_is_remembered() {
     let folder = tempfile::tempdir().expect("a temporary folder");
@@ -254,6 +260,7 @@ fn a_panel_width_that_makes_no_sense_is_not_taken() {
     }
 }
 
+/// Shows UI-36.
 #[test]
 fn a_0_6_0_column_width_becomes_the_panels() {
     let folder = tempfile::tempdir().expect("a temporary folder");
@@ -280,6 +287,7 @@ fn a_0_6_0_column_width_becomes_the_panels() {
     assert!(!names.contains_key("column_share"), "{names:?}");
 }
 
+/// Shows UI-21.
 #[test]
 fn patient_details_start_off_and_are_not_remembered() {
     let mut state = AppState::default();
@@ -305,6 +313,7 @@ fn patient_details_start_off_and_are_not_remembered() {
     assert!(!fresh.show_patient);
 }
 
+/// Shows UI-29.
 #[test]
 fn the_theme_starts_as_the_systems() {
     assert_eq!(Prefs::default().theme, "system");
@@ -315,6 +324,7 @@ fn the_theme_starts_as_the_systems() {
     assert_eq!(load(folder.path()).theme, "system");
 }
 
+/// Shows UI-29.
 #[test]
 fn the_theme_choice_is_remembered() {
     let folder = tempfile::tempdir().expect("a temporary folder");
@@ -346,6 +356,7 @@ fn the_theme_choice_is_remembered() {
     assert_eq!(load(fresh.path()).theme, "dark");
 }
 
+/// Shows UI-29.
 #[test]
 fn a_theme_that_is_not_one_volsa_has_is_the_systems() {
     let folder = tempfile::tempdir().expect("a temporary folder");

@@ -16,6 +16,9 @@ mod tables_tests;
 mod tags;
 #[cfg(test)]
 mod tags_tests;
+// The one-time move: a script run once and then deleted, so not held to the lints.
+#[allow(clippy::all, clippy::pedantic)]
+mod move_once;
 mod trace;
 #[cfg(test)]
 mod trace_tests;
@@ -89,12 +92,15 @@ fn sound(records: &Records) -> Result<(), String> {
     ))
 }
 
-/// The requirements, the risks and every tag, read from the repository as it is now.
+/// The requirements, the risks and every tag, read from the repository as it is now: the tags
+/// of the tests under `crates/` and `xtask/`, and of the recorded checks and measurements.
 pub fn gather() -> Result<Records, String> {
     let root = crate::workspace_root();
     let (mut tags, mut problems) = (Vec::new(), Vec::new());
     let mut sources = Vec::new();
-    crate::rust_files(&root.join("crates"), &mut sources)?;
+    for folder in ["crates", "xtask"] {
+        crate::rust_files(&root.join(folder), &mut sources)?;
+    }
     for path in sources {
         let (found, wrong) = tags::in_rust(&relative(&root, &path), &read(&path)?);
         tags.extend(found);
@@ -139,4 +145,9 @@ fn relative(root: &Path, path: &Path) -> String {
 fn read(path: &Path) -> Result<String, String> {
     let unread = |error| format!("could not read {}: {error}", path.display());
     fs::read_to_string(path).map_err(unread)
+}
+
+/// `cargo xtask move-tags`: the one-time move (see `move_once`).
+pub fn move_tags(apply: bool) -> Result<(), String> {
+    move_once::run(apply)
 }

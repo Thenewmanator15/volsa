@@ -60,6 +60,7 @@ mod tests {
         use_stack(top, bytes).wrapping_add(room[1023])
     }
 
+    /// Shows UI-40.
     #[test]
     fn work_runs_on_threads_with_room_for_eight_mebibytes_of_stack() {
         let bench = Bench::with_budget(1 << 20);

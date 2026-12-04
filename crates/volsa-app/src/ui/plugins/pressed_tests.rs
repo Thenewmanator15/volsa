@@ -134,6 +134,7 @@ fn a_session_with_a_scan() -> (Session, Folders) {
     (session, [source, runtime, settings, export])
 }
 
+/// Shows PL-24 and UT-A-06.
 #[test]
 fn a_plugin_is_added_run_and_removed_by_pressing_the_buttons_in_order() {
     let (mut session, folders) = a_session_with_a_scan();

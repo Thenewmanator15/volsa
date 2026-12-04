@@ -236,6 +236,7 @@ fn the_small_picture_of_a_frame_in_colour_keeps_its_colours() {
     );
 }
 
+/// Shows UI-13.
 #[test]
 fn no_small_picture_of_a_page_is_made_while_the_patients_details_are_hidden() {
     let of = |modality: &str| SeriesInfo {

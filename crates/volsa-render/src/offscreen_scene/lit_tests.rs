@@ -23,6 +23,7 @@ pub(super) fn ball_in(gpu: &mut HeadlessScene, view: NamedView, light: Light) ->
     gpu.render(&scene, [SIDE, SIDE]).expect("renders")
 }
 
+/// Shows LT-03.
 #[test]
 fn the_side_towards_the_light_is_brighter_than_the_side_away() {
     let Some(mut gpu) = headless_scene() else {
@@ -49,6 +50,7 @@ fn the_side_towards_the_light_is_brighter_than_the_side_away() {
     }
 }
 
+/// Shows LT-03.
 #[test]
 fn nothing_the_side_light_misses_is_black() {
     let Some(mut gpu) = headless_scene() else {
@@ -74,6 +76,7 @@ fn nothing_the_side_light_misses_is_black() {
     );
 }
 
+/// Shows LT-02.
 #[test]
 fn a_point_picked_in_the_3d_view_is_the_same_in_either_light() {
     // Picking reads the scan on the processor, along the line of sight, and no light.

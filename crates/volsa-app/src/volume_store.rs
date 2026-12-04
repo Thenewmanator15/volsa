@@ -195,6 +195,7 @@ impl VolumeStore {
 
 #[cfg(test)]
 mod tests {
+    /// Shows QS-04.
     #[test]
     fn a_map_is_shown_in_place_of_its_series_but_is_never_taken_for_its_own_values() {
         let mut store = VolumeStore::default();

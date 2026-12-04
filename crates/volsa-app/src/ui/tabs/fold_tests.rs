@@ -79,6 +79,7 @@ fn folded(tab: Tab, state: &AppState, names: &[String]) {
     }
 }
 
+/// Shows UT-A-01 and UT-A-02.
 #[test]
 fn the_window_numbers_and_the_switches_of_the_planes_are_under_the_view_tabs_more() {
     let names = [
@@ -90,6 +91,7 @@ fn the_window_numbers_and_the_switches_of_the_planes_are_under_the_view_tabs_mor
     folded(Tab::View, &showing_a_scan_of("MR", None), &names);
 }
 
+/// Shows UT-A-02.
 #[test]
 fn what_stays_in_sight_in_the_view_tab_is_drawn_with_more_closed() {
     let state = showing_a_scan_of("MR", None);
@@ -106,6 +108,7 @@ fn what_stays_in_sight_in_the_view_tab_is_drawn_with_more_closed() {
     }
 }
 
+/// Shows UT-A-04.
 #[test]
 fn the_angle_and_region_tools_and_saving_as_json_are_under_the_measure_tabs_more() {
     let names = [
@@ -129,6 +132,7 @@ fn the_angle_and_region_tools_and_saving_as_json_are_under_the_measure_tabs_more
     }
 }
 
+/// Shows UT-A-05.
 #[test]
 fn saving_the_labels_their_names_and_how_they_are_drawn_are_under_the_labels_tabs_more() {
     let made = Made {
@@ -156,6 +160,7 @@ fn saving_the_labels_their_names_and_how_they_are_drawn_are_under_the_labels_tab
     }
 }
 
+/// Shows UT-A-05.
 #[test]
 fn the_overview_of_the_groups_has_no_show_or_hide_of_its_own() {
     let state = labelled_by(None, NamesFrom::Table, None);
@@ -176,6 +181,7 @@ fn the_overview_of_the_groups_has_no_show_or_hide_of_its_own() {
     }
 }
 
+/// Shows UT-A-06.
 #[test]
 fn the_plugins_added_are_folded_away_until_one_is_added() {
     let state = able();
@@ -200,6 +206,7 @@ fn the_plugins_added_are_folded_away_until_one_is_added() {
     );
 }
 
+/// Shows UT-A-07.
 #[test]
 fn an_action_found_in_a_fold_opens_it_and_says_where_it_is() {
     let hand = hand();

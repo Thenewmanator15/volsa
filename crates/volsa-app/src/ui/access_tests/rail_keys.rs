@@ -21,6 +21,7 @@ fn card(told: &Told, name: &str) -> NodeId {
     found.unwrap_or_else(|| panic!("no card {name}")).id
 }
 
+/// Shows UI-33.
 #[test]
 fn the_rail_is_walked_with_the_arrow_keys() {
     let state = thick_scan_ready();
@@ -55,6 +56,7 @@ fn the_rail_is_walked_with_the_arrow_keys() {
     );
 }
 
+/// Shows UI-33.
 #[test]
 fn enter_opens_the_card_that_has_the_keyboard() {
     let state = thick_scan_ready();
@@ -117,6 +119,7 @@ fn many(count: i32) -> AppState {
     state
 }
 
+/// Shows UI-33.
 #[test]
 fn a_card_out_of_sight_is_scrolled_to_as_the_arrows_reach_it() {
     let state = many(40);
@@ -159,6 +162,7 @@ const TOP_BAR: f32 = 40.0;
 /// How far up from the bottom of the window the bottom line reaches, at the most.
 const BOTTOM_LINE: f32 = 40.0;
 
+/// Shows UI-33.
 #[test]
 fn tab_goes_through_the_top_bar_the_rail_the_pictures_and_the_panel_in_that_order() {
     let state = thick_scan_ready();
@@ -190,6 +194,7 @@ fn a_notice() -> crate::state::Notice {
     }
 }
 
+/// Shows UI-28.
 #[test]
 fn tab_reaches_the_notices_last_and_then_goes_round_to_the_top_bar() {
     let mut state = thick_scan_ready();
@@ -226,6 +231,7 @@ fn tab_to_a_viewport(window: &mut Window, state: &AppState) -> Told {
     panic!("Tab never reached a viewport");
 }
 
+/// Shows UI-33.
 #[test]
 fn with_the_keyboard_on_a_viewport_the_arrows_step_its_slices_and_it_keeps_the_keyboard() {
     let state = thick_scan_ready();
@@ -250,6 +256,7 @@ fn with_the_keyboard_on_a_viewport_the_arrows_step_its_slices_and_it_keeps_the_k
     }
 }
 
+/// Shows UI-33.
 #[test]
 fn with_the_keyboard_on_a_button_the_letters_of_the_window_still_work() {
     let state = thick_scan_ready();

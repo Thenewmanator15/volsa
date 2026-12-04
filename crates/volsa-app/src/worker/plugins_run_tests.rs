@@ -121,6 +121,7 @@ fn run(lab: &Lab, runtime: &Path, stamp: &str) -> PluginAction {
     said.last().cloned().expect("an end")
 }
 
+/// Shows PL-05.
 #[test]
 fn offering_a_good_folder_reports_its_card() {
     let lab = lab(Threshold::default());
@@ -138,6 +139,7 @@ fn offering_a_good_folder_reports_its_card() {
     assert_eq!(card.settings.len(), 7);
 }
 
+/// Shows PL-01 and PL-06.
 #[test]
 fn adding_measures_and_reports_where_it_runs() {
     let lab = lab(Threshold::default());
@@ -155,6 +157,7 @@ fn adding_measures_and_reports_where_it_runs() {
     assert!(copies[0].join("measured.json").is_file());
 }
 
+/// Shows PL-06.
 #[test]
 fn a_plugin_whose_processor_measurement_fails_is_not_kept() {
     let lab = lab(Threshold {
@@ -173,6 +176,7 @@ fn a_plugin_whose_processor_measurement_fails_is_not_kept() {
     );
 }
 
+/// Shows PL-09 and PL-11.
 #[test]
 fn a_run_reports_labels_made_by_the_plugin_with_added_by_you_and_the_stamp() {
     let lab = lab(Threshold::default());
@@ -220,6 +224,7 @@ fn a_run_is_kept_for_its_series_and_plugin_and_found_again() {
     }
 }
 
+/// Shows PL-07.
 #[test]
 fn a_helper_that_ends_early_says_so_and_volsa_goes_on() {
     let lab = lab(Threshold::default());
@@ -243,6 +248,7 @@ fn a_helper_that_ends_early_says_so_and_volsa_goes_on() {
     );
 }
 
+/// Shows PL-06.
 #[test]
 fn a_run_falls_to_the_processor_when_the_card_has_no_room() {
     let lab = lab(Threshold::default());
@@ -318,6 +324,7 @@ fn shown(lab: &Lab) -> Result<PathBuf, String> {
     }
 }
 
+/// Shows PL-17.
 #[test]
 fn a_result_is_found_by_the_plugins_identity_after_a_new_version_and_after_removing_it() {
     let lab = lab(Threshold::default());
@@ -341,6 +348,8 @@ fn a_result_is_found_by_the_plugins_identity_after_a_new_version_and_after_remov
 /// A real plugin, added and run by the workers through Volsa itself as the helper and the real
 /// runtime, on the processor. `VOLSA_TEST_PLUGIN` names the plugin's folder, `VOLSA_RUNTIME`
 /// the runtime's and `VOLSA_EXE` a built `volsa.exe`; nothing of any of them is held here.
+///
+/// Shows PL-24.
 #[test]
 #[ignore = "needs VOLSA_TEST_PLUGIN, VOLSA_RUNTIME and VOLSA_EXE"]
 fn a_real_plugin_is_added_and_run_through_volsa_itself() {

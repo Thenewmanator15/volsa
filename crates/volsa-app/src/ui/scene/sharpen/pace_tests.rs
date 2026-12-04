@@ -35,6 +35,7 @@ fn times() -> Vec<Option<Duration>> {
     std::iter::once(None).chain(timed).collect()
 }
 
+/// Shows LT-10.
 #[test]
 fn a_scene_that_is_not_lit_is_paced_as_it_always_was() {
     let unlit = [
@@ -59,6 +60,7 @@ fn a_scene_that_is_not_lit_is_paced_as_it_always_was() {
     }
 }
 
+/// Shows LT-10.
 #[test]
 fn a_moving_lit_picture_gives_up_fine_shadows_before_it_is_drawn_smaller() {
     let lit = scene(Look::Surface, Light::SHARPENED);
@@ -95,6 +97,7 @@ fn a_moving_lit_picture_gives_up_fine_shadows_before_it_is_drawn_smaller() {
     }
 }
 
+/// Shows LT-10.
 #[test]
 fn a_still_lit_picture_is_drawn_as_finely_as_fits_a_sixtieth_of_a_second() {
     let lit = scene(Look::Surface, Light::SHARPENED);

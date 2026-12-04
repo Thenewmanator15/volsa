@@ -54,6 +54,7 @@ fn read(bench: &Bench, bytes: Vec<u8>) -> (tempfile::TempDir, Index) {
     (folder, index)
 }
 
+/// Shows SG-06.
 #[test]
 fn a_segmentation_is_read_on_a_worker_as_labels_with_its_names_and_colours() {
     let bench = Bench::with_budget(1 << 20);
@@ -93,6 +94,7 @@ fn a_segmentation_is_read_on_a_worker_as_labels_with_its_names_and_colours() {
     );
 }
 
+/// Shows SG-06.
 #[test]
 fn fractional_masks_are_said_to_be_cut_at_half() {
     let bench = Bench::with_budget(1 << 20);
@@ -115,6 +117,7 @@ fn fractional_masks_are_said_to_be_cut_at_half() {
     assert_eq!(parts.first().map(|part| part.voxels), Some(2));
 }
 
+/// Shows SG-05.
 #[test]
 fn a_segmentation_that_cannot_be_read_fails_in_a_sentence_with_no_path() {
     let bench = Bench::with_budget(1 << 20);

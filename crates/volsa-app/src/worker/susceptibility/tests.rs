@@ -84,6 +84,7 @@ fn said_of_a_volume(reports: &Receiver<Action>) -> Action {
     }
 }
 
+/// Shows QS-03.
 #[test]
 fn a_map_is_kept_in_place_of_the_phase_and_said_to_be_ready_as_a_volume_is() {
     let phase = smooth_phase();
@@ -112,6 +113,7 @@ fn a_map_is_kept_in_place_of_the_phase_and_said_to_be_ready_as_a_volume_is() {
     assert!(held(&volumes).get(&id(THICK_SCAN)).is_none(), "given up");
 }
 
+/// Shows QS-03.
 #[test]
 fn what_is_not_phase_is_refused_in_a_sentence() {
     let side = u32::try_from(SIDE).expect("small");
@@ -135,6 +137,7 @@ fn what_is_not_phase_is_refused_in_a_sentence() {
     );
 }
 
+/// Shows QS-03.
 #[test]
 fn with_no_phase_volume_kept_it_says_so() {
     let (workers, volumes, reports) = workers_with(&smooth_phase());

@@ -91,6 +91,7 @@ fn a_node_in_the_ai_onnx_domain_by_name_is_standard() {
     assert!(read_bytes(&network_bytes(&spec), &[]).is_ok());
 }
 
+/// Shows PL-03.
 #[test]
 fn a_node_in_a_custom_domain_is_refused() {
     let spec = one_node("Mystery", "com.example", standard());
@@ -100,6 +101,7 @@ fn a_node_in_a_custom_domain_is_refused() {
     assert_eq!(refused.to_string(), words);
 }
 
+/// Shows PL-03.
 #[test]
 fn a_custom_node_inside_an_if_branch_is_refused() {
     let inner = one_node("Mystery", "com.example", standard()).graph;
@@ -110,6 +112,7 @@ fn a_custom_node_inside_an_if_branch_is_refused() {
     assert!(matches!(refused, NetworkError::Domain(_)), "{refused:?}");
 }
 
+/// Shows PL-03.
 #[test]
 fn a_com_microsoft_or_ml_opset_is_refused() {
     for domain in ["com.microsoft", "ai.onnx.ml"] {
@@ -124,6 +127,7 @@ fn a_com_microsoft_or_ml_opset_is_refused() {
     }
 }
 
+/// Shows PL-03.
 #[test]
 fn local_functions_are_refused() {
     let mut spec = one_node("Relu", "", standard());
@@ -132,6 +136,7 @@ fn local_functions_are_refused() {
     assert_eq!(refused, NetworkError::Functions);
 }
 
+/// Shows PL-03.
 #[test]
 fn an_opset_or_ir_version_newer_than_supported_is_refused() {
     let spec = one_node("Relu", "", vec![(String::new(), SUPPORTED.opset + 1)]);
@@ -162,6 +167,7 @@ fn external_data_in_a_listed_file_is_taken() {
     assert!(read_bytes(&bytes, &[("weights.bin", &weights)]).is_ok());
 }
 
+/// Shows PL-03.
 #[test]
 fn external_data_named_with_dots_or_unlisted_or_past_the_end_is_refused() {
     let weights = [0_u8; 32];
@@ -178,6 +184,7 @@ fn external_data_named_with_dots_or_unlisted_or_past_the_end_is_refused() {
     }
 }
 
+/// Shows PL-03.
 #[test]
 fn a_tensor_attribute_with_external_data_is_checked_too() {
     let mut spec = one_node("Constant", "", standard());

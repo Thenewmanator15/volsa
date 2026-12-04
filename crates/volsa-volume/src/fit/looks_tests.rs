@@ -34,6 +34,7 @@ fn keeps((first, second, worst, refused): &(Look, Look, Option<f64>, usize), mos
     }
 }
 
+/// Shows WP-F14.
 #[test]
 #[ignore = "a measurement: every pair of looks; run in a release build with --nocapture"]
 fn measure_every_pair_of_looks() {
@@ -52,6 +53,7 @@ fn measure_every_pair_of_looks() {
     assert!(broken.is_empty(), "{broken:?}");
 }
 
+/// Shows WP-F14.
 #[test]
 fn pairs_of_unlike_looks_are_lined_up_or_refused_and_noise_is_refused() {
     // A few cells of the matrix at 3 mm a voxel, each in one layout.

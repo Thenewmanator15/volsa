@@ -142,6 +142,7 @@ fn info_of<'a>(state: &'a AppState, series: &str) -> &'a SeriesInfo {
     &state.series(&id(series)).expect("listed").info
 }
 
+/// Shows UI-01 and UI-09.
 #[test]
 fn scans_come_before_other_files_which_start_closed() {
     let state = AppState {
@@ -230,6 +231,7 @@ fn with_nothing_open_the_rail_asks_for_an_export() {
     assert!(asks, "{:?}", drawn.seen.words);
 }
 
+/// Shows UI-37.
 #[test]
 fn only_cards_in_sight_are_laid_out() {
     let many =
@@ -259,6 +261,7 @@ fn only_cards_in_sight_are_laid_out() {
     assert!(painted as f32 <= in_sight + 2.0, "{painted} painted");
 }
 
+/// Shows UI-01 and UI-32.
 #[test]
 fn a_folded_rail_is_a_strip_that_opens_it() {
     let state = AppState {
@@ -311,6 +314,7 @@ fn a_folded_rail_is_a_strip_that_opens_it() {
     assert_eq!(asked, [Request::FoldRail]);
 }
 
+/// Shows UI-37.
 #[test]
 fn the_rows_are_worked_out_again_only_when_what_they_come_from_changes() {
     let mut state = AppState {
@@ -346,6 +350,7 @@ fn the_rows_are_worked_out_again_only_when_what_they_come_from_changes() {
     assert_eq!(drawn(&state, &mut rail), 5);
 }
 
+/// Shows UI-32.
 #[test]
 fn an_open_rail_has_a_button_at_its_top_that_folds_it_as_the_panels_does() {
     let state = AppState {

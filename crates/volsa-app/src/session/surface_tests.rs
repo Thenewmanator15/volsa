@@ -43,6 +43,7 @@ fn found(session: &Session) -> Vec<(u64, Option<Point<Patient>>)> {
     found.map(|found| (found.number, found.surface)).collect()
 }
 
+/// Shows NV-02.
 #[test]
 fn a_click_in_3d_on_a_volume_put_away_is_answered_by_a_worker_and_brings_nothing_back() {
     let mut session = session();
@@ -76,6 +77,7 @@ fn a_click_in_3d_on_a_volume_put_away_is_answered_by_a_worker_and_brings_nothing
     assert!(all_away(&volume), "and every slab is still away");
 }
 
+/// Shows NV-03.
 #[test]
 fn clicks_are_answered_in_the_order_they_were_made() {
     let mut session = session();
@@ -100,6 +102,7 @@ fn clicks_are_answered_in_the_order_they_were_made() {
     assert_eq!(met, [true, false, true, false, true, false], "each its own");
 }
 
+/// Shows NV-03.
 #[test]
 fn a_click_on_a_series_whose_volume_is_not_kept_is_answered_with_no_surface() {
     let mut session = session();

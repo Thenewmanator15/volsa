@@ -86,6 +86,7 @@ fn a_name_given_two_sizes_is_refused() {
     );
 }
 
+/// Shows PL-12.
 #[test]
 fn a_channels_last_network_is_read_so() {
     let mut value = example();

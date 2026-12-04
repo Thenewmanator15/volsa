@@ -37,6 +37,7 @@ fn pressed(state: &AppState, name: &str) -> (Vec<Action>, Vec<Request>) {
     (actions, requests)
 }
 
+/// Shows UI-01 and UI-27.
 #[test]
 fn the_tools_tab_lists_labelling_under_part_of_volsa_and_then_what_was_added() {
     let state = able();
@@ -72,6 +73,7 @@ fn adding_a_plugin_is_asked_of_the_window_which_has_the_folder_chosen() {
     );
 }
 
+/// Shows UI-27.
 #[test]
 fn a_plugin_the_person_added_is_listed_under_added_by_you_and_can_be_removed() {
     let why = "This plugin's files have changed since it was added. Remove it and add it again.";
@@ -113,6 +115,7 @@ fn a_plugin_with_long_words_does_not_widen_the_narrowest_panel() {
     assert!(right.get() <= NARROW + 0.5, "{} points across", right.get());
 }
 
+/// Shows VN-01.
 #[test]
 fn highlight_veins_comes_after_labelling_and_its_button_highlights_them() {
     let state = able();
@@ -127,6 +130,7 @@ fn highlight_veins_comes_after_labelling_and_its_button_highlights_them() {
     assert!(actions.iter().any(finds), "{actions:?}");
 }
 
+/// Shows VN-05.
 #[test]
 fn once_found_the_veins_are_a_switch_that_shows_and_hides_them() {
     let (mut state, _) = crate::testing::labelled_head();
@@ -162,6 +166,7 @@ fn phase_shown() -> AppState {
     state
 }
 
+/// Shows QS-01.
 #[test]
 fn a_phase_series_is_offered_a_susceptibility_map_whose_button_makes_it() {
     let state = phase_shown();
@@ -180,12 +185,14 @@ fn a_phase_series_is_offered_a_susceptibility_map_whose_button_makes_it() {
     assert!(actions.contains(&makes), "{actions:?}");
 }
 
+/// Shows QS-01.
 #[test]
 fn a_series_that_is_not_phase_is_offered_no_map() {
     let said = tools_written(&able());
     assert!(!said.contains("Susceptibility map"), "{said}");
 }
 
+/// Shows QS-02.
 #[test]
 fn why_no_map_can_be_made_is_said_under_the_button() {
     let mut state = phase_shown();
@@ -201,6 +208,7 @@ fn why_no_map_can_be_made_is_said_under_the_button() {
     assert!(said.contains("being worked out"), "{said}");
 }
 
+/// Shows QS-05.
 #[test]
 fn while_the_map_is_shown_its_button_goes_back_to_the_phase() {
     let mut state = phase_shown();
@@ -213,6 +221,7 @@ fn while_the_map_is_shown_its_button_goes_back_to_the_phase() {
     assert!(actions.contains(&back), "{actions:?}");
 }
 
+/// Shows PL-25.
 #[test]
 fn a_plugins_entry_shows_and_hides_every_part_it_made_while_they_are_open() {
     let (mut state, _) = crate::testing::labelled_head();

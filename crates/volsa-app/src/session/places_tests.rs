@@ -44,6 +44,7 @@ fn leave_the_thick_scan_somewhere(session: &mut Session) -> Place {
     place
 }
 
+/// Shows LO-01, LO-02, LO-05 and LO-09.
 #[test]
 fn a_study_opened_again_comes_back_to_the_series_slice_window_and_view_it_was_left_at() {
     let kept = tempfile::tempdir().expect("a temporary folder");
@@ -91,6 +92,7 @@ fn a_study_opened_again_comes_back_to_the_series_slice_window_and_view_it_was_le
     assert_eq!(shown(&again), (Some(id(FINE_SCAN)), Place::fresh(64)));
 }
 
+/// Shows LO-01.
 #[test]
 fn opening_another_export_keeps_where_the_series_of_the_first_were_left() {
     let kept = tempfile::tempdir().expect("a temporary folder");
@@ -107,6 +109,7 @@ fn opening_another_export_keeps_where_the_series_of_the_first_were_left() {
     assert_eq!(shown(&session), (Some(id(THICK_SCAN)), left));
 }
 
+/// Shows LO-02.
 #[test]
 fn a_series_opened_by_the_person_is_shown_whatever_series_was_kept_as_the_first() {
     let kept = tempfile::tempdir().expect("a temporary folder");
@@ -128,6 +131,7 @@ fn a_series_opened_by_the_person_is_shown_whatever_series_was_kept_as_the_first(
     assert_eq!(again.state().viewports[0].series, Some(id(SCOUT)));
 }
 
+/// Shows LO-04.
 #[test]
 fn closing_before_what_is_kept_has_been_read_leaves_the_file_as_it_was() {
     let kept = tempfile::tempdir().expect("a temporary folder");
@@ -149,6 +153,7 @@ fn closing_before_what_is_kept_has_been_read_leaves_the_file_as_it_was() {
     assert_eq!(std::fs::read_to_string(&file).expect("reads"), before);
 }
 
+/// Shows LO-07.
 #[test]
 fn a_damaged_file_of_places_is_put_aside_whole_before_another_is_written() {
     let kept = tempfile::tempdir().expect("a temporary folder");

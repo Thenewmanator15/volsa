@@ -39,6 +39,7 @@ impl FrameOfReference {
 mod tests {
     use super::*;
 
+    /// Shows WP-01.
     #[test]
     fn the_digest_is_the_same_for_one_identifier_and_differs_for_another() {
         let made_up = "1.2.826.0.1.3680043.9.9999.77";
@@ -49,6 +50,7 @@ mod tests {
         );
     }
 
+    /// Shows WP-01.
     #[test]
     fn the_digest_does_not_give_the_identifier_away() {
         let made_up = "1.2.826.0.1.3680043.9.9999.77";
@@ -58,6 +60,7 @@ mod tests {
         assert_eq!(FrameOfReference::of("a").0, 0xaf63_dc4c_8601_ec8c);
     }
 
+    /// Shows WP-H9.
     #[test]
     fn the_digest_is_read_back_as_it_was_kept() {
         let made_up = FrameOfReference::of("1.2.826.0.1.3680043.9.9999.77");

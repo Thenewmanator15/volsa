@@ -44,6 +44,7 @@ fn four_markers_by_a_corner() -> (AppState, Vec<String>) {
     (state, names)
 }
 
+/// Shows UI-25.
 #[test]
 fn measurements_on_a_slice_are_written_apart_and_clear_of_the_writing_in_its_corners() {
     let (state, names) = four_markers_by_a_corner();

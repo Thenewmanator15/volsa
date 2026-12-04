@@ -9,6 +9,7 @@ use super::*;
 use crate::annotations::{Annotation, Annotations};
 use crate::testing::{FINE_SCAN, THICK_SCAN, id, shown};
 
+/// Shows UI-07.
 #[test]
 fn clearing_the_measurements_can_still_be_taken_back_after_another_series_is_shown_and_this_one_returns()
  {
@@ -49,6 +50,7 @@ fn clearing_the_measurements_can_still_be_taken_back_after_another_series_is_sho
     assert_eq!(labels(&state).len(), 2, "{:?}", labels(&state));
 }
 
+/// Shows UI-07.
 #[test]
 fn only_the_last_few_series_are_remembered_and_a_new_export_forgets_them() {
     use crate::annotations::MOST_LEFT as MOST;

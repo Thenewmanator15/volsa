@@ -26,6 +26,7 @@ fn spill_files(local: &std::path::Path) -> usize {
     std::fs::read_dir(local.join("cache")).map_or(0, Iterator::count)
 }
 
+/// Shows LS-15.
 #[test]
 fn a_series_within_the_budget_never_spills() {
     let local = tempfile::tempdir().expect("a temporary folder");
@@ -36,6 +37,7 @@ fn a_series_within_the_budget_never_spills() {
     assert_eq!(spill_files(local.path()), 0, "no file is made");
 }
 
+/// Shows LS-14.
 #[test]
 fn a_series_past_the_budget_spills_and_reads_the_same_values() {
     let local = tempfile::tempdir().expect("a temporary folder");
@@ -67,6 +69,7 @@ fn a_series_past_the_budget_spills_and_reads_the_same_values() {
     );
 }
 
+/// Shows LS-16.
 #[test]
 fn when_the_spill_file_cannot_be_made_the_volume_stays_and_a_notice_says_so() {
     let local = tempfile::tempdir().expect("a temporary folder");

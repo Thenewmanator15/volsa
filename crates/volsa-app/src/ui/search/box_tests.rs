@@ -131,6 +131,7 @@ pub(super) fn opened(ctx: &Context, state: &AppState) -> Search {
     search
 }
 
+/// Shows UI-05.
 #[test]
 fn no_key_is_taken_in_the_pass_after_the_box_opens() {
     // egui lets go of the focus of a widget in an area it draws unseen: the box says it has the
@@ -151,6 +152,7 @@ fn no_key_is_taken_in_the_pass_after_the_box_opens() {
     assert!(!super::holds_keyboard(&ctx));
 }
 
+/// Shows UI-06.
 #[test]
 fn an_unavailable_command_is_listed_and_says_why() {
     let state = AppState::default();
@@ -202,6 +204,7 @@ fn an_action_that_can_be_used_is_not_listed_with_a_reason() {
     assert!(!drawn.words.iter().any(|word| word.contains(NO_SCALE)));
 }
 
+/// Shows UI-37.
 #[test]
 fn the_list_is_not_rebuilt_while_nothing_changes() {
     let (state, _) = labelled_head();
@@ -237,6 +240,7 @@ fn the_list_is_not_rebuilt_while_nothing_changes() {
     );
 }
 
+/// Shows UI-03.
 #[test]
 fn an_action_that_can_be_used_says_where_it_lives_beneath_its_name() {
     let state = thick_scan_ready();

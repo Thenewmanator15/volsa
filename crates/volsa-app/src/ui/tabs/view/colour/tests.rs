@@ -24,6 +24,7 @@ fn heights(state: &AppState, words: &[&str]) -> Vec<f32> {
     words.iter().map(top).collect()
 }
 
+/// Shows CM-06.
 #[test]
 fn the_maps_and_invert_are_under_brightness_and_above_orientation() {
     let state = showing_a_scan_of("MR", None);
@@ -41,6 +42,7 @@ fn the_maps_and_invert_are_under_brightness_and_above_orientation() {
     assert!(tops[7] > lowest_map);
 }
 
+/// Shows CM-06.
 #[test]
 fn a_map_pressed_shows_the_scan_of_the_active_viewport_in_it() {
     let state = showing_a_scan_of("CT", None);
@@ -68,6 +70,7 @@ fn a_map_pressed_shows_the_scan_of_the_active_viewport_in_it() {
     }
 }
 
+/// Shows CM-07.
 #[test]
 fn for_a_picture_stored_in_colour_the_buttons_are_there_and_do_nothing() {
     let files = [three_series_files(), colour_files()].concat();

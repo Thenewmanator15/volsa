@@ -28,6 +28,7 @@ fn apart(placed: &[Placed]) -> bool {
     })
 }
 
+/// Shows UI-25.
 #[test]
 fn labels_that_do_not_meet_stay_put() {
     let wanted = [label(20.0, 20.0), label(200.0, 100.0), label(50.0, 250.0)];
@@ -39,6 +40,7 @@ fn labels_that_do_not_meet_stay_put() {
     }
 }
 
+/// Shows UI-25.
 #[test]
 fn crowded_labels_are_moved_apart_with_leaders() {
     // Four measurements ending at one point.
@@ -57,6 +59,7 @@ fn crowded_labels_are_moved_apart_with_leaders() {
     }
 }
 
+/// Shows UI-25.
 #[test]
 fn a_label_stays_inside_its_picture() {
     let bounds = picture();
@@ -82,6 +85,7 @@ fn a_label_stays_inside_its_picture() {
     assert!(crowded[1].rect.top() < crowded[0].rect.top(), "{crowded:?}");
 }
 
+/// Shows UI-25.
 #[test]
 fn a_label_keeps_clear_of_the_text_already_in_a_corner() {
     // Four lines of small type in the top left corner.
@@ -97,6 +101,7 @@ fn a_label_keeps_clear_of_the_text_already_in_a_corner() {
     );
 }
 
+/// Shows UI-25.
 #[test]
 fn with_no_clear_place_a_label_is_still_written_inside_the_picture() {
     // Room for two labels one above the other and no more, and three of them.
@@ -109,6 +114,7 @@ fn with_no_clear_place_a_label_is_still_written_inside_the_picture() {
     assert!(!placed[0].rect.intersects(placed[1].rect));
 }
 
+/// Shows UI-25.
 #[test]
 fn labels_in_one_row_keep_a_space_between_them_so_they_do_not_read_as_one() {
     // The second begins three points after the first ends: no overlap, but "Angle 2: 99.3"
@@ -134,6 +140,7 @@ fn moved_from_its_place(anchor: Pos2) -> Placed {
     place(&[wanted], &[blocker], picture())[0]
 }
 
+/// Shows UI-25.
 #[test]
 fn a_moved_region_label_never_covers_its_anchor_and_has_a_line() {
     // A region's label begins at its anchor's x, and one pulled left at the right edge begins
@@ -156,6 +163,7 @@ fn a_moved_region_label_never_covers_its_anchor_and_has_a_line() {
     }
 }
 
+/// Shows UI-25.
 #[test]
 fn a_label_that_cannot_move_clear_of_its_anchor_stays_where_it_wanted() {
     // Room for two rows only, and the anchor in the second: the one place a step down would

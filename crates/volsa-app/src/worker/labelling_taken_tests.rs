@@ -138,6 +138,7 @@ fn a_run_and_a_look_go_on_threads_of_their_own_and_not_on_the_workers_pool() {
     assert!(threads.iter().all(|name| name == OWN_THREAD), "{threads:?}");
 }
 
+/// Shows VN-03.
 #[test]
 fn highlighting_veins_on_a_scan_with_no_tube_says_none_were_found() {
     let _alone = one_at_a_time();

@@ -93,6 +93,7 @@ impl Window {
     }
 }
 
+/// Shows UI-01.
 #[test]
 fn floating_windows_open_over_the_pictures_and_close_with_esc() {
     // A big window with both columns, a medium one with both, and the smallest, where only the

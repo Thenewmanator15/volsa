@@ -185,6 +185,7 @@ fn zoom_pan_and_fit_change_only_the_view() {
     assert!(view.flip_v, "fitting keeps the picture the way up it was");
 }
 
+/// Shows UT-B-03.
 #[test]
 fn a_viewport_that_does_not_exist_is_ignored() {
     let mut state = showing(THICK_SCAN);
@@ -259,6 +260,7 @@ fn a_viewport_showing_nothing_ignores_movement() {
     assert_eq!(state, before);
 }
 
+/// Shows UT-B-03.
 #[test]
 fn resetting_puts_the_picture_back_fitted_unmirrored_unturned_with_the_automatic_window() {
     let mut state = showing(THICK_SCAN);

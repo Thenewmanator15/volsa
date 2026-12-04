@@ -118,6 +118,7 @@ fn halves() -> StandIn {
     }
 }
 
+/// Shows PL-21.
 #[test]
 fn a_job_is_opened_and_each_block_answered_with_labels() {
     let folder = tempfile::tempdir().expect("a folder");
@@ -132,6 +133,7 @@ fn a_job_is_opened_and_each_block_answered_with_labels() {
     serving.join().expect("the helper ended");
 }
 
+/// Shows PL-02.
 #[test]
 fn a_changed_network_file_is_refused_before_it_is_opened() {
     let folder = tempfile::tempdir().expect("a folder");
@@ -162,6 +164,7 @@ fn no_room_on_the_card_comes_back_as_no_room() {
     assert_eq!(refused, HelperError::Run(RunError::NoRoom));
 }
 
+/// Shows PL-14.
 #[test]
 fn an_answer_that_is_not_finite_comes_back_with_its_sentence() {
     let folder = tempfile::tempdir().expect("a folder");
@@ -177,6 +180,7 @@ fn an_answer_that_is_not_finite_comes_back_with_its_sentence() {
     assert_eq!(refused, HelperError::Answer(FinishError::NotFinite));
 }
 
+/// Shows PL-07.
 #[test]
 fn a_helper_that_ends_mid_block_is_a_failure_not_a_hang() {
     let folder = tempfile::tempdir().expect("a folder");
@@ -203,6 +207,7 @@ fn a_helper_that_ends_mid_block_is_a_failure_not_a_hang() {
     pretending.join().expect("ended");
 }
 
+/// Shows PL-07.
 #[test]
 fn every_sentence_is_one_to_show() {
     let all = [

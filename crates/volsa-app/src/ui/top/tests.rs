@@ -111,6 +111,7 @@ fn named(id: &str) -> String {
     commands::spoken(command, shows).into_owned()
 }
 
+/// Shows UI-01.
 #[test]
 fn the_top_bar_is_one_line_at_640_wide() {
     let mut bar = Bar::new(SMALLEST, 1.0, named_study());
@@ -140,6 +141,7 @@ fn the_top_bar_is_one_line_at_640_wide() {
     assert!(tallest < 40.0, "a row, not a block: {tallest}");
 }
 
+/// Shows UI-30.
 #[test]
 fn the_top_bar_keeps_open_search_and_the_menu_at_640() {
     // The smallest window at the usual size, and at twice it, which holds half as many points.
@@ -204,6 +206,7 @@ fn the_study_is_named_with_its_date_and_given_up_first_when_the_bar_is_full() {
     assert!(none.seen.words.iter().all(|(said, _)| !said.contains('·')));
 }
 
+/// Shows UI-01 and UI-04.
 #[test]
 fn the_open_menu_offers_a_folder_and_a_zip_file_or_dicomdir() {
     for (id, pick) in [("open.folder", Pick::Folder), ("open.file", Pick::File)] {
@@ -222,6 +225,7 @@ fn the_open_menu_offers_a_folder_and_a_zip_file_or_dicomdir() {
     assert_eq!(file.label, "Zip file or DICOMDIR…");
 }
 
+/// Shows UI-05.
 #[test]
 fn the_search_box_asks_for_the_search_and_the_results_hang_under_it() {
     for size in [[1400.0, 900.0], SMALLEST] {
@@ -275,6 +279,7 @@ fn the_search_box_asks_for_the_search_and_the_results_hang_under_it() {
     }
 }
 
+/// Shows UI-01 and UT-C-02.
 #[test]
 fn the_theme_button_opens_a_menu_of_the_three_themes_and_each_asks_for_its_own() {
     for theme in ThemeChoice::ALL {
@@ -301,6 +306,7 @@ fn menu_items(closed: &Seen, open: &Seen) -> Vec<String> {
     items.into_iter().map(|(name, _)| name.clone()).collect()
 }
 
+/// Shows UI-01, UI-04, UT-C-01 and UT-C-03.
 #[test]
 fn the_menu_holds_settings_full_screen_the_log_and_about() {
     let wanted = [
@@ -337,6 +343,7 @@ fn the_menu_holds_settings_full_screen_the_log_and_about() {
     }
 }
 
+/// Shows UI-29.
 #[test]
 fn the_bar_and_its_menu_read_in_both_themes() {
     for choice in [ThemeChoice::Dark, ThemeChoice::Light] {

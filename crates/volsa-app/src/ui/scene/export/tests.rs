@@ -87,6 +87,7 @@ fn a_picture_is_saved_and_the_notice_names_the_file_and_nothing_else() {
     );
 }
 
+/// Shows NW-08.
 #[test]
 fn a_picture_is_made_into_its_file_on_a_worker_which_says_when_it_is_saved() {
     let folder = tempfile::tempdir().expect("a temporary folder");
@@ -139,6 +140,7 @@ fn a_turntable_draws_seventy_two_scenes_at_full_quality_and_saves_them_as_a_gif(
     assert_eq!(frames, 72);
 }
 
+/// Shows LT-14.
 #[test]
 fn each_picture_of_a_lit_turntable_is_sharpened_and_an_even_one_is_left_even() {
     let lit = SceneParams {

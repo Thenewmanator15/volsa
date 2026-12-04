@@ -5,6 +5,7 @@ use super::theme::ThemeChoice;
 use super::top;
 use crate::state::AppState;
 
+/// Shows UI-04 and UT-C-02.
 #[test]
 fn the_top_bar_names_its_buttons_for_a_screen_reader() {
     let ctx = egui::Context::default();

@@ -8,6 +8,7 @@ use crate::scene::Scene;
 use crate::stopwatch::take_handed;
 use crate::testing::{a_render_state, cube, thick_scan_ready};
 
+/// Shows ST-01.
 #[test]
 fn a_volume_handed_over_as_the_scene_is_drawn_is_counted_with_the_uploads() {
     let Some(render) = a_render_state() else {

@@ -172,6 +172,7 @@ mod tests {
         }
     }
 
+    /// Shows LO-05.
     #[test]
     fn the_key_of_a_series_is_a_hash_that_does_not_give_the_identifier_away() {
         let key = series_key(&id("1.2.3"));

@@ -21,6 +21,7 @@ fn dated(mut state: AppState, dates: &[Option<&str>]) -> AppState {
     state
 }
 
+/// Shows UI-14.
 #[test]
 fn two_people_are_said_and_grouped() {
     // The first person's study is the earlier: the second person, of the newer, comes first.
@@ -62,6 +63,7 @@ fn two_people_are_said_and_grouped() {
     );
 }
 
+/// Shows UI-14.
 #[test]
 fn studies_are_listed_newest_first_and_the_undated_last() {
     // Each of a number of slices of its own, so that its card has a name of its own.
@@ -121,6 +123,7 @@ fn one_study_of_one_person_has_no_headings() {
     );
 }
 
+/// Shows UI-13 and UI-21.
 #[test]
 fn the_patients_name_is_nowhere_in_the_rail_while_details_are_off() {
     let page = series(3, "SC", "made-up page", 1);

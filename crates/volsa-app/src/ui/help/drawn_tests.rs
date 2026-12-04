@@ -153,6 +153,7 @@ fn drawn() -> Vec<String> {
     words
 }
 
+/// Shows UI-39, UT-A-08 and CM-06.
 #[test]
 fn the_topics_name_each_control_as_the_window_draws_it() {
     let drawn = drawn();
@@ -180,6 +181,7 @@ fn the_topics_name_each_control_as_the_window_draws_it() {
     }
 }
 
+/// Shows UI-39 and UT-A-08.
 #[test]
 fn the_width_and_level_are_the_boxes_marked_w_and_l_and_not_the_names_a_screen_reader_hears() {
     // The boxes read "W 400 HU" and "L 40 HU": "Window width" and "Window level" are only what a

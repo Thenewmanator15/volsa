@@ -61,6 +61,7 @@ fn rescaled(stored: impl Iterator<Item = i32>, slope: f64, intercept: f64) -> Ve
     stored.map(|number| rescale.value(number)).collect()
 }
 
+/// Shows NV-06.
 #[test]
 fn made_up_slices_get_the_windows_they_got_before() {
     // Unsigned numbers as an MR slice stores them: a dark surround and a body of tissue.
@@ -85,6 +86,7 @@ fn made_up_slices_get_the_windows_they_got_before() {
 }
 
 proptest! {
+    /// Shows NV-06.
     #[test]
     fn any_slice_of_stored_numbers_gets_the_windows_it_got_before(
         stored in prop::collection::vec(any::<i16>(), 0..600),

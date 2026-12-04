@@ -97,6 +97,7 @@ impl VolsaApp {
 mod tests {
     use super::*;
 
+    /// Shows ST-06.
     #[test]
     fn the_speed_line_is_off_until_it_is_switched_on_and_goes_off_again() {
         let mut watch = Watch::default();
@@ -112,6 +113,7 @@ mod tests {
         assert_eq!(watch.line(), None);
     }
 
+    /// Shows ST-06.
     #[test]
     fn the_speed_line_is_one_action_found_by_the_words_of_someone_reporting_slowness() {
         use crate::ui::commands::{self, Does, Request};
@@ -130,6 +132,7 @@ mod tests {
         assert_eq!(command.key, None);
     }
 
+    /// Shows ST-04.
     #[test]
     fn a_pass_drawn_again_is_the_same_frame_and_the_whole_comes_with_the_next() {
         let mut watch = Watch::default();

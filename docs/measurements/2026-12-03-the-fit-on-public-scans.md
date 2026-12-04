@@ -1,5 +1,7 @@
 # The fit on public scans of heads from several visits
 
+Shows WP-F16.
+
 Measured on 3 December 2026, on scans anyone may download, so that what lining up two dates does
 on real heads can be written down and checked again.
 

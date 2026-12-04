@@ -12,6 +12,7 @@ use super::stand_ins::{self, GIB, PATIENCE, StandIn, WHEN, card_a, one_at_a_time
 use crate::action::{Action, Effect};
 use crate::labels::NamesFrom;
 
+/// Shows LS-18.
 #[test]
 fn a_run_says_its_stages_in_order_then_brings_back_its_parts_and_who_made_them() {
     let _alone = one_at_a_time();
@@ -70,6 +71,7 @@ fn a_run_says_its_stages_in_order_then_brings_back_its_parts_and_who_made_them()
     assert_eq!(lab.said(), [], "and that is all");
 }
 
+/// Shows LS-18.
 #[test]
 fn a_card_without_room_gives_way_to_the_processor_and_the_result_says_so() {
     let _alone = one_at_a_time();
@@ -92,6 +94,7 @@ fn a_card_without_room_gives_way_to_the_processor_and_the_result_says_so() {
     assert_eq!(lab.stand_in.opened(), tried);
 }
 
+/// Shows LS-18.
 #[test]
 fn a_card_that_stops_answering_is_said_and_is_not_tried_again() {
     let _alone = one_at_a_time();
@@ -123,6 +126,7 @@ fn a_card_that_stops_answering_is_said_and_is_not_tried_again() {
     assert_eq!(opened.len(), 6, "{opened:?}");
 }
 
+/// Shows LS-18.
 #[test]
 fn a_card_without_room_that_gives_way_to_another_card_is_said() {
     let _alone = one_at_a_time();
@@ -150,6 +154,7 @@ fn a_card_without_room_that_gives_way_to_another_card_is_said() {
     assert!(on_b, "{:?}", lab.stand_in.opened());
 }
 
+/// Shows LS-18.
 #[test]
 fn scores_that_do_not_fit_on_the_card_are_made_on_the_processor_and_it_is_said() {
     let _alone = one_at_a_time();
@@ -205,12 +210,14 @@ fn assert_over_part_way(lab: &Lab, said: &[Action]) {
     assert_eq!(lab.stand_in.opened(), opened);
 }
 
+/// Shows LS-18.
 #[test]
 fn a_run_stopped_after_its_first_stages_says_and_keeps_nothing_more() {
     let (lab, said) = held_run(|lab| ask(lab, Effect::StopLabelling));
     assert_over_part_way(&lab, &said);
 }
 
+/// Shows LS-18.
 #[test]
 fn labels_given_up_during_a_run_take_its_result_with_them() {
     let _alone = one_at_a_time();
@@ -226,6 +233,7 @@ fn labels_given_up_during_a_run_take_its_result_with_them() {
     assert_eq!(lab.stand_in.opened().len(), 4);
 }
 
+/// Shows LS-18.
 #[test]
 fn a_network_that_panics_fails_its_run_and_the_next_run_works() {
     let _alone = one_at_a_time();
@@ -244,6 +252,7 @@ fn a_network_that_panics_fails_its_run_and_the_next_run_works() {
     assert_eq!(run, Some(2));
 }
 
+/// Shows LS-18.
 #[test]
 fn a_network_that_fails_in_its_own_words_is_said_in_plain_words_and_nothing_else_is_tried() {
     let card = Device::Card(card_a().id);
@@ -271,6 +280,7 @@ fn assert_over_because_the_scan_changed(lab: &Lab, said: &[Action]) {
     assert_over_part_way(lab, before);
 }
 
+/// Shows LS-18.
 #[test]
 fn a_run_whose_series_gives_way_to_another_in_the_store_is_over_and_says_once_that_the_scan_changed()
  {
@@ -278,12 +288,14 @@ fn a_run_whose_series_gives_way_to_another_in_the_store_is_over_and_says_once_th
     assert_over_because_the_scan_changed(&lab, &said);
 }
 
+/// Shows LS-18.
 #[test]
 fn a_run_whose_volume_is_made_again_for_its_series_is_over_and_says_once_that_the_scan_changed() {
     let (lab, said) = held_run(Lab::the_volume_made_again);
     assert_over_because_the_scan_changed(&lab, &said);
 }
 
+/// Shows LS-18.
 #[test]
 fn a_run_that_was_stopped_says_nothing_when_its_volume_goes_after() {
     let (lab, said) = held_run(|lab| {
@@ -293,6 +305,7 @@ fn a_run_that_was_stopped_says_nothing_when_its_volume_goes_after() {
     assert_over_part_way(&lab, &said);
 }
 
+/// Shows LS-18.
 #[test]
 fn a_run_holds_the_turn_from_its_start_to_its_end() {
     let _alone = one_at_a_time();
@@ -314,6 +327,7 @@ fn a_run_holds_the_turn_from_its_start_to_its_end() {
     assert!(!held(), "and lets it go at its end");
 }
 
+/// Shows LS-18.
 #[test]
 fn a_run_asked_for_after_a_stopped_one_has_no_network_open_beside_the_stopped_ones() {
     let _alone = one_at_a_time();

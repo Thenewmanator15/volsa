@@ -57,6 +57,7 @@ fn locked() -> (AppState, Vec<Effect>) {
     (state, effects)
 }
 
+/// Shows WP-H7.
 #[test]
 fn locking_keeps_the_line_up_for_every_scan_of_the_two_dates_and_asks_for_it_to_be_kept() {
     let (mut state, effects) = locked();
@@ -85,6 +86,7 @@ fn locking_keeps_the_line_up_for_every_scan_of_the_two_dates_and_asks_for_it_to_
     assert_eq!(words(&state), [BY_HAND]);
 }
 
+/// Shows WP-H7 and WP-H8.
 #[test]
 fn a_lock_wins_over_volsa_and_nothing_moves_it() {
     let mut state = compared(&lined(fit_rigid(), false));
@@ -109,6 +111,7 @@ fn a_lock_wins_over_volsa_and_nothing_moves_it() {
     assert_eq!(state.comparing(0).expect("comparing").hand, None);
 }
 
+/// Shows WP-H12.
 #[test]
 fn who_is_said_as_it_was_locked() {
     let mut state = compared(&FitFound::Guessed(guesses(2)));
@@ -148,6 +151,7 @@ fn who_is_said_as_it_was_locked() {
     assert_eq!(words(&state), [FINE_TUNED, FAIR]);
 }
 
+/// Shows WP-H7.
 #[test]
 fn the_switch_shows_a_locked_pair_as_scanned_and_back() {
     let (mut state, _) = locked();
@@ -161,6 +165,7 @@ fn the_switch_shows_a_locked_pair_as_scanned_and_back() {
     assert_eq!(placement(&state), placed);
 }
 
+/// Shows WP-H7.
 #[test]
 fn unlock_adjusts_from_the_lock_and_cancel_leaves_it_locked_as_it_was() {
     let (mut state, _) = locked();
@@ -178,6 +183,7 @@ fn unlock_adjusts_from_the_lock_and_cancel_leaves_it_locked_as_it_was() {
     assert_eq!(placement(&state), placed);
 }
 
+/// Shows WP-H8.
 #[test]
 fn forget_gives_volsas_line_up_back_and_forgets_the_lock() {
     let mut state = compared(&lined(fit_rigid(), false));
@@ -206,6 +212,7 @@ fn forget_gives_volsas_line_up_back_and_forgets_the_lock() {
     );
 }
 
+/// Shows WP-H7.
 #[test]
 fn a_lock_holds_when_the_two_dates_are_compared_the_other_way_round() {
     let (mut state, _) = locked();
@@ -227,6 +234,7 @@ fn a_lock_holds_when_the_two_dates_are_compared_the_other_way_round() {
     assert!(apart < 1e-9, "{apart}");
 }
 
+/// Shows WP-H9.
 #[test]
 fn dates_with_no_frame_of_reference_are_locked_while_the_export_is_open_only() {
     let mut state = thick_scan_ready();
@@ -260,6 +268,7 @@ fn read_from_this_computer(state: &mut AppState, by_hand: ByHand) -> Vec<Effect>
     reduce(state, Action::Places(loaded))
 }
 
+/// Shows WP-H9.
 #[test]
 fn a_lock_read_from_this_computer_shows_the_two_dates_locked_as_they_were() {
     let mut state = two_visits(Kind::Phase, true);
@@ -283,6 +292,7 @@ fn a_lock_read_from_this_computer_shows_the_two_dates_locked_as_they_were() {
     assert_eq!(placement(&state), Some(fit_rigid()));
 }
 
+/// Shows WP-H9.
 #[test]
 fn a_lock_made_in_this_run_is_not_replaced_by_what_the_file_held() {
     let (mut state, _) = locked();

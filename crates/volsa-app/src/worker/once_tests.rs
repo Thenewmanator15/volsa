@@ -29,6 +29,7 @@ fn held_in_the_cache(bench: &Bench, series: &str, slices: usize) -> usize {
     (0..slices).filter(held).count()
 }
 
+/// Shows LS-01 and LS-03.
 #[test]
 fn building_a_volume_keeps_no_second_copy() {
     let bench = Bench::with_budget(1 << 20);
@@ -69,6 +70,7 @@ fn once_a_volume_is_built_its_slices_are_not_decoded_again() {
     );
 }
 
+/// Shows LS-12.
 #[test]
 fn while_a_volume_is_wanted_the_viewport_decodes_only_the_slice_it_shows() {
     let bench = Bench::with_budget(1 << 20);

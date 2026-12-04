@@ -51,6 +51,7 @@ fn draws<'a>(
     }
 }
 
+/// Shows UI-01.
 #[test]
 fn the_panel_shows_the_five_tabs_in_order() {
     let titles = ["View", "Measure", "3D", "Labels", "Tools"];
@@ -72,6 +73,7 @@ fn the_panel_shows_the_five_tabs_in_order() {
     );
 }
 
+/// Shows UI-01.
 #[test]
 fn the_panel_is_at_the_right_and_holds_what_its_tab_asks() {
     let (mut panel, state, mut drew) = (PanelState::default(), AppState::default(), Drew::new());
@@ -102,6 +104,7 @@ fn clicking_a_tab_shows_it() {
     assert_eq!(drew.shown.last(), Some(&Tab::Scene));
 }
 
+/// Shows UI-32.
 #[test]
 fn a_folded_panel_is_a_strip_of_tab_icons_with_names() {
     let mut panel = PanelState {
@@ -167,6 +170,7 @@ fn clicking_an_icon_of_a_folded_panel_opens_that_tab() {
     assert!(drew.rect.width() > STRIP, "{:?}", drew.rect);
 }
 
+/// Shows UI-32.
 #[test]
 fn the_fold_button_folds_the_panel_and_unfolds_it() {
     let mut panel = PanelState::default();
@@ -182,6 +186,7 @@ fn the_fold_button_folds_the_panel_and_unfolds_it() {
     assert_eq!(panel.tab, Tab::View, "the tab that was open is open again");
 }
 
+/// Shows UI-32.
 #[test]
 fn the_panel_is_held_between_260_points_and_two_fifths() {
     // Its share of the window, when that is between the limits.
@@ -198,6 +203,7 @@ fn the_panel_is_held_between_260_points_and_two_fifths() {
     assert!(near(width(400.0, 0.3), 160.0));
 }
 
+/// Shows UI-32.
 #[test]
 fn dragging_the_edge_changes_the_share_as_far_as_the_limits_allow() {
     // The edge pulled to the left makes the panel wider.
@@ -265,6 +271,7 @@ fn every_tab_has_an_action_that_shows_it() {
     );
 }
 
+/// Shows UI-30.
 #[test]
 fn the_icons_of_a_folded_panel_fit_in_a_window_as_short_as_the_smallest_at_twice_the_size() {
     // 640 by 480 with the interface at twice its size is 320 by 240 points, of which the bars

@@ -163,6 +163,7 @@ mod tests {
         assert_eq!((middle.x, middle.y, middle.z), (1.0, 0.5, 0.5));
     }
 
+    /// Shows WP-F8.
     #[test]
     fn a_held_volume_gives_the_copy_its_values_give() {
         let volume = filled([5, 5, 7], |col, row, slice| f32::from(col * row + slice));
@@ -191,6 +192,7 @@ mod tests {
         );
     }
 
+    /// Shows WP-F8.
     #[test]
     fn a_copy_given_up_is_not_made_and_a_slice_not_there_is_said() {
         let volume = filled([4, 4, 4], |_, _, _| 1.0);

@@ -88,6 +88,7 @@ mod tests {
     use crate::scene::Look;
     use crate::testing::{SIDE, ball, headless_scene, scene_of};
 
+    /// Shows NW-07.
     #[test]
     fn what_the_device_works_out_is_built_a_piece_at_a_time_before_a_volume_needs_it() {
         let Some(gpu) = headless_scene() else {
@@ -116,6 +117,7 @@ mod tests {
         assert!(parts.is_built_ahead());
     }
 
+    /// Shows NW-07.
     #[test]
     fn what_a_lit_picture_needs_is_built_once_ahead_and_shared_with_the_shader() {
         let Some(gpu) = headless_scene() else {
@@ -150,6 +152,7 @@ mod tests {
         );
     }
 
+    /// Shows NW-07.
     #[test]
     fn a_pipeline_sharing_the_shader_draws_the_same_picture_and_holds_its_own_volume() {
         let Some(gpu) = headless_scene() else {

@@ -58,6 +58,7 @@ fn asks_for_a_volume(effects: &[Effect]) -> bool {
     effects.iter().any(is_build)
 }
 
+/// Shows BL-08.
 #[test]
 fn a_series_read_first_is_shown_at_once_at_its_middle_slice() {
     let mut state = asked();
@@ -84,6 +85,7 @@ fn a_series_read_first_is_shown_at_once_at_its_middle_slice() {
     assert_eq!(state.opening.read_first, Some(id(FINE_SCAN)));
 }
 
+/// Shows BL-08.
 #[test]
 fn an_early_pick_is_opened_only_into_a_free_first_viewport() {
     let mut state = asked();
@@ -98,6 +100,7 @@ fn an_early_pick_is_opened_only_into_a_free_first_viewport() {
     assert_eq!(state.opening.read_first, Some(id(FINE_SCAN)));
 }
 
+/// Shows BL-08.
 #[test]
 fn an_early_pick_is_opened_only_if_the_end_of_reading_would_open_it() {
     // So far the 64-slice series is the most detailed; a worker names the 30-slice one.
@@ -118,6 +121,7 @@ fn an_early_pick_is_opened_only_if_the_end_of_reading_would_open_it() {
     assert_eq!(state.viewports[0], ViewportState::default());
 }
 
+/// Shows BL-10.
 #[test]
 fn the_right_early_pick_stays_as_it_is_when_the_reading_ends() {
     let mut state = early(fine_alone(), FINE_SCAN);
@@ -142,6 +146,7 @@ fn the_right_early_pick_stays_as_it_is_when_the_reading_ends() {
     assert_eq!(state.opening, crate::opening::Opening::default());
 }
 
+/// Shows BL-10.
 #[test]
 fn a_series_chosen_by_hand_while_reading_is_still_built_again_at_the_end() {
     // As before: a series that was not read first may have gained slices.
@@ -153,6 +158,7 @@ fn a_series_chosen_by_hand_while_reading_is_still_built_again_at_the_end() {
     assert!(asks_for_a_volume(&effects), "{effects:?}");
 }
 
+/// Shows BL-10.
 #[test]
 fn an_untouched_early_pick_gives_way_once_to_a_more_detailed_series() {
     let mut state = early(thick_alone(), THICK_SCAN);
@@ -172,6 +178,7 @@ fn an_untouched_early_pick_gives_way_once_to_a_more_detailed_series() {
     );
 }
 
+/// Shows BL-09.
 #[test]
 fn a_touch_makes_the_early_pick_the_persons_and_it_stays() {
     let touches = [
@@ -220,6 +227,7 @@ fn kept_first(state: &mut AppState) -> Vec<Effect> {
     reduce(state, Action::Places(report))
 }
 
+/// Shows BL-10.
 #[test]
 fn an_untouched_early_pick_gives_way_to_the_series_shown_last_time() {
     let mut state = early(fine_alone(), FINE_SCAN);
@@ -231,6 +239,7 @@ fn an_untouched_early_pick_gives_way_to_the_series_shown_last_time() {
     assert_eq!(state.viewports[0].series, Some(id(THICK_SCAN)));
 }
 
+/// Shows BL-10.
 #[test]
 fn a_touched_early_pick_does_not_give_way_to_the_series_shown_last_time() {
     let mut state = early(fine_alone(), FINE_SCAN);
@@ -242,6 +251,7 @@ fn a_touched_early_pick_does_not_give_way_to_the_series_shown_last_time() {
     assert_eq!(state.viewports[0].slice, 34);
 }
 
+/// Shows BL-11.
 #[test]
 fn opening_another_export_shows_nothing_of_the_first() {
     let mut state = early(fine_alone(), FINE_SCAN);
@@ -269,6 +279,7 @@ fn opening_another_export_shows_nothing_of_the_first() {
     assert_eq!(state.viewports[0].series, Some(id(FINE_SCAN)), "not let go");
 }
 
+/// Shows BL-12.
 #[test]
 fn a_series_that_held_more_than_was_read_is_let_go_of_everywhere() {
     let mut state = early(fine_alone(), FINE_SCAN);
@@ -299,6 +310,7 @@ fn a_series_that_held_more_than_was_read_is_let_go_of_everywhere() {
     assert!(asks_for_a_volume(&effects), "{effects:?}");
 }
 
+/// Shows BL-12.
 #[test]
 fn an_export_that_cannot_be_read_through_leaves_nothing_of_it_on_show() {
     let mut state = early(fine_alone(), FINE_SCAN);
@@ -315,6 +327,7 @@ fn said_of(state: &mut AppState, opened: u64, said: Action) -> Vec<Effect> {
     reduce(state, Action::Opening(OpeningAction::Of { opened, said }))
 }
 
+/// Shows BL-11.
 #[test]
 fn what_is_said_of_the_index_of_an_export_that_was_left_changes_nothing() {
     let mut state = asked();

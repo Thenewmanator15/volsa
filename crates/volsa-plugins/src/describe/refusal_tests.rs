@@ -23,6 +23,7 @@ fn without(object: &mut Value, key: &str) {
     object.as_object_mut().expect("an object").remove(key);
 }
 
+/// Shows PL-04.
 #[test]
 fn text_that_is_not_json_is_not_a_description() {
     let said = read_description(b"not json")
@@ -41,6 +42,7 @@ fn text_that_is_not_json_is_not_a_description() {
     );
 }
 
+/// Shows PL-04.
 #[test]
 fn format_two_is_refused_whatever_else_it_holds() {
     let said = read_description(br#"{"format": 2, "anything": [1]}"#).expect_err("refused");
@@ -48,12 +50,14 @@ fn format_two_is_refused_whatever_else_it_holds() {
     assert_eq!(said.to_string(), words);
 }
 
+/// Shows PL-04.
 #[test]
 fn a_description_without_a_scaling_names_input_scaling() {
     let said = refused(|value| without(&mut value["input"], "scaling"));
     assert_eq!(said, "The description's input.scaling is missing.");
 }
 
+/// Shows PL-04.
 #[test]
 fn an_unknown_field_is_refused() {
     let said = refused(|value| value["colour_scheme"] = json!("dark"));
@@ -68,12 +72,14 @@ fn an_unknown_field_is_refused() {
     );
 }
 
+/// Shows PL-04.
 #[test]
 fn an_unknown_kind_is_refused() {
     let said = refused(|value| value["kind"] = json!("segmentation"));
     assert_eq!(said, "The description's kind is not one Volsa knows.");
 }
 
+/// Shows PL-04 and PL-20.
 #[test]
 fn a_name_with_a_right_to_left_mark_or_a_line_break_is_refused() {
     for name in ["Brain\u{202E}niarB", "Brain\nstrip", "Brain\u{200B}"] {
@@ -85,6 +91,7 @@ fn a_name_with_a_right_to_left_mark_or_a_line_break_is_refused() {
     }
 }
 
+/// Shows PL-04 and PL-20.
 #[test]
 fn text_longer_than_its_limit_or_empty_is_refused() {
     let said = refused(|value| value["name"] = json!("n".repeat(61)));
@@ -100,6 +107,7 @@ fn text_longer_than_its_limit_or_empty_is_refused() {
     );
 }
 
+/// Shows PL-04.
 #[test]
 fn an_id_must_be_lower_case_letters_digits_dots_and_dashes() {
     for id in ["Example.Strip", "ab", "has space", "a/b"] {
@@ -109,12 +117,14 @@ fn an_id_must_be_lower_case_letters_digits_dots_and_dashes() {
     }
 }
 
+/// Shows PL-04.
 #[test]
 fn a_sum_that_is_not_sixty_four_hex_digits_is_refused() {
     let said = refused(|value| value["files"][0]["sha256"] = json!("abc"));
     assert_eq!(said, "The description's files.sha256 is not a SHA-256 sum.");
 }
 
+/// Shows PL-04.
 #[test]
 fn axes_must_name_each_pair_once() {
     for axes in ["LRA", "LIAS", "lia", "LIX"] {
@@ -125,6 +135,7 @@ fn axes_must_name_each_pair_once() {
     }
 }
 
+/// Shows PL-04.
 #[test]
 fn a_spacing_or_a_side_that_is_not_above_nought_is_refused() {
     let said = refused(|value| value["input"]["spacing_mm"] = json!([1, 0, 1]));
@@ -137,6 +148,7 @@ fn a_spacing_or_a_side_that_is_not_above_nought_is_refused() {
     assert_eq!(said, words);
 }
 
+/// Shows PL-04.
 #[test]
 fn a_step_longer_than_its_block_is_refused() {
     let said = refused(|value| {
@@ -150,6 +162,7 @@ fn a_step_longer_than_its_block_is_refused() {
     assert_eq!(said, words);
 }
 
+/// Shows PL-04.
 #[test]
 fn a_fit_needs_exactly_one_of_whole_and_blocks() {
     let said = refused(|value| value["input"]["fit"] = json!({ "outside": "lowest" }));
@@ -159,6 +172,7 @@ fn a_fit_needs_exactly_one_of_whole_and_blocks() {
     );
 }
 
+/// Shows PL-04.
 #[test]
 fn grid_statistics_need_a_whole_box_and_the_lowest_outside() {
     let words = "The description's input.scaling.over can be grid only with a whole box and \
@@ -174,6 +188,7 @@ fn grid_statistics_need_a_whole_box_and_the_lowest_outside() {
     assert_eq!(said, words);
 }
 
+/// Shows PL-04.
 #[test]
 fn percentiles_out_of_order_are_refused() {
     let said = refused(|value| value["input"]["scaling"]["low"] = json!(99));
@@ -181,6 +196,7 @@ fn percentiles_out_of_order_are_refused() {
     assert_eq!(said, words);
 }
 
+/// Shows PL-04.
 #[test]
 fn dividing_by_nought_is_refused() {
     let said = refused(|value| {
@@ -193,6 +209,7 @@ fn dividing_by_nought_is_refused() {
     );
 }
 
+/// Shows PL-04.
 #[test]
 fn a_channel_label_without_a_name_is_refused() {
     let said = refused(|value| value["output"]["channels"] = json!([0, 2]));
@@ -202,6 +219,7 @@ fn a_channel_label_without_a_name_is_refused() {
     );
 }
 
+/// Shows PL-04.
 #[test]
 fn names_sharing_an_id_or_a_name_and_side_are_refused() {
     let said = refused(|value| {
@@ -223,6 +241,7 @@ fn names_sharing_an_id_or_a_name_and_side_are_refused() {
     );
 }
 
+/// Shows PL-04.
 #[test]
 fn a_contrast_volsa_does_not_know_is_refused() {
     let said = refused(|value| value["accepts"]["contrast"] = json!(["T7"]));
@@ -232,18 +251,21 @@ fn a_contrast_volsa_does_not_know_is_refused() {
     );
 }
 
+/// Shows PL-04.
 #[test]
 fn a_modality_list_must_not_be_empty() {
     let said = refused(|value| value["accepts"]["modality"] = json!([]));
     assert_eq!(said, "The description's accepts.modality is empty.");
 }
 
+/// Shows PL-04.
 #[test]
 fn a_kind_needs_its_own_output() {
     let said = refused(|value| value["kind"] = json!("number"));
     assert_eq!(said, "The description's output.name is missing.");
 }
 
+/// Shows PL-04 and PL-25.
 #[test]
 fn see_through_is_false_when_left_out_true_when_said_and_must_be_true_or_false() {
     let output = |value: &Value| match read(value).expect("reads").output {

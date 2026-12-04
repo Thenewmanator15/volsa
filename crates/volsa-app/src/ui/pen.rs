@@ -259,6 +259,7 @@ mod tests {
         output.textures_delta.clear();
     }
 
+    /// Shows CM-11.
     #[test]
     fn the_edge_letters_and_the_scale_bar_are_the_same_colours_in_both_themes() {
         use crate::ui::seen;

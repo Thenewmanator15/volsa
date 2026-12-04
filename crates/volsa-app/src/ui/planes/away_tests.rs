@@ -23,6 +23,7 @@ fn scan_and_scene() -> (crate::state::AppState, volsa_core::HeldVolume) {
     (state, held)
 }
 
+/// Shows NV-01.
 #[test]
 fn the_value_under_the_pointer_on_a_plane_brings_no_slab_back_from_disk() {
     let (state, scan) = scan_and_scene();

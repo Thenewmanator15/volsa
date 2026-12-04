@@ -61,6 +61,7 @@ fn made_and_failed() -> (AppState, String) {
     (state, said)
 }
 
+/// Shows UI-26.
 #[test]
 fn the_labels_tab_says_who_made_them_before_any_part() {
     let (state, _) = labelled_head();
@@ -69,6 +70,7 @@ fn the_labels_tab_says_who_made_them_before_any_part() {
     assert!(made < top_of(&seen, "half"), "{:?}", seen.words);
 }
 
+/// Shows UI-26.
 #[test]
 fn a_failed_check_comes_first_then_who_made_them_then_the_overview_and_then_the_parts() {
     let (state, check) = made_and_failed();
@@ -84,6 +86,7 @@ fn a_failed_check_comes_first_then_who_made_them_then_the_overview_and_then_the_
     assert!(down.windows(2).all(|pair| pair[0] < pair[1]), "{down:?}");
 }
 
+/// Shows UI-26.
 #[test]
 fn the_overview_has_one_row_per_group_with_its_count() {
     let seen = seen(&named());
@@ -117,6 +120,7 @@ fn click(state: &AppState, name: &str) -> Vec<Action> {
     actions
 }
 
+/// Shows UI-26 and UT-A-05.
 #[test]
 fn hiding_a_group_from_its_own_box_in_the_list_sends_group_show() {
     // The overview has no switch of its own for this: one control for one job.
@@ -151,6 +155,7 @@ fn a_long_list() -> AppState {
     labelled_with(everything, None, NamesFrom::Table, None)
 }
 
+/// Shows UI-26.
 #[test]
 fn clicking_a_group_in_the_overview_scrolls_the_list_to_it() {
     let state = a_long_list();
@@ -171,6 +176,7 @@ fn clicking_a_group_in_the_overview_scrolls_the_list_to_it() {
     );
 }
 
+/// Shows UI-26.
 #[test]
 fn the_search_and_the_part_chosen_stay_in_view_while_the_list_scrolls() {
     let mut state = a_long_list();
@@ -220,6 +226,7 @@ fn the_search_and_the_part_chosen_stay_in_view_while_the_list_scrolls() {
     );
 }
 
+/// Shows UI-26.
 #[test]
 fn a_group_the_search_hides_is_reached_from_the_overview_by_clearing_the_search() {
     let state = named();
@@ -241,6 +248,7 @@ fn a_group_the_search_hides_is_reached_from_the_overview_by_clearing_the_search(
     assert_eq!(view.search, "hip", "the group was in the list already");
 }
 
+/// Shows UI-01, UI-07, UI-26 and UT-A-05.
 #[test]
 fn clicking_down_the_tab_finds_everything_it_offers() {
     let state = named();
@@ -340,6 +348,7 @@ fn the_tab_says_what_the_labels_are_where_their_names_came_from_and_the_models_c
     assert!(said.contains("called by their numbers"), "{said}");
 }
 
+/// Shows UI-26.
 #[test]
 fn with_no_labels_the_tab_says_what_they_are_and_offers_to_open_some_or_to_label_the_scan() {
     let state = thick_scan_ready();
@@ -378,6 +387,7 @@ fn while_labels_are_read_and_when_they_fail_the_tab_says_so() {
     );
 }
 
+/// Shows UI-07.
 #[test]
 fn labels_of_another_study_are_said_to_be_and_can_be_closed() {
     let mut state = named();

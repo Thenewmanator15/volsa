@@ -54,12 +54,14 @@ fn on(key: Key, held: Held, state: &AppState) -> Option<Gives> {
     gives(command.does.clone(), state)
 }
 
+/// Shows UI-03.
 #[test]
 fn ids_are_unique() {
     let ids: HashSet<&str> = all().iter().map(|command| command.id).collect();
     assert_eq!(ids.len(), all().len());
 }
 
+/// Shows UI-03, UT-C-04, CM-06 and WP-H5.
 #[test]
 fn no_two_commands_share_a_key() {
     let keyed = all()
@@ -126,6 +128,7 @@ fn what_0_6_0_gave() -> Vec<(Key, Held, Gives)> {
     ]
 }
 
+/// Shows UI-03, UI-04 and UI-31.
 #[test]
 fn every_key_of_0_6_0_still_does_what_it_did() {
     let state = thick_scan_ready();
@@ -226,6 +229,7 @@ fn a_key_does_nothing_while_its_action_cannot_be_used() {
     assert_eq!(undo(&state), Some(Gives::Act(Action::Undo)));
 }
 
+/// Shows UI-04, UT-C-04 and CM-06.
 #[test]
 fn the_help_lists_every_command_with_a_key() {
     let with_keys: Vec<_> = all()
@@ -241,6 +245,7 @@ fn the_help_lists_every_command_with_a_key() {
     }
 }
 
+/// Shows UI-03.
 #[test]
 fn every_command_has_a_name_a_label_and_one_other_word() {
     for command in all() {
@@ -288,6 +293,7 @@ fn typed(typing: bool) -> (Vec<Action>, Vec<Request>) {
     taken
 }
 
+/// Shows UI-04 and UI-05.
 #[test]
 fn keys_do_nothing_while_a_text_field_has_focus() {
     let (actions, requests) = typed(true);
@@ -305,6 +311,7 @@ fn keys_do_nothing_while_a_text_field_has_focus() {
     );
 }
 
+/// Shows UI-04.
 #[test]
 fn a_hint_is_the_name_and_key_then_what_explains_it() {
     let hint_of = |id| hint(find(id).expect("listed"));
@@ -317,6 +324,7 @@ fn a_hint_is_the_name_and_key_then_what_explains_it() {
     );
 }
 
+/// Shows UI-03.
 #[test]
 fn an_action_for_some_profiles_is_offered_only_for_them() {
     let fit = find("view.fit").expect("listed");
@@ -336,6 +344,7 @@ fn an_action_for_some_profiles_is_offered_only_for_them() {
     assert!(!offered(&for_mr, &AppState::default()), "no scan is shown");
 }
 
+/// Shows UI-05.
 #[test]
 fn ctrl_k_and_a_slash_open_the_search_and_nothing_else_does() {
     let state = AppState::default();
@@ -364,6 +373,7 @@ fn ctrl_k_and_a_slash_open_the_search_and_nothing_else_does() {
     assert_eq!(command.key.map(|key| key.shown), Some("Ctrl+K or /"));
 }
 
+/// Shows UT-C-04.
 #[test]
 fn the_panel_is_folded_by_a_key_as_the_series_list_is_and_each_tab_is_shown_by_its_action() {
     let state = thick_scan_ready();

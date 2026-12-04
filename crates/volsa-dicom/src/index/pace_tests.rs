@@ -20,6 +20,7 @@ fn three_thousand_files() -> Vec<(String, Vec<u8>)> {
     [series(31), series(32), series(33)].concat()
 }
 
+/// Shows NV-09.
 #[test]
 fn a_few_thousand_headers_are_reported_by_the_clock_and_indexed_as_before() {
     let files = three_thousand_files();

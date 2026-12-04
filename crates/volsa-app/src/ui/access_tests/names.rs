@@ -48,6 +48,7 @@ fn faulted(state: &mut AppState, series: &str, problem: &SeriesProblem) {
     }
 }
 
+/// Shows UI-33.
 #[test]
 fn a_card_says_its_name_and_whether_it_is_selected() {
     let mut state = thick_scan_ready();
@@ -96,6 +97,7 @@ fn pictures(told: &Told) -> Vec<&str> {
     clickable.map(|node| node.name.as_str()).collect()
 }
 
+/// Shows UI-33.
 #[test]
 fn a_viewport_says_which_slice_it_shows() {
     let mut state = thick_scan_ready();
@@ -140,6 +142,7 @@ fn pictures_of(state: &AppState) -> Vec<String> {
     pictures(&told).into_iter().map(str::to_owned).collect()
 }
 
+/// Shows UI-33.
 #[test]
 fn several_viewports_say_which_one_the_keys_act_on_and_which_are_empty() {
     let mut state = thick_scan_ready();
@@ -170,6 +173,7 @@ fn several_viewports_say_which_one_the_keys_act_on_and_which_are_empty() {
     );
 }
 
+/// Shows UI-33.
 #[test]
 fn the_3d_scene_and_the_planes_say_what_they_show() {
     let mut state = thick_scan_ready();
@@ -189,6 +193,7 @@ fn the_3d_scene_and_the_planes_say_what_they_show() {
     );
 }
 
+/// Shows UI-33.
 #[test]
 fn the_handles_on_the_scene_are_named_for_what_they_move() {
     let mut state = thick_scan_ready();
@@ -211,6 +216,7 @@ fn the_handles_on_the_scene_are_named_for_what_they_move() {
     assert!(planes.count() >= 2, "{handles:?}");
 }
 
+/// Shows UI-33.
 #[test]
 fn each_measurement_is_named_in_each_of_its_controls() {
     let state = measured_in_four();
@@ -238,6 +244,7 @@ fn each_measurement_is_named_in_each_of_its_controls() {
     assert_eq!(field.value, "Ruler 1");
 }
 
+/// Shows UI-04.
 #[test]
 fn the_search_box_is_named_by_the_words_it_shows() {
     let (told, _) = told_of(&thick_scan_ready(), Tab::View);
@@ -254,6 +261,7 @@ fn the_search_box_is_named_by_the_words_it_shows() {
     assert_eq!(search.role, Role::Button);
 }
 
+/// Shows UI-33, UT-A-02 and UT-A-03.
 #[test]
 fn the_fields_of_the_view_tab_say_what_they_set() {
     let state = thick_scan_ready();
@@ -273,6 +281,7 @@ fn the_fields_of_the_view_tab_say_what_they_set() {
     }
 }
 
+/// Shows UI-33.
 #[test]
 fn the_menus_name_what_they_hold() {
     let state = measured_in_four();
@@ -307,6 +316,7 @@ fn the_menus_name_what_they_hold() {
     assert_eq!(nameless.count(), 0);
 }
 
+/// Shows UI-33.
 #[test]
 fn a_document_card_says_its_kind_and_title_and_whether_it_is_open() {
     let state = with_a_report();
@@ -323,6 +333,7 @@ fn a_document_card_says_its_kind_and_title_and_whether_it_is_open() {
     );
 }
 
+/// Shows UI-33.
 #[test]
 fn the_field_of_the_open_search_is_named_by_what_it_says_before_anything_is_typed() {
     let state = thick_scan_ready();

@@ -92,6 +92,7 @@ mod tests {
     use super::*;
     use crate::testing::{FINE_SCAN, THICK_SCAN, cube, id};
 
+    /// Shows WP-07.
     #[test]
     fn the_scan_compared_is_kept_beside_the_scan_shown_and_counted_with_it() {
         let mut store = VolumeStore::default();

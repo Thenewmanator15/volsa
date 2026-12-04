@@ -225,6 +225,7 @@ fn page(pages: &[(String, String)], wanted: &str) -> String {
     )
 }
 
+/// Shows UI-41.
 #[test]
 fn every_link_of_the_guide_leads_to_a_page_or_a_file_of_the_repository() {
     let pages = pages();
@@ -239,6 +240,7 @@ fn every_link_of_the_guide_leads_to_a_page_or_a_file_of_the_repository() {
     assert!(broken.is_empty(), "{}", broken.join("\n"));
 }
 
+/// Shows UI-41.
 #[test]
 fn a_link_that_leads_nowhere_is_caught_whichever_way_it_is_written() {
     let known: BTreeSet<String> = ["introduction.md", "status.md"].map(String::from).into();
@@ -263,6 +265,7 @@ fn a_link_that_leads_nowhere_is_caught_whichever_way_it_is_written() {
     }
 }
 
+/// Shows UI-41.
 #[test]
 fn every_page_is_in_the_table_of_contents_and_every_entry_is_a_page() {
     let pages = pages();
@@ -282,6 +285,7 @@ fn every_page_is_in_the_table_of_contents_and_every_entry_is_a_page() {
     }
 }
 
+/// Shows UI-41.
 #[test]
 fn the_page_on_what_volsa_is_for_is_the_intended_use_page_itself() {
     let pages = pages();
@@ -305,6 +309,7 @@ fn the_page_on_what_volsa_is_for_is_the_intended_use_page_itself() {
     );
 }
 
+/// Shows UI-41.
 #[test]
 fn book_toml_holds_only_keys_mdbook_knows_and_publishes_under_volsa() {
     let text = fs::read_to_string(workspace_root().join("book/book.toml")).expect("book.toml");
@@ -345,6 +350,7 @@ fn book_toml_holds_only_keys_mdbook_knows_and_publishes_under_volsa() {
     }
 }
 
+/// Shows UI-41.
 #[test]
 fn every_link_of_the_readme_the_package_readme_and_contributing_leads_somewhere() {
     let known = names(&pages());

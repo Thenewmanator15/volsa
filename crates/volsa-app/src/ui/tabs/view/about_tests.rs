@@ -19,6 +19,7 @@ fn written(state: &AppState) -> (String, f32) {
     (seen.words.join("\n"), right.get())
 }
 
+/// Shows EX-05.
 #[test]
 fn the_kind_of_the_scan_in_the_active_viewport_is_told_last_in_the_tab() {
     let (said, _) = written(&showing_a_scan_of("CT", None));
@@ -30,12 +31,14 @@ fn the_kind_of_the_scan_in_the_active_viewport_is_told_last_in_the_tab() {
     assert!(after.contains("not what yours shows"), "{after}");
 }
 
+/// Shows EX-06.
 #[test]
 fn nothing_is_told_with_no_scan_shown() {
     let (said, _) = written(&AppState::default());
     assert!(!said.contains(ABOUT_HEADING), "{said}");
 }
 
+/// Shows EX-06, SL-02 and UT-A-09.
 #[test]
 fn the_sentences_wrap_within_the_narrowest_panel() {
     let (said, right) = written(&showing_a_scan_of("CT", None));

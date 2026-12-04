@@ -205,6 +205,7 @@ mod tests {
         assert_eq!((shown[4].vr, shown[4].value), ("US", "512"));
     }
 
+    /// Shows UI-13.
     #[test]
     fn the_patients_details_are_hidden_and_cannot_be_searched_for_unless_shown() {
         let rows = rows();

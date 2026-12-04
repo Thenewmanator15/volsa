@@ -100,6 +100,7 @@ pub(super) fn widen_sliders(ui: &mut Ui) {
 mod tests {
     use super::per_line;
 
+    /// Shows UT-A-09.
     #[test]
     fn buttons_share_a_line_as_far_as_they_fit_at_the_least_width() {
         assert_eq!(per_line(400.0, 3, 8.0, 0.0), 3);

@@ -124,6 +124,7 @@ fn ready_for_card(preview: &volsa_core::Volume, longest_side: u32) -> Prepared {
 mod tests {
     use super::*;
 
+    /// Shows NW-05.
     #[test]
     fn a_preview_is_made_ready_whole_unless_it_is_more_than_a_frame_hands_the_card() {
         use volsa_core::{Affine, Volume};

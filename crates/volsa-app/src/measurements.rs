@@ -232,6 +232,7 @@ mod tests {
         assert_eq!(items[0]["scale"], "patient");
     }
 
+    /// Shows UI-23.
     #[test]
     fn each_measurement_says_whose_millimetres_it_is_in() {
         use crate::measuring::Scale;

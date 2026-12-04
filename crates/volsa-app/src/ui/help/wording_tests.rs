@@ -42,6 +42,7 @@ fn suggestions_in(text: &str) -> Vec<String> {
     banned.map(str::to_owned).collect()
 }
 
+/// Shows UI-38.
 #[test]
 fn the_check_catches_each_banned_word_and_lets_the_disclaimer_through() {
     for word in BANNED {
@@ -130,6 +131,7 @@ pub(super) fn texts() -> Vec<(String, String)> {
     texts
 }
 
+/// Shows UI-38, VN-01, QS-01, SG-02, LT-13 and WP-17.
 #[test]
 fn no_text_suggests_a_finding() {
     let texts = texts();
@@ -181,6 +183,7 @@ fn sentences_end_at_full_stops_and_question_marks_but_not_inside_a_quotation() {
     );
 }
 
+/// Shows UI-39.
 #[test]
 fn the_measure_topic_says_where_millimetres_come_from() {
     let body = topic("measure").body;
@@ -229,6 +232,7 @@ fn the_measure_topic_says_where_millimetres_come_from() {
     assert!(body.contains("not a clinical result"), "{body}");
 }
 
+/// Shows UI-39.
 #[test]
 fn the_not_for_topic_carries_the_disclaimer_and_sends_worries_to_a_doctor() {
     let body = topic("not-for").body;
@@ -244,6 +248,7 @@ fn the_not_for_topic_carries_the_disclaimer_and_sends_worries_to_a_doctor() {
     }
 }
 
+/// Shows UI-39.
 #[test]
 fn the_labels_topic_says_who_makes_labels_and_that_a_passed_check_proves_nothing() {
     let body = topic("labels").body;
@@ -269,6 +274,7 @@ fn the_labels_topic_says_who_makes_labels_and_that_a_passed_check_proves_nothing
     );
 }
 
+/// Shows UI-39.
 #[test]
 fn the_sides_topic_names_the_buttons_of_the_3d_tab_as_they_say_it() {
     let body = topic("sides").body;
@@ -278,6 +284,7 @@ fn the_sides_topic_names_the_buttons_of_the_3d_tab_as_they_say_it() {
     }
 }
 
+/// Shows UI-39.
 #[test]
 fn the_mouse_and_the_topics_call_the_second_number_of_the_window_its_level() {
     let right_drag = MOUSE.iter().find(|(input, _)| *input == "Right drag");
@@ -287,6 +294,7 @@ fn the_mouse_and_the_topics_call_the_second_number_of_the_window_its_level() {
     assert!(topic("brightness").body.contains("down changes the level"));
 }
 
+/// Shows UI-39 and UT-C-06.
 #[test]
 fn every_topic_has_a_title_some_words_and_at_most_six_short_sentences() {
     for topic in &TOPICS {
@@ -332,6 +340,7 @@ const LEFT_OUT: [&str; 6] = [
     "neurological",
 ];
 
+/// Shows UI-39.
 #[test]
 fn every_word_of_the_trade_is_explained_in_its_sentence_or_left_out() {
     for (id, term, gloss) in EXPLAINED {
@@ -373,6 +382,7 @@ fn documents() -> Vec<(String, String)> {
     found
 }
 
+/// Shows UI-41.
 #[test]
 fn no_document_a_person_reads_suggests_a_finding() {
     let documents = documents();

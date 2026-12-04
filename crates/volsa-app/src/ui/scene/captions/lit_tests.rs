@@ -7,6 +7,7 @@ use crate::action::Action;
 use crate::reducer::reduce;
 use crate::testing::thick_scan_ready;
 
+/// Shows LT-13.
 #[test]
 fn a_lit_surface_is_drawn_sharpened_and_says_that_its_shadows_are_drawn() {
     let state = thick_scan_ready();
@@ -17,6 +18,7 @@ fn a_lit_surface_is_drawn_sharpened_and_says_that_its_shadows_are_drawn() {
     assert!(LIT.contains("Lit") && LIT.contains("not measured"), "{LIT}");
 }
 
+/// Shows LT-02 and LT-13.
 #[test]
 fn in_even_light_and_in_the_other_looks_nothing_is_lit_and_nothing_is_said() {
     let mut even = thick_scan_ready();
@@ -37,6 +39,7 @@ fn in_even_light_and_in_the_other_looks_nothing_is_lit_and_nothing_is_said() {
     }
 }
 
+/// Shows LT-13.
 #[test]
 fn a_scene_with_nothing_to_draw_says_nothing_of_its_light() {
     let state = AppState::default();

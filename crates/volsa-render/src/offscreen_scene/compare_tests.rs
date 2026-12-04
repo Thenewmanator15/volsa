@@ -106,6 +106,7 @@ fn split_at(picture: &[u8], line: u32, left: &[u8], right: &[u8]) {
     }
 }
 
+/// Shows WP-05 and WP-08.
 #[test]
 fn left_of_the_line_is_the_scan_shown_and_right_of_it_the_scan_compared_to_the_pixel() {
     let Some(mut gpu) = headless_scene() else {
@@ -126,6 +127,7 @@ fn left_of_the_line_is_the_scan_shown_and_right_of_it_the_scan_compared_to_the_p
     assert_eq!(drawn(&mut gpu), first_alone);
 }
 
+/// Shows WP-05.
 #[test]
 fn a_scan_compared_with_itself_is_the_one_picture_on_both_sides() {
     let Some(mut gpu) = headless_scene() else {
@@ -142,6 +144,7 @@ fn a_scan_compared_with_itself_is_the_one_picture_on_both_sides() {
     );
 }
 
+/// Shows WP-05.
 #[test]
 fn a_scan_placed_elsewhere_is_read_through_the_lining_up_at_the_same_point_of_the_patient() {
     let Some(mut gpu) = headless_scene() else {
@@ -164,6 +167,7 @@ fn a_scan_placed_elsewhere_is_read_through_the_lining_up_at_the_same_point_of_th
     assert_eq!(drawn(&mut gpu), first_alone);
 }
 
+/// Shows WP-11.
 #[test]
 fn the_scan_compared_has_its_own_window_and_colours() {
     let Some(mut gpu) = headless_scene() else {
@@ -200,6 +204,7 @@ fn the_scan_compared_has_its_own_window_and_colours() {
     assert!(coloured, "the right side is in colour");
 }
 
+/// Shows WP-09.
 #[test]
 fn the_scan_compared_is_handed_over_in_pieces_and_draws_the_same() {
     let Some(mut gpu) = headless_scene() else {

@@ -100,6 +100,7 @@ mod tests {
         }
     }
 
+    /// Shows UI-33.
     #[test]
     fn esc_that_ends_typing_in_a_field_does_not_also_close_a_window_or_act_as_a_key() {
         let ctx = Context::default();
@@ -173,6 +174,7 @@ mod tests {
         (at, taken, *tags)
     }
 
+    /// Shows UI-33.
     #[test]
     fn keys_are_not_the_windows_while_a_menu_is_open_and_the_esc_that_closes_it_is_the_menus() {
         let ctx = Context::default();

@@ -313,6 +313,7 @@ fn two_voxels() -> volsa_core::HeldVolume {
     crate::testing::held_of(&volume)
 }
 
+/// Shows UI-19.
 #[test]
 fn the_value_under_the_pointer_on_a_plane_is_read_from_the_volume_in_the_scans_unit() {
     let scan = two_voxels();
@@ -367,6 +368,7 @@ fn off_the_volume_or_with_nothing_to_read_the_plane_says_no_value() {
     );
 }
 
+/// Shows UI-19 and CM-11.
 #[test]
 fn the_value_is_written_in_the_top_right_corner_of_a_panel_and_nothing_without_one() {
     use crate::ui::hand::Hand;

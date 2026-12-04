@@ -133,6 +133,7 @@ fn an_annotation_is_placed_by_its_points_the_first_being_where_to_look() {
     assert_eq!(list.items[1].id, 8, "numbers carry on from what was kept");
 }
 
+/// Shows UI-23.
 #[test]
 fn a_marker_on_a_picture_with_no_place_in_the_patient_says_where_it_is_in_the_picture() {
     let marker = Shape::Marker {

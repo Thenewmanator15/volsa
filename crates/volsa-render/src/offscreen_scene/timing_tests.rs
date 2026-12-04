@@ -68,6 +68,7 @@ fn time_from(gpu: &HeadlessScene, timer: &mut CardTimer) -> Option<Duration> {
     panic!("the time never came");
 }
 
+/// Shows NW-06.
 #[test]
 fn a_picture_is_timed_without_waiting_for_it_by_the_devices_stamps_or_by_the_clock() {
     let Some(mut gpu) = headless_scene() else {
@@ -104,6 +105,7 @@ fn a_picture_is_timed_without_waiting_for_it_by_the_devices_stamps_or_by_the_clo
     }
 }
 
+/// Shows NW-06.
 #[test]
 fn a_lost_device_is_not_waited_for_and_gives_no_time() {
     let Some(mut gpu) = headless_scene() else {

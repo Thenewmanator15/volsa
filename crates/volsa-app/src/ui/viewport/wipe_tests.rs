@@ -41,6 +41,7 @@ fn lines(asked: &[Action]) -> Vec<f32> {
     asked.iter().filter_map(line).collect()
 }
 
+/// Shows WP-10.
 #[test]
 fn the_line_is_dragged_by_its_grip_and_follows_the_pointer() {
     let state = comparing();
@@ -62,6 +63,7 @@ fn the_line_is_dragged_by_its_grip_and_follows_the_pointer() {
     assert_eq!(moved.last().copied(), Some(80.0 / SIDE), "{asked:?}");
 }
 
+/// Shows WP-10.
 #[test]
 fn a_drag_away_from_the_line_is_not_the_lines() {
     let state = comparing();
@@ -80,6 +82,7 @@ fn a_drag_away_from_the_line_is_not_the_lines() {
     assert_eq!(lines(&asked), Vec::<f32>::new(), "{asked:?}");
 }
 
+/// Shows WP-10.
 #[test]
 fn alt_with_an_arrow_moves_the_line_and_the_side_pointed_at_is_noted() {
     let state = comparing();
@@ -110,6 +113,7 @@ fn alt_with_an_arrow_moves_the_line_and_the_side_pointed_at_is_noted() {
     assert!(asked.contains(&side), "{asked:?}");
 }
 
+/// Shows WP-12.
 #[test]
 fn each_top_corner_names_its_scan_and_the_left_says_how_they_were_lined_up() {
     let state = comparing();
@@ -128,6 +132,7 @@ fn each_top_corner_names_its_scan_and_the_left_says_how_they_were_lined_up() {
     assert_ne!(OLDER, NEWER);
 }
 
+/// Shows WP-18.
 #[test]
 fn no_value_is_read_right_of_the_line() {
     let state = comparing();
@@ -145,6 +150,7 @@ fn no_value_is_read_right_of_the_line() {
     );
 }
 
+/// Shows WP-18.
 #[test]
 fn the_grip_is_whole_inside_the_view_wherever_the_line_is() {
     let cell = Rect::from_min_size(pos2(10.0, 20.0), vec2(SIDE, SIDE));
@@ -166,6 +172,7 @@ fn the_grip_is_whole_inside_the_view_wherever_the_line_is() {
     );
 }
 
+/// Shows WP-18.
 #[test]
 fn the_window_numbers_are_those_of_the_scan_under_them() {
     let mut state = comparing();
@@ -207,6 +214,7 @@ fn the_window_numbers_are_those_of_the_scan_under_them() {
     );
 }
 
+/// Shows WP-18.
 #[test]
 fn right_of_the_line_the_value_is_the_scan_compareds_read_in_its_own_place() {
     let state = comparing();

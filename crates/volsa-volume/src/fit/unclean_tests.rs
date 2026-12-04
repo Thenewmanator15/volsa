@@ -5,6 +5,7 @@ use super::unclean::pairs;
 use super::verdict::verdict;
 use super::{Fit, FitOutcome, Rigid};
 
+/// Shows WP-F15.
 #[test]
 #[ignore = "a measurement at full size: run in a release build with --nocapture"]
 fn measure_the_unclean_pairs() {
@@ -43,6 +44,7 @@ fn table(apart: f64) -> Vec<(String, FitOutcome, Option<f64>)> {
     rows
 }
 
+/// Shows WP-F15.
 #[test]
 fn unclean_pairs_are_used_when_right_and_refused_when_unrelated() {
     for (name, outcome, worst) in table(3.0) {
@@ -76,6 +78,7 @@ const NEAR_THE_THRESHOLDS: [(f64, f64, f64, bool); 14] = [
     (0.01, 0.04, 0.11, false),
 ];
 
+/// Shows WP-F15.
 #[test]
 fn fits_near_the_thresholds_are_judged_right_or_wrong() {
     for (before, after, standout, right) in NEAR_THE_THRESHOLDS {

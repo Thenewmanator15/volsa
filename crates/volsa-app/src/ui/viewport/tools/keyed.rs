@@ -291,6 +291,7 @@ mod tests {
     use crate::reducer::reduce;
     use crate::ui::viewport::tools_tests::{SIZE, holding};
 
+    /// Shows UI-22.
     #[test]
     fn an_arrow_never_changes_the_other_coordinate_at_any_edge_or_corner_turned_or_mirrored() {
         let cell = Rect::from_min_size(Pos2::ZERO, vec2(SIZE, SIZE));

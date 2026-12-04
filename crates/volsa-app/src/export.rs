@@ -253,6 +253,7 @@ mod tests {
         }
     }
 
+    /// Shows UI-13.
     #[test]
     fn a_saved_picture_and_a_saved_turntable_hold_nothing_but_pixels() {
         let size = [8, 8];

@@ -26,6 +26,7 @@ fn shown(bench: &Bench, index: &volsa_dicom::Index, around: usize) -> crate::sta
     }
 }
 
+/// Shows NV-10.
 #[test]
 fn a_slice_already_in_the_volume_being_built_is_shown_from_it_and_not_decoded_again() {
     let bench = Bench::with_budget(1 << 20);

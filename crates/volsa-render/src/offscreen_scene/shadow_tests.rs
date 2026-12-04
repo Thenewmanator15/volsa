@@ -66,6 +66,7 @@ fn apart((x, y): (u32, u32), [across, down]: [f64; 2]) -> f64 {
     (f64::from(x) + 0.5 - across).hypot(f64::from(y) + 0.5 - down)
 }
 
+/// Shows LT-04.
 #[test]
 fn a_ball_held_before_a_wall_darkens_the_wall_behind_it_and_not_elsewhere() {
     let Some(mut gpu) = headless_scene() else {
@@ -105,6 +106,7 @@ fn a_ball_held_before_a_wall_darkens_the_wall_behind_it_and_not_elsewhere() {
     );
 }
 
+/// Shows LT-04.
 #[test]
 fn a_surface_does_not_shade_itself() {
     let Some(mut gpu) = headless_scene() else {
@@ -139,6 +141,7 @@ fn a_surface_does_not_shade_itself() {
     );
 }
 
+/// Shows LT-04.
 #[test]
 fn what_a_cut_removes_throws_no_shadow() {
     let Some(mut gpu) = headless_scene() else {
@@ -163,6 +166,7 @@ fn what_a_cut_removes_throws_no_shadow() {
     assert!(found.abs_diff(bare) <= 2, "{found} and {bare}");
 }
 
+/// Shows LT-04.
 #[test]
 fn stepping_over_empty_blocks_leaves_the_shadow_as_it_is() {
     let Some(mut gpu) = headless_scene() else {

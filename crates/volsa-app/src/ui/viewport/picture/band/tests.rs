@@ -48,6 +48,7 @@ fn a_legend(map: ColourMap, inverted: bool) -> Legend {
     legend(Colour { map, inverted }, wl, &Unit::Hu).expect("in colour")
 }
 
+/// Shows CM-09.
 #[test]
 fn the_band_is_under_the_slice_which_is_left_as_it_was() {
     let slice = green(400, 300);
@@ -66,6 +67,7 @@ fn the_band_is_under_the_slice_which_is_left_as_it_was() {
     assert_eq!(at(&saved, 399, 335), [0, 0, 0]);
 }
 
+/// Shows CM-09.
 #[test]
 fn the_bar_runs_from_the_low_end_of_the_window_to_the_high_as_the_map_has_it() {
     for map in ColourMap::ALL {
@@ -95,6 +97,7 @@ fn the_bar_runs_from_the_low_end_of_the_window_to_the_high_as_the_map_has_it() {
     assert!(low[0] > 240 && high[0] < 15, "{low:?} to {high:?}");
 }
 
+/// Shows CM-09.
 #[test]
 fn the_values_at_the_ends_and_the_maps_name_are_written_in_the_pixels() {
     let legend = a_legend(ColourMap::Sea, true);
@@ -116,6 +119,7 @@ fn the_values_at_the_ends_and_the_maps_name_are_written_in_the_pixels() {
     assert_eq!(read(&saved, [4, values + 7 + 3], 13, 1), "SEA, INVERTED");
 }
 
+/// Shows CM-09.
 #[test]
 fn a_slice_too_narrow_for_the_words_is_widened_and_the_words_are_whole() {
     let slice = green(20, 10);
@@ -132,6 +136,7 @@ fn a_slice_too_narrow_for_the_words_is_widened_and_the_words_are_whole() {
     assert_eq!(read(&saved, [4, values + 10], 14, 1), "DUSK, INVERTED");
 }
 
+/// Shows CM-09.
 #[test]
 fn a_larger_slice_has_larger_letters() {
     assert_eq!((size_for(64), size_for(512), size_for(1024)), (1, 1, 3));

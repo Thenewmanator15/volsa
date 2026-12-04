@@ -44,6 +44,7 @@ fn nested(last: usize) -> ReportItem {
     section(0, last)
 }
 
+/// Shows UI-34.
 #[test]
 fn a_report_reads_as_lines_in_its_order() {
     let report = read_report(&a_report(&DocumentOptions::default())).expect("reads");
@@ -123,6 +124,7 @@ fn a_date_is_said_in_words_and_one_that_is_not_such_a_date_is_as_written() {
     }
 }
 
+/// Shows UI-13.
 #[test]
 fn an_item_that_holds_a_persons_name_is_marked_as_one() {
     let report = read(&[
@@ -206,6 +208,7 @@ fn a_report_with_no_content_reads_as_no_lines() {
     );
 }
 
+/// Shows UI-34.
 #[test]
 fn a_report_nested_too_deep_is_cut_short_and_says_so() {
     let report = read(&[
@@ -243,6 +246,7 @@ fn a_report_exactly_as_deep_as_allowed_is_whole() {
     assert_eq!(report.lines.len(), 17 + 16 + 1);
 }
 
+/// Shows UI-34.
 #[test]
 fn a_report_of_too_many_lines_is_cut_short_after_the_last_it_may_hold() {
     let items = |count: usize| -> Vec<ReportItem> {
@@ -264,6 +268,7 @@ fn a_report_of_too_many_lines_is_cut_short_after_the_last_it_may_hold() {
     );
 }
 
+/// Shows UI-34.
 #[test]
 fn a_report_of_too_many_characters_is_cut_short_at_the_limit() {
     let long = "a".repeat(600_000);
@@ -285,6 +290,7 @@ fn a_report_of_too_many_characters_is_cut_short_at_the_limit() {
     assert!(second.text.ends_with('…'), "the cut line says it was cut");
 }
 
+/// Shows UI-34.
 #[test]
 fn a_line_cut_at_the_character_limit_ends_in_an_ellipsis() {
     // Room is left for ten characters after the first line.
@@ -334,6 +340,7 @@ fn a_report_just_inside_the_character_limit_is_whole() {
     assert_eq!(characters(&report), MAX_REPORT_CHARS);
 }
 
+/// Shows UI-34.
 #[test]
 fn a_damaged_report_is_an_error_not_a_panic() {
     let bytes = a_report(&DocumentOptions::default());
@@ -347,6 +354,7 @@ fn a_damaged_report_is_an_error_not_a_panic() {
     }
 }
 
+/// Shows UI-34.
 #[test]
 fn what_is_not_a_report_is_an_error() {
     assert!(matches!(

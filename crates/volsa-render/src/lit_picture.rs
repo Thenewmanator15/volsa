@@ -111,6 +111,7 @@ mod tests {
     use crate::scene::Look;
     use crate::testing::{SIDE, headless_scene, scene_of, stage};
 
+    /// Shows LT-14.
     #[test]
     fn a_lit_picture_drawn_a_few_at_a_time_is_the_one_drawn_all_at_once() {
         let Some(gpu) = headless_scene() else {
@@ -147,6 +148,7 @@ mod tests {
         assert!(again == at_once, "another picture");
     }
 
+    /// Shows LT-14.
     #[test]
     fn only_a_lit_scene_has_a_lit_picture_and_one_of_no_size_draws_nothing() {
         let Some(gpu) = headless_scene() else {

@@ -26,6 +26,7 @@ impl Newest {
 mod tests {
     use super::*;
 
+    /// Shows KF-04 and LO-04.
     #[test]
     fn of_two_writes_of_one_series_the_later_is_the_one_left() {
         let mut newest = Newest::default();
@@ -34,6 +35,7 @@ mod tests {
         assert!(newest.takes("one", 3));
     }
 
+    /// Shows KF-04 and LO-04.
     #[test]
     fn a_later_write_of_another_series_does_not_leave_this_ones_out() {
         let mut newest = Newest::default();

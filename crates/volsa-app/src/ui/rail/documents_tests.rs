@@ -48,6 +48,7 @@ fn card_of(seen: &Seen, document: &IndexedDocument) -> Rect {
     found.unwrap_or_else(|| panic!("no card {name}: {:?}", seen.names))
 }
 
+/// Shows UI-09.
 #[test]
 fn documents_are_other_files_after_the_series_and_counted_with_them() {
     let state = one_scan_and_documents();
@@ -83,6 +84,7 @@ fn documents_are_other_files_after_the_series_and_counted_with_them() {
     assert_eq!(note, format!("Key-image note, {NO_TITLE}"));
 }
 
+/// Shows UI-34.
 #[test]
 fn a_click_on_a_document_opens_it() {
     let state = one_scan_and_documents();
@@ -98,6 +100,7 @@ fn a_click_on_a_document_opens_it() {
     assert_eq!(clicked.requests, []);
 }
 
+/// Shows UI-09.
 #[test]
 fn a_documents_menu_opens_it_or_shows_the_tags_of_its_file() {
     let state = one_scan_and_documents();
@@ -132,6 +135,7 @@ fn a_documents_menu_opens_it_or_shows_the_tags_of_its_file() {
     }
 }
 
+/// Shows UI-16.
 #[test]
 fn an_export_of_documents_alone_opens_other_files_and_shows_the_first() {
     let mut state = AppState::default();
@@ -177,6 +181,7 @@ fn a_document_come_to_be_open_opens_the_other_files_and_they_can_be_closed_again
     assert!(!rail.other_open);
 }
 
+/// Shows UI-09.
 #[test]
 fn the_rows_are_worked_out_again_only_when_what_they_come_from_changes_documents_included() {
     let mut state = one_scan_and_documents();
@@ -206,6 +211,7 @@ fn the_rows_are_worked_out_again_only_when_what_they_come_from_changes_documents
     assert_eq!(drawn(&state, &mut rail), 3);
 }
 
+/// Shows UI-09.
 #[test]
 fn the_documents_of_a_study_without_scans_come_last_under_a_heading_that_says_so() {
     let mut state = one_scan_and_documents();
@@ -241,6 +247,7 @@ fn the_documents_of_a_study_without_scans_come_last_under_a_heading_that_says_so
     );
 }
 
+/// Shows UI-13.
 #[test]
 fn a_title_that_holds_the_patients_name_is_hidden_on_the_card_in_its_hover_and_to_a_screen_reader()
 {
@@ -289,6 +296,7 @@ fn a_title_that_holds_the_patients_name_is_hidden_on_the_card_in_its_hover_and_t
     assert!(document_card::hover_of(&named, &mask).contains("Report on Phantom^Test"));
 }
 
+/// Shows UI-13.
 #[test]
 fn the_title_of_a_pdf_in_an_export_of_documents_alone_hides_the_name_its_file_gives() {
     // A PDF titled with the made-up patient's name, in an export with no scan at all.

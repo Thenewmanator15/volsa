@@ -102,6 +102,8 @@ Three to five people, during the redesign. None recorded yet.
 
 ### Recorded check: the window's own work per frame (2026-10-31)
 
+Shows UI-37.
+
 Spec 7.17 holds the cost of drawing the window's bars, rail and panel to what 0.6.0's bars and
 list of series cost, and says it stays within that with a made-up study of 500 series.
 
@@ -298,6 +300,8 @@ person.
 
 ### Recorded check: what the stopwatch puts on screen (2026-12-02)
 
+Shows ST-06.
+
 The stopwatch (requirements ST-01 to ST-11) times every frame and puts nothing on screen until
 it is asked to. What a person can then see:
 
@@ -329,6 +333,8 @@ pictures were taken and the rehearsal run (see `docs/measurements/2026-12-02-in-
 Still to check by hand: the line in the smallest window and at 200%, and beside a long notice.
 
 ### Recorded check: colour and invert (2026-12-02)
+
+Shows CM-05 and CM-11.
 
 What a person sees of the colour work (requirements CM-01 to CM-11):
 

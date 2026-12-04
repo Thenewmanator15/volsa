@@ -33,6 +33,7 @@ fn signed(start: [usize; 3]) -> [isize; 3] {
     start.map(|side| isize::try_from(side).expect("small"))
 }
 
+/// Shows PL-15.
 #[test]
 fn blocks_put_together_give_each_voxel_its_owners_label() {
     let plan = BlockPlan {
@@ -67,6 +68,7 @@ fn blocks_put_together_give_each_voxel_its_owners_label() {
     }
 }
 
+/// Shows PL-14.
 #[test]
 fn the_largest_piece_is_kept_when_asked_and_the_names_make_the_table() {
     let volume = volume_of([8, 1, 1], |_, _, _| 0.0);
@@ -97,6 +99,7 @@ fn the_largest_piece_is_kept_when_asked_and_the_names_make_the_table() {
     assert_eq!(all.ids, [1, 1, 2, 0, 0, 0, 1, 0]);
 }
 
+/// Shows PL-14.
 #[test]
 fn nothing_labelled_says_so() {
     let volume = volume_of([4, 4, 4], |_, _, _| 0.0);

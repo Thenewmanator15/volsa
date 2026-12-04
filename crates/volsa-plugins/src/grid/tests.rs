@@ -43,6 +43,7 @@ pub(crate) fn input(axes: &str, spacing: [f64; 3]) -> Input {
     read(&value).expect("reads").input
 }
 
+/// Shows PL-12.
 #[test]
 fn a_one_mm_scan_at_one_mm_samples_its_own_values() {
     let volume = volume_of([4, 5, 6], |col, row, slice| {
@@ -62,6 +63,7 @@ fn a_one_mm_scan_at_one_mm_samples_its_own_values() {
     }
 }
 
+/// Shows PL-12.
 #[test]
 fn halving_the_spacing_doubles_the_sides_and_interpolates() {
     let volume = volume_of([4, 4, 4], |col, _, _| col as f32);
@@ -72,6 +74,7 @@ fn halving_the_spacing_doubles_the_sides_and_interpolates() {
     assert_eq!(along, [0.0, 0.25, 0.75, 1.25, 1.75, 2.25, 2.75, 3.0]);
 }
 
+/// Shows PL-12.
 #[test]
 fn a_grid_turned_round_reads_from_the_far_end() {
     let volume = volume_of([4, 1, 1], |col, _, _| col as f32);
@@ -80,6 +83,7 @@ fn a_grid_turned_round_reads_from_the_far_end() {
     assert_eq!(values, [3.0, 2.0, 1.0, 0.0]);
 }
 
+/// Shows PL-12.
 #[test]
 fn a_box_larger_than_the_grid_is_surrounded_with_outside() {
     let volume = volume_of([4, 4, 4], |_, _, _| 1.0);
@@ -94,6 +98,7 @@ fn a_box_larger_than_the_grid_is_surrounded_with_outside() {
     assert_eq!(overhang_mm(&grid, region), None);
 }
 
+/// Shows PL-12.
 #[test]
 fn a_box_smaller_along_one_axis_and_larger_along_another_cuts_and_surrounds() {
     let volume = volume_of([10, 4, 4], |col, _, _| col as f32);
@@ -108,6 +113,7 @@ fn a_box_smaller_along_one_axis_and_larger_along_another_cuts_and_surrounds() {
     assert_eq!(overhang_mm(&grid, region), Some(2.0));
 }
 
+/// Shows PL-12.
 #[test]
 fn sampling_a_region_asks_only_for_its_own_voxels() {
     let volume = volume_of([32, 32, 2000], |col, row, slice| (col + row + slice) as f32);
@@ -121,6 +127,7 @@ fn sampling_a_region_asks_only_for_its_own_voxels() {
     assert_eq!(values[0], (8 + 8 + 1000) as f32);
 }
 
+/// Shows PL-12.
 #[test]
 fn a_scan_of_thick_slices_has_fewer_voxels_at_one_mm_than_stored() {
     let placement =

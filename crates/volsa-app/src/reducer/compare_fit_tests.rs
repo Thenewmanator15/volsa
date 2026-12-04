@@ -118,6 +118,7 @@ pub(super) fn fitted_on_the_t1s(found: &FitFound) -> CompareAction {
     }
 }
 
+/// Shows WP-15.
 #[test]
 fn a_phase_scan_of_one_date_is_lined_up_with_the_other_by_the_fit_of_their_anatomical_scans() {
     let mut state = two_visits(Kind::Phase, true);
@@ -139,6 +140,7 @@ fn a_phase_scan_of_one_date_is_lined_up_with_the_other_by_the_fit_of_their_anato
     assert_eq!(lined_up(&state), moved().first_to_second());
 }
 
+/// Shows WP-14.
 #[test]
 fn the_fit_is_switched_off_and_on_and_kept_while_the_export_is_open() {
     let mut state = two_visits(Kind::T1, true);
@@ -160,6 +162,7 @@ fn the_fit_is_switched_off_and_on_and_kept_while_the_export_is_open() {
     assert_eq!(state.besides.fits, []);
 }
 
+/// Shows WP-16.
 #[test]
 fn nothing_to_put_right_is_already_lined_up_and_a_failure_is_tried_again_when_asked() {
     for (found, said) in [(FitFound::Already, ALREADY), (FitFound::Failed, COULD_NOT)] {
@@ -177,6 +180,7 @@ fn nothing_to_put_right_is_already_lined_up_and_a_failure_is_tried_again_when_as
     assert!(matches!(again[..], [Effect::FitSecond { .. }]), "{again:?}");
 }
 
+/// Shows WP-16.
 #[test]
 fn two_dates_with_no_anatomical_scan_cannot_be_lined_up_and_say_so_at_once() {
     let mut state = two_visits(Kind::Phase, false);
@@ -185,6 +189,7 @@ fn two_dates_with_no_anatomical_scan_cannot_be_lined_up_and_say_so_at_once() {
     assert_eq!(lined_up(&state), Affine::identity());
 }
 
+/// Shows WP-14.
 #[test]
 fn two_scans_of_one_sitting_are_as_scanned_until_the_person_asks_for_the_fit() {
     let mut state = two_visits(Kind::Phase, true);

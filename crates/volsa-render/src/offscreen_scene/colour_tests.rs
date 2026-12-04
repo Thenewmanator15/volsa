@@ -63,6 +63,7 @@ fn axial(volume: &Volume) -> crate::PlaneView {
     view(volume, PlaneKind::Axial, [0.0; 3], true, 1.0)
 }
 
+/// Shows CM-02.
 #[test]
 fn grey_planes_are_drawn_to_the_bit_as_they_were_before_there_was_colour() {
     let (Some(mut gpu), Some(mut before)) = (headless_scene(), headless_scene()) else {
@@ -93,6 +94,7 @@ fn grey_planes_are_drawn_to_the_bit_as_they_were_before_there_was_colour() {
     }
 }
 
+/// Shows CM-01.
 #[test]
 fn a_plane_in_a_map_shows_each_value_in_the_colour_of_its_share_of_the_window() {
     let Some(mut gpu) = headless_scene() else {
@@ -128,6 +130,7 @@ fn a_plane_in_a_map_shows_each_value_in_the_colour_of_its_share_of_the_window() 
     assert_eq!(rgb(&rgba, MIDDLE), [at(&rgba, MIDDLE); 3]);
 }
 
+/// Shows CM-04.
 #[test]
 fn beyond_the_volume_a_plane_is_black_in_every_colour() {
     let Some(mut gpu) = headless_scene() else {
@@ -154,6 +157,7 @@ fn beyond_the_volume_a_plane_is_black_in_every_colour() {
     }
 }
 
+/// Shows CM-05.
 #[test]
 fn a_value_is_the_same_colour_in_a_plane_a_slice_from_the_volume_and_a_slice_of_its_own() {
     let (Some(mut scene), Ok(mut slice)) = (headless_scene(), Headless::new()) else {
@@ -193,6 +197,7 @@ fn a_value_is_the_same_colour_in_a_plane_a_slice_from_the_volume_and_a_slice_of_
     }
 }
 
+/// Shows CM-11.
 #[test]
 fn labels_keep_their_own_colours_over_a_plane_in_every_map() {
     let Some(mut gpu) = headless_scene() else {

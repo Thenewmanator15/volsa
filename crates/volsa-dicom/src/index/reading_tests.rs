@@ -136,6 +136,7 @@ pub(super) fn zip_of(path: &Path, files: &[(String, Vec<u8>)], method: zip::Comp
     writer.finish().expect("finished");
 }
 
+/// Shows BL-05.
 #[test]
 fn indexing_by_headers_finds_and_reports_what_reading_whole_files_did() {
     let files = made_up_study();

@@ -37,6 +37,7 @@ fn close(a: [f64; 3], b: [f64; 3]) -> bool {
     a.iter().zip(b).all(|(x, y)| (x - y).abs() < 1e-9)
 }
 
+/// Shows WP-H3.
 #[test]
 fn the_axes_of_a_view_point_as_its_picture_does() {
     let fitted = ViewTransform::fit();
@@ -81,6 +82,7 @@ fn the_axes_of_a_view_point_as_its_picture_does() {
     }
 }
 
+/// Shows WP-H3.
 #[test]
 fn a_mirrored_view_turns_its_axes_as_its_picture_is_turned() {
     let plain = view_axes(&viewed(ViewTransform::fit(), false), 0).expect("placed");
@@ -94,6 +96,7 @@ fn a_mirrored_view_turns_its_axes_as_its_picture_is_turned() {
     assert!(close(flipped.out, plain.out.map(|v| -v)));
 }
 
+/// Shows WP-H5.
 #[test]
 fn the_keys_turn_about_the_middle_of_the_slice_however_the_view_is_zoomed_and_moved() {
     let middle = |view| view_axes(&viewed(view, false), 0).expect("placed").middle;

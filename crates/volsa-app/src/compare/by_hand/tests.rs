@@ -14,6 +14,7 @@ fn placed() -> Rigid {
     Rigid::from_degrees([3.0, -2.0, 4.0], [5.0, 6.0, 7.0], [8.0, -6.0, 10.0])
 }
 
+/// Shows WP-H3.
 #[test]
 fn a_move_carries_the_scan_compared_along_with_it() {
     let d = [4.0, -2.5, 1.0];
@@ -28,6 +29,7 @@ fn a_move_carries_the_scan_compared_along_with_it() {
     assert_eq!(new.about, placed().about);
 }
 
+/// Shows WP-H4.
 #[test]
 fn a_turn_carries_it_round_the_point_about_the_axis() {
     let c = [10.0, 20.0, 30.0];

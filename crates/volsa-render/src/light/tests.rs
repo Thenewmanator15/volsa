@@ -34,6 +34,7 @@ fn numbers(look: Look, light: Light) -> LightNumbers {
     light_numbers(&scene(look, light), &grid([1.0; 3]), [400, 400, 400], 1.0)
 }
 
+/// Shows LT-03.
 #[test]
 fn even_light_gives_the_shader_nothing_but_zeros() {
     assert_eq!(numbers(Look::Surface, Light::Even), LightNumbers::default());
@@ -41,6 +42,7 @@ fn even_light_gives_the_shader_nothing_but_zeros() {
     assert_eq!(Light::default(), Light::Even);
 }
 
+/// Shows LT-02.
 #[test]
 fn only_a_surface_is_lit() {
     assert_eq!(numbers(Look::Vr, Light::FIRST), LightNumbers::default());
@@ -53,6 +55,7 @@ fn only_a_surface_is_lit() {
     assert!(drawn_lit(&scene(Look::Parts, Light::FIRST)).is_some());
 }
 
+/// Shows LT-03.
 #[test]
 fn the_light_stands_up_to_the_left_and_towards_the_viewer() {
     let camera = Camera::looking(NamedView::Anterior, Point::new(0.0, 0.0, 0.0), 1.0);
@@ -73,6 +76,7 @@ fn the_light_stands_up_to_the_left_and_towards_the_viewer() {
     assert!(dot(halfway, towards) > dot(towards, to_viewer));
 }
 
+/// Shows LT-03.
 #[test]
 fn the_light_turns_with_the_view() {
     let front = Camera::looking(NamedView::Anterior, Point::new(0.0, 0.0, 0.0), 1.0);
@@ -97,6 +101,7 @@ fn the_light_turns_with_the_view() {
     }
 }
 
+/// Shows LT-04.
 #[test]
 fn a_lit_picture_says_which_it_is_and_how_far_its_lines_go() {
     let lit = numbers(
@@ -126,6 +131,7 @@ fn a_lit_picture_says_which_it_is_and_how_far_its_lines_go() {
     );
 }
 
+/// Shows LT-10.
 #[test]
 fn a_rough_picture_follows_fewer_steps_as_far() {
     let full = numbers(Look::Surface, Light::FIRST);
@@ -167,6 +173,7 @@ fn a_volume_of_thick_slices_is_measured_as_it_lies() {
     assert_eq!(diagonal_mm(&flat, [10, 10, 10]), 0.0);
 }
 
+/// Shows LT-05.
 #[test]
 fn in_a_small_volume_the_lines_that_look_for_hollows_still_go_some_voxels() {
     let small = light_numbers(

@@ -150,6 +150,7 @@ mod tests {
         }
     }
 
+    /// Shows WP-15.
     #[test]
     fn anatomical_scans_are_lined_up_on_and_phase_diffusion_maps_and_perfusion_never() {
         let kinds = [

@@ -89,6 +89,7 @@ fn keeping_a_pair() -> Bench {
     bench
 }
 
+/// Shows WP-14.
 #[test]
 fn a_worker_lines_the_scans_kept_up_and_says_how_far_it_has_got() {
     let bench = keeping_a_pair();
@@ -103,6 +104,7 @@ fn a_worker_lines_the_scans_kept_up_and_says_how_far_it_has_got() {
     within_a_voxel(&found);
 }
 
+/// Shows WP-14 and WP-19.
 #[test]
 fn a_fit_is_given_up_when_the_comparison_stops_and_nothing_of_it_is_said() {
     let bench = keeping_a_pair();
@@ -116,6 +118,7 @@ fn a_fit_is_given_up_when_the_comparison_stops_and_nothing_of_it_is_said() {
     assert!(!fitted, "{said:?}");
 }
 
+/// Shows WP-H11.
 #[test]
 fn a_worker_fine_tunes_from_the_placement_given_and_says_what_it_found() {
     let bench = keeping_a_pair();
@@ -143,6 +146,7 @@ fn a_worker_fine_tunes_from_the_placement_given_and_says_what_it_found() {
     within_a_voxel(&FitFound::Lined { rigid, fair: false });
 }
 
+/// Shows WP-H11.
 #[test]
 fn a_fine_tune_is_given_up_when_the_comparison_stops_and_nothing_of_it_is_said() {
     let bench = keeping_a_pair();
@@ -210,6 +214,7 @@ fn files(volume: &Volume, uid: &str, second_day: bool) -> Vec<(String, Vec<u8>)>
         .collect()
 }
 
+/// Shows WP-15.
 #[test]
 fn the_pairs_are_tried_in_turn_on_scans_built_for_the_fit_alone_until_one_lines_up() {
     let bench = Bench::with_budget(256 << 20);
@@ -259,6 +264,8 @@ fn the_pairs_are_tried_in_turn_on_scans_built_for_the_fit_alone_until_one_lines_
 /// ```text
 /// cargo test --release -p volsa-app --lib measure_the_pair -- --ignored --nocapture
 /// ```
+///
+/// Shows WP-14.
 #[test]
 #[ignore = "a measurement at full size, for the record"]
 fn measure_the_pair() {

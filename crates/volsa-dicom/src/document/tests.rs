@@ -61,6 +61,7 @@ fn named(entry: &str, bytes: Vec<u8>) -> (String, Vec<u8>) {
     (entry.to_owned(), bytes)
 }
 
+/// Shows UI-34.
 #[test]
 fn a_report_is_listed_as_a_document_not_skipped() {
     let opts = DocumentOptions {
@@ -85,6 +86,7 @@ fn a_report_is_listed_as_a_document_not_skipped() {
     assert_eq!(found.skipped, Vec::<String>::new());
 }
 
+/// Shows UI-35.
 #[test]
 fn a_pdf_is_listed_as_a_document() {
     let opts = DocumentOptions {
@@ -108,6 +110,7 @@ fn a_pdf_is_listed_as_a_document() {
     assert_eq!(found.series, Vec::new());
 }
 
+/// Shows UI-34.
 #[test]
 fn images_are_still_indexed_as_before() {
     let plain = indexed(slices(12));
@@ -127,6 +130,7 @@ fn images_are_still_indexed_as_before() {
     assert_eq!(with_documents.skipped, vec!["notes/readme.txt".to_owned()]);
 }
 
+/// Shows UI-34.
 #[test]
 fn other_documents_are_named_in_words_where_the_class_is_known() {
     let class = |uid: &str| DocumentOptions {
@@ -211,6 +215,7 @@ fn a_document_is_dated_by_when_it_was_made_then_by_its_study() {
     );
 }
 
+/// Shows UI-34.
 #[test]
 fn documents_come_in_study_order_then_by_entry_name() {
     let in_study = |study: &str, date: Option<&str>| DocumentOptions {
@@ -274,6 +279,7 @@ fn an_image_with_a_missing_identifier_is_not_taken_for_a_document() {
     assert_eq!(found.skipped, vec!["broken".to_owned()]);
 }
 
+/// Shows UI-35.
 #[test]
 fn the_pdf_inside_is_given_back_whole() {
     let page = a_page();
@@ -303,6 +309,7 @@ fn with_length(file: &[u8], length: Option<u32>) -> Vec<u8> {
     out
 }
 
+/// Shows UI-35.
 #[test]
 fn a_pdf_ending_in_a_zero_byte_keeps_it_because_the_file_gives_the_length() {
     let mut page = a_page();

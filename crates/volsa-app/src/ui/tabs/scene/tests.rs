@@ -38,6 +38,7 @@ fn views() -> Vec<Action> {
         .collect()
 }
 
+/// Shows UI-01 and LT-11.
 #[test]
 fn the_tab_offers_each_thing_once_from_top_to_bottom() {
     let looks = vec![Action::SceneLook(Look::Vr), Action::SceneLook(Look::Mip)];
@@ -49,6 +50,7 @@ fn the_tab_offers_each_thing_once_from_top_to_bottom() {
     assert_eq!(requests, [], "the Export menu is closed");
 }
 
+/// Shows LT-11.
 #[test]
 fn the_light_in_use_is_not_asked_for_again_and_only_the_surface_look_is_offered_one() {
     let mut state = AppState::default();

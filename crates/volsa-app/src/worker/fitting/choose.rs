@@ -129,6 +129,7 @@ mod tests {
         Rigid::from_degrees([2.0, 0.0, 0.0], [0.0; 3], [mm, -4.0, 3.0])
     }
 
+    /// Shows WP-19.
     #[test]
     fn two_fits_that_agree_give_the_better_and_say_nothing_more() {
         // Made-up fits of two made-up dates, 1 mm apart at worst.
@@ -143,6 +144,7 @@ mod tests {
         );
     }
 
+    /// Shows WP-19.
     #[test]
     fn two_fits_that_disagree_give_the_one_that_stands_out_and_say_it_is_fair() {
         let one = tried("a", FitOutcome::Fitted(fit(moved(10.0), 0.25, 0.30)));
@@ -157,6 +159,7 @@ mod tests {
         assert_eq!(rigid, moved(10.0));
     }
 
+    /// Shows WP-19.
     #[test]
     fn one_fit_alone_is_fair_unless_sure_and_lined_up_as_scanned_is_already() {
         let failed = FitOutcome::Failed {
@@ -182,6 +185,7 @@ mod tests {
         assert!(choose(&none).is_none());
     }
 
+    /// Shows WP-H1.
     #[test]
     fn none_used_gives_the_guesses_of_the_first_pair_that_has_any() {
         let failed = FitOutcome::Failed {

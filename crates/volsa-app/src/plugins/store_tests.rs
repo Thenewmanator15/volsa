@@ -18,6 +18,7 @@ fn offered(version: &str) -> (tempfile::TempDir, Offered) {
     (source, offered)
 }
 
+/// Shows PL-01.
 #[test]
 fn adding_copies_only_the_listed_files_into_a_folder_named_by_the_sum() {
     let plugins = tempfile::tempdir().expect("a folder");
@@ -39,6 +40,7 @@ fn adding_copies_only_the_listed_files_into_a_folder_named_by_the_sum() {
     assert_eq!(installed.description.version, "1.0");
 }
 
+/// Shows PL-01.
 #[test]
 fn a_failed_copy_leaves_no_folder_behind() {
     let plugins = tempfile::tempdir().expect("a folder");
@@ -49,6 +51,7 @@ fn a_failed_copy_leaves_no_folder_behind() {
     assert_eq!(left, 0);
 }
 
+/// Shows PL-18.
 #[test]
 fn a_plugin_with_the_same_id_is_found_for_replacing() {
     let plugins = tempfile::tempdir().expect("a folder");
@@ -71,6 +74,7 @@ fn listing_finds_each_plugin_and_says_why_one_is_broken() {
     assert_eq!(listed.iter().filter(|plugin| plugin.is_ok()).count(), 1);
 }
 
+/// Shows PL-17.
 #[test]
 fn removing_deletes_the_copy() {
     let plugins = tempfile::tempdir().expect("a folder");

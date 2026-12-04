@@ -83,6 +83,7 @@ fn labelled(ran: &super::Ran) -> usize {
     ran.grid.ids.iter().filter(|id| **id != 0).count()
 }
 
+/// Shows PL-12.
 #[test]
 fn a_whole_box_run_gives_labels_and_the_box_note_when_the_scan_reaches_past_it() {
     let (plugin, _folder) = plugin(json!({ "whole": [8, 8, 8], "outside": "lowest" }));
@@ -97,6 +98,7 @@ fn a_whole_box_run_gives_labels_and_the_box_note_when_the_scan_reaches_past_it()
     assert_eq!(*starter.caps.lock().expect("caps"), [Some(1 << 30)]);
 }
 
+/// Shows PL-15.
 #[test]
 fn a_block_run_gives_the_same_labels_and_the_blocks_note() {
     let fit = json!({ "blocks": { "size": [4, 4, 4], "step": [2, 2, 2] }, "outside": "zero" });
@@ -134,6 +136,7 @@ fn stages_are_said_in_order_with_the_block_count() {
     assert_eq!(stages, expected);
 }
 
+/// Shows PL-07.
 #[test]
 fn stop_ends_the_run_as_stopped() {
     let fit = json!({ "blocks": { "size": [4, 4, 4], "step": [2, 2, 2] }, "outside": "zero" });
@@ -169,6 +172,7 @@ fn stop_ends_the_run_as_stopped() {
     assert!(began.elapsed() < Duration::from_secs(3));
 }
 
+/// Shows PL-06.
 #[test]
 fn a_place_not_measured_is_not_run() {
     let (plugin, _folder) = plugin(json!({ "whole": [8, 8, 8], "outside": "lowest" }));
@@ -194,6 +198,7 @@ fn a_place_not_measured_is_not_run() {
     assert!(starter.caps.lock().expect("caps").is_empty());
 }
 
+/// Shows PL-01.
 #[test]
 fn a_plugin_whose_folder_name_is_not_its_sum_is_not_installed() {
     let (_plugin, folder) = plugin(json!({ "whole": [8, 8, 8], "outside": "lowest" }));

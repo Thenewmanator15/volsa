@@ -34,6 +34,7 @@ fn drawn_in(choice: ThemeChoice) -> (theme::Palette, seen::Seen) {
     (theme::palette(&ctx), drawn.seen)
 }
 
+/// Shows UI-29.
 #[test]
 fn the_rail_is_on_the_themes_panel_and_every_word_in_it_reads_in_both() {
     for choice in [ThemeChoice::Dark, ThemeChoice::Light] {
@@ -64,6 +65,7 @@ fn the_rail_is_on_the_themes_panel_and_every_word_in_it_reads_in_both() {
     }
 }
 
+/// Shows UI-29.
 #[test]
 fn the_mark_on_a_picture_is_amber_on_dark_in_both_themes() {
     for choice in [ThemeChoice::Dark, ThemeChoice::Light] {

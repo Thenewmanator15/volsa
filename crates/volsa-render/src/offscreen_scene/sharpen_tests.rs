@@ -43,6 +43,7 @@ fn most_apart(one: &[u8], other: &[u8]) -> u8 {
     pairs.map(|(a, b)| a.abs_diff(*b)).max().unwrap_or(0)
 }
 
+/// Shows LT-08.
 #[test]
 fn the_picture_after_48_differs_little_from_the_picture_after_24() {
     let Some(mut gpu) = headless_scene() else {
@@ -62,6 +63,7 @@ fn the_picture_after_48_differs_little_from_the_picture_after_24() {
     assert!(since_first > 4.0 * apart, "{since_first} since the first");
 }
 
+/// Shows LT-08.
 #[test]
 fn one_picture_is_speckled_and_the_average_is_smooth() {
     let Some(mut gpu) = headless_scene() else {
@@ -92,6 +94,7 @@ fn one_picture_is_speckled_and_the_average_is_smooth() {
     assert!(range(&sharpened) <= 3, "the average: {}", range(&sharpened));
 }
 
+/// Shows LT-04.
 #[test]
 fn a_shadow_has_a_soft_edge_once_it_has_sharpened() {
     let Some(mut gpu) = headless_scene() else {
@@ -120,6 +123,7 @@ fn a_shadow_has_a_soft_edge_once_it_has_sharpened() {
     );
 }
 
+/// Shows LT-08.
 #[test]
 fn drawn_straight_into_a_pass_the_volume_is_in_even_light_whatever_the_scene_says() {
     let Some(mut gpu) = headless_scene() else {
@@ -149,6 +153,7 @@ fn drawn_straight_into_a_pass_the_volume_is_in_even_light_whatever_the_scene_say
     );
 }
 
+/// Shows LT-09.
 #[test]
 fn the_average_takes_eight_bytes_a_pixel_and_nothing_until_a_lit_picture_is_drawn() {
     let Some(mut gpu) = headless_scene() else {
@@ -175,6 +180,7 @@ fn the_average_takes_eight_bytes_a_pixel_and_nothing_until_a_lit_picture_is_draw
     assert_eq!(averaged.bytes(), 0);
 }
 
+/// Shows LT-14.
 #[test]
 fn a_lit_picture_of_no_size_or_too_large_is_refused_as_any_other() {
     let Some(mut gpu) = headless_scene() else {
@@ -196,6 +202,7 @@ fn a_lit_picture_of_no_size_or_too_large_is_refused_as_any_other() {
     ));
 }
 
+/// Shows LT-14.
 #[test]
 fn a_lit_picture_with_nothing_uploaded_is_black() {
     let Some(mut gpu) = headless_scene() else {
@@ -214,6 +221,7 @@ fn a_lit_picture_with_nothing_uploaded_is_black() {
     );
 }
 
+/// Shows LT-08.
 #[test]
 fn a_device_emulated_in_software_draws_the_lit_picture_too() {
     let (Some(mut own), Some(mut software)) = (headless_scene(), crate::testing::software_scene())

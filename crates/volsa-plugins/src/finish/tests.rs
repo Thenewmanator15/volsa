@@ -38,6 +38,7 @@ fn floats(shape: Vec<usize>, numbers: Vec<f32>) -> Tensor {
     }
 }
 
+/// Shows PL-14.
 #[test]
 fn scores_take_the_largest_and_the_first_on_ties() {
     // Three voxels; the third is a tie between the first two channels, and the first wins.
@@ -49,6 +50,7 @@ fn scores_take_the_largest_and_the_first_on_ties() {
     assert_eq!(labels, [0, 1, 0]);
 }
 
+/// Shows PL-14.
 #[test]
 fn channels_last_scores_are_read_so() {
     let answer = floats(
@@ -59,6 +61,7 @@ fn channels_last_scores_are_read_so() {
     assert_eq!(labels, [0, 1, 2]);
 }
 
+/// Shows PL-14.
 #[test]
 fn a_chance_above_the_threshold_is_the_label() {
     let chance = output(Gives::Chance {
@@ -70,6 +73,7 @@ fn a_chance_above_the_threshold_is_the_label() {
     assert_eq!(labels, [0, 0, 2]);
 }
 
+/// Shows PL-14.
 #[test]
 fn sixty_four_bit_labels_are_taken_and_an_unnamed_one_is_refused() {
     let given = output(Gives::Labels);
@@ -114,6 +118,7 @@ fn sixty_four_bit_labels_are_taken_and_an_unnamed_one_is_refused() {
     }
 }
 
+/// Shows PL-14.
 #[test]
 fn a_nan_or_a_wrong_shape_or_kind_stops_with_a_sentence() {
     let nan = floats(vec![1, 3, 1, 1, 1], vec![0.1, f32::NAN, 0.2]);

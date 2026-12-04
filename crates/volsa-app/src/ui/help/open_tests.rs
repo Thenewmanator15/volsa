@@ -82,6 +82,7 @@ impl Window {
     }
 }
 
+/// Shows UI-39.
 #[test]
 fn the_topics_are_listed_above_the_keys_each_closed() {
     let mut window = Window::new(Hand::new(900.0, 700.0));
@@ -107,6 +108,7 @@ fn the_topics_are_listed_above_the_keys_each_closed() {
     assert!(seen.text_bounds(TOPICS_HEADING).is_some());
 }
 
+/// Shows UI-39.
 #[test]
 fn a_topic_asked_for_opens_and_is_in_sight_even_in_the_smallest_window() {
     // The last topic is the furthest down: with the others closed above it, it is in sight only
@@ -141,6 +143,7 @@ fn a_topic_asked_for_opens_and_is_in_sight_even_in_the_smallest_window() {
     }
 }
 
+/// Shows UI-39.
 #[test]
 fn another_topic_asked_for_while_the_help_is_open_is_brought_into_sight_too() {
     let mut window = Window::new(smallest());

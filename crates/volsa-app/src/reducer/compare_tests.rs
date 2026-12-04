@@ -60,6 +60,7 @@ fn comparing_builds_the_other_scan_and_shows_both_halves_as_scanned() {
     );
 }
 
+/// Shows WP-10.
 #[test]
 fn the_line_is_moved_kept_in_the_view_and_flicked_from_one_scan_to_the_other() {
     let mut state = comparing();
@@ -99,6 +100,7 @@ fn the_line_is_moved_kept_in_the_view_and_flicked_from_one_scan_to_the_other() {
     );
 }
 
+/// Shows WP-11.
 #[test]
 fn the_window_changed_is_that_of_the_side_last_pointed_at() {
     let mut state = comparing();
@@ -147,6 +149,7 @@ fn the_window_changed_is_that_of_the_side_last_pointed_at() {
     assert_eq!(state.comparing(0).expect("comparing").wl, presets[1]);
 }
 
+/// Shows WP-08.
 #[test]
 fn stopping_or_showing_another_scan_ends_the_comparison_and_lets_the_other_scan_go() {
     let mut state = comparing();
@@ -163,6 +166,7 @@ fn stopping_or_showing_another_scan_ends_the_comparison_and_lets_the_other_scan_
     assert!(effects.contains(&Effect::DropSecond), "{effects:?}");
 }
 
+/// Shows WP-12.
 #[test]
 fn what_the_workers_say_of_the_scan_compared_is_kept_with_the_comparison() {
     let mut state = comparing();
@@ -198,6 +202,7 @@ fn what_the_workers_say_of_the_scan_compared_is_kept_with_the_comparison() {
     assert_eq!(ready(&state), Readiness::Failed(reason));
 }
 
+/// Shows WP-13.
 #[test]
 fn comparing_is_greyed_with_a_reason_where_the_scan_shown_cannot_be_drawn_whole() {
     assert!(why_not(&AppState::default(), 0).is_some(), "nothing shown");
@@ -226,6 +231,7 @@ fn comparing_is_greyed_with_a_reason_where_the_scan_shown_cannot_be_drawn_whole(
     assert!(halved.compared().is_none());
 }
 
+/// Shows WP-13.
 #[test]
 fn a_scan_is_not_compared_with_itself_nor_with_one_that_cannot_be() {
     let mut state = thick_scan_ready();
@@ -234,6 +240,7 @@ fn a_scan_is_not_compared_with_itself_nor_with_one_that_cannot_be() {
     assert!(state.compared().is_none());
 }
 
+/// Shows WP-13.
 #[test]
 fn nothing_is_compared_while_an_export_is_still_being_read() {
     // Found in a picture of the window: a scan compared before its export had been read

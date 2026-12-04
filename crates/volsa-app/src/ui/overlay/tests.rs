@@ -183,6 +183,7 @@ fn all_of(corners: &[Vec<String>; 4]) -> String {
         .join("\n")
 }
 
+/// Shows UI-13 and UI-21.
 #[test]
 fn the_corners_say_what_is_shown_and_keep_the_patient_out_unless_asked() {
     let wl = WindowLevel::new(502.4, 984.6);

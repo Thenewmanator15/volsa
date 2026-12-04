@@ -172,6 +172,7 @@ impl volsa_core::Grid for Unread {
     }
 }
 
+/// Shows SF-02.
 #[test]
 fn whether_a_scan_fits_is_known_from_its_sizes_without_reading_a_value_and_as_prepare_says() {
     use super::PrepareError::TooLarge;

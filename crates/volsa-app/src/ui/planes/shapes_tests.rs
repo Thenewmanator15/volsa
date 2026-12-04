@@ -50,6 +50,7 @@ fn words_with_nothing_in_their_way_stand_beside_their_shape_with_no_line_to_it()
     assert!(seen.lines.is_empty(), "nothing moved, so nothing is joined");
 }
 
+/// Shows UI-25.
 #[test]
 fn four_measurements_ending_at_one_point_are_written_apart_each_joined_to_it() {
     let marks: Vec<Mark> = (1..=4)
@@ -77,6 +78,7 @@ fn four_measurements_ending_at_one_point_are_written_apart_each_joined_to_it() {
     }
 }
 
+/// Shows UI-25.
 #[test]
 fn words_keep_clear_of_the_writing_in_the_corners() {
     // A marker in the top left corner, where four lines of small type are written.
@@ -124,6 +126,7 @@ fn words_stay_inside_the_panel_and_beneath_the_top_kept_for_its_own() {
     );
 }
 
+/// Shows UI-25.
 #[test]
 fn on_a_plane_measurements_are_written_clear_of_the_panels_own_writing() {
     use volsa_render::PlaneView;

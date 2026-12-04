@@ -16,6 +16,7 @@ fn pressed(key: Key, state: &AppState) -> Option<Action> {
     }
 }
 
+/// Shows UT-C-04.
 #[test]
 fn s_t_and_d_arrange_the_pictures_as_slices_three_planes_and_3d() {
     let mut state = thick_scan_ready();
@@ -37,6 +38,7 @@ fn s_t_and_d_arrange_the_pictures_as_slices_three_planes_and_3d() {
     }
 }
 
+/// Shows LT-11.
 #[test]
 fn l_switches_the_light_between_lit_and_even_and_back() {
     use volsa_render::Look;

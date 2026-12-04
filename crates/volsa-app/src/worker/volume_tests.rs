@@ -234,6 +234,7 @@ fn the_workers_carry_on_after_a_task_panics_and_still_build_a_volume() {
     ));
 }
 
+/// Shows LS-10.
 #[test]
 fn a_volume_the_card_cannot_hold_whole_is_halved_for_it_and_kept_whole() {
     let bench = Bench::with_budget(1 << 20);
@@ -302,6 +303,7 @@ fn no_curve_is_worked_out_for_a_series_whose_volume_is_not_the_one_kept() {
     assert!(lock(&bench.volumes).take_smoothed(&id(FINE_SCAN)).is_none());
 }
 
+/// Shows LS-19.
 #[test]
 fn no_curve_is_worked_out_for_a_volume_the_card_holds_in_slabs() {
     let bench = Bench::with_budget(1 << 20);
@@ -329,6 +331,7 @@ fn no_curve_is_worked_out_for_a_volume_the_card_holds_in_slabs() {
     assert!(lock(&bench.volumes).take_smoothed(&series).is_none());
 }
 
+/// Shows LS-14.
 #[test]
 fn a_kept_volume_leaves_the_frame_cache_what_the_budget_has_over() {
     let budget = 256 << 20;

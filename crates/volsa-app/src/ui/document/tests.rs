@@ -136,6 +136,7 @@ fn until(session: &mut Session, done: impl Fn(&Session) -> bool) {
     }
 }
 
+/// Shows UI-34.
 #[test]
 fn opening_a_report_reads_it_on_a_worker_and_shows_its_lines() {
     let folder = folder_of(&[three_series_files(), document_files()].concat());
@@ -178,6 +179,7 @@ fn opening_a_report_reads_it_on_a_worker_and_shows_its_lines() {
     assert!(tops.windows(2).all(|pair| pair[0] < pair[1]), "{tops:?}");
 }
 
+/// Shows UI-34.
 #[test]
 fn the_report_is_headed_as_not_the_reference() {
     let state = opened(REPORT, Some(Ok(a_report(false))));
@@ -200,6 +202,7 @@ fn the_report_is_headed_as_not_the_reference() {
     assert!(words_of(&drawn.seen).contains(&"It could not be read."));
 }
 
+/// Shows UI-34.
 #[test]
 fn a_cut_short_report_says_so() {
     assert_eq!(
@@ -214,6 +217,7 @@ fn a_cut_short_report_says_so() {
     assert!(!words_of(&whole.seen).contains(&CUT_SHORT));
 }
 
+/// Shows UI-34.
 #[test]
 fn lines_are_indented_by_how_deep_they_lie_and_the_text_can_be_selected() {
     let ctx = seen::context(1.0);
@@ -241,6 +245,7 @@ fn the_header_names_the_kind_the_title_and_the_date() {
     assert!(words.contains(&said.as_str()), "{words:?}");
 }
 
+/// Shows UI-35.
 #[test]
 fn a_pdf_offers_a_copy_and_starts_no_program() {
     let state = opened(PDF, None);
@@ -273,6 +278,7 @@ fn a_pdf_offers_a_copy_and_starts_no_program() {
     assert_eq!(effects, [writing]);
 }
 
+/// Shows UI-35.
 #[test]
 fn volsa_has_no_code_that_starts_another_program() {
     // What S-UI-01 and UI-35 promise: a PDF is only ever written, never opened. The needles are
@@ -302,6 +308,7 @@ fn volsa_has_no_code_that_starts_another_program() {
     }
 }
 
+/// Shows UI-09.
 #[test]
 fn another_kind_of_file_is_named_and_said_to_be_one_volsa_cannot_show() {
     let ctx = seen::context(1.0);
@@ -314,6 +321,7 @@ fn another_kind_of_file_is_named_and_said_to_be_one_volsa_cannot_show() {
     assert!(no_pdf, "there is no PDF to save");
 }
 
+/// Shows UI-09.
 #[test]
 fn each_kind_offers_the_tags_of_its_file_and_a_way_to_close() {
     let tags = commands::find("tags.show").expect("listed").name;
@@ -334,6 +342,7 @@ fn each_kind_offers_the_tags_of_its_file_and_a_way_to_close() {
     }
 }
 
+/// Shows UI-03.
 #[test]
 fn saving_a_copy_of_a_pdf_is_an_action_of_the_list_that_asks_for_the_document_open() {
     let save = commands::find("document.save_pdf").expect("listed");

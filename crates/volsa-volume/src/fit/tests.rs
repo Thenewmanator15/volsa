@@ -34,6 +34,7 @@ fn never() -> bool {
     false
 }
 
+/// Shows WP-F1.
 #[test]
 fn a_turn_and_a_move_between_two_dates_are_found() {
     let fit = fitted(&turned(APART), 1.0);
@@ -42,16 +43,19 @@ fn a_turn_and_a_move_between_two_dates_are_found() {
     assert_ne!(fit.confidence(), Confidence::None);
 }
 
+/// Shows WP-F2.
 #[test]
 fn scans_whose_contrast_is_turned_upside_down_are_lined_up() {
     fitted(&inverted(APART), 1.0);
 }
 
+/// Shows WP-F2.
 #[test]
 fn thick_slices_are_lined_up_with_cubes() {
     fitted(&thick_slices(APART), 1.0);
 }
 
+/// Shows WP-F2.
 #[test]
 fn a_slab_is_lined_up_where_it_is() {
     // A known limit at this size, not the budget: a slab twenty voxels thick sets its tilt
@@ -67,11 +71,13 @@ fn a_slab_is_lined_up_where_it_is() {
     assert!(done.degrees.expect("a truth") <= 1.5);
 }
 
+/// Shows WP-F5.
 #[test]
 fn a_head_turned_far_is_found_from_a_turned_start() {
     fitted(&far_turned(APART), 1.0);
 }
 
+/// Shows WP-F3.
 #[test]
 fn scans_already_lined_up_are_said_to_be_and_left_as_scanned() {
     let done = run(&aligned(APART));
@@ -80,6 +86,7 @@ fn scans_already_lined_up_are_said_to_be_and_left_as_scanned() {
     assert_ne!(done.outcome.confidence(), Confidence::None);
 }
 
+/// Shows WP-F6.
 #[test]
 fn a_mask_over_the_head_leaves_out_a_neck_bent_since() {
     // With the head found in each scan and its shading evened out, the bent neck pulls the
@@ -91,6 +98,7 @@ fn a_mask_over_the_head_leaves_out_a_neck_bent_since() {
     assert!(with <= 1.5, "{with} mm with the mask");
 }
 
+/// Shows WP-F4.
 #[test]
 fn a_head_against_shapes_it_is_not_is_not_lined_up() {
     let done = run(&unrelated(APART));
@@ -98,6 +106,7 @@ fn a_head_against_shapes_it_is_not_is_not_lined_up() {
     assert_eq!(done.outcome.confidence(), Confidence::None);
 }
 
+/// Shows WP-F4.
 #[test]
 fn a_head_against_a_scan_of_one_value_is_not_lined_up() {
     let done = run(&flat(APART));
@@ -114,6 +123,7 @@ fn a_head_against_a_scan_of_one_value_is_not_lined_up() {
     );
 }
 
+/// Shows WP-F7.
 #[test]
 fn the_same_pair_gives_the_same_fit_on_any_number_of_threads() {
     let case = turned(APART);
@@ -129,6 +139,7 @@ fn the_same_pair_gives_the_same_fit_on_any_number_of_threads() {
     assert_eq!(one, on(1), "and again");
 }
 
+/// Shows WP-F7.
 #[test]
 fn a_held_volume_is_fitted_as_its_values_are() {
     let case = turned(APART);
@@ -138,6 +149,7 @@ fn a_held_volume_is_fitted_as_its_values_are() {
     assert_eq!(held, values);
 }
 
+/// Shows WP-F8.
 #[test]
 fn a_fit_given_up_does_no_more_work_than_it_takes_to_hear_it() {
     // How soon it ends in time is measured alone (`measure_tests`): among the other tests
@@ -180,6 +192,7 @@ fn progress_is_told_from_the_coarsest_size_to_the_finest() {
     assert!(told.iter().all(|p| (0.0..=1.0).contains(&p.likeness)));
 }
 
+/// Shows WP-F4.
 #[test]
 fn a_mask_off_the_first_grid_or_counting_nothing_is_refused() {
     let case = turned(APART);
@@ -205,6 +218,7 @@ fn a_mask_off_the_first_grid_or_counting_nothing_is_refused() {
     }
 }
 
+/// Shows WP-F4.
 #[test]
 fn a_scan_too_coarse_or_not_read_whole_is_refused() {
     let case = turned(APART);
@@ -245,6 +259,7 @@ fn found(after: f64, covered: f64, standout: f64) -> Fit {
     }
 }
 
+/// Shows WP-F4 and WP-F9.
 #[test]
 fn a_fit_is_used_only_when_it_is_clearly_better_alike_peaked_and_covering() {
     let good = found(0.5, 0.8, 0.3);
@@ -261,6 +276,7 @@ fn a_fit_is_used_only_when_it_is_clearly_better_alike_peaked_and_covering() {
     assert_eq!(found(0.5, 0.3, 0.3).confidence(), Confidence::Fair);
 }
 
+/// Shows WP-F16.
 #[test]
 fn a_fit_with_a_rival_far_from_it_nearly_as_alike_is_not_used() {
     let good = found(0.5, 0.8, 0.3);
@@ -277,6 +293,7 @@ fn a_fit_with_a_rival_far_from_it_nearly_as_alike_is_not_used() {
     ));
 }
 
+/// Shows WP-F3 and WP-F9.
 #[test]
 fn a_fit_that_hardly_moves_and_gains_nothing_finds_the_scans_lined_up_already() {
     let still = found(0.305, 0.9, 0.3);
@@ -310,6 +327,7 @@ fn a_fit_that_hardly_moves_and_gains_nothing_finds_the_scans_lined_up_already() 
     assert_eq!(verdict(small, 0.6, false), FitOutcome::Fitted(small));
 }
 
+/// Shows WP-F4 and WP-F9.
 #[test]
 fn a_failed_or_given_up_fit_is_never_to_be_used() {
     let failed = FitOutcome::Failed {

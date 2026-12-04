@@ -29,6 +29,7 @@ fn open(state: &mut AppState) {
     reduce(state, Action::IndexDone);
 }
 
+/// Shows UI-16.
 #[test]
 fn an_export_opens_on_slices_with_the_remembered_viewports() {
     let mut state = started_with_four_viewports();
@@ -41,6 +42,7 @@ fn an_export_opens_on_slices_with_the_remembered_viewports() {
     assert_eq!(state.viewports[0].series, best);
 }
 
+/// Shows UI-16.
 #[test]
 fn another_export_in_the_same_run_keeps_the_arrangement() {
     let mut state = started_with_four_viewports();
@@ -53,6 +55,7 @@ fn another_export_in_the_same_run_keeps_the_arrangement() {
     );
 }
 
+/// Shows UI-15.
 #[test]
 fn each_arrangement_is_chosen_and_shown_as_far_as_the_scan_allows() {
     let mut state = started_with_four_viewports();
@@ -120,6 +123,7 @@ fn opens_on(series: Vec<volsa_dicom::IndexedSeries>) -> Option<volsa_core::Serie
     state.viewports[0].series.clone()
 }
 
+/// Shows UI-16.
 #[test]
 fn with_no_volume_the_scan_of_the_most_pixels_opens_and_the_scans_come_first_always() {
     // No volume: the scan of the most pixels, the earlier of two as large.

@@ -214,6 +214,7 @@ mod tests {
         assert_eq!(reads.get("whole.dcm"), Some(&1), "{reads:?}");
     }
 
+    /// Shows SF-03.
     #[test]
     fn a_volume_built_from_a_file_of_many_frames_reads_it_once_however_many_slabs_it_fills() {
         use crate::worker::volume_tests::{build, stored, until_the_volume_ends};

@@ -66,10 +66,25 @@ fn a_tag_that_does_not_read_says_how_to_write_it() {
 
 #[test]
 fn docs_and_attributes_may_stand_between_the_tag_and_the_test() {
-    let text = "mod tests {\n    /// Says what it does.\n    ///\n    /// Shows UI-05.\n    \
-                /// Shows UI-07.\n    #[test]\n    #[ignore = \"needs the models\"]\n    \
-                #[cfg_attr(\n        miri,\n        ignore\n    )]\n    fn a_slow_test() {}\n}\n";
-    let read = tags(text);
+    // A line each, quoted: no line of this file may start as a tag does, since the gate reads
+    // the tags of xtask's own tests too.
+    let text = [
+        "mod tests {",
+        "    /// Says what it does.",
+        "    ///",
+        "    /// Shows UI-05.",
+        "    /// Shows UI-07.",
+        "    #[test]",
+        "    #[ignore = \"needs the models\"]",
+        "    #[cfg_attr(",
+        "        miri,",
+        "        ignore",
+        "    )]",
+        "    fn a_slow_test() {}",
+        "}",
+    ]
+    .join("\n");
+    let read = tags(&text);
     assert_eq!(read.len(), 2);
     assert_eq!((read[0].line, read[1].line), (4, 5));
     assert_eq!(read[1].ids, ["UI-07"]);

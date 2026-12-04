@@ -41,6 +41,7 @@ fn sweep(state: &AppState) -> (Vec<Action>, Vec<Request>) {
     (asked, requests)
 }
 
+/// Shows UI-01, UI-20, UT-A-02 and CM-06.
 #[test]
 fn the_tab_offers_each_thing_once_from_top_to_bottom() {
     let (actions, requests) = sweep(&showing_a_scan_of("MR", None));
@@ -227,6 +228,7 @@ fn words_of(state: &AppState) -> Vec<String> {
     seen.words
 }
 
+/// Shows UI-17 and UI-18.
 #[test]
 fn a_ct_scan_offers_brain_soft_tissue_lung_bone_and_auto() {
     let state = showing_a_scan_of("CT", None);
@@ -245,6 +247,7 @@ fn a_ct_scan_offers_brain_soft_tissue_lung_bone_and_auto() {
     }
 }
 
+/// Shows UI-18.
 #[test]
 fn pressing_brain_sets_width_80_level_40_on_the_active_viewport() {
     let mut state = showing_in_the_third_viewport("CT", None);
@@ -268,6 +271,7 @@ fn pressing_brain_sets_width_80_level_40_on_the_active_viewport() {
     );
 }
 
+/// Shows UI-17 and UI-20.
 #[test]
 fn an_mr_scan_offers_auto_soft_hard() {
     let state = showing_a_scan_of("MR", None);
@@ -287,6 +291,7 @@ fn an_mr_scan_offers_auto_soft_hard() {
     assert!(!words.iter().any(|word| word == "Brain"), "{words:?}");
 }
 
+/// Shows UI-17.
 #[test]
 fn a_basic_scan_offers_auto() {
     for modality in ["US", "CR", "PT", ""] {
@@ -333,6 +338,7 @@ fn a_picture_in_colour_has_no_brightness_to_set_and_says_so() {
     assert_eq!(brightness_asked(&state), [], "not a button, not a number");
 }
 
+/// Shows UI-19.
 #[test]
 fn the_fine_tune_fields_say_hu_when_the_values_are_in_hounsfield_units() {
     for (modality, rescale, hu) in [
@@ -372,6 +378,7 @@ fn the_window_and_level_are_written_as_the_corner_of_the_picture_writes_them() {
     assert_eq!(format!("W {corner}"), "W 591");
 }
 
+/// Shows UI-06.
 #[test]
 fn with_no_picture_there_are_no_numbers_to_set_and_the_tab_says_why() {
     // Nothing open: no W 1.0 and L 0.0 to type into, and the button that sets the brightness

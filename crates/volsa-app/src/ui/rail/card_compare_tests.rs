@@ -10,6 +10,7 @@ fn entry(state: &AppState, series: &str) -> &'static str {
     compare_entry(state, &id(series))
 }
 
+/// Shows WP-H14.
 #[test]
 fn the_scan_compareds_menu_offers_line_up_by_hand_and_unlock_once_locked() {
     let state = thick_scan_ready();

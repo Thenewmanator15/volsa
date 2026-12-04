@@ -43,6 +43,7 @@ fn add(bench: &Bench, path: &std::path::Path) -> Result<Index, String> {
     }
 }
 
+/// Shows WP-03.
 #[test]
 fn an_added_exports_files_are_named_apart_and_both_exports_are_read() {
     let first = folder_of(&series_files(THICK_SCAN, 1, 30, 4));
@@ -77,6 +78,7 @@ fn an_added_exports_files_are_named_apart_and_both_exports_are_read() {
     assert!(!Arc::ptr_eq(&thick, &other));
 }
 
+/// Shows WP-04.
 #[test]
 fn opening_another_export_leaves_an_add_behind_and_nothing_of_it_is_read() {
     let first = folder_of(&series_files(THICK_SCAN, 1, 30, 4));
@@ -100,6 +102,7 @@ fn opening_another_export_leaves_an_add_behind_and_nothing_of_it_is_read() {
     );
 }
 
+/// Shows WP-04.
 #[test]
 fn an_export_that_cannot_be_added_says_why_and_the_open_one_is_read_as_before() {
     let first = folder_of(&series_files(THICK_SCAN, 1, 30, 4));

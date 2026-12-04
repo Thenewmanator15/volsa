@@ -31,6 +31,7 @@ fn drawn_in(choice: ThemeChoice, typed_in: &str) -> (theme::Palette, Seen) {
     (theme::palette(&ctx), drawn)
 }
 
+/// Shows UI-29.
 #[test]
 fn the_box_and_its_results_read_in_both_themes() {
     for choice in [ThemeChoice::Dark, ThemeChoice::Light] {

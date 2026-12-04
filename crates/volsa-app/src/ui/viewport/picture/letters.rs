@@ -110,6 +110,7 @@ mod tests {
         lines.into_iter().map(String::from_iter).collect()
     }
 
+    /// Shows CM-09.
     #[test]
     fn a_figure_is_drawn_as_it_is_read() {
         let one = [
@@ -126,6 +127,7 @@ mod tests {
         assert_eq!(drawn('7'), seven);
     }
 
+    /// Shows CM-09.
     #[test]
     fn no_two_letters_are_alike_and_every_figure_and_capital_has_one() {
         for (at, (letter, rows)) in LETTERS.iter().enumerate() {
@@ -140,6 +142,7 @@ mod tests {
         }
     }
 
+    /// Shows CM-09.
     #[test]
     fn a_small_letter_is_its_capital_and_what_has_no_letter_is_a_box() {
         assert_eq!(rows('h'), rows('H'));
@@ -148,6 +151,7 @@ mod tests {
         assert_eq!(drawn('~')[0], "#####");
     }
 
+    /// Shows CM-09.
     #[test]
     fn text_is_as_wide_as_its_letters_and_scales_whole() {
         assert_eq!(width("", 1), 0);

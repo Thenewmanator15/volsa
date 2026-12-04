@@ -89,6 +89,7 @@ fn position(x: f64, y: f64, z: f64) -> Action {
     Action::SetPosition(Point::new(x, y, z))
 }
 
+/// Shows UI-01 and UT-A-04.
 #[test]
 fn clicking_down_the_tab_finds_everything_it_offers() {
     let state = measured_twice();
@@ -218,6 +219,7 @@ fn a_name_is_taken_when_the_person_leaves_the_field() {
     assert_eq!(kept.tab.editing, None);
 }
 
+/// Shows UI-03 and UI-04.
 #[test]
 fn the_tab_draws_its_buttons_from_the_list() {
     let state = measured_twice();
@@ -343,6 +345,7 @@ fn after_m(state: &AppState, panel: &mut PanelState) -> (Frame, Seen) {
     )
 }
 
+/// Shows UI-01.
 #[test]
 fn m_opens_the_measure_tab_and_unfolds_the_panel() {
     let state = measured_twice();
@@ -359,6 +362,7 @@ fn m_opens_the_measure_tab_and_unfolds_the_panel() {
     assert!(seen.words.iter().any(|said| said == "Ruler"));
 }
 
+/// Shows UI-01.
 #[test]
 fn no_window_opens_over_the_rail() {
     let state = measured_twice();

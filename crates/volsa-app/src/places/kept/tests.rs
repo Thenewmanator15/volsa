@@ -28,6 +28,7 @@ fn keep(folder: &Path, key: &str, slice: usize) {
     save(folder, &[(key.to_owned(), place(slice))], None).expect("saves");
 }
 
+/// Shows LO-07.
 #[test]
 fn places_that_are_saved_are_loaded_again_and_those_of_other_series_are_left() {
     let folder = tempfile::tempdir().expect("a temporary folder");
@@ -46,6 +47,7 @@ fn places_that_are_saved_are_loaded_again_and_those_of_other_series_are_left() {
     assert_eq!(kept.first(&["another study".to_owned()]), None);
 }
 
+/// Shows LO-02.
 #[test]
 fn of_several_studies_the_first_series_of_the_one_written_last_is_given() {
     let folder = tempfile::tempdir().expect("a temporary folder");
@@ -58,6 +60,7 @@ fn of_several_studies_the_first_series_of_the_one_written_last_is_given() {
     assert_eq!(load(folder.path()).first(&studies), Some("three"));
 }
 
+/// Shows LO-05 and CM-10.
 #[test]
 fn the_file_holds_keys_and_numbers_and_nothing_else() {
     let folder = tempfile::tempdir().expect("a temporary folder");
@@ -79,6 +82,7 @@ fn the_file_holds_keys_and_numbers_and_nothing_else() {
     assert_eq!(read, expected, "no time, no path, no name: {text}");
 }
 
+/// Shows LO-06.
 #[test]
 fn past_the_most_that_are_kept_the_ones_written_longest_ago_are_dropped() {
     let folder = tempfile::tempdir().expect("a temporary folder");
@@ -105,6 +109,7 @@ fn past_the_most_that_are_kept_the_ones_written_longest_ago_are_dropped() {
     assert_eq!(kept.first(&[key(1)]), Some("a series"));
 }
 
+/// Shows LO-06.
 #[test]
 fn a_file_with_far_too_many_entries_is_cut_to_the_most_in_one_write() {
     let folder = tempfile::tempdir().expect("a temporary folder");
@@ -128,6 +133,7 @@ fn a_file_with_far_too_many_entries_is_cut_to_the_most_in_one_write() {
     assert_eq!(kept.place("one more"), Some(place(1)));
 }
 
+/// Shows LO-07.
 #[test]
 fn a_file_that_cannot_be_read_holds_nothing_and_is_put_aside_not_written_over() {
     let folder = tempfile::tempdir().expect("a temporary folder");
@@ -158,6 +164,7 @@ fn a_file_that_cannot_be_read_holds_nothing_and_is_put_aside_not_written_over() 
     }
 }
 
+/// Shows LO-08.
 #[test]
 fn a_number_too_large_to_be_one_is_read_and_then_refused_as_a_place() {
     let folder = tempfile::tempdir().expect("a temporary folder");
@@ -186,6 +193,7 @@ fn a_lock() -> KeptLock {
     KeptLock::of(&ByHand { placement, who }).expect("numbers")
 }
 
+/// Shows WP-H9.
 #[test]
 fn a_lock_is_kept_under_the_two_frames_read_back_and_forgotten() {
     let folder = tempfile::tempdir().expect("a folder");
@@ -200,6 +208,7 @@ fn a_lock_is_kept_under_the_two_frames_read_back_and_forgotten() {
     );
 }
 
+/// Shows WP-H9.
 #[test]
 fn a_lock_holds_six_numbers_and_who_and_nothing_from_the_files() {
     let folder = tempfile::tempdir().expect("a folder");
@@ -230,6 +239,7 @@ fn a_lock_holds_six_numbers_and_who_and_nothing_from_the_files() {
     );
 }
 
+/// Shows WP-H9.
 #[test]
 fn a_lock_that_is_not_numbers_is_never_written() {
     let placement = Rigid::from_degrees([1.0, 2.0, 3.0], [0.0; 3], [f64::NAN, 5.0, 6.0]);
@@ -237,6 +247,7 @@ fn a_lock_that_is_not_numbers_is_never_written() {
     assert_eq!(KeptLock::of(&ByHand { placement, who }), None);
 }
 
+/// Shows WP-H9.
 #[test]
 fn at_most_500_locks_are_kept_the_oldest_dropped_first() {
     let folder = tempfile::tempdir().expect("a folder");
@@ -258,6 +269,7 @@ fn at_most_500_locks_are_kept_the_oldest_dropped_first() {
     assert!(locks.iter().any(|(frames, _)| *frames == pair(501)));
 }
 
+/// Shows WP-H9.
 #[test]
 fn a_file_without_locks_or_with_a_lock_changed_by_hand_keeps_its_places() {
     let folder = tempfile::tempdir().expect("a folder");
@@ -291,6 +303,7 @@ fn a_file_without_locks_or_with_a_lock_changed_by_hand_keeps_its_places() {
     assert_eq!(usable[0].1.who, Who::FineTuned { fair: false });
 }
 
+/// Shows WP-H9.
 #[test]
 fn locks_written_as_nothing_or_as_a_list_keep_the_places_and_hold_no_lock() {
     let folder = tempfile::tempdir().expect("a folder");

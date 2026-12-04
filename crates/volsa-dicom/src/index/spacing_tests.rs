@@ -25,6 +25,7 @@ fn a_series_without_pixel_spacing_says_its_spacing_was_not_given() {
     );
 }
 
+/// Shows UI-24.
 #[test]
 fn a_detectors_spacing_alone_is_not_taken_as_the_bodys() {
     let info = series_of(&SliceOptions {
@@ -67,6 +68,7 @@ fn series_of_two(first: &SliceOptions, second: &SliceOptions) -> SeriesInfo {
     indexed(files).series[0].info.clone()
 }
 
+/// Shows UI-19.
 #[test]
 fn a_series_whose_first_image_is_monochrome1_says_it_is_inverted() {
     let bright_is_dark = SliceOptions {

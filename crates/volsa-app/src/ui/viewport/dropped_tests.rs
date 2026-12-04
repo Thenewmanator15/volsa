@@ -40,6 +40,7 @@ fn let_go_at(at: Pos2) -> Vec<Action> {
     actions
 }
 
+/// Shows SL-03.
 #[test]
 fn a_series_let_go_over_a_viewport_is_shown_in_it() {
     let shown = Action::SelectSeries {
@@ -49,6 +50,7 @@ fn a_series_let_go_over_a_viewport_is_shown_in_it() {
     assert_eq!(let_go_at(cell().center()), [shown]);
 }
 
+/// Shows SL-03.
 #[test]
 fn a_series_let_go_elsewhere_changes_nothing() {
     assert_eq!(let_go_at(pos2(350.0, 350.0)), []);

@@ -47,6 +47,7 @@ fn written(rgba: &[u8], level: u8, [wide, _]: [u32; 2]) -> Option<([usize; 2], [
     Some((across, ends(&|| Box::new(down.clone()))?))
 }
 
+/// Shows LT-13.
 #[test]
 fn a_lit_picture_says_so_in_its_top_left_corner_and_an_even_one_is_left_as_drawn() {
     let ctx = a_context();
@@ -71,6 +72,7 @@ fn a_lit_picture_says_so_in_its_top_left_corner_and_an_even_one_is_left_as_drawn
     assert!(lit.as_chunks::<4>().0.iter().all(|px| px[3] == 255));
 }
 
+/// Shows LT-13.
 #[test]
 fn the_words_can_be_read_over_a_white_picture_too() {
     let ctx = a_context();
@@ -80,6 +82,7 @@ fn the_words_can_be_read_over_a_white_picture_too() {
     assert!(dark.count() > 100, "their dark copy shows");
 }
 
+/// Shows LT-13.
 #[test]
 fn in_a_narrow_picture_the_words_are_broken_into_lines_and_nothing_falls_outside() {
     let ctx = a_context();
@@ -93,6 +96,7 @@ fn in_a_narrow_picture_the_words_are_broken_into_lines_and_nothing_falls_outside
     }
 }
 
+/// Shows LT-13.
 #[test]
 fn the_words_are_whole_in_the_smallest_picture_the_scene_is_laid_out_at() {
     // In the smallest window, 640 by 480 pixels with the interface at twice its size, the

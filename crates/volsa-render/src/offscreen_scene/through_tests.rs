@@ -30,6 +30,7 @@ fn looks(opacity: f32) -> Vec<PartLook> {
     set.parts.iter().enumerate().map(look).collect()
 }
 
+/// Shows VN-06.
 #[test]
 fn a_part_drawn_through_the_rest_is_seen_behind_them_fainter_than_in_front() {
     let Some(mut gpu) = headless_scene() else {
@@ -56,6 +57,7 @@ fn a_part_drawn_through_the_rest_is_seen_behind_them_fainter_than_in_front() {
     assert!(blue < red && red > 60, "hidden: red {red}, blue {blue}");
 }
 
+/// Shows VN-06.
 #[test]
 fn a_fainter_part_drawn_through_shows_less_strongly() {
     let Some(mut gpu) = headless_scene() else {
@@ -69,6 +71,7 @@ fn a_fainter_part_drawn_through_shows_less_strongly() {
     assert!(faint + 20 < strong, "faint {faint} against strong {strong}");
 }
 
+/// Shows PL-25.
 #[test]
 fn several_parts_can_be_drawn_through_the_rest_at_once() {
     let Some(mut gpu) = headless_scene() else {

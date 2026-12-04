@@ -85,6 +85,7 @@ fn click() -> Vec<Vec<Event>> {
     ]
 }
 
+/// Shows UI-22.
 #[test]
 fn a_click_never_gives_the_viewport_the_keyboard_so_a_mouse_user_keeps_the_slices_on_the_arrows() {
     let scroll = Action::Scroll {
@@ -101,6 +102,7 @@ fn a_click_never_gives_the_viewport_the_keyboard_so_a_mouse_user_keeps_the_slice
     }
 }
 
+/// Shows UI-22.
 #[test]
 fn a_press_of_the_mouse_gives_the_arrows_back_to_the_slices_until_the_next_tab_into_the_viewport() {
     let scroll = Action::Scroll {
@@ -147,6 +149,7 @@ fn a_press_of_the_mouse_gives_the_arrows_back_to_the_slices_until_the_next_tab_i
     );
 }
 
+/// Shows UI-22.
 #[test]
 fn up_and_down_move_the_point_not_the_slice_with_a_tool_in_hand_and_the_page_keys_change_the_slice()
 {
@@ -162,6 +165,7 @@ fn up_and_down_move_the_point_not_the_slice_with_a_tool_in_hand_and_the_page_key
     assert_eq!(asked_by(Tool::Navigate, Key::ArrowUp), [scrolled(-1)]);
 }
 
+/// Shows UI-22.
 #[test]
 fn page_down_gives_up_a_half_made_ruler() {
     let hand = Hand::new(SIZE, SIZE);
@@ -223,6 +227,7 @@ fn taken_while(order: Other, other: &mut dyn FnMut(&mut Ui)) -> (usize, usize) {
     (steps, left)
 }
 
+/// Shows UI-22.
 #[test]
 fn no_key_is_taken_while_the_search_box_or_a_name_field_has_the_keyboard() {
     // With nothing else asking for the keyboard the viewport takes both keys.
@@ -264,6 +269,7 @@ fn the_point_is_drawn_in_the_accent_colour_only_while_the_viewport_holds_the_key
     assert!(!long_through(&seen, over(2.0, 2.0)), "{:?}", seen.lines);
 }
 
+/// Shows UI-22.
 #[test]
 fn an_arrow_moves_the_point_the_way_it_points_on_the_screen_whichever_way_the_picture_is_turned() {
     let hand = Hand::new(SIZE, SIZE);

@@ -115,12 +115,14 @@ fn slid(ui: &mut Ui, slider: Slider<'_>, name: &str, hint: &str) -> bool {
 mod tests {
     use super::*;
 
+    /// Shows SL-01.
     #[test]
     fn the_sliders_reach_half_as_far_again_as_the_slice_spans_on_either_side() {
         let around = WindowLevel::new(300.0, 400.0);
         assert_eq!(reach(around, around), (-100.0, 700.0, 800.0));
     }
 
+    /// Shows SL-01.
     #[test]
     fn a_window_typed_beyond_the_reach_is_held_whole() {
         let around = WindowLevel::new(300.0, 400.0);
@@ -130,6 +132,7 @@ mod tests {
         assert_eq!(reach(around, below).0, -900.0);
     }
 
+    /// Shows UT-A-03.
     #[test]
     fn the_speed_is_said_whole_or_to_a_half() {
         assert_eq!(per_second(12.0), "12");
@@ -137,6 +140,7 @@ mod tests {
         assert_eq!(per_second(1.0), "1");
     }
 
+    /// Shows SL-01.
     #[test]
     fn a_window_of_no_width_still_gives_the_sliders_room() {
         let flat = WindowLevel::new(5.0, 0.0);

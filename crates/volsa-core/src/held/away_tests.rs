@@ -59,6 +59,7 @@ fn every_value(held: &HeldVolume) -> Vec<Option<f32>> {
         .collect()
 }
 
+/// Shows LS-15.
 #[test]
 fn a_slab_put_away_comes_back_the_same() {
     let held = three_slabs();
@@ -77,6 +78,7 @@ fn a_slab_put_away_comes_back_the_same() {
     assert_eq!(held.slice_values(1), Some(vec![-90.0, -89.0, -88.0, -87.0]));
 }
 
+/// Shows LS-15.
 #[test]
 fn the_slab_read_least_lately_is_put_away_first() {
     let held = three_slabs();
@@ -88,6 +90,7 @@ fn the_slab_read_least_lately_is_put_away_first() {
     assert_eq!(away, [false, true, false], "slab 1 was read least lately");
 }
 
+/// Shows LS-15.
 #[test]
 fn a_slab_not_yet_whole_is_not_put_away() {
     let placed = Affine::from_columns([1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0], [0.0; 3]);
@@ -99,6 +102,7 @@ fn a_slab_not_yet_whole_is_not_put_away() {
     assert_eq!(held.put_away_least_used().expect("nothing"), 0);
 }
 
+/// Shows LS-15.
 #[test]
 fn a_slab_that_cannot_come_back_reads_as_missing() {
     let held = three_slabs();
@@ -119,6 +123,7 @@ fn a_slab_that_cannot_come_back_reads_as_missing() {
     );
 }
 
+/// Shows LS-15.
 #[test]
 fn a_store_that_cannot_take_a_slab_leaves_it_in_memory() {
     let held = three_slabs();
@@ -150,6 +155,7 @@ impl SlabStore for Slow {
     }
 }
 
+/// Shows LS-15.
 #[test]
 fn counting_and_reading_never_wait_for_a_slab_going_to_disk() {
     let held = three_slabs();
@@ -181,6 +187,7 @@ fn counting_and_reading_never_wait_for_a_slab_going_to_disk() {
     assert_eq!(values, Some(vec![-100.0, -99.0, -98.0, -97.0]));
 }
 
+/// Shows LS-15.
 #[test]
 fn reading_a_slice_or_a_slab_put_away_reads_the_disk_and_leaves_it_there() {
     let held = three_slabs();
@@ -204,6 +211,7 @@ fn reading_a_slice_or_a_slab_put_away_reads_the_disk_and_leaves_it_there() {
     assert_eq!(held.bytes_held(), 32, "and not in memory");
 }
 
+/// Shows LS-15.
 #[test]
 fn a_value_read_in_place_leaves_its_slab_away() {
     let held = three_slabs();
@@ -219,6 +227,7 @@ fn a_value_read_in_place_leaves_its_slab_away() {
     assert_eq!(held.value_in_place(2, 0, 0), None, "and none outside");
 }
 
+/// Shows LS-15 and NV-01.
 #[test]
 fn a_volume_read_in_place_as_a_grid_gives_its_own_values_and_brings_nothing_back() {
     let held = three_slabs();

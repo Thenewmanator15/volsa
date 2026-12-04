@@ -36,6 +36,7 @@ fn widest_of_0_6_0() -> Arrangement {
     prefs::load(folder.path()).arrangement()
 }
 
+/// Shows UI-30 and UI-36.
 #[test]
 fn the_pictures_keep_200_points_in_the_smallest_window() {
     let mut screen = Screen::new(widest_of_0_6_0(), false, false);
@@ -63,6 +64,7 @@ fn the_pictures_keep_200_points_in_the_smallest_window() {
     assert!(room.width() >= PICTURES_LEAST, "{room:?}");
 }
 
+/// Shows UI-30.
 #[test]
 fn an_open_column_shrinks_to_leave_the_pictures_their_room() {
     // At twice the interface's usual size the smallest window is 320 points across.
@@ -82,6 +84,7 @@ fn an_open_column_shrinks_to_leave_the_pictures_their_room() {
     assert!(room.width() >= PICTURES_LEAST - 0.01, "{room:?}");
 }
 
+/// Shows UI-32.
 #[test]
 fn folds_the_window_made_itself_are_not_kept_as_the_persons() {
     let mut screen = Screen::new(Arrangement::default(), false, false);
@@ -102,6 +105,7 @@ fn folds_the_window_made_itself_are_not_kept_as_the_persons() {
     );
 }
 
+/// Shows UI-32.
 #[test]
 fn in_a_wide_window_the_columns_open_and_fold_only_when_asked() {
     let mut screen = Screen::new(Arrangement::default(), false, false);
@@ -127,6 +131,7 @@ fn in_a_wide_window_the_columns_open_and_fold_only_when_asked() {
     );
 }
 
+/// Shows UI-30.
 #[test]
 fn nothing_is_folded_while_the_window_is_still_being_sized_as_it_opens() {
     let mut screen = Screen::new(Arrangement::default(), false, false);

@@ -47,6 +47,7 @@ fn closing() -> &'static str {
     commands::find("document.close").expect("listed").name
 }
 
+/// Shows UI-34.
 #[test]
 fn a_title_of_300_characters_in_300_points_leaves_both_buttons_whole_and_clear_of_it() {
     let ctx = seen::context(1.0);
@@ -91,6 +92,7 @@ fn a_title_of_300_characters_in_300_points_leaves_both_buttons_whole_and_clear_o
     assert!(area.contains_rect(*kind_at) && kind_at.right() <= first_button + 0.5);
 }
 
+/// Shows UI-34.
 #[test]
 fn a_short_title_leaves_the_buttons_at_the_right_edge() {
     let ctx = seen::context(1.0);

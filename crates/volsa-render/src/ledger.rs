@@ -133,6 +133,7 @@ mod tests {
 
     const MIB: u64 = 1 << 20;
 
+    /// Shows WP-06.
     #[test]
     fn the_scan_compared_gives_way_before_the_scan_shown_and_the_scan_shown_never() {
         let mut ledger = Ledger::of(Some(100 * MIB));
@@ -154,6 +155,7 @@ mod tests {
         assert_eq!(ledger.ask(OnCard::Shown, 200 * MIB), Answer::NoRoom);
     }
 
+    /// Shows WP-06.
     #[test]
     fn the_ledger_never_answers_that_more_fits_than_the_card_has() {
         let room = 64 * MIB;

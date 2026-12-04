@@ -220,6 +220,7 @@ mod tests {
         assert_eq!(taken(events, false), expected, "H and Space act once");
     }
 
+    /// Shows UI-05.
     #[test]
     fn once_a_key_asks_for_the_search_the_keys_after_it_in_the_frame_are_not_taken() {
         let state = crate::testing::thick_scan_ready();

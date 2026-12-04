@@ -44,6 +44,7 @@ fn hidden(text: &str) -> String {
     mask.apply(text).into_owned()
 }
 
+/// Shows UI-13.
 #[test]
 fn the_patients_name_and_identifier_are_replaced_wherever_they_are_written_out() {
     assert_eq!(hidden("Phantom^Test"), HIDDEN, "as the file writes it");
@@ -68,6 +69,7 @@ fn the_patients_name_and_identifier_are_replaced_wherever_they_are_written_out()
     assert_eq!(mask.apply("Third Other Madeup").as_ref(), HIDDEN);
 }
 
+/// Shows UI-13.
 #[test]
 fn only_the_patient_of_the_study_the_document_belongs_to_is_left_out() {
     // The other person's name is another person's, and is not this document's patient.
@@ -75,6 +77,7 @@ fn only_the_patient_of_the_study_the_document_belongs_to_is_left_out() {
     assert_eq!(hidden("MADEUP-7"), "MADEUP-7");
 }
 
+/// Shows UI-13.
 #[test]
 fn a_document_of_a_study_with_no_scans_leaves_out_everyone_the_export_holds() {
     let mask = Mask::of(&export(), &document("1.2.8.99"), false);
@@ -84,6 +87,7 @@ fn a_document_of_a_study_with_no_scans_leaves_out_everyone_the_export_holds() {
     );
 }
 
+/// Shows UI-13.
 #[test]
 fn a_name_is_not_found_inside_a_longer_word_nor_are_numbers_taken_apart() {
     assert_eq!(hidden("Phantomatic Testing"), "Phantomatic Testing");
@@ -113,6 +117,7 @@ fn mask_of(name: Option<&str>, id: Option<&str>) -> Mask {
     Mask::of(&named, &document("1.2.8.0"), false)
 }
 
+/// Shows UI-13.
 #[test]
 fn a_short_or_numeric_identifier_never_changes_a_number() {
     // Too short to be looked for, and the numbers around it are left alone.
@@ -158,6 +163,7 @@ fn a_name_of_under_three_letters_is_not_looked_for_but_one_of_three_is() {
     assert_eq!(parts.apply("Wu").as_ref(), "Wu");
 }
 
+/// Shows UI-13.
 #[test]
 fn a_needle_of_punctuation_alone_is_not_looked_for() {
     let dashes = mask_of(Some("^"), Some("-"));
@@ -168,6 +174,7 @@ fn a_needle_of_punctuation_alone_is_not_looked_for() {
     assert_eq!(marks.apply("T1--- weighted").as_ref(), "T1--- weighted");
 }
 
+/// Shows UI-13.
 #[test]
 fn letters_are_matched_whatever_their_case_in_any_script() {
     let named = Index {
@@ -191,6 +198,7 @@ fn words_with_nothing_to_hide_are_not_copied() {
     ));
 }
 
+/// Shows UI-13.
 #[test]
 fn with_the_details_shown_everything_is_as_written() {
     let mask = Mask::of(&export(), &document("1.2.8.0"), true);
@@ -205,6 +213,7 @@ fn with_the_details_shown_everything_is_as_written() {
     );
 }
 
+/// Shows UI-13.
 #[test]
 fn an_item_that_holds_a_name_keeps_its_own_name_and_loses_the_value() {
     let mask = Mask::of(&export(), &document("1.2.8.0"), false);
@@ -259,6 +268,7 @@ fn document_naming(study_uid: &str, name: &str, id: &str) -> IndexedDocument {
     }
 }
 
+/// Shows UI-13.
 #[test]
 fn the_name_a_documents_own_file_gives_is_hidden_when_the_export_names_nobody() {
     // An export of documents alone: no study, so no scan to say whose they are.

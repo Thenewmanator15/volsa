@@ -38,6 +38,7 @@ fn at(ids: &[u32], [x, y, z]: [u32; 3]) -> u32 {
     ids[((z * SIDE + y) * SIDE + x) as usize]
 }
 
+/// Shows VN-03.
 #[test]
 fn finds_the_tube_and_not_the_sheet_the_ball_or_the_air() {
     let grid = veins(&made_up_head(), &|| false).expect("tubes looked for");
@@ -57,6 +58,7 @@ fn finds_the_tube_and_not_the_sheet_the_ball_or_the_air() {
     assert!(found < 600, "the tube and little else: {found} voxels");
 }
 
+/// Shows VN-03.
 #[test]
 fn a_scan_of_one_slice_or_nothing_bright_is_refused() {
     let flat = Volume::new([8, 8, 1], vec![1.0; 64], Affine::identity()).expect("a volume");
@@ -65,11 +67,13 @@ fn a_scan_of_one_slice_or_nothing_bright_is_refused() {
     assert_eq!(veins(&dark, &|| false), Err(VeinsError::Blank));
 }
 
+/// Shows VN-03.
 #[test]
 fn stopping_ends_the_work() {
     assert_eq!(veins(&made_up_head(), &|| true), Err(VeinsError::Stopped));
 }
 
+/// Shows VN-02.
 #[test]
 fn the_table_names_one_approximate_part() {
     let table = veins_table();
@@ -82,6 +86,7 @@ fn the_table_names_one_approximate_part() {
     ));
 }
 
+/// Shows VN-03.
 #[test]
 fn eigenvalues_of_known_matrices() {
     let diagonal = eigenvalues([3.0, -1.0, 2.0, 0.0, 0.0, 0.0]);
@@ -93,6 +98,7 @@ fn eigenvalues_of_known_matrices() {
     assert_eq!(eigenvalues([1.0, 1.0, 1.0, 0.0, 0.0, 0.0]), [1.0; 3]);
 }
 
+/// Shows VN-03.
 #[test]
 fn only_a_dark_tube_scores() {
     assert!(dark_tube([0.0, 1.0, 1.0], 0.2) > 200, "dark tube");
@@ -109,6 +115,7 @@ fn a_kernel_sums_to_one() {
     assert_eq!(kernel(0.1), vec![1.0]);
 }
 
+/// Shows VN-03.
 #[test]
 fn small_pieces_go_and_large_ones_stay() {
     let sides = [6, 6, 6];
@@ -124,6 +131,7 @@ fn small_pieces_go_and_large_ones_stay() {
     assert!(mask.iter().all(|voxel| *voxel == 0));
 }
 
+/// Shows VN-03.
 #[test]
 fn a_scan_with_no_tube_says_none_were_found() {
     let bright =
@@ -167,6 +175,7 @@ fn fine_tube() -> volsa_labels::LabelGrid {
     }
 }
 
+/// Shows VN-05.
 #[test]
 fn tubes_are_put_onto_the_labels_open_as_one_more_part_and_counted() {
     let set = super::veins_onto(&coarse_labels(), &fine_tube()).expect("put on");
@@ -184,6 +193,7 @@ fn tubes_are_put_onto_the_labels_open_as_one_more_part_and_counted() {
     assert_eq!(again.numbers, set.numbers);
 }
 
+/// Shows VN-05.
 #[test]
 fn tubes_outside_the_labels_box_are_none_found() {
     let mut far = fine_tube();

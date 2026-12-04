@@ -43,6 +43,7 @@ pub(super) fn reads_as_decoded(bench: &Bench, files: &[(String, Vec<u8>)]) {
     }
 }
 
+/// Shows LS-02.
 #[test]
 fn a_ct_series_is_held_at_sixteen_bits_and_reads_its_hounsfield_numbers() {
     let (bench, files, reports) = built(|_, options| {
@@ -59,6 +60,7 @@ fn a_ct_series_is_held_at_sixteen_bits_and_reads_its_hounsfield_numbers() {
     reads_as_decoded(&bench, &files);
 }
 
+/// Shows LS-02.
 #[test]
 fn a_series_whose_files_differ_in_rescale_is_held_in_thirty_two_bits_with_the_same_values() {
     let (bench, files, reports) = built(|place, options| {
@@ -73,6 +75,7 @@ fn a_series_whose_files_differ_in_rescale_is_held_in_thirty_two_bits_with_the_sa
     reads_as_decoded(&bench, &files);
 }
 
+/// Shows LS-02.
 #[test]
 fn a_monochrome1_series_is_held_in_thirty_two_bits() {
     let (bench, files, _) = built(|_, options| options.monochrome1 = true);
@@ -92,6 +95,7 @@ fn built_long(slices: u16) -> (Bench, Files, Vec<Action>) {
     (bench, files, reports)
 }
 
+/// Shows LS-11.
 #[test]
 fn a_long_series_reports_a_preview_before_its_volume_and_the_volume_is_still_exact() {
     let (bench, files, reports) = built_long(300);
@@ -110,6 +114,7 @@ fn a_long_series_reports_a_preview_before_its_volume_and_the_volume_is_still_exa
     reads_as_decoded(&bench, &files);
 }
 
+/// Shows NW-05.
 #[test]
 fn a_preview_is_kept_for_the_window_until_the_volume_is() {
     let bench = Bench::with_budget(1 << 20);
@@ -149,6 +154,7 @@ fn a_preview_is_kept_for_the_window_until_the_volume_is() {
     );
 }
 
+/// Shows LS-11.
 #[test]
 fn a_series_of_256_slices_or_fewer_reports_no_preview() {
     let (_, _, reports) = built_long(200);
@@ -160,6 +166,7 @@ fn a_series_of_256_slices_or_fewer_reports_no_preview() {
     );
 }
 
+/// Shows LS-12.
 #[test]
 fn a_slice_a_viewport_asks_for_is_decoded_while_every_building_thread_is_busy() {
     // LS-12: the slice on screen is never left waiting behind the slices of a volume.

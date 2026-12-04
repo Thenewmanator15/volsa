@@ -152,6 +152,7 @@ fn the_list_holds_two_hundred_and_says_so_when_it_is_full() {
     assert_eq!(state.notices.len(), 1, "said once");
 }
 
+/// Shows UI-24.
 #[test]
 fn a_tool_is_taken_up_only_where_there_is_a_slice_with_a_scale_to_measure_on() {
     let mut state = showing(THICK_SCAN);
@@ -177,6 +178,7 @@ fn a_tool_is_taken_up_only_where_there_is_a_slice_with_a_scale_to_measure_on() {
     assert_eq!(state.tool, Tool::Navigate);
 }
 
+/// Shows UI-22.
 #[test]
 fn a_ruler_can_be_drawn_on_a_slice_before_the_volume_is_ready() {
     let mut state = showing(THICK_SCAN);
@@ -197,6 +199,7 @@ fn a_ruler_can_be_drawn_on_a_slice_before_the_volume_is_ready() {
     assert_eq!((state.tool, labels(&state)), (Tool::Ruler, vec!["Ruler 1"]));
 }
 
+/// Shows UI-23.
 #[test]
 fn a_picture_with_a_pixel_spacing_alone_is_measured_in_its_own_millimetres() {
     let mut state = showing_a_picture(Some([0.5, 0.5]), None);
@@ -333,6 +336,7 @@ fn annotations_read_from_where_they_are_kept_become_the_list_with_nothing_to_und
     assert_eq!(labels(&state), ["kept", "Marker 5"]);
 }
 
+/// Shows UI-22.
 #[test]
 fn a_scene_started_on_a_series_asks_for_its_annotations() {
     use super::tests::loaded;

@@ -19,6 +19,7 @@ fn size_of(command: &Command) -> Option<f32> {
     }
 }
 
+/// Shows UI-20.
 #[test]
 fn each_brightness_preset_is_an_entry_that_says_what_it_does() {
     let ids = ["window.auto", "window.soft", "window.hard"];
@@ -71,6 +72,7 @@ fn each_cut_there_can_be_has_an_entry_that_removes_it() {
     assert!(find(&format!("scene.uncut.{}", MAX_CUTS + 1)).is_none());
 }
 
+/// Shows UI-03.
 #[test]
 fn an_action_that_cannot_be_used_says_why_in_a_sentence() {
     let nothing = AppState::default();
@@ -138,6 +140,7 @@ fn states_that_give_reasons() -> Vec<AppState> {
     ]
 }
 
+/// Shows UI-06.
 #[test]
 fn every_reason_an_action_cannot_be_used_ends_with_a_full_stop() {
     // Search posts a reason as a notice, which is a sentence.
@@ -180,6 +183,7 @@ fn every_reason_an_action_cannot_be_used_ends_with_a_full_stop() {
     assert!(no_view.is_some(), "{said:?}");
 }
 
+/// Shows UI-18.
 #[test]
 fn each_ct_window_is_an_entry_that_says_its_numbers_in_hu() {
     use crate::profile::CT_WINDOWS;
@@ -209,6 +213,7 @@ fn each_ct_window_is_an_entry_that_says_its_numbers_in_hu() {
     }
 }
 
+/// Shows UI-17.
 #[test]
 fn the_ct_windows_are_for_ct_and_the_percentile_presets_for_mr() {
     let ct_only = [
@@ -236,6 +241,7 @@ fn the_ct_windows_are_for_ct_and_the_percentile_presets_for_mr() {
     }
 }
 
+/// Shows UI-18.
 #[test]
 fn a_ct_window_is_greyed_with_a_reason_for_a_ct_whose_values_are_not_in_hu() {
     let in_hu = crate::testing::showing_a_scan_of("CT", Some("HU"));
@@ -267,6 +273,7 @@ const PICTURE_CONTROLS: [&str; 13] = [
     "volume.before",
 ];
 
+/// Shows UI-06.
 #[test]
 fn the_controls_of_the_pictures_say_why_they_do_nothing_with_no_scan_or_under_a_document() {
     let why = |id: &str, state: &AppState| (find(id).expect("listed").why_not)(state);
@@ -304,6 +311,7 @@ fn the_controls_of_the_pictures_say_why_they_do_nothing_with_no_scan_or_under_a_
     assert!(keyed(&shown).is_some());
 }
 
+/// Shows UI-06.
 #[test]
 fn the_looks_and_sides_of_the_scene_say_why_when_the_scan_has_no_3d_view() {
     let colour = states_that_give_reasons()
@@ -350,6 +358,7 @@ fn a_scan_with_no_3d_view_whose_first_reason_is_blank_says_the_first_reason_that
     assert_eq!(said, "This scan has no 3D view.");
 }
 
+/// Shows UI-03.
 #[test]
 fn the_labelling_entries_say_what_they_do_and_their_texts_match_what_they_are_made_from() {
     // The hover text of the automatic model says how thick is thick, as the model's own rule does.

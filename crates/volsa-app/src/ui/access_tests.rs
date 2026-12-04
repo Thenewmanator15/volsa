@@ -133,6 +133,7 @@ fn needs_a_name(node: &Heard) -> bool {
     !node.hidden && !text && (node.focusable || node.clickable || roles.contains(&node.role))
 }
 
+/// Shows UI-04, UI-33 and SL-02.
 #[test]
 fn every_interactive_node_has_a_name() {
     for scene in every_scene() {
@@ -186,6 +187,7 @@ fn every_interactive_node_has_a_name() {
     }
 }
 
+/// Shows UI-04.
 #[test]
 fn every_button_in_the_bars_and_tabs_is_a_command_a_menu_or_a_row_named_by_its_item() {
     for scene in every_scene() {
@@ -195,6 +197,7 @@ fn every_button_in_the_bars_and_tabs_is_a_command_a_menu_or_a_row_named_by_its_i
     }
 }
 
+/// Shows UI-03, UI-04, UI-28 and UT-C-01.
 #[test]
 fn the_states_walked_reach_the_buttons_that_used_to_be_drawn_by_hand() {
     // Each of these is only drawn in one state, so the walk sees it only if it reaches that state.
@@ -256,6 +259,7 @@ fn the_states_walked_reach_the_buttons_that_used_to_be_drawn_by_hand() {
     seen("a question", Tab::View, "Keep them");
 }
 
+/// Shows UI-33.
 #[test]
 fn an_empty_window_says_how_to_begin_in_the_middle_where_a_person_looks() {
     let scenes = every_scene();

@@ -83,6 +83,7 @@ fn pictures(gpu: &mut HeadlessScene, volume: &Volume) -> Vec<Vec<u8>> {
         .collect()
 }
 
+/// Shows LS-09.
 #[test]
 fn a_held_ct_draws_as_the_old_volume_did() {
     let Some(mut gpu) = headless_scene() else {
@@ -102,6 +103,7 @@ fn a_held_ct_draws_as_the_old_volume_did() {
     }
 }
 
+/// Shows LS-04 and NW-02.
 #[test]
 fn paced_hand_over_finishes_in_steps() {
     let Some(mut gpu) = headless_scene() else {
@@ -195,6 +197,7 @@ fn an_upload_to_a_lost_device_fails_without_stopping() {
     assert_eq!(gpu.upload_held(&held), Err(RenderError::DeviceLost));
 }
 
+/// Shows LS-15.
 #[test]
 fn a_hand_over_given_up_lets_its_volume_go() {
     let Some(mut gpu) = headless_scene() else {

@@ -5,6 +5,7 @@ use super::tests::{open_until, ready_in_3d, session, until, zip_of};
 use crate::action::Action;
 use crate::testing::{FINE_SCAN, id, three_series_files};
 
+/// Shows LS-06.
 #[test]
 fn the_windows_of_a_slice_shown_from_a_held_series_become_known() {
     let mut session = session();

@@ -34,6 +34,7 @@ fn tell(state: &mut AppState, said: OpeningAction) -> Vec<Effect> {
     reduce(state, action)
 }
 
+/// Shows WP-02.
 #[test]
 fn adding_an_export_changes_nothing_shown_and_its_scans_join_the_list() {
     let mut state = thick_scan_ready();
@@ -57,6 +58,7 @@ fn adding_an_export_changes_nothing_shown_and_its_scans_join_the_list() {
     assert!(state.notices.is_empty(), "{:?}", state.notices);
 }
 
+/// Shows WP-04.
 #[test]
 fn what_is_said_of_an_add_after_another_export_is_opened_changes_nothing() {
     let mut state = thick_scan_ready();
@@ -70,6 +72,7 @@ fn what_is_said_of_an_add_after_another_export_is_opened_changes_nothing() {
     assert!(state.index.is_none(), "{:?}", state.index);
 }
 
+/// Shows WP-04.
 #[test]
 fn nothing_is_added_while_an_export_is_being_opened_or_added() {
     let mut state = AppState::default();
@@ -87,6 +90,7 @@ fn nothing_is_added_while_an_export_is_being_opened_or_added() {
     assert_eq!(effects, []);
 }
 
+/// Shows WP-02.
 #[test]
 fn an_export_that_cannot_be_added_leaves_the_list_as_it_was_and_says_why() {
     let mut state = thick_scan_ready();
@@ -109,6 +113,7 @@ fn an_export_that_cannot_be_added_leaves_the_list_as_it_was_and_says_why() {
     );
 }
 
+/// Shows WP-02.
 #[test]
 fn adding_an_export_already_open_says_so_and_with_nothing_open_adding_opens() {
     let mut state = thick_scan_ready();

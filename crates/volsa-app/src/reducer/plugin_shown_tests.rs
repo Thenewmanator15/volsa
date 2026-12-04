@@ -61,6 +61,7 @@ fn made_by_plugin(see_through: bool) -> AppState {
     state
 }
 
+/// Shows PL-25.
 #[test]
 fn a_plugins_labels_are_drawn_through_the_rest_only_when_its_description_asks() {
     let through = |state: &AppState| -> Vec<bool> {
@@ -75,6 +76,7 @@ fn a_plugins_labels_are_drawn_through_the_rest_only_when_its_description_asks() 
     assert_eq!(through(&made_by_plugin(false)), [false, false]);
 }
 
+/// Shows PL-25.
 #[test]
 fn the_plugins_switch_and_slider_work_on_every_part_it_made() {
     let mut state = made_by_plugin(false);

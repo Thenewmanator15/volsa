@@ -35,6 +35,7 @@ fn until_on_the_card(
     }
 }
 
+/// Shows NW-02.
 #[test]
 fn a_volume_the_device_turned_down_takes_no_frame_until_a_smaller_copy_is_offered() {
     let Some(render) = a_render_state() else {
@@ -67,6 +68,7 @@ fn a_volume_the_device_turned_down_takes_no_frame_until_a_smaller_copy_is_offere
     );
 }
 
+/// Shows NW-02.
 #[test]
 fn a_volume_turned_down_for_good_takes_no_frame() {
     let Some(render) = a_render_state() else {
@@ -88,6 +90,7 @@ fn a_volume_turned_down_for_good_takes_no_frame() {
     );
 }
 
+/// Shows NW-08.
 #[test]
 fn a_volume_is_waited_for_while_it_or_a_smaller_copy_is_coming_and_not_when_none_can() {
     let Some(render) = a_render_state() else {
@@ -116,6 +119,7 @@ fn a_volume_is_waited_for_while_it_or_a_smaller_copy_is_coming_and_not_when_none
     );
 }
 
+/// Shows NW-07.
 #[test]
 fn building_ahead_asks_for_frames_until_all_is_built_and_for_the_light_only_while_lit() {
     let Some(render) = a_render_state() else {

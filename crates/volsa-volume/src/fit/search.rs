@@ -256,6 +256,7 @@ mod tests {
         assert!((found.at[3] - 15.0).abs() < 0.2, "{:?}", found.at);
     }
 
+    /// Shows WP-F8.
     #[test]
     fn the_search_asks_no_more_than_it_is_given() {
         let mut score = hill([40.0; 6]);
@@ -273,6 +274,7 @@ mod tests {
         assert_eq!(found.at, [0.0; 6]);
     }
 
+    /// Shows WP-F8.
     #[test]
     fn a_search_given_up_stops_at_once() {
         let mut asked = 0;

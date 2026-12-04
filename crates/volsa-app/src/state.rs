@@ -320,6 +320,7 @@ impl AppState {
 mod tests {
     use super::*;
 
+    /// Shows UI-16 and UI-21.
     #[test]
     fn a_fresh_state_is_radiological_and_hides_the_patient() {
         let state = AppState::default();

@@ -29,6 +29,7 @@ pub(super) fn hand_of(asked: &[Action]) -> Vec<HandAction> {
     asked.iter().filter_map(of).collect()
 }
 
+/// Shows WP-H5.
 #[test]
 fn the_arrows_move_the_scan_a_millimetre_and_five_with_shift_and_alt_arrows_stay_the_lines() {
     let state = thick_scan_compared(true);
@@ -51,6 +52,7 @@ fn the_arrows_move_the_scan_a_millimetre_and_five_with_shift_and_alt_arrows_stay
     assert_eq!(hand_of(&alt), []);
 }
 
+/// Shows WP-H5.
 #[test]
 fn enter_locks_ctrl_z_takes_back_and_escape_cancels_while_lining_up_by_hand() {
     let state = thick_scan_compared(true);
@@ -66,6 +68,7 @@ fn enter_locks_ctrl_z_takes_back_and_escape_cancels_while_lining_up_by_hand() {
     assert!(!escape.contains(&Action::Compare(CompareAction::Stop(0))));
 }
 
+/// Shows WP-H15.
 #[test]
 fn nothing_is_dragged_while_volsa_fine_tunes() {
     let mut state = thick_scan_compared(true);
@@ -84,6 +87,7 @@ fn nothing_is_dragged_while_volsa_fine_tunes() {
     assert_eq!(steps(&asked), [], "{asked:?}");
 }
 
+/// Shows WP-H2.
 #[test]
 fn the_best_guess_is_written_in_amber_and_nothing_else_is() {
     assert_eq!(wipe::ink_of(GUESS), theme::WARNING);
@@ -93,6 +97,7 @@ fn the_best_guess_is_written_in_amber_and_nothing_else_is() {
     }
 }
 
+/// Shows WP-H15.
 #[test]
 fn a_locked_line_up_shows_a_padlock_that_unlocks_it() {
     let mut locked = thick_scan_compared(true);

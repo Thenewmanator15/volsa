@@ -21,6 +21,7 @@ fn comparing(same_sitting: bool, fit_on: bool, lining: &Lining) -> Comparing {
     }
 }
 
+/// Shows WP-12.
 #[test]
 fn the_view_says_how_the_two_were_lined_up_and_uses_the_fit_only_when_it_says_so() {
     let rigid = Rigid::from_degrees([0.0; 3], [0.0; 3], [3.0; 3]);
@@ -48,6 +49,7 @@ fn the_view_says_how_the_two_were_lined_up_and_uses_the_fit_only_when_it_says_so
     }
 }
 
+/// Shows WP-15 and WP-16.
 #[test]
 fn a_fair_fit_and_one_found_on_other_scans_say_so() {
     let fit = Lining::Fitted(LinedUp {
@@ -59,6 +61,7 @@ fn a_fair_fit_and_one_found_on_other_scans_say_so() {
     assert_eq!(said, [LINED_UP, ELSEWHERE, FAIR]);
 }
 
+/// Shows WP-12.
 #[test]
 fn two_scans_of_one_study_are_one_persons_and_no_frame_of_reference_is_no_sitting() {
     let state = thick_scan_ready();
@@ -69,6 +72,7 @@ fn two_scans_of_one_study_are_one_persons_and_no_frame_of_reference_is_no_sittin
     );
 }
 
+/// Shows WP-H12.
 #[test]
 fn a_line_up_by_hand_says_who_lined_it_up_while_the_switch_is_on() {
     let rigid = Rigid::from_degrees([0.0, 0.0, 5.0], [0.0; 3], [1.0, 2.0, 3.0]);

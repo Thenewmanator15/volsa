@@ -13,6 +13,7 @@ fn said_of(description: &str) -> String {
     about(&mr(description, None, None, "")).join("\n")
 }
 
+/// Shows EX-01.
 #[test]
 fn every_weighting_and_modality_of_the_vocabulary_has_its_sentences() {
     for (_, said) in WEIGHTINGS {
@@ -28,6 +29,7 @@ fn every_weighting_and_modality_of_the_vocabulary_has_its_sentences() {
     }
 }
 
+/// Shows EX-01.
 #[test]
 fn a_kind_the_scanner_wrote_is_explained_with_the_words_it_was_read_from() {
     let said = said_of("demo_T2W_TSE");
@@ -40,6 +42,7 @@ fn a_kind_the_scanner_wrote_is_explained_with_the_words_it_was_read_from() {
     assert!(said.ends_with(CLOSING), "{said}");
 }
 
+/// Shows EX-02.
 #[test]
 fn a_way_of_making_the_picture_is_told_before_its_contrast() {
     assert!(said_of("T2 FLAIR").starts_with("A FLAIR picture"));
@@ -54,6 +57,7 @@ fn a_way_of_making_the_picture_is_told_before_its_contrast() {
     }
 }
 
+/// Shows EX-01 and EX-02.
 #[test]
 fn nothing_is_said_of_brightness_for_a_kind_that_is_unknown_or_mixed() {
     // A timing names no weighting, and neither does a word outside the vocabulary.
@@ -70,6 +74,7 @@ fn nothing_is_said_of_brightness_for_a_kind_that_is_unknown_or_mixed() {
     assert!(said_of("FLAIR SWI").starts_with(MIXED_MR));
 }
 
+/// Shows EX-03.
 #[test]
 fn a_word_that_changes_the_contrast_stops_what_is_bright_being_said() {
     for description in [
@@ -107,6 +112,7 @@ fn a_word_that_changes_the_contrast_stops_what_is_bright_being_said() {
     );
 }
 
+/// Shows EX-03.
 #[test]
 fn several_volumes_and_colour_stop_what_is_bright_being_said() {
     let mut diffusion = mr("DWI", None, None, "");
@@ -126,6 +132,7 @@ fn several_volumes_and_colour_stop_what_is_bright_being_said() {
     assert!(!said.contains("the brighter it is"), "{said}");
 }
 
+/// Shows EX-04.
 #[test]
 fn how_fine_the_scan_is_comes_only_from_distances_the_files_gave() {
     let mut scan = mr("T1", Some(Sagittal), None, "");
@@ -152,6 +159,7 @@ fn how_fine_the_scan_is_comes_only_from_distances_the_files_gave() {
     assert!(!said.contains("mm"), "{said}");
 }
 
+/// Shows EX-01.
 #[test]
 fn other_modalities_are_told_by_what_the_files_name_them() {
     let ct = about(&with("CT", "demo T1 words", Some(Axial), "")).join("\n");
@@ -169,12 +177,14 @@ fn other_modalities_are_told_by_what_the_files_name_them() {
     assert_eq!(unknown, ["20 slices.", CLOSING]);
 }
 
+/// Shows EX-05.
 #[test]
 fn a_file_that_is_no_scan_of_the_body_is_told_only_that() {
     assert_eq!(about(&with("SC", "T1", None, "")), [NOT_A_SCAN]);
     assert_eq!(about(&with("SEG", "", None, "")), [NOT_A_SCAN]);
 }
 
+/// Shows EX-06.
 #[test]
 fn a_description_is_made_printable_before_it_is_repeated() {
     let said = said_of("T1\u{202e}\u{7}evil");

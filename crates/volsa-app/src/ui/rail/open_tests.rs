@@ -21,6 +21,7 @@ fn opened(series: Vec<SeriesInfo>) -> AppState {
     state
 }
 
+/// Shows UI-12 and UI-16.
 #[test]
 fn an_export_of_no_scans_opens_other_files_and_shows_the_first() {
     let mut locating = series(3, "MR", "made-up localiser", 3);
@@ -82,6 +83,7 @@ fn showing_one_of_the_other_files_opens_them_and_they_can_be_closed_again() {
     let _ = pass(&ctx, &state, &mut rail, Vec::new());
     assert!(!rail.other_open, "closed while the same series is shown");
 }
+/// Shows UI-12.
 #[test]
 fn opening_a_faulted_series_posts_its_sentence() {
     let mut uneven = series(1, "MR", "made-up t2 ax", 30);
@@ -129,6 +131,7 @@ fn opening_a_faulted_series_posts_its_sentence() {
     assert_eq!(said, []);
 }
 
+/// Shows UI-12.
 #[test]
 fn a_faulted_series_still_shown_beside_keeps_its_notice() {
     let mut uneven = series(1, "MR", "made-up t2 ax", 30);
@@ -153,6 +156,7 @@ fn a_faulted_series_still_shown_beside_keeps_its_notice() {
     assert_eq!(said.count(), 1, "the stack is still shown at the left");
 }
 
+/// Shows UI-16.
 #[test]
 fn an_export_of_pages_opens_other_files_whichever_viewport_is_active() {
     let pages = vec![
@@ -188,6 +192,7 @@ fn an_export_of_pages_opens_other_files_whichever_viewport_is_active() {
     assert!(rail.other_open, "open again for the export read again");
 }
 
+/// Shows UI-16.
 #[test]
 fn the_other_file_opened_first_is_the_first_the_rail_lists() {
     // The older study comes first in the index; the rail lists the newer first.

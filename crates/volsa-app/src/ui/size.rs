@@ -67,6 +67,7 @@ mod tests {
         assert!(KEYS_SAY.contains("Ctrl+0"));
     }
 
+    /// Shows UT-C-01.
     #[test]
     fn each_size_is_offered_and_choosing_one_gives_it() {
         let hand = Hand::new(400.0, 300.0);

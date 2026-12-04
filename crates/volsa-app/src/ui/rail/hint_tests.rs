@@ -27,6 +27,7 @@ fn hint_in(words: &[(String, Rect)]) -> Option<Rect> {
         .find_map(|(said, at)| (said == DRAG_HINT).then_some(*at))
 }
 
+/// Shows UT-C-05.
 #[test]
 fn the_hint_is_said_while_there_is_more_than_one_view_to_drag_a_scan_to() {
     let ctx = seen::context(1.0);
@@ -52,6 +53,7 @@ fn the_hint_is_said_while_there_is_more_than_one_view_to_drag_a_scan_to() {
     assert_eq!(hint_in(&drawn.seen.words), None);
 }
 
+/// Shows UT-C-05.
 #[test]
 fn the_hint_is_quiet_above_the_cards_and_wraps_in_the_narrowest_rail() {
     let ctx = seen::context(1.0);

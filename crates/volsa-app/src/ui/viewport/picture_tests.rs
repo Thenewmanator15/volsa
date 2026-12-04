@@ -29,6 +29,7 @@ fn greys(rgba: &[u8]) -> Vec<u8> {
     rgba.chunks(4).map(|pixel| pixel[0]).collect()
 }
 
+/// Shows UT-B-04 and CM-09.
 #[test]
 fn the_picture_goes_from_black_to_white_through_the_window() {
     // A window from 0 to 200: below is black, above is white, the middle half grey.
@@ -41,6 +42,7 @@ fn the_picture_goes_from_black_to_white_through_the_window() {
     assert!(opaque && rgba.chunks(4).all(|p| p[0] == p[1] && p[1] == p[2]));
 }
 
+/// Shows UT-B-04.
 #[test]
 fn the_picture_is_mirrored_and_turned_as_shown() {
     let wl = WindowLevel::new(100.0, 200.0);
@@ -65,6 +67,7 @@ fn the_picture_is_mirrored_and_turned_as_shown() {
     assert!(drawn(&short, wl, &ViewTransform::fit()).is_none());
 }
 
+/// Shows UT-B-04.
 #[test]
 fn a_slice_in_colour_keeps_its_own_colours() {
     let slice = Frame {
@@ -88,6 +91,7 @@ fn png_chunks(file: &[u8]) -> Vec<String> {
     kinds
 }
 
+/// Shows UT-B-05.
 #[test]
 fn the_saved_slice_holds_its_pixels_and_nothing_about_the_patient() {
     let mut state = AppState::default();
@@ -133,6 +137,7 @@ fn the_saved_slice_holds_its_pixels_and_nothing_about_the_patient() {
     );
 }
 
+/// Shows CM-09.
 #[test]
 fn a_slice_saved_in_colour_is_in_its_colours_with_its_legend_beneath_and_grey_is_as_before() {
     use crate::colours::{Colour, ColourAction, ColourMap};

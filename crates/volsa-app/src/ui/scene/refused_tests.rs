@@ -10,6 +10,7 @@ use super::picture::REDUCING;
 use super::*;
 use crate::testing::{a_render_state, cube};
 
+/// Shows NV-11.
 #[test]
 fn a_volume_the_device_turns_down_waits_for_a_smaller_copy_and_is_not_halved_here() {
     let Some(render) = a_render_state() else {
@@ -51,6 +52,7 @@ fn a_volume_the_device_turns_down_waits_for_a_smaller_copy_and_is_not_halved_her
     assert_eq!(view.said_of_the_device(), None);
 }
 
+/// Shows NV-11.
 #[test]
 fn a_volume_that_cannot_be_made_smaller_is_not_said_to_be_on_its_way() {
     let Some(render) = a_render_state() else {

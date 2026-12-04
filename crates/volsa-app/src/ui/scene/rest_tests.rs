@@ -13,6 +13,7 @@ use crate::testing::{a_render_state, cube, thick_scan_ready};
 /// What a frame that asked for no other gives as the time until it wants to be drawn again.
 const NEVER: Duration = Duration::MAX;
 
+/// Shows LT-06.
 #[test]
 fn a_lit_view_built_ahead_handed_over_and_sharpened_ends_up_asking_for_no_more_frames() {
     let Some(render) = a_render_state() else {

@@ -45,6 +45,7 @@ fn ring(from: f64, to: f64) -> impl Iterator<Item = (u32, u32)> {
     pixels.filter(move |&pixel| (from..=to).contains(&away(pixel)))
 }
 
+/// Shows LT-15.
 #[test]
 fn a_surface_that_is_dark_in_the_scan_is_drawn_pale_where_the_light_falls_on_it() {
     let Some(mut gpu) = headless_scene() else {
@@ -64,6 +65,7 @@ fn a_surface_that_is_dark_in_the_scan_is_drawn_pale_where_the_light_falls_on_it(
     );
 }
 
+/// Shows LT-15.
 #[test]
 fn the_face_of_a_cut_keeps_the_scans_own_greys_in_either_light() {
     let Some(mut gpu) = headless_scene() else {
@@ -94,6 +96,7 @@ fn the_face_of_a_cut_keeps_the_scans_own_greys_in_either_light() {
     assert!(behind >= PALE, "the surface behind the cut, lit: {behind}");
 }
 
+/// Shows LT-15.
 #[test]
 fn the_slice_drawn_in_the_scene_keeps_the_scans_own_greys_in_either_light() {
     let Some(mut gpu) = headless_scene() else {

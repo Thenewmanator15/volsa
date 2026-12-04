@@ -69,6 +69,7 @@ fn in_frames(
     (None, frames)
 }
 
+/// Shows LT-14.
 #[test]
 fn a_lit_picture_is_drawn_for_saving_a_picture_a_frame_and_is_the_sharpened_one() {
     let Some(render) = a_render_state() else {
@@ -102,6 +103,7 @@ fn a_lit_picture_is_drawn_for_saving_a_picture_a_frame_and_is_the_sharpened_one(
     assert!(one != whole, "which one picture alone is not");
 }
 
+/// Shows LT-14.
 #[test]
 fn a_picture_that_is_not_lit_is_drawn_for_saving_at_once() {
     let Some(render) = a_render_state() else {
@@ -121,6 +123,7 @@ fn a_picture_that_is_not_lit_is_drawn_for_saving_at_once() {
     }
 }
 
+/// Shows LT-14.
 #[test]
 fn another_picture_or_another_volume_part_way_starts_again_from_the_first() {
     let Some(render) = a_render_state() else {
@@ -154,6 +157,7 @@ fn another_picture_or_another_volume_part_way_starts_again_from_the_first() {
     assert!(of_the_other != whole, "the two volumes are not alike");
 }
 
+/// Shows LT-14.
 #[test]
 fn a_picture_part_way_drawn_is_still_to_be_saved_and_is_finished_before_the_next() {
     let mut view = SceneView::new(None);

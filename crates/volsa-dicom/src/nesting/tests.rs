@@ -100,6 +100,7 @@ fn is_too_deep<T: Debug>(result: &Result<T, VolsaError>) -> bool {
     matches!(result, Err(VolsaError::Decode(why)) if why.contains(WHY))
 }
 
+/// Shows UI-40.
 #[test]
 fn deep_nesting_written_any_way_is_refused_by_a_header_read() {
     on_a_small_stack(|| {
@@ -110,6 +111,7 @@ fn deep_nesting_written_any_way_is_refused_by_a_header_read() {
     });
 }
 
+/// Shows UI-40.
 #[test]
 fn deep_nesting_written_any_way_is_refused_when_a_file_is_read_whole() {
     on_a_small_stack(|| {
@@ -123,6 +125,7 @@ fn deep_nesting_written_any_way_is_refused_when_a_file_is_read_whole() {
     });
 }
 
+/// Shows UI-40.
 #[test]
 fn nesting_one_past_the_limit_is_refused() {
     on_a_small_stack(|| {
@@ -140,6 +143,7 @@ fn nesting_one_past_the_limit_is_refused() {
     });
 }
 
+/// Shows UI-40.
 #[test]
 fn nesting_as_deep_as_the_limit_reads_like_any_other_file() {
     on_a_small_stack(|| {
@@ -155,6 +159,7 @@ fn nesting_as_deep_as_the_limit_reads_like_any_other_file() {
     });
 }
 
+/// Shows UI-40.
 #[test]
 fn nesting_after_the_pixels_is_refused_when_the_whole_file_is_read() {
     on_a_small_stack(|| {
@@ -179,6 +184,7 @@ fn nesting_after_the_pixels_is_refused_when_the_whole_file_is_read() {
     });
 }
 
+/// Shows UI-40.
 #[test]
 fn nesting_that_begins_past_the_first_read_is_still_refused() {
     on_a_small_stack(|| {
@@ -213,6 +219,7 @@ fn deflated(bytes: &[u8]) -> Vec<u8> {
     squeezed.finish().expect("writing to memory does not fail")
 }
 
+/// Shows UI-40.
 #[test]
 fn a_deflated_file_is_inflated_as_the_library_would_and_refused() {
     on_a_small_stack(|| {
@@ -226,6 +233,7 @@ fn a_deflated_file_is_inflated_as_the_library_would_and_refused() {
     });
 }
 
+/// Shows UI-40.
 #[test]
 fn many_sequences_side_by_side_are_not_deep() {
     on_a_small_stack(|| {
@@ -268,6 +276,7 @@ fn nesting_starts(bytes: &[u8]) -> usize {
         .expect("the file has a content sequence")
 }
 
+/// Shows UI-40.
 #[test]
 fn a_deep_file_cut_short_anywhere_is_read_safely_and_refused_once_past_the_limit() {
     on_a_small_stack(|| {
@@ -341,6 +350,7 @@ fn indexed(source: &mut dyn SeriesSource) -> Index {
     index(source, &mut |_| {}).expect("indexing does not fail")
 }
 
+/// Shows UI-40.
 #[test]
 fn an_index_lists_a_refused_file_with_why_and_reads_the_rest() {
     on_a_small_stack(|| {
@@ -355,6 +365,7 @@ fn write(root: &Path, name: &str, bytes: &[u8]) {
     std::fs::write(path, bytes).expect("file is written");
 }
 
+/// Shows UI-40.
 #[test]
 fn a_refused_file_in_a_folder_is_listed_and_the_rest_of_the_folder_opens() {
     let folder = tempfile::tempdir().expect("a temporary folder");
@@ -368,6 +379,7 @@ fn a_refused_file_in_a_folder_is_listed_and_the_rest_of_the_folder_opens() {
     });
 }
 
+/// Shows UI-40.
 #[test]
 fn a_refused_file_in_a_zip_is_listed_and_the_rest_of_the_zip_opens() {
     let folder = tempfile::tempdir().expect("a temporary folder");

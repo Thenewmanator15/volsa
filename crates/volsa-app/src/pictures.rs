@@ -58,6 +58,7 @@ impl Pictures {
 mod tests {
     use super::*;
 
+    /// Shows UI-15.
     #[test]
     fn without_a_3d_view_every_arrangement_shows_slices() {
         let no_view = SceneStatus::Unavailable(vec!["why".to_owned()]);

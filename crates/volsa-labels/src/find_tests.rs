@@ -222,6 +222,7 @@ fn the_difference_between_two_sides_is_a_share_of_their_mean() {
     assert_eq!(difference_percent(f64::NAN, 1.0), None);
 }
 
+/// Shows SF-04.
 #[test]
 fn a_second_part_of_the_same_name_and_side_starts_a_pair_of_its_own_and_sides_fill_in_order() {
     let parts = [
@@ -246,6 +247,7 @@ fn a_second_part_of_the_same_name_and_side_starts_a_pair_of_its_own_and_sides_fi
     );
 }
 
+/// Shows SF-04.
 #[test]
 fn a_set_with_as_many_parts_as_a_set_may_have_is_paired_without_a_wait() {
     // A label file with no table names every number by itself: none pairs with another.

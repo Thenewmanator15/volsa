@@ -42,6 +42,7 @@ fn differences_in(text: &str) -> Vec<String> {
     held.map(str::to_owned).collect()
 }
 
+/// Shows WP-17.
 #[test]
 fn the_check_catches_each_word_of_a_difference_and_lets_older_and_newer_through() {
     for word in ABOUT_A_DIFFERENCE {
@@ -53,6 +54,7 @@ fn the_check_catches_each_word_of_a_difference_and_lets_older_and_newer_through(
     );
 }
 
+/// Shows WP-17 and WP-H12.
 #[test]
 fn nothing_the_window_says_of_two_scans_speaks_of_a_difference_in_the_body() {
     let texts = texts();

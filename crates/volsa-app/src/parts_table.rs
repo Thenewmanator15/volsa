@@ -235,6 +235,7 @@ mod tests {
         );
     }
 
+    /// Shows PL-11.
     #[test]
     fn the_csv_starts_with_the_banner_and_the_stamp() {
         let added = volsa_labels::Added {

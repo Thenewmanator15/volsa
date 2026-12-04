@@ -1,5 +1,7 @@
 # Measurements: lining up by hand and fine-tuning
 
+Shows WP-H13.
+
 How fast and how well Volsa fine-tunes a placement made by hand, against the budgets of the
 design (`docs/superpowers/specs/2026-12-03-volsa-hand-lineup-design.md`, "Budgets").
 

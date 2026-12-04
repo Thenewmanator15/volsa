@@ -200,6 +200,7 @@ mod tests {
         }
     }
 
+    /// Shows UI-22.
     #[test]
     fn an_arrow_moves_a_pixel_and_ten_with_shift_and_enter_places_once() {
         let plain = |key| step_of(&pressed(key, Modifiers::NONE, false));

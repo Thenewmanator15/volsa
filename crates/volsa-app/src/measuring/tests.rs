@@ -43,6 +43,7 @@ fn a_scan_with_geometry_is_measured_in_the_patients_millimetres() {
     assert_eq!(scene_placement(&state), Some(at));
 }
 
+/// Shows UI-23.
 #[test]
 fn a_scan_with_spacing_only_is_measured_within_the_picture() {
     let state = showing_a_picture(Some([0.5, 0.5]), None);
@@ -67,6 +68,7 @@ fn a_scan_with_spacing_only_is_measured_within_the_picture() {
     assert_eq!(at.placement, wanted);
 }
 
+/// Shows UI-24.
 #[test]
 fn a_scan_without_spacing_is_not_measured_and_says_why() {
     assert_eq!(
@@ -86,6 +88,7 @@ fn a_scan_without_spacing_is_not_measured_and_says_why() {
     assert_eq!(why_not_measurable(&nothing), Some(NO_SCALE), "nothing open");
 }
 
+/// Shows UI-24.
 #[test]
 fn a_spacing_that_is_not_a_length_above_zero_is_no_scale() {
     for spacing in [[0.0, 0.5], [0.5, 0.0], [-0.5, 0.5], [0.5, -0.5]] {
@@ -114,6 +117,7 @@ fn a_spacing_that_is_not_a_length_above_zero_is_no_scale() {
     }
 }
 
+/// Shows UI-24.
 #[test]
 fn slices_of_several_sizes_or_planes_are_not_measured_and_say_why() {
     let mut state = opened(with_odd_series(), LOCALISER);
@@ -136,6 +140,7 @@ fn slices_of_several_sizes_or_planes_are_not_measured_and_say_why() {
     assert_eq!(why_not_measurable(&state), Some(NO_ONE_SCALE));
 }
 
+/// Shows UI-22.
 #[test]
 fn a_slice_is_measured_on_once_it_is_shown() {
     let mut state = opened(three_series(), THICK_SCAN);
@@ -192,6 +197,7 @@ fn region_at(
     frame_ellipse_stats((&frame).into(), at, slice, centre, radii, across, down)
 }
 
+/// Shows UI-22.
 #[test]
 fn a_region_on_a_slice_takes_its_values_from_that_slice() {
     let picture = SlicePlacement {
@@ -260,6 +266,7 @@ fn a_slice_plane_lies_along_its_rows_and_columns_through_its_middle() {
     assert!((half - 2.5).abs() < 1.0e-5, "{half}");
 }
 
+/// Shows UI-12.
 #[test]
 fn a_plain_stack_says_so_in_the_list() {
     // Slices 5 mm and then 10 mm apart.
@@ -285,6 +292,7 @@ fn a_plain_stack_says_so_in_the_list() {
     );
 }
 
+/// Shows UI-22 and UI-36.
 #[test]
 fn measurements_kept_by_0_6_0_still_open() {
     assert_eq!(ANNOTATIONS_VERSION, 2);

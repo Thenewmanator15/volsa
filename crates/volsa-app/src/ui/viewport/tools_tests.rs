@@ -161,6 +161,7 @@ fn point([x, y, z]: [f64; 3]) -> Point<volsa_core::Patient> {
     Point::new(x, y, z)
 }
 
+/// Shows UI-22.
 #[test]
 fn a_ruler_is_drawn_on_a_slice_from_where_it_is_pressed_to_where_it_is_let_go() {
     let state = holding(Tool::Ruler);
@@ -181,6 +182,7 @@ fn a_ruler_is_drawn_on_a_slice_from_where_it_is_pressed_to_where_it_is_let_go() 
     assert_eq!(rig.reads.get(), 0, "a ruler reads no values");
 }
 
+/// Shows UI-22.
 #[test]
 fn a_half_drawn_angle_is_dropped_when_the_scan_changes() {
     // Review Focus 4: the scan shown changes, as a card, search or [ and ] change it, while an
@@ -216,6 +218,7 @@ fn a_half_drawn_angle_is_dropped_when_the_scan_changes() {
     );
 }
 
+/// Shows UI-22.
 #[test]
 fn a_half_drawn_angle_is_dropped_when_the_slice_changes_or_escape_is_pressed() {
     let hand = Hand::new(SIZE, SIZE);
@@ -247,6 +250,7 @@ fn a_half_drawn_angle_is_dropped_when_the_slice_changes_or_escape_is_pressed() {
     }
 }
 
+/// Shows UI-22.
 #[test]
 fn a_press_on_a_viewport_that_is_not_the_active_one_draws_nothing() {
     let mut state = holding(Tool::Marker);
@@ -270,6 +274,7 @@ fn a_press_on_a_viewport_that_is_not_the_active_one_draws_nothing() {
     );
 }
 
+/// Shows UI-22.
 #[test]
 fn a_region_drawn_on_a_slice_reads_its_values_once_as_it_is_finished() {
     let state = holding(Tool::Region);
@@ -314,6 +319,7 @@ fn a_press_off_the_picture_begins_nothing() {
     );
 }
 
+/// Shows UI-23.
 #[test]
 fn what_is_measured_is_written_beside_it_on_its_slice_and_says_where_its_millimetres_come_from() {
     let mut state = showing_a_picture(Some([0.5, 0.5]), None);

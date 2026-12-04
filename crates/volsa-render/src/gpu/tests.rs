@@ -91,6 +91,7 @@ fn on_windows_software_graphics_alone_are_looked_for_on_dx12_alone_unless_asked(
     }
 }
 
+/// Shows LS-05.
 #[test]
 fn rows_are_copied_without_their_padding() {
     let mut padded = Vec::new();
@@ -102,6 +103,7 @@ fn rows_are_copied_without_their_padding() {
     assert_eq!(picture, wanted);
 }
 
+/// Shows LS-05.
 #[test]
 fn only_the_whole_rows_held_are_copied() {
     let padded: Vec<u8> = (0..20).collect();
@@ -149,6 +151,7 @@ fn a_device_reserves_memory_in_small_blocks_on_a_card_and_on_software_graphics_a
     }
 }
 
+/// Shows LS-08.
 #[test]
 fn every_device_is_asked_to_set_memory_aside_in_small_blocks() {
     assert!(matches!(

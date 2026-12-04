@@ -21,6 +21,7 @@ fn with(more: &[&'static str]) -> Vec<&'static str> {
     NOW.iter().chain(more).copied().collect()
 }
 
+/// Shows WP-H14.
 #[test]
 fn the_compare_section_offers_what_fits_what_the_view_is_doing() {
     assert_eq!(compare_ids(&thick_scan_ready()), with(&[]), "not comparing");

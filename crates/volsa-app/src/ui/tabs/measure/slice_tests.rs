@@ -50,6 +50,7 @@ fn opened(files: Vec<(String, Vec<u8>)>, series: &str) -> AppState {
     state
 }
 
+/// Shows UI-23.
 #[test]
 fn measurements_from_pixel_spacing_say_so_in_the_list_and_the_csv() {
     let mut state = showing_a_picture(Some([0.5, 0.5]), None);
@@ -88,6 +89,7 @@ fn measurements_from_pixel_spacing_say_so_in_the_list_and_the_csv() {
     assert!(!seen.words.iter().any(|word| word.contains("pixel spacing")));
 }
 
+/// Shows UI-24.
 #[test]
 fn a_scan_that_cannot_be_measured_says_why_at_the_top_of_the_tab() {
     let state = showing_a_picture(None, Some([0.2, 0.2]));
@@ -141,6 +143,7 @@ fn measured_on(mut state: AppState) -> (AppState, AppState) {
     (state, placed)
 }
 
+/// Shows UI-12.
 #[test]
 fn a_plain_stacks_measurements_say_so_in_every_line_of_the_saved_table() {
     let (stack, placed) = measured_on(plain_stack());
@@ -161,6 +164,7 @@ fn a_plain_stacks_measurements_say_so_in_every_line_of_the_saved_table() {
     }
 }
 
+/// Shows UI-12.
 #[test]
 fn a_plain_stacks_measurements_say_so_in_the_saved_json() {
     let (stack, placed) = measured_on(plain_stack());
@@ -173,6 +177,7 @@ fn a_plain_stacks_measurements_say_so_in_the_saved_json() {
     assert_eq!(notice(&placed).as_deref(), Some(NOTICE));
 }
 
+/// Shows UI-12.
 #[test]
 fn a_plain_stack_says_so_above_its_measurements() {
     let state = plain_stack();
@@ -237,6 +242,7 @@ fn going_to_a_measurement_shows_the_slice_it_was_made_on() {
     assert!(!actions.iter().any(placed), "{actions:?}");
 }
 
+/// Shows UI-13.
 #[test]
 fn saved_measurements_hold_nothing_of_the_patient_even_with_the_details_shown() {
     let mut state = opened(three_series_files(), THICK_SCAN);

@@ -12,6 +12,7 @@ fn ramp() -> volsa_core::Volume {
     })
 }
 
+/// Shows PL-13.
 #[test]
 fn percentiles_of_a_ramp_are_within_a_bin_of_numpys() {
     let volume = ramp();
@@ -27,6 +28,7 @@ fn percentiles_of_a_ramp_are_within_a_bin_of_numpys() {
     assert!((percentile(&stats, 100.0) - 999_999.0).abs() <= bin);
 }
 
+/// Shows PL-13.
 #[test]
 fn percentiles_scale_and_hold_between_nought_and_one() {
     let volume = ramp();
@@ -47,6 +49,7 @@ fn percentiles_scale_and_hold_between_nought_and_one() {
     assert_eq!(values[4], 1.0);
 }
 
+/// Shows PL-13.
 #[test]
 fn z_score_above_zero_ignores_the_air() {
     // Half the scan is air at 0; the rest is 10 and 30, so their mean is 20 and their
@@ -72,6 +75,7 @@ fn z_score_above_zero_ignores_the_air() {
     assert_eq!(values, [1.0, -1.0, -2.0]);
 }
 
+/// Shows PL-13.
 #[test]
 fn fixed_clips_then_subtracts_and_divides() {
     let volume = ramp();
@@ -95,6 +99,7 @@ fn fixed_clips_then_subtracts_and_divides() {
     }
 }
 
+/// Shows PL-13.
 #[test]
 fn none_leaves_values_as_stored() {
     let volume = ramp();
@@ -107,6 +112,7 @@ fn none_leaves_values_as_stored() {
     assert_eq!(values, [-3000.0, 7.5]);
 }
 
+/// Shows PL-13.
 #[test]
 fn over_the_grid_counts_the_surroundings_at_the_lowest_value() {
     let volume = volume_of([2, 2, 2], |col, _, _| if col == 0 { 4.0 } else { 8.0 });
@@ -119,6 +125,7 @@ fn over_the_grid_counts_the_surroundings_at_the_lowest_value() {
     assert_eq!(percentile(&stats, 50.0), 4.0);
 }
 
+/// Shows PL-13.
 #[test]
 fn a_flat_scan_is_refused_in_words() {
     let words = "This series holds no values that differ, so there is nothing in it for the \
@@ -165,6 +172,7 @@ fn a_flat_scan_is_refused_in_words() {
     );
 }
 
+/// Shows PL-13.
 #[test]
 fn zero_outside_becomes_zero_after_scaling() {
     let volume = ramp();
@@ -185,6 +193,7 @@ fn zero_outside_becomes_zero_after_scaling() {
     assert_eq!(values, [0.0, 1.0]);
 }
 
+/// Shows PL-13 and PL-15.
 #[test]
 fn gathering_a_long_scan_holds_one_slab() {
     let volume = volume_of([8, 6, 900], |_, _, slice| slice as f32);
@@ -195,6 +204,7 @@ fn gathering_a_long_scan_holds_one_slab() {
     assert_eq!(stats.largest_slab, 6 * 8);
 }
 
+/// Shows PL-13.
 #[test]
 fn percentiles_are_numpys_exactly_when_each_value_has_its_own_bin() {
     let volume = volume_of([100, 1, 1], |col, _, _| col as f32);
@@ -206,6 +216,7 @@ fn percentiles_are_numpys_exactly_when_each_value_has_its_own_bin() {
     assert!((percentile(&stats, 50.0) - 49.5).abs() < 1e-9);
 }
 
+/// Shows PL-13.
 #[test]
 fn above_zero_the_surroundings_are_the_scans_lowest_and_are_not_counted() {
     // Air at 0 and tissue at 4 and 8; the box is twice as long as the scan.

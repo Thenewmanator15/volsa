@@ -164,6 +164,7 @@ fn fine_tune_cannot_be_used_on_dates_with_no_anatomical_pair_and_says_why() {
     assert_eq!(words(&state), [ADJUSTING]);
 }
 
+/// Shows WP-H11.
 #[test]
 fn an_answer_for_a_go_cancelled_is_not_taken_by_the_next() {
     let mut state = adjusting_the_phase_scans();

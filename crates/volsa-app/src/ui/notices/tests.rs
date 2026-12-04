@@ -73,6 +73,7 @@ fn apart(words: &[(String, Rect)]) {
     }
 }
 
+/// Shows UI-02.
 #[test]
 fn a_long_notice_in_a_narrow_window_is_cut_short_beside_the_disclaimer() {
     let seen = drawn(640.0, &[long_notice()]);
@@ -91,6 +92,7 @@ fn a_long_notice_in_a_narrow_window_is_cut_short_beside_the_disclaimer() {
     assert!(cut < whole - 20.0, "{cut} against {whole}");
 }
 
+/// Shows UI-02.
 #[test]
 fn with_no_room_beside_the_disclaimer_the_notice_goes_on_a_line_below_it() {
     // The smallest window with the interface at twice its usual size.
@@ -109,6 +111,7 @@ fn with_no_room_beside_the_disclaimer_the_notice_goes_on_a_line_below_it() {
     apart(&seen.words);
 }
 
+/// Shows UI-02.
 #[test]
 fn with_no_notice_the_disclaimer_wraps_in_a_window_too_narrow_for_it() {
     let ctx = seen::context(1.0);
@@ -122,6 +125,7 @@ fn with_no_notice_the_disclaimer_wraps_in_a_window_too_narrow_for_it() {
     assert_eq!(said, [theme::DISCLAIMER], "every word of it");
 }
 
+/// Shows UI-01 and UI-28.
 #[test]
 fn the_area_says_how_many_notices_there_are_when_there_is_more_than_one() {
     let one = [notice(NoticeKind::Info, "Opened 12 series.")];
@@ -189,6 +193,7 @@ fn opened_in(
     (ctx, last, actions)
 }
 
+/// Shows UI-01 and UI-28.
 #[test]
 fn the_notice_list_shows_every_notice_newest_first_with_dismiss() {
     let notices = three();
@@ -237,6 +242,7 @@ fn the_notice_list_shows_every_notice_newest_first_with_dismiss() {
     );
 }
 
+/// Shows UI-28.
 #[test]
 fn the_list_closes_with_esc_or_a_click_anywhere_else_and_opens_with_a_click_on_the_area() {
     let notices = three();
@@ -272,6 +278,7 @@ fn the_list_closes_with_esc_or_a_click_anywhere_else_and_opens_with_a_click_on_t
     assert!(!open, "and a second click closes it");
 }
 
+/// Shows UI-28.
 #[test]
 fn no_notice_is_drawn_red() {
     // Of every kind, on the line alone and in the list.
@@ -305,6 +312,7 @@ fn no_notice_is_drawn_red() {
     assert!(is_red(egui::Color32::from_rgb(220, 40, 40)));
 }
 
+/// Shows UI-29.
 #[test]
 fn the_line_and_its_list_read_in_both_themes() {
     for choice in [ThemeChoice::Dark, ThemeChoice::Light] {
@@ -320,6 +328,7 @@ fn the_line_and_its_list_read_in_both_themes() {
     }
 }
 
+/// Shows UI-28.
 #[test]
 fn the_list_keeps_off_the_scans_rail_in_a_narrow_window() {
     // A window 700 points across with the rail open: the list, up to 460 points wide and

@@ -21,6 +21,7 @@ const FILE_OF_0_6_0: &str = r#"{
   "overlay": "filled"
 }"#;
 
+/// Shows UI-36.
 #[test]
 fn a_0_6_0_settings_file_opens_with_its_settings() {
     let folder = tempfile::tempdir().expect("a temporary folder");
@@ -58,6 +59,7 @@ fn a_0_6_0_settings_file_opens_with_its_settings() {
     assert_eq!(load(folder.path()).arrangement().list_share, 0.2);
 }
 
+/// Shows UI-32.
 #[test]
 fn which_columns_are_folded_is_remembered_and_a_file_that_says_nothing_has_them_open() {
     let folder = tempfile::tempdir().expect("a temporary folder");

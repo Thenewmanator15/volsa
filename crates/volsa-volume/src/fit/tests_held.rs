@@ -8,6 +8,7 @@ use super::*;
 
 const APART: f64 = 3.0;
 
+/// Shows WP-F10.
 #[test]
 fn the_likeness_the_search_climbs_falls_as_the_overlap_does() {
     let case = turned(APART);
@@ -45,6 +46,7 @@ fn the_likeness_the_search_climbs_falls_as_the_overlap_does() {
     );
 }
 
+/// Shows WP-F10.
 #[test]
 fn the_search_looks_no_farther_than_its_bounds_from_every_start() {
     let case = turned(APART);
@@ -70,6 +72,7 @@ fn shown_off(case: &cases::Case) -> f64 {
     done.worst_mm.expect("a truth")
 }
 
+/// Shows WP-F3.
 #[test]
 fn a_thin_slab_and_a_whole_head_of_one_sitting_stay_as_scanned() {
     for case in [
@@ -84,6 +87,7 @@ fn a_thin_slab_and_a_whole_head_of_one_sitting_stay_as_scanned() {
     assert!(done.outcome.already_lined_up(), "{:?}", done.outcome);
 }
 
+/// Shows WP-F2.
 #[test]
 fn scans_of_two_kinds_little_alike_are_lined_up() {
     let case = faint(APART);

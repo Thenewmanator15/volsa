@@ -85,6 +85,7 @@ fn actions(stage: &Stage) -> Vec<Action> {
     acts.collect()
 }
 
+/// Shows ST-07.
 #[test]
 fn the_script_goes_through_every_slice_one_at_a_time_and_leaves_things_as_it_found_them() {
     let mut state = crate::testing::thick_scan_ready();
@@ -113,6 +114,7 @@ fn the_script_goes_through_every_slice_one_at_a_time_and_leaves_things_as_it_fou
     assert_eq!(series, Some(id(THICK_SCAN)), "the first series again");
 }
 
+/// Shows ST-07.
 #[test]
 fn every_stage_has_a_name_of_its_own_and_does_what_the_design_lists() {
     let stages = script::of(&scan());
@@ -145,6 +147,7 @@ fn every_stage_has_a_name_of_its_own_and_does_what_the_design_lists() {
     assert!(alone.iter().all(|stage| !stage.name.contains("series")));
 }
 
+/// Shows ST-07 and ST-08.
 #[test]
 fn nothing_is_played_until_the_scan_is_on_the_screen_and_its_volume_on_the_card() {
     let started = Instant::now();
@@ -168,6 +171,7 @@ fn nothing_is_played_until_the_scan_is_on_the_screen_and_its_volume_on_the_card(
     assert_eq!(stage(&report, OPENING).lasted_ms, 4000.0);
 }
 
+/// Shows ST-08.
 #[test]
 fn each_frame_goes_to_the_stage_whose_step_it_drew() {
     let started = Instant::now();
@@ -221,6 +225,7 @@ fn each_frame_goes_to_the_stage_whose_step_it_drew() {
     );
 }
 
+/// Shows ST-07.
 #[test]
 fn a_stage_that_shows_another_series_draws_until_that_series_is_shown() {
     let started = Instant::now();
@@ -267,6 +272,7 @@ fn a_stage_that_shows_another_series_draws_until_that_series_is_shown() {
     assert!(flat.shown());
 }
 
+/// Shows ST-10.
 #[test]
 fn a_scan_with_no_volume_and_a_rehearsal_out_of_patience_write_what_they_have() {
     let started = Instant::now();
@@ -306,6 +312,7 @@ fn a_scan_with_no_volume_and_a_rehearsal_out_of_patience_write_what_they_have() 
     assert_eq!(slow.report().stages.len(), 2);
 }
 
+/// Shows ST-09.
 #[test]
 fn the_file_holds_times_counts_and_names_and_nothing_that_says_whose_scan_it_was() {
     let started = Instant::now();
@@ -382,6 +389,7 @@ fn gather(value: &serde_json::Value, names: &mut Vec<String>, words: &mut Vec<St
     }
 }
 
+/// Shows ST-10.
 #[test]
 fn a_rehearsal_is_asked_for_by_a_path_and_shows_and_keeps_nothing_between_runs() {
     assert_eq!(asked(None), None);

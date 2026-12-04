@@ -41,6 +41,7 @@ mod tests {
     use crate::testing::thick_scan_ready;
     use crate::ui::hand::Hand;
 
+    /// Shows CM-08.
     #[test]
     fn a_plane_in_colour_has_its_legend_in_the_corner_above_the_scale_bar_and_grey_has_none() {
         let mut state = thick_scan_ready();

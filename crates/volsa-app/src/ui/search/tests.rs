@@ -32,6 +32,7 @@ fn named(heading: Heading, name: &str, place: usize) -> Entry {
     }
 }
 
+/// Shows UI-05, UT-B-03, ST-06, CM-06 and WP-H14.
 #[test]
 fn every_command_is_found_by_its_name_and_each_of_its_words() {
     let entries = entries_for(&AppState::default());
@@ -58,6 +59,7 @@ fn a_command_is_first_for_its_own_name() {
     }
 }
 
+/// Shows UI-05.
 #[test]
 fn starts_of_words_beat_scattered_letters() {
     let length = Entry {
@@ -76,6 +78,7 @@ fn starts_of_words_beat_scattered_letters() {
     assert_eq!(command_of(&entries[top[0]]), Some("measure.ruler"));
 }
 
+/// Shows UI-05.
 #[test]
 fn case_and_accents_are_ignored() {
     assert_eq!(fold("Éé Ü"), "ee u");
@@ -87,6 +90,7 @@ fn case_and_accents_are_ignored() {
     }
 }
 
+/// Shows UI-05.
 #[test]
 fn the_kinds_of_match_rank_in_the_order_the_design_gives() {
     let words = |words: &[&str]| {
@@ -191,6 +195,7 @@ fn an_empty_query_finds_nothing() {
     }
 }
 
+/// Shows UI-05.
 #[test]
 fn parts_and_scans_are_found() {
     let (state, _) = labelled_head();
@@ -240,6 +245,7 @@ fn parts_are_listed_only_while_labels_are_open() {
     assert_eq!(parts(&AppState::default()), 0);
 }
 
+/// Shows UI-05 and UI-39.
 #[test]
 fn there_are_eight_topics_each_found_by_search() {
     let entries = entries_for(&thick_scan_ready());
@@ -283,6 +289,7 @@ fn there_are_eight_topics_each_found_by_search() {
     }
 }
 
+/// Shows UI-05.
 #[test]
 fn a_word_of_an_action_that_is_the_query_ranks_with_a_word_of_a_name() {
     // "size" is a word of a name and a word the ruler is searched by: neither is the better
@@ -307,6 +314,7 @@ fn a_word_of_an_action_that_is_the_query_ranks_with_a_word_of_a_name() {
     );
 }
 
+/// Shows UI-05.
 #[test]
 fn typing_size_offers_the_measuring_tools_before_the_size_of_the_interface() {
     let entries = entries_for(&thick_scan_ready());

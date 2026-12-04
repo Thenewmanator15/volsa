@@ -81,6 +81,7 @@ fn open(path: &Path) -> Shown {
     }
 }
 
+/// Shows BL-14.
 #[test]
 fn the_most_detailed_series_of_the_disc_is_shown_early_and_stays_in_all_three_layouts() {
     let folder = tempfile::tempdir().expect("a folder to write into");
@@ -105,6 +106,7 @@ fn the_most_detailed_series_of_the_disc_is_shown_early_and_stays_in_all_three_la
     }
 }
 
+/// Shows BL-14.
 #[test]
 fn the_whole_disc_is_forty_series_in_eight_thousand_files_one_plainly_the_most_detailed() {
     let shapes = (1..=disc::SERIES).map(|number| disc::shape(number, false));

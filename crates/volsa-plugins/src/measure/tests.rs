@@ -55,6 +55,7 @@ fn measured() -> Measured {
     }
 }
 
+/// Shows PL-06.
 #[test]
 fn measured_figures_round_trip() {
     let folder = tempfile::tempdir().expect("a folder");
@@ -66,6 +67,7 @@ fn measured_figures_round_trip() {
     assert_eq!(read_measured(folder.path()), None);
 }
 
+/// Shows PL-06.
 #[test]
 fn a_card_fits_only_with_a_quarter_to_spare_within_its_budget_and_what_is_free() {
     let own = 0;
@@ -96,6 +98,7 @@ fn a_card_fits_only_with_a_quarter_to_spare_within_its_budget_and_what_is_free()
     );
 }
 
+/// Shows PL-06.
 #[test]
 fn the_processor_fits_when_the_system_can_promise_the_cap_and_volsas_own_part() {
     let own = GIB / 2;
@@ -112,6 +115,7 @@ fn the_processor_fits_when_the_system_can_promise_the_cap_and_volsas_own_part() 
     assert_eq!(places(&measured(), own, &short, RunsOn::Processor), []);
 }
 
+/// Shows PL-06.
 #[test]
 fn automatic_tries_discrete_cards_then_the_processor() {
     let fits = places(
@@ -124,6 +128,7 @@ fn automatic_tries_discrete_cards_then_the_processor() {
     assert_eq!(devices, [Device::Card(CardId(1)), Device::Processor]);
 }
 
+/// Shows PL-06.
 #[test]
 fn a_card_not_measured_is_offered_to_be_measured_first() {
     let mut figures = measured();
@@ -163,6 +168,7 @@ fn a_card_not_measured_is_offered_to_be_measured_first() {
     );
 }
 
+/// Shows PL-06 and PL-15.
 #[test]
 fn volsas_own_part_is_a_block_the_labels_and_the_statistics() {
     assert_eq!(own_bytes([10, 10, 10], 1000), 4000 + 2000 + (2 << 20));
@@ -234,6 +240,7 @@ impl HelperStarter for Starter {
     }
 }
 
+/// Shows PL-06.
 #[test]
 fn measuring_runs_one_made_up_block_and_reports_the_jobs_peak() {
     let folder = tempfile::tempdir().expect("a folder");
@@ -271,6 +278,7 @@ fn measuring_runs_one_made_up_block_and_reports_the_jobs_peak() {
     assert_eq!(*starter.caps.lock().expect("caps"), [Some(8 * GIB)]);
 }
 
+/// Shows PL-06.
 #[test]
 fn measuring_ends_at_once_when_stopped() {
     let folder = tempfile::tempdir().expect("a folder");

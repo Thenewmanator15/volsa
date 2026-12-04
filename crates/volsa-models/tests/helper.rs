@@ -43,6 +43,7 @@ fn a_helper_under_its_cap_holds_what_it_asks() {
     assert!(peak <= 256 * MIB, "peak {peak}");
 }
 
+/// Shows PL-06.
 #[test]
 fn a_helper_past_its_cap_is_refused() {
     let mut helper = start_helper(eater(), &[], Some(256 * MIB)).expect("started");
@@ -50,6 +51,7 @@ fn a_helper_past_its_cap_is_refused() {
     assert_eq!(answer, "refused");
 }
 
+/// Shows PL-07.
 #[test]
 fn stop_ends_a_helper_at_once() {
     let mut helper = start_helper(eater(), &[], None).expect("started");
@@ -60,6 +62,7 @@ fn stop_ends_a_helper_at_once() {
     assert!(started.elapsed() < Duration::from_secs(2));
 }
 
+/// Shows PL-07.
 #[test]
 fn dropping_the_helper_ends_its_process() {
     let mut helper = start_helper(eater(), &[], None).expect("started");

@@ -8,6 +8,7 @@ use crate::testing::showing_a_scan_of;
 use crate::ui::commands::{Does, Place};
 use crate::ui::panel::Tab;
 
+/// Shows UI-03.
 #[test]
 fn starting_again_after_the_last_slice_is_an_action_of_the_list_that_switches_it() {
     let looped = commands::find("slice.loop").expect("listed");
@@ -41,6 +42,7 @@ fn starting_again_after_the_last_slice_is_an_action_of_the_list_that_switches_it
     assert_eq!(act(&stopped), Some(on));
 }
 
+/// Shows UI-03.
 #[test]
 fn the_switch_is_drawn_in_the_words_of_its_name() {
     let state = showing_a_scan_of("MR", None);

@@ -58,6 +58,7 @@ fn notice(kind: NoticeKind, key: &'static str, text: &str) -> Notice {
     }
 }
 
+/// Shows UI-13.
 #[test]
 fn the_log_says_what_happened_and_never_who_it_happened_to() {
     let folder = tempfile::tempdir().expect("a temporary folder");

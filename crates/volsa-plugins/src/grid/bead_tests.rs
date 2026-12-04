@@ -90,6 +90,7 @@ fn bead_comes_back(placement: Affine<Voxel, Patient>, code: &str) {
     }
 }
 
+/// Shows PL-12.
 #[test]
 fn every_axis_code_puts_the_bead_back_where_it_was() {
     let as_stored = Affine::from_columns(
@@ -105,6 +106,7 @@ fn every_axis_code_puts_the_bead_back_where_it_was() {
     }
 }
 
+/// Shows PL-12.
 #[test]
 fn a_scan_stored_another_way_round_keeps_the_bead() {
     let swapped = Affine::from_columns(
@@ -118,6 +120,7 @@ fn a_scan_stored_another_way_round_keeps_the_bead() {
     }
 }
 
+/// Shows PL-12.
 #[test]
 fn a_tilted_scan_keeps_the_bead() {
     let (cos, sin) = (20_f64.to_radians().cos(), 20_f64.to_radians().sin());

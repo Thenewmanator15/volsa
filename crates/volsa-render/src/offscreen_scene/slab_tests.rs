@@ -122,6 +122,7 @@ fn most_apart(one: &[u8], other: &[u8]) -> u8 {
         .unwrap_or(0)
 }
 
+/// Shows LS-07.
 #[test]
 fn the_room_given_makes_three_slabs() {
     let Some(mut gpu) = headless_scene() else {
@@ -134,6 +135,7 @@ fn the_room_given_makes_three_slabs() {
     assert_eq!(placed.plan.depths, [17, 17, 8]);
 }
 
+/// Shows LS-07.
 #[test]
 fn no_seam_where_slabs_meet_and_the_bead_is_where_it_was() {
     let Some(mut gpu) = headless_scene() else {
@@ -156,6 +158,7 @@ fn no_seam_where_slabs_meet_and_the_bead_is_where_it_was() {
     }
 }
 
+/// Shows LS-07.
 #[test]
 fn the_blocks_of_largest_values_are_the_same_in_slabs() {
     let Some(mut gpu) = headless_scene() else {
@@ -169,6 +172,7 @@ fn the_blocks_of_largest_values_are_the_same_in_slabs() {
     assert_eq!(gpu.blocks_as_held().expect("blocks"), whole);
 }
 
+/// Shows LS-19.
 #[test]
 fn a_volume_in_slabs_has_no_curve_made_on_the_device() {
     let Some(mut gpu) = headless_scene() else {

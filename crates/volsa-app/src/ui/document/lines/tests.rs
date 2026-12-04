@@ -56,6 +56,7 @@ fn scroll(ctx: &Context, state: &AppState, kept: &mut Kept, by: f32) -> Seen {
     drawn.seen
 }
 
+/// Shows UI-34.
 #[test]
 fn a_long_report_lays_out_only_the_lines_in_sight() {
     let state = opened(REPORT, Some(Ok(long_report(LINES))));
@@ -76,6 +77,7 @@ fn a_long_report_lays_out_only_the_lines_in_sight() {
     assert!(told.count() <= items.len());
 }
 
+/// Shows UI-34.
 #[test]
 fn a_frame_with_nothing_changed_makes_nothing_again() {
     let state = opened(REPORT, Some(Ok(long_report(LINES))));
@@ -215,6 +217,7 @@ fn identities(
     found.collect()
 }
 
+/// Shows UI-33.
 #[test]
 fn a_line_keeps_the_identity_a_screen_reader_knows_it_by_as_the_report_scrolls() {
     let state = opened(REPORT, Some(Ok(long_report(LINES))));

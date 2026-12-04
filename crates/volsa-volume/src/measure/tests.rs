@@ -112,6 +112,7 @@ fn a_region_half_outside_the_scan_counts_only_what_is_inside() {
     );
 }
 
+/// Shows KF-03.
 #[test]
 fn values_that_are_not_finite_numbers_are_left_out_of_a_region() {
     // One voxel in the middle holds no number, as a damaged or unusual file's may.

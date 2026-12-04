@@ -9,6 +9,7 @@ fn area(width: f32, height: f32) -> Rect {
     Rect::from_min_size(pos2(100.0, 50.0), vec2(width, height))
 }
 
+/// Shows UI-15.
 #[test]
 fn each_arrangement_gives_its_areas() {
     let whole = area(1000.0, 800.0);

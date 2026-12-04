@@ -72,6 +72,7 @@ mod tests {
         serde_json::from_str(&text)
     }
 
+    /// Shows CM-10.
     #[test]
     fn every_map_has_a_number_of_its_own_that_reads_back_as_the_map() {
         let numbers: Vec<u64> = ColourMap::ALL.map(number).to_vec();
@@ -83,6 +84,7 @@ mod tests {
         assert_eq!(numbered(u64::MAX), ColourMap::Grey);
     }
 
+    /// Shows CM-10.
     #[test]
     fn a_place_kept_before_there_were_maps_still_opens_in_grey() {
         let old: Place = serde_json::from_str(OLD).expect("still reads");
@@ -90,6 +92,7 @@ mod tests {
         assert!(old.colour().is_plain_grey());
     }
 
+    /// Shows CM-10.
     #[test]
     fn a_place_is_written_with_its_map_as_a_number_and_reads_back_as_it_was() {
         for map in ColourMap::ALL {
@@ -107,6 +110,7 @@ mod tests {
         }
     }
 
+    /// Shows CM-10.
     #[test]
     fn a_map_this_volsa_does_not_know_is_read_as_grey_and_the_rest_of_the_place_is_kept() {
         for unknown in [

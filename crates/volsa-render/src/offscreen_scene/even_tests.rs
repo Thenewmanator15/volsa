@@ -123,6 +123,7 @@ fn differing(
     differing
 }
 
+/// Shows LT-01.
 #[test]
 fn even_light_is_the_surface_look_as_it_was_to_the_pixel() {
     let (Some(mut now), Some(before)) = (headless_scene(), headless_scene()) else {
@@ -133,6 +134,7 @@ fn even_light_is_the_surface_look_as_it_was_to_the_pixel() {
     assert_eq!(differing, [], "pictures that differ, and by how many bytes");
 }
 
+/// Shows LT-01.
 #[test]
 fn even_light_is_the_surface_look_as_it_was_on_a_device_emulated_in_software() {
     let (Some(mut now), Some(before)) = (software_scene(), software_scene()) else {
@@ -143,6 +145,7 @@ fn even_light_is_the_surface_look_as_it_was_on_a_device_emulated_in_software() {
     assert_eq!(differing, [], "pictures that differ, and by how many bytes");
 }
 
+/// Shows LT-02.
 #[test]
 fn the_see_through_and_brightest_value_looks_are_as_they_were_whatever_the_light() {
     let (Some(mut now), Some(before)) = (headless_scene(), headless_scene()) else {
@@ -158,6 +161,7 @@ fn the_see_through_and_brightest_value_looks_are_as_they_were_whatever_the_light
     assert_eq!(differing, [], "pictures that differ, and by how many bytes");
 }
 
+/// Shows LT-01.
 #[test]
 fn the_function_that_draws_every_picture_but_a_lit_one_is_word_for_word_what_it_was() {
     // From its `@fragment` to the end of the file, the shader as it stood is the function

@@ -100,6 +100,7 @@ fn added() -> volsa_labels::Added {
     }
 }
 
+/// Shows PL-11.
 #[test]
 fn labels_a_plugin_made_say_it_was_added_by_the_person_then_where_and_when_it_ran() {
     let mut made = by_volsa();
@@ -119,6 +120,7 @@ fn labels_a_plugin_made_say_it_was_added_by_the_person_then_where_and_when_it_ra
     assert!(first < note, "the banner, then the notes: {written}");
 }
 
+/// Shows UI-38.
 #[test]
 fn the_models_check_is_said_in_plain_words_with_no_score_on_the_screen() {
     let low = vec![("general csf".to_owned(), 0.6), ("shell".to_owned(), 0.52)];

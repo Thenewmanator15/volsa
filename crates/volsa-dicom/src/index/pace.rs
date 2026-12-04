@@ -55,6 +55,7 @@ mod tests {
 
     const TENTH: Duration = Duration::from_millis(100);
 
+    /// Shows NV-09.
     #[test]
     fn the_first_report_is_due_at_once_and_the_next_a_tenth_of_a_second_on() {
         let mut pace = Pace::apart(TENTH);
@@ -67,6 +68,7 @@ mod tests {
         assert!(pace.is_due(start + Duration::from_secs(5)));
     }
 
+    /// Shows NV-09.
     #[test]
     fn a_report_that_was_slow_to_make_puts_the_next_off_four_times_as_long() {
         let mut pace = Pace::apart(TENTH);
@@ -76,6 +78,7 @@ mod tests {
         assert!(pace.is_due(start + Duration::from_millis(1200)));
     }
 
+    /// Shows NV-09.
     #[test]
     fn a_pace_of_every_report_is_always_due() {
         let mut pace = Pace::every();

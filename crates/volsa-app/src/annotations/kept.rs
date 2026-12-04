@@ -151,6 +151,7 @@ mod tests {
         kept.version
     }
 
+    /// Shows UI-36.
     #[test]
     fn a_file_whose_measurements_are_all_in_the_patients_millimetres_is_written_as_0_6_0_wrote_it()
     {
@@ -232,6 +233,7 @@ mod tests {
         }
     }
 
+    /// Shows KF-03.
     #[test]
     fn a_list_with_a_value_that_is_not_a_number_is_not_written_and_the_file_stays_readable() {
         let folder = tempfile::tempdir().expect("a temporary folder");

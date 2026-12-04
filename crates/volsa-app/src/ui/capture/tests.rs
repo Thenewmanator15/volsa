@@ -357,6 +357,7 @@ fn a_picture_can_ask_for_an_arrangement_of_the_pictures() {
     }
 }
 
+/// Shows UI-29.
 #[test]
 fn a_picture_is_dark_unless_it_asks_for_the_light_theme() {
     use crate::ui::theme::ThemeChoice::{Dark, Light, System};

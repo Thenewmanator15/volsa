@@ -19,6 +19,7 @@ fn a_place() -> Place {
     }
 }
 
+/// Shows LO-01.
 #[test]
 fn a_place_gives_back_the_viewport_it_was_taken_from() {
     let view = ViewTransform::fit()
@@ -39,6 +40,7 @@ fn a_place_gives_back_the_viewport_it_was_taken_from() {
     assert_eq!(place.fitted(30), Some(place), "it fits its own series");
 }
 
+/// Shows LO-01.
 #[test]
 fn a_window_volsa_chose_is_not_part_of_a_place() {
     let shown = ViewportState {
@@ -50,6 +52,7 @@ fn a_window_volsa_chose_is_not_part_of_a_place() {
     assert_eq!(Place::of(&shown).window(), None);
 }
 
+/// Shows LO-01.
 #[test]
 fn a_series_just_chosen_is_on_its_middle_slice_fitted_in_volsas_own_window() {
     let fresh = Place::fresh(30);
@@ -57,6 +60,7 @@ fn a_series_just_chosen_is_on_its_middle_slice_fitted_in_volsas_own_window() {
     assert_eq!(fresh.view(), ViewTransform::fit());
 }
 
+/// Shows LO-08.
 #[test]
 fn a_place_never_holds_what_is_not_a_number() {
     let mut shown = ViewportState {
@@ -78,6 +82,7 @@ fn a_place_never_holds_what_is_not_a_number() {
     assert_eq!(place.fitted(4).map(|fitted| fitted.slice), Some(0));
 }
 
+/// Shows LO-08.
 #[test]
 fn a_slice_past_the_end_becomes_the_last_and_a_series_of_no_slices_has_no_place() {
     let far = Place {
@@ -90,6 +95,7 @@ fn a_slice_past_the_end_becomes_the_last_and_a_series_of_no_slices_has_no_place(
     assert_eq!(a_place().fitted(0), None);
 }
 
+/// Shows LO-08.
 #[test]
 fn numbers_that_are_not_numbers_or_out_of_all_reach_are_refused() {
     for bad in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
@@ -119,6 +125,7 @@ fn numbers_that_are_not_numbers_or_out_of_all_reach_are_refused() {
     assert_eq!(Place { turns, ..a_place() }.fitted(30), None);
 }
 
+/// Shows LO-08.
 #[test]
 fn a_window_too_narrow_to_show_anything_is_widened_as_any_window_is() {
     let narrow = Place {

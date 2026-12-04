@@ -11,6 +11,7 @@ fn in_map(map: ColourMap, inverted: bool) -> Colour {
     Colour { map, inverted }
 }
 
+/// Shows CM-08.
 #[test]
 fn plain_grey_has_no_legend_and_everything_else_has_one() {
     let wl = WindowLevel::new(40.0, 400.0);
@@ -24,6 +25,7 @@ fn plain_grey_has_no_legend_and_everything_else_has_one() {
     }
 }
 
+/// Shows CM-08.
 #[test]
 fn the_ends_are_the_ends_of_the_window_written_as_the_window_is_in_the_scans_unit() {
     let wl = WindowLevel::new(40.0, 400.0);
@@ -47,6 +49,7 @@ fn the_ends_are_the_ends_of_the_window_written_as_the_window_is_in_the_scans_uni
     assert_eq!(named.low, "-0.500");
 }
 
+/// Shows CM-08.
 #[test]
 fn the_legend_names_the_map_and_says_when_it_is_inverted() {
     let wl = WindowLevel::new(0.0, 100.0);
@@ -64,6 +67,7 @@ fn the_legend_names_the_map_and_says_when_it_is_inverted() {
     assert_eq!((&plain.low, &plain.high), (&inverted.low, &inverted.high));
 }
 
+/// Shows CM-08.
 #[test]
 fn the_legend_is_written_in_the_pictures_ink_inside_the_corner_it_is_given() {
     let wl = WindowLevel::new(40.0, 400.0);

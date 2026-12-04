@@ -21,6 +21,7 @@ fn three_hundred_files() -> Vec<(String, Vec<u8>)> {
     files
 }
 
+/// Shows LS-13, NV-09, BL-01 and BL-02.
 #[test]
 fn an_index_read_on_several_threads_is_the_same_index() {
     let files = three_hundred_files();
@@ -52,6 +53,7 @@ fn an_index_read_on_several_threads_is_the_same_index() {
     }
 }
 
+/// Shows LS-13 and BL-06.
 #[test]
 fn a_file_that_cannot_be_read_stops_the_index_with_its_error() {
     let files = three_hundred_files();

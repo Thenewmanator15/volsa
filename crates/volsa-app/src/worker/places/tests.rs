@@ -8,6 +8,7 @@ use crate::compare::{ByHand, Who};
 use crate::places::PlacesAction;
 use crate::worker::tests::Bench;
 
+/// Shows WP-H9.
 #[test]
 fn a_lock_kept_is_read_back_with_the_places() {
     let folder = tempfile::tempdir().expect("a folder");

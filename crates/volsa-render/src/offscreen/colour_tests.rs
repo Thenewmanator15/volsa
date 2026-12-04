@@ -35,6 +35,7 @@ fn scattered() -> Vec<f32> {
     (0..37 * 29).map(next).collect()
 }
 
+/// Shows CM-02.
 #[test]
 fn grey_is_drawn_to_the_bit_as_it_was_before_there_was_colour() {
     let Some(mut gpu) = headless() else { return };
@@ -70,6 +71,7 @@ fn grey_is_drawn_to_the_bit_as_it_was_before_there_was_colour() {
     }
 }
 
+/// Shows CM-02.
 #[test]
 fn whole_shares_of_the_window_are_their_own_greys_exactly() {
     let Some(mut gpu) = headless() else { return };
@@ -86,6 +88,7 @@ fn whole_shares_of_the_window_are_their_own_greys_exactly() {
     assert_eq!(rgba, wanted);
 }
 
+/// Shows CM-01.
 #[test]
 fn a_slice_in_a_map_shows_each_value_in_the_colour_of_its_share_of_the_window() {
     let Some(mut gpu) = headless() else { return };
@@ -109,6 +112,7 @@ fn a_slice_in_a_map_shows_each_value_in_the_colour_of_its_share_of_the_window() 
     }
 }
 
+/// Shows CM-04.
 #[test]
 fn inverting_turns_grey_round_and_needs_no_new_upload() {
     let Some(mut gpu) = headless() else { return };
@@ -129,6 +133,7 @@ fn inverting_turns_grey_round_and_needs_no_new_upload() {
     assert_eq!(drawn(&mut gpu, wl, &fit), plain, "and back again");
 }
 
+/// Shows CM-04.
 #[test]
 fn outside_the_image_is_black_in_every_colour() {
     let Some(mut gpu) = headless() else { return };
@@ -145,6 +150,7 @@ fn outside_the_image_is_black_in_every_colour() {
     }
 }
 
+/// Shows CM-11.
 #[test]
 fn labels_keep_their_own_colours_over_every_map() {
     let Some(mut gpu) = headless() else { return };
@@ -192,6 +198,7 @@ fn bar(colour: Option<Colour>) -> Option<Vec<u8>> {
     Some(gpu.picture([256, 4], |pass| bar.draw(pass)).expect("draws"))
 }
 
+/// Shows CM-01 and CM-08.
 #[test]
 fn the_bar_shows_a_map_from_the_low_end_of_the_window_to_the_high_as_the_table_has_it() {
     for colour in every_colour() {
@@ -213,6 +220,7 @@ fn the_bar_shows_a_map_from_the_low_end_of_the_window_to_the_high_as_the_table_h
     }
 }
 
+/// Shows CM-01.
 #[test]
 fn a_bar_never_set_draws_nothing() {
     let Some(rgba) = bar(None) else { return };

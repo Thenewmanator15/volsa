@@ -80,6 +80,7 @@ fn the_progress_window_draws_and_is_not_stopped_unless_asked() {
     assert!(is_open(&window.ctx), "it was drawn");
 }
 
+/// Shows UI-35.
 #[test]
 fn the_window_opens_over_the_pictures_not_the_middle_of_the_whole_window() {
     let mut window = Window::new();
@@ -99,6 +100,7 @@ fn the_window_opens_over_the_pictures_not_the_middle_of_the_whole_window() {
     );
 }
 
+/// Shows UI-35.
 #[test]
 fn esc_stops_the_turntable_and_only_the_window_on_top_hears_it() {
     let mut window = Window::new();

@@ -63,6 +63,7 @@ mod tests {
     /// Deeper than any reading thread's stack could hold, were the file not refused.
     const FAR_TOO_DEEP: usize = 20_000;
 
+    /// Shows UI-40.
     #[test]
     fn a_folder_with_a_file_nested_too_deeply_lists_it_and_opens_the_rest() {
         let mut files: Vec<(String, Vec<u8>)> = (0..3)
@@ -89,6 +90,7 @@ mod tests {
         assert_eq!(index.refused, vec![Refused { entry, reason: why }]);
     }
 
+    /// Shows UI-40.
     #[test]
     fn a_lone_file_nested_too_deeply_says_why_it_was_not_opened() {
         let deep = nested_slice(&Nesting::of(FAR_TOO_DEEP));

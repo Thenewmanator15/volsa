@@ -22,6 +22,7 @@ fn prefixed(files: Vec<(String, Vec<u8>)>, prefix: &str) -> Vec<(String, Vec<u8>
         .collect()
 }
 
+/// Shows WP-02.
 #[test]
 fn an_added_export_is_listed_as_one_export_of_both_would_be() {
     let later = study("20", "20240303", 1, 12);
@@ -35,6 +36,7 @@ fn an_added_export_is_listed_as_one_export_of_both_would_be() {
     assert_eq!(joined.read_first, None);
 }
 
+/// Shows WP-02.
 #[test]
 fn a_study_in_both_holds_the_series_of_both_and_a_series_is_never_listed_twice() {
     let first = indexed(study("30", "20210505", 2, 10));

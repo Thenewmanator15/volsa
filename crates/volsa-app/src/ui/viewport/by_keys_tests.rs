@@ -126,6 +126,7 @@ fn by_mouse(tool: Tool, places: &[egui::Pos2]) -> Vec<Shape> {
     rig.added().into_iter().cloned().collect()
 }
 
+/// Shows UI-22.
 #[test]
 fn a_ruler_is_drawn_with_enter_and_arrows_and_is_the_ruler_the_mouse_draws() {
     let state = holding(Tool::Ruler);
@@ -159,6 +160,7 @@ fn a_ruler_is_drawn_with_enter_and_arrows_and_is_the_ruler_the_mouse_draws() {
     assert_eq!(state.annotations.items, []);
 }
 
+/// Shows UI-22.
 #[test]
 fn an_angle_is_three_enters() {
     let hand = Hand::new(SIZE, SIZE);
@@ -194,6 +196,7 @@ fn an_angle_is_three_enters() {
     }
 }
 
+/// Shows UI-22.
 #[test]
 fn a_region_is_two_enters_and_holds_what_the_slice_holds_inside_it() {
     let hand = Hand::new(SIZE, SIZE);
@@ -233,6 +236,7 @@ fn a_region_is_two_enters_and_holds_what_the_slice_holds_inside_it() {
     assert_eq!(stats.as_ref().map(|inside| inside.mean), Some(7.0));
 }
 
+/// Shows UI-22.
 #[test]
 fn a_marker_is_one_enter_at_the_middle_of_the_slice() {
     let hand = Hand::new(SIZE, SIZE);
@@ -245,6 +249,7 @@ fn a_marker_is_one_enter_at_the_middle_of_the_slice() {
     assert!(same(point(*at), pixel(&state, 2.0, 2.0)), "{at:?}");
 }
 
+/// Shows UI-22.
 #[test]
 fn the_point_begins_where_the_pointer_last_was_and_never_leaves_the_slice() {
     let hand = Hand::new(SIZE, SIZE);
@@ -272,6 +277,7 @@ fn the_point_begins_where_the_pointer_last_was_and_never_leaves_the_slice() {
     }
 }
 
+/// Shows UI-22.
 #[test]
 fn a_ruler_too_short_adds_nothing_and_says_so() {
     let hand = Hand::new(SIZE, SIZE);
@@ -286,6 +292,7 @@ fn a_ruler_too_short_adds_nothing_and_says_so() {
     assert_eq!(notice.kind, NoticeKind::Info);
 }
 
+/// Shows UI-33.
 #[test]
 fn finishing_a_measurement_posts_the_words_the_list_gives_it_and_the_viewport_says_them() {
     let hand = Hand::new(SIZE, SIZE);
@@ -326,6 +333,7 @@ fn finishing_a_measurement_posts_the_words_the_list_gives_it_and_the_viewport_sa
     assert_eq!(seen.value_of(&label), Some("Ruler 1: 1.8 mm"));
 }
 
+/// Shows UI-22.
 #[test]
 fn escape_gives_up_a_half_made_ruler_and_keeps_the_point_a_second_escape_leaves_it() {
     let hand = Hand::new(SIZE, SIZE);
@@ -347,6 +355,7 @@ fn escape_gives_up_a_half_made_ruler_and_keeps_the_point_a_second_escape_leaves_
     assert_eq!(rig.added().len(), 0);
 }
 
+/// Shows UI-33.
 #[test]
 fn the_tool_and_how_to_use_it_are_said_again_when_the_keyboard_comes_back_to_the_viewport() {
     let hand = Hand::new(SIZE, SIZE);

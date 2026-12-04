@@ -153,6 +153,7 @@ mod tests {
         assert_eq!(newest_first(&index), [2, 4, 0, 1, 3]);
     }
 
+    /// Shows UI-14.
     #[test]
     fn people_are_listed_by_their_newest_study_and_their_studies_newest_first() {
         let of = |who: &str, date: &str| StudyInfo {
@@ -193,6 +194,7 @@ mod tests {
         assert_eq!(first_of(&index, Group::Scans), None);
     }
 
+    /// Shows UI-14.
     #[test]
     fn studies_are_one_persons_when_their_identifier_and_name_agree() {
         let index = index_of(vec![
@@ -211,6 +213,7 @@ mod tests {
         assert_eq!(named[1].label, "Other^Made · MADE-UP-2");
     }
 
+    /// Shows UI-14.
     #[test]
     fn studies_that_differ_in_identifier_or_name_are_two_peoples() {
         let index = index_of(vec![

@@ -3,6 +3,7 @@
 
 use super::*;
 
+/// Shows UI-26 and UI-30.
 #[test]
 fn in_a_short_window_the_list_keeps_room_and_the_fixed_part_scrolls_with_the_check_first() {
     let (mut state, check) = made_and_failed();
@@ -54,6 +55,7 @@ fn in_a_short_window_the_list_keeps_room_and_the_fixed_part_scrolls_with_the_che
     assert!(reached.iter().all(|found| *found), "{reached:?}");
 }
 
+/// Shows UI-26.
 #[test]
 fn in_a_tall_window_nothing_about_the_fixed_part_scrolls() {
     let (mut state, _) = made_and_failed();

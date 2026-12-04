@@ -33,6 +33,7 @@ fn placements() -> Vec<[[f64; 3]; 3]> {
     ]
 }
 
+/// Shows PL-12 and PL-16.
 #[test]
 fn a_turn_towards_ras_is_synthsegs_turn() {
     for columns in placements() {
@@ -44,6 +45,7 @@ fn a_turn_towards_ras_is_synthsegs_turn() {
     }
 }
 
+/// Shows PL-12.
 #[test]
 fn a_volume_as_stored_turns_to_lia_by_its_letters() {
     let volume = placed([5, 6, 7], placements()[0]);
@@ -55,6 +57,7 @@ fn a_volume_as_stored_turns_to_lia_by_its_letters() {
     assert_eq!(lps.turned_round, [false; 3]);
 }
 
+/// Shows PL-12.
 #[test]
 fn each_axis_steps_towards_its_letter() {
     let codes = ["RAS", "LPS", "LIA", "SAR", "IPL", "ARS"];

@@ -31,6 +31,7 @@ fn apart(one: Lch, other: Lch) -> f64 {
     ((one.lightness - other.lightness).powi(2) + (a - c).powi(2) + (b - d).powi(2)).sqrt()
 }
 
+/// Shows CM-02.
 #[test]
 fn grey_is_the_default_and_its_entries_are_the_greys_a_slice_has_always_had() {
     assert_eq!(ColourMap::default(), ColourMap::Grey);
@@ -47,6 +48,7 @@ fn grey_is_the_default_and_its_entries_are_the_greys_a_slice_has_always_had() {
     assert_eq!(bytes, [0, 64, 128, 255]);
 }
 
+/// Shows CM-03.
 #[test]
 fn the_maps_are_in_the_order_of_their_rows_with_plain_names_of_their_own() {
     let rows: Vec<u32> = ColourMap::ALL.iter().map(|map| map.row()).collect();
@@ -76,6 +78,7 @@ fn the_maps_are_in_the_order_of_their_rows_with_plain_names_of_their_own() {
     }
 }
 
+/// Shows CM-03.
 #[test]
 fn no_entry_of_any_map_is_outside_what_a_screen_shows() {
     for map in ColourMap::ALL {
@@ -88,6 +91,7 @@ fn no_entry_of_any_map_is_outside_what_a_screen_shows() {
     }
 }
 
+/// Shows CM-03.
 #[test]
 fn lightness_rises_by_the_same_step_at_every_entry_of_an_even_map() {
     for (map, [first, last]) in EVEN {
@@ -111,6 +115,7 @@ fn lightness_rises_by_the_same_step_at_every_entry_of_an_even_map() {
     }
 }
 
+/// Shows CM-03.
 #[test]
 fn no_map_jumps_between_one_entry_and_the_next() {
     // Grey is held entry by entry above: it is even on the screen's own curve, not in this space.
@@ -136,6 +141,7 @@ fn no_map_jumps_between_one_entry_and_the_next() {
     }
 }
 
+/// Shows CM-03.
 #[test]
 fn the_even_maps_are_in_colour_and_warm_runs_from_black_through_red_and_yellow_to_white() {
     for (map, _) in EVEN {
@@ -161,6 +167,7 @@ fn the_even_maps_are_in_colour_and_warm_runs_from_black_through_red_and_yellow_t
     );
 }
 
+/// Shows CM-03.
 #[test]
 fn the_two_ended_map_is_the_same_either_side_of_a_pale_middle() {
     let map = ColourMap::BlueToRed;
@@ -195,6 +202,7 @@ fn the_two_ended_map_is_the_same_either_side_of_a_pale_middle() {
     assert!(below.lightness > 0.9, "the middle is pale: {below:?}");
 }
 
+/// Shows CM-04.
 #[test]
 fn a_colour_is_read_between_entries_backwards_when_inverted_and_held_to_the_window() {
     for map in ColourMap::ALL {

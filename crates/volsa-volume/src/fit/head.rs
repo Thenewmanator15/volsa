@@ -281,6 +281,7 @@ mod tests {
         mask.get(c, r, s) == Some(1.0)
     }
 
+    /// Shows WP-F12.
     #[test]
     fn the_head_is_found_whole_and_the_air_left_out() {
         for look in [Look::T1, Look::T2, Look::Flair, Look::Pd] {
@@ -310,6 +311,7 @@ mod tests {
         }
     }
 
+    /// Shows WP-F12.
     #[test]
     fn a_scan_of_noise_or_with_no_air_round_it_has_no_head_to_find() {
         // A slab inside the brain: no air on its border.
@@ -323,6 +325,7 @@ mod tests {
         assert_eq!(head_of(&flat.expect("ok"), &|| false), Ok(None));
     }
 
+    /// Shows WP-F12.
     #[test]
     fn holes_are_filled_and_only_the_largest_piece_is_kept() {
         // A hollow ball and a speck apart from it, on air.
@@ -354,6 +357,7 @@ mod tests {
         assert_eq!(head_of(&ball, &|| true), Err(GaveUp));
     }
 
+    /// Shows WP-F12.
     #[test]
     fn the_head_is_found_where_the_air_is_bright_too() {
         let dark = scan(Look::T1);

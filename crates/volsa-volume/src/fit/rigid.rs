@@ -265,6 +265,7 @@ mod tests {
         assert_eq!(Rigid::NONE.farthest_apart(&turned, &[]), 0.0);
     }
 
+    /// Shows WP-H4.
     #[test]
     fn a_turn_read_back_from_its_map_sends_every_point_where_the_map_does() {
         let points = [
@@ -291,6 +292,7 @@ mod tests {
         }
     }
 
+    /// Shows WP-H4.
     #[test]
     fn a_map_that_stretches_or_mirrors_is_not_a_turn() {
         let stretched =
@@ -301,6 +303,7 @@ mod tests {
         assert_eq!(Rigid::from_affine(&mirrored, [0.0; 3]), None);
     }
 
+    /// Shows WP-H4.
     #[test]
     fn the_inverse_undoes_the_turn_and_the_move() {
         let fit = Rigid::from_degrees([7.0, -3.0, 11.0], [-5.0, 30.0, 12.0], [14.0, -9.0, 4.5]);

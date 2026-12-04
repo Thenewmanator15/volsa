@@ -67,6 +67,7 @@ fn the_solids_are_said_to_be_made_elsewhere_or_by_volsa_as_their_labels_say() {
     );
 }
 
+/// Shows PL-11.
 #[test]
 fn the_scene_says_solids_a_plugin_made_were_added_by_you() {
     let (mut state, _) = crate::testing::labelled_head();
@@ -99,6 +100,7 @@ fn thick_slices_are_said_to_be_interpolated_between() {
     assert_eq!(captions([1.0, 0.9, 3.0], 0), [whole]);
 }
 
+/// Shows LS-10.
 #[test]
 fn a_reduced_volume_says_by_how_much() {
     let said = |share: &str| format!("Shown at {share} resolution to fit this graphics device.");
@@ -212,6 +214,7 @@ fn nothing_is_drawn_until_the_volume_is_ready() {
     assert_eq!(scene_params(&AppState::default(), 1.0), None);
 }
 
+/// Shows LS-11.
 #[test]
 fn a_preview_is_drawn_while_the_volume_builds_and_says_how_far_it_has_got() {
     let mut state = ready();

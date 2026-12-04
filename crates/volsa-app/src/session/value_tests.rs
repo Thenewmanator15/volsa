@@ -46,6 +46,7 @@ fn session_holding_a_volume_and_no_slices() -> Session {
     session
 }
 
+/// Shows UI-19.
 #[test]
 fn a_kept_volume_gives_a_value_with_the_frame_cache_empty_and_no_slice_built() {
     let session = session_holding_a_volume_and_no_slices();
@@ -101,6 +102,7 @@ fn slice_of_places(colour: bool) -> Arc<Frame> {
     })
 }
 
+/// Shows UI-19.
 #[test]
 fn a_decoded_slice_is_read_in_place_and_a_picture_in_colour_has_no_value() {
     let session = session();

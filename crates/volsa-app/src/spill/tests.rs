@@ -3,6 +3,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use super::*;
 
+/// Shows LS-15.
 #[test]
 fn a_slab_put_away_comes_back_the_same() {
     let local = tempfile::tempdir().expect("a temporary folder");
@@ -37,6 +38,7 @@ fn a_slab_put_away_comes_back_the_same() {
     );
 }
 
+/// Shows LS-15.
 #[test]
 fn the_file_holds_the_slabs_and_nothing_else() {
     let local = tempfile::tempdir().expect("a temporary folder");
@@ -52,6 +54,7 @@ fn the_file_holds_the_slabs_and_nothing_else() {
     );
 }
 
+/// Shows LS-15.
 #[test]
 fn the_file_is_deleted_when_its_volume_goes() {
     let local = tempfile::tempdir().expect("a temporary folder");
@@ -63,6 +66,7 @@ fn the_file_is_deleted_when_its_volume_goes() {
     assert!(!path.exists());
 }
 
+/// Shows LS-15.
 #[test]
 fn leftovers_are_deleted_at_start() {
     let local = tempfile::tempdir().expect("a temporary folder");
@@ -76,6 +80,7 @@ fn leftovers_are_deleted_at_start() {
     assert_eq!(clear_leftovers(&local.path().join("never made")), 0);
 }
 
+/// Shows LS-15.
 #[cfg(windows)]
 #[test]
 fn the_file_cannot_be_opened_by_another_program_while_volsa_has_it() {
@@ -90,6 +95,7 @@ fn the_file_cannot_be_opened_by_another_program_while_volsa_has_it() {
     );
 }
 
+/// Shows LS-15.
 #[test]
 fn a_spill_file_cannot_be_made_where_the_folder_is_a_file() {
     let local = tempfile::tempdir().expect("a temporary folder");

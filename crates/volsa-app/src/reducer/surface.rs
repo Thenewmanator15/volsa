@@ -91,6 +91,7 @@ mod tests {
         Action::Surface(SurfaceAction::Found(found))
     }
 
+    /// Shows NV-04.
     #[test]
     fn a_click_is_handed_to_a_worker_with_its_number_series_and_tool() {
         let mut state = thick_scan_ready();
@@ -113,6 +114,7 @@ mod tests {
         );
     }
 
+    /// Shows NV-04.
     #[test]
     fn answers_wait_in_order_until_the_window_has_acted_on_them() {
         let mut state = thick_scan_ready();
@@ -135,6 +137,7 @@ mod tests {
         assert_eq!(state.surfaces.found, []);
     }
 
+    /// Shows NV-04.
     #[test]
     fn an_answer_for_another_series_or_another_tool_places_nothing() {
         let mut state = thick_scan_ready();

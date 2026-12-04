@@ -15,6 +15,7 @@ fn words(text: &str) -> String {
     text.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
+/// Shows UI-41.
 #[test]
 fn the_package_readme_says_what_volsa_is_for_as_the_page_on_it_does() {
     // The first paragraph under the page's heading is the statement.

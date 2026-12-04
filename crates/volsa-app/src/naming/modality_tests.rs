@@ -63,6 +63,7 @@ fn a_plane_word_is_read_from_a_description_only_where_slices_are_cut() {
     );
 }
 
+/// Shows UI-11.
 #[test]
 fn nothing_the_scanner_wrote_outside_the_vocabulary_changes_the_name() {
     let plain = plain_name(&mr("t2 flair", Some(Axial), Some(true), "HEAD"));
@@ -120,6 +121,7 @@ fn the_vocabulary_is_written_the_way_it_is_matched() {
     }
 }
 
+/// Shows UI-09.
 #[test]
 fn only_files_that_are_not_pictures_of_the_body_are_other_files() {
     for code in ["SC", "OT", "DOC", " sc ", "ot", "Doc"] {
@@ -141,6 +143,7 @@ fn only_files_that_are_not_pictures_of_the_body_are_other_files() {
     assert_eq!(group_of(&with("MR", "", None, "")), Group::Scans);
 }
 
+/// Shows UI-09.
 #[test]
 fn other_files_are_called_by_what_they_are_not_by_a_code() {
     assert_eq!(
@@ -182,6 +185,7 @@ fn a_name_holds_no_character_that_turns_or_hides_text() {
     }
 }
 
+/// Shows UI-09.
 #[test]
 fn objects_that_carry_pixels_but_are_no_picture_of_the_body_are_other_files() {
     let kinds = [
@@ -211,6 +215,7 @@ fn objects_that_carry_pixels_but_are_no_picture_of_the_body_are_other_files() {
     }
 }
 
+/// Shows UI-09.
 #[test]
 fn a_modality_that_only_looks_like_one_of_them_stays_a_scan() {
     // Scans that merely begin or end like one of the codes, and the plans and structure sets

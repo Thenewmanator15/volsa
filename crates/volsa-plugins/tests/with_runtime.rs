@@ -113,6 +113,7 @@ fn a_conv_network_labels_a_whole_box_on_the_processor() {
     assert_eq!(whole(Where::Processor, 32), expected(32));
 }
 
+/// Shows PL-15.
 #[test]
 #[ignore = "needs VOLSA_RUNTIME"]
 fn the_same_network_in_blocks_gives_the_same_labels() {
@@ -168,6 +169,7 @@ fn each_discrete_card_gives_the_processors_labels() {
     }
 }
 
+/// Shows PL-06.
 #[test]
 #[ignore = "needs VOLSA_RUNTIME"]
 fn a_cap_below_the_networks_need_is_refused_not_obeyed() {

@@ -63,6 +63,7 @@ fn a_description_too_long_is_refused_unread() {
     assert!(matches!(refused, Err(PluginError::NoDescription)));
 }
 
+/// Shows PL-01.
 #[test]
 fn a_description_that_breaks_a_rule_says_which() {
     let mut description = unlisted();
@@ -71,6 +72,7 @@ fn a_description_that_breaks_a_rule_says_which() {
     assert_eq!(refused.to_string(), "The description's licence is empty.");
 }
 
+/// Shows PL-02.
 #[test]
 fn a_name_with_a_separator_or_dots_is_refused() {
     for name in [
@@ -90,6 +92,7 @@ fn a_name_with_a_separator_or_dots_is_refused() {
     }
 }
 
+/// Shows PL-02.
 #[test]
 fn two_names_differing_only_in_case_are_refused() {
     let mut description = example();
@@ -112,6 +115,7 @@ fn a_network_not_listed_or_not_an_onnx_file_is_refused() {
     assert_eq!(refused.to_string(), words);
 }
 
+/// Shows PL-02.
 #[test]
 fn a_missing_file_is_missing() {
     let mut description = example();
@@ -120,6 +124,7 @@ fn a_missing_file_is_missing() {
     assert!(matches!(refused, PluginError::Missing(_)), "{refused:?}");
 }
 
+/// Shows PL-02.
 #[test]
 fn a_file_one_byte_short_is_the_wrong_size() {
     let mut description = example();
@@ -130,6 +135,7 @@ fn a_file_one_byte_short_is_the_wrong_size() {
     assert!(matches!(refused, PluginError::WrongSize(_)), "{refused:?}");
 }
 
+/// Shows PL-02.
 #[test]
 fn a_file_with_one_byte_changed_has_the_wrong_sum() {
     let mut description = example();
@@ -142,6 +148,7 @@ fn a_file_with_one_byte_changed_has_the_wrong_sum() {
     assert!(matches!(refused, PluginError::WrongSum(_)), "{refused:?}");
 }
 
+/// Shows PL-02.
 #[test]
 fn a_folder_where_a_file_should_be_is_not_a_file() {
     let folder = plugin_folder(&unlisted(), &[("strip.onnx", &network())]);
@@ -151,6 +158,7 @@ fn a_folder_where_a_file_should_be_is_not_a_file() {
     assert!(matches!(refused, PluginError::NotAFile(_)), "{refused:?}");
 }
 
+/// Shows PL-02.
 #[cfg(windows)]
 #[test]
 fn a_link_is_refused() {
@@ -166,6 +174,7 @@ fn a_link_is_refused() {
     assert!(matches!(refused, PluginError::NotAFile(_)), "{refused:?}");
 }
 
+/// Shows PL-02.
 #[test]
 fn files_over_the_limits_are_refused() {
     let folder = plugin_folder(&unlisted(), &[("strip.onnx", &network())]);
@@ -184,6 +193,7 @@ fn files_over_the_limits_are_refused() {
     assert!(matches!(refused, PluginError::TooLarge), "{refused:?}");
 }
 
+/// Shows PL-01.
 #[test]
 fn no_error_sentence_names_a_file() {
     let name = "strip.onnx".to_owned();
@@ -202,6 +212,7 @@ fn no_error_sentence_names_a_file() {
     }
 }
 
+/// Shows PL-03.
 #[test]
 fn a_network_with_an_operator_outside_standard_onnx_is_refused() {
     let spec = crate::onnx::tests::one_node("Mystery", "com.example", vec![(String::new(), 17)]);

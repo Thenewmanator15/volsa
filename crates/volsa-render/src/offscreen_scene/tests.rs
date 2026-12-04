@@ -345,6 +345,7 @@ fn a_turntable_carries_the_bead_round_to_the_other_side() {
     );
 }
 
+/// Shows NW-05.
 #[test]
 fn a_volume_made_ready_beforehand_draws_the_same_picture() {
     use crate::prepared::{MAX_VOLUME_BYTES, Prepared};

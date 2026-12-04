@@ -76,6 +76,7 @@ mod tests {
         assert!(!shares_memory(DeviceType::DiscreteGpu));
     }
 
+    /// Shows LT-12.
     #[test]
     fn software_graphics_start_in_even_light_and_a_card_as_the_person_left_it() {
         use egui_wgpu::wgpu::DeviceType;

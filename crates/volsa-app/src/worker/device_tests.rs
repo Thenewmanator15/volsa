@@ -6,6 +6,7 @@ use super::*;
 use crate::testing::{THICK_SCAN, id};
 use volsa_core::Grid;
 
+/// Shows LS-01.
 #[test]
 fn a_volume_the_card_can_hold_has_no_copy_made_for_it() {
     let bench = Bench::with_budget(1 << 20);
@@ -49,6 +50,7 @@ fn a_curve_left_to_the_device_is_worked_out_on_a_worker_only_when_asked_outright
     assert_eq!(taken().expect("kept").dims(), [4, 4, 30]);
 }
 
+/// Shows LS-04.
 #[test]
 fn a_volume_is_still_made_and_reported_when_the_windows_device_is_lost() {
     let Some((device, queue)) = crate::testing::a_device() else {

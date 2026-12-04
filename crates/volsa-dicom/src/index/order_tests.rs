@@ -99,6 +99,7 @@ fn shuffled(mut files: Vec<(String, Vec<u8>)>, mut seed: u64) -> Vec<(String, Ve
     files
 }
 
+/// Shows BL-01.
 #[test]
 fn the_finished_index_does_not_depend_on_the_order_the_files_were_read_in() {
     let in_name_order = export();

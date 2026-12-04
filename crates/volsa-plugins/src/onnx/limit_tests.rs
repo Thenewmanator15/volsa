@@ -23,6 +23,7 @@ fn nested(depth: usize) -> Vec<u8> {
     network_bytes(&spec)
 }
 
+/// Shows PL-03.
 #[test]
 fn subgraphs_sixteen_deep_are_read_and_seventeen_are_refused() {
     assert!(read_bytes(&nested(16), &[]).is_ok());
@@ -30,6 +31,7 @@ fn subgraphs_sixteen_deep_are_read_and_seventeen_are_refused() {
     assert_eq!(refused, NetworkError::TooDeep);
 }
 
+/// Shows PL-03.
 #[test]
 fn a_length_past_the_end_is_not_a_network() {
     // A graph field that says it is a gibibyte long, in a file of a few bytes.
@@ -38,6 +40,7 @@ fn a_length_past_the_end_is_not_a_network() {
     assert_eq!(refused, NetworkError::NotANetwork);
 }
 
+/// Shows PL-03.
 #[test]
 fn more_nodes_than_the_reader_counts_are_refused() {
     let mut spec = one_node("Relu", "", standard());
@@ -50,6 +53,7 @@ fn more_nodes_than_the_reader_counts_are_refused() {
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(64))]
 
+    /// Shows PL-03.
     #[test]
     fn a_file_cut_short_anywhere_is_refused_without_a_panic(cut in 0_usize..400) {
         let bytes = conv_network(&image_input(), &[1.0, 2.0], &[0.0, 0.0]);
@@ -57,6 +61,7 @@ proptest! {
         prop_assert!(read_bytes(&bytes[..cut], &[]).is_err());
     }
 
+    /// Shows PL-03.
     #[test]
     fn random_bytes_never_panic(bytes in proptest::collection::vec(any::<u8>(), 0..512)) {
         let _ = read_bytes(&bytes, &[]);
@@ -109,6 +114,7 @@ fn kept_elsewhere(location: Option<u64>) -> Vec<u8> {
     model
 }
 
+/// Shows PL-03.
 #[test]
 fn a_tensor_kept_elsewhere_is_checked_however_its_location_is_written() {
     // ONNX Runtime reads the location as 32 bits: 2^32 + 1 is "external" to it.
@@ -118,6 +124,7 @@ fn a_tensor_kept_elsewhere_is_checked_however_its_location_is_written() {
     }
 }
 
+/// Shows PL-03.
 #[test]
 fn more_ports_dimensions_or_operator_sets_than_the_reader_keeps_are_refused() {
     let mut ports = one_node("Relu", "", standard());

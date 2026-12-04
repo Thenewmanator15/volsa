@@ -1,5 +1,7 @@
 # Measurements: frames in the real window
 
+Shows ST-01 and ST-07.
+
 How long the frames of Volsa's own window take, by stage of a fixed rehearsal, against the
 budgets of the design (`docs/superpowers/specs/2026-12-02-volsa-stage-design.md`, part 1,
 "Stopwatch"). This is the first reading, taken on the night the stopwatch was built, and it

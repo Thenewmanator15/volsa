@@ -59,6 +59,7 @@ fn asked_run(effects: &[Effect]) -> Option<(u64, Option<String>)> {
     })
 }
 
+/// Shows PL-08.
 #[test]
 fn a_ct_scan_posts_the_refusal_and_runs_nothing() {
     let mut state = ready("CT", "Head");
@@ -70,6 +71,7 @@ fn a_ct_scan_posts_the_refusal_and_runs_nothing() {
     assert!(state.plugins.running.is_none());
 }
 
+/// Shows PL-09.
 #[test]
 fn a_mismatch_warns_and_runs_only_on_confirmation_with_the_stamp() {
     let mut state = ready("MR", "Ax T2 TSE");
@@ -88,6 +90,7 @@ fn a_mismatch_warns_and_runs_only_on_confirmation_with_the_stamp() {
     assert_eq!(running.stage, Stage::Preparing);
 }
 
+/// Shows PL-09.
 #[test]
 fn cancel_drops_the_warning_and_runs_nothing() {
     let mut state = ready("MR", "Ax T2 TSE");
@@ -112,6 +115,7 @@ fn a_matched_scan_runs_with_its_note() {
     assert_eq!(*runs_on, RunsOn::Automatic);
 }
 
+/// Shows PL-23.
 #[test]
 fn a_plugin_run_stops_a_labelling_run_and_the_other_way() {
     let mut state = ready("MR", "T1");
@@ -181,6 +185,7 @@ fn a_made_result_is_opened_as_labels() {
     }));
 }
 
+/// Shows PL-17.
 #[test]
 fn remove_asks_before_it_removes() {
     let mut state = ready("MR", "T1");
@@ -194,6 +199,7 @@ fn remove_asks_before_it_removes() {
     assert_eq!(state.plugins.entries, []);
 }
 
+/// Shows PL-05.
 #[test]
 fn an_offered_folder_shows_its_card_and_add_sends_it_on() {
     let mut state = ready("MR", "T1");

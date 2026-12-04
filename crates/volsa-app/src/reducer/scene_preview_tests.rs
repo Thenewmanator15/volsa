@@ -14,6 +14,7 @@ fn preview_of(series: &str) -> Action {
     }
 }
 
+/// Shows LS-11.
 #[test]
 fn a_preview_is_drawn_only_while_its_series_builds() {
     let mut state = showing(THICK_SCAN);
@@ -36,6 +37,7 @@ fn a_preview_is_drawn_only_while_its_series_builds() {
     assert!(!failed.scene.preview, "a preview after the build failed");
 }
 
+/// Shows LS-11.
 #[test]
 fn a_camera_moved_on_the_preview_stays_where_it_was_put() {
     let mut state = showing(THICK_SCAN);
@@ -49,6 +51,7 @@ fn a_camera_moved_on_the_preview_stays_where_it_was_put() {
     assert_eq!(state.scene.camera, moved);
 }
 
+/// Shows LS-11.
 #[test]
 fn nothing_is_measured_on_a_preview() {
     let mut state = showing(THICK_SCAN);

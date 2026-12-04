@@ -53,6 +53,7 @@ fn settled(ctx: &Context, state: &AppState, asking: &mut Option<Confirm>) -> See
     last
 }
 
+/// Shows UI-07.
 #[test]
 fn each_question_says_what_would_be_lost_in_plain_words() {
     let state = with_work();
@@ -80,6 +81,7 @@ fn each_question_says_what_would_be_lost_in_plain_words() {
     }
 }
 
+/// Shows UI-07.
 #[test]
 fn nothing_is_asked_where_there_is_nothing_to_throw_away() {
     let nothing = thick_scan_ready();
@@ -100,6 +102,7 @@ fn nothing_is_asked_where_there_is_nothing_to_throw_away() {
     assert!(!holds_keyboard(&ctx));
 }
 
+/// Shows UI-07.
 #[test]
 fn only_the_button_that_says_so_does_the_deed() {
     let state = named();
@@ -116,6 +119,7 @@ fn only_the_button_that_says_so_does_the_deed() {
     assert_eq!(asking, None, "answered");
 }
 
+/// Shows UI-07.
 #[test]
 fn keeping_it_esc_and_a_press_outside_leave_everything_as_it_was() {
     let state = with_work();
@@ -146,6 +150,7 @@ fn keeping_it_esc_and_a_press_outside_leave_everything_as_it_was() {
     assert_eq!((answer, asking), (None, None));
 }
 
+/// Shows UI-07.
 #[test]
 fn the_safe_button_is_in_hand_first_so_that_enter_keeps_the_work() {
     let state = with_work();
@@ -158,6 +163,7 @@ fn the_safe_button_is_in_hand_first_so_that_enter_keeps_the_work() {
     assert_eq!(asking, None);
 }
 
+/// Shows UI-07.
 #[test]
 fn while_a_question_is_open_the_keys_of_the_window_are_not_taken() {
     let state = with_work();

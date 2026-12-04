@@ -116,6 +116,7 @@ mod tests {
         (0..=999u16).map(f32::from).collect()
     }
 
+    /// Shows NV-06.
     #[test]
     fn the_ends_found_in_one_pass_are_those_found_one_at_a_time() {
         let cases: [&[f32]; 5] = [

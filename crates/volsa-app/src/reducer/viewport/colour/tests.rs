@@ -61,6 +61,7 @@ fn written(effects: &[Effect]) -> Vec<(String, Place)> {
         .collect()
 }
 
+/// Shows CM-05.
 #[test]
 fn a_scan_is_grey_until_a_map_is_chosen_and_then_every_picture_of_it_is_in_that_map() {
     let mut state = opened();
@@ -84,6 +85,7 @@ fn a_scan_is_grey_until_a_map_is_chosen_and_then_every_picture_of_it_is_in_that_
     assert_eq!(state.colour_in(1), WARM);
 }
 
+/// Shows CM-05.
 #[test]
 fn invert_turns_the_map_round_and_back_and_a_new_map_stays_inverted() {
     let mut state = opened();
@@ -106,6 +108,7 @@ fn invert_turns_the_map_round_and_back_and_a_new_map_stays_inverted() {
     assert!(state.colour_in(0).is_plain_grey());
 }
 
+/// Shows CM-07.
 #[test]
 fn a_picture_stored_in_colour_takes_no_map_and_is_never_inverted() {
     let files = [three_series_files(), colour_files()].concat();
@@ -124,6 +127,7 @@ fn a_picture_stored_in_colour_takes_no_map_and_is_never_inverted() {
     assert!(state.colours.of(&id(COLOUR)).is_plain_grey());
 }
 
+/// Shows CM-10.
 #[test]
 fn reset_view_shows_the_scan_in_grey_again() {
     let mut state = opened();
@@ -138,6 +142,7 @@ fn reset_view_shows_the_scan_in_grey_again() {
     assert_eq!(untouched.colours, before.colours);
 }
 
+/// Shows CM-10.
 #[test]
 fn the_next_volume_of_a_scan_is_coloured_as_the_one_it_was_stepped_from() {
     let mut state = AppState::default();
@@ -164,6 +169,7 @@ fn the_next_volume_of_a_scan_is_coloured_as_the_one_it_was_stepped_from() {
     assert_eq!(state.colour_in(0).map, ColourMap::Sea);
 }
 
+/// Shows CM-10.
 #[test]
 fn opening_another_export_forgets_the_colours_chosen() {
     let mut state = opened();
@@ -172,6 +178,7 @@ fn opening_another_export_forgets_the_colours_chosen() {
     assert_eq!(state.colours, crate::colours::Colours::default());
 }
 
+/// Shows CM-10.
 #[test]
 fn a_scans_colours_are_written_with_its_place_and_taken_up_when_it_is_opened_again() {
     let mut state = opened();
@@ -203,6 +210,7 @@ fn a_scans_colours_are_written_with_its_place_and_taken_up_when_it_is_opened_aga
     assert_eq!(written(&reduce(&mut again, keep())), []);
 }
 
+/// Shows CM-10.
 #[test]
 fn what_is_kept_does_not_undo_colours_chosen_before_it_was_read() {
     let mut state = loaded();

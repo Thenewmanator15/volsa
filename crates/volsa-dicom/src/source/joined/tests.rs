@@ -23,6 +23,7 @@ fn names(source: &mut dyn SeriesSource) -> Vec<String> {
     names
 }
 
+/// Shows WP-03.
 #[test]
 fn an_added_exports_files_are_named_apart_and_the_firsts_do_not_change() {
     // Two made-up exports that name their files alike.
@@ -47,6 +48,7 @@ fn an_added_exports_files_are_named_apart_and_the_firsts_do_not_change() {
     assert!(joined.read("\u{0}3/IMAGES/I0001").is_err());
 }
 
+/// Shows WP-03.
 #[test]
 fn a_join_of_a_join_reads_every_export_and_its_readers_do_too() {
     let dir = tempfile::tempdir().expect("a folder");
@@ -64,6 +66,7 @@ fn a_join_of_a_join_reads_every_export_and_its_readers_do_too() {
     assert_eq!(reader.read("\u{0}5/S1/I1").expect("reads"), b"of c");
 }
 
+/// Shows WP-03.
 #[test]
 fn an_added_export_visits_the_files_it_is_asked_for_by_their_added_names() {
     let dir = tempfile::tempdir().expect("a folder");

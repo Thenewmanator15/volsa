@@ -11,6 +11,7 @@ fn held(stored: Stored, rescale: Rescale) -> HeldVolume {
     HeldVolume::new([3, 1, 1], Affine::identity(), stored, rescale, 1 << 20).expect("a volume")
 }
 
+/// Shows LS-10.
 #[test]
 fn card_room_halves_only_when_four_slabs_and_its_room_cannot_hold_the_series() {
     let ct = [512, 512, 2000];
@@ -34,6 +35,7 @@ fn card_room_halves_only_when_four_slabs_and_its_room_cannot_hold_the_series() {
     );
 }
 
+/// Shows LS-09.
 #[test]
 fn signed_values_are_moved_up_by_half_the_range() {
     let volume = held(Stored::Signed16, CT);
@@ -48,6 +50,7 @@ fn signed_values_are_moved_up_by_half_the_range() {
     assert_eq!(out, [31744, 32768, 35839]);
 }
 
+/// Shows LS-09.
 #[test]
 fn smallest_and_span_turn_a_texel_back_into_its_value() {
     let format = wgpu::TextureFormat::R16Unorm;
@@ -67,6 +70,7 @@ fn smallest_and_span_turn_a_texel_back_into_its_value() {
     );
 }
 
+/// Shows LS-09.
 #[test]
 fn values_held_as_floats_are_mapped_from_their_smallest_to_their_largest() {
     let volume = held(Stored::Float32, Rescale::default());

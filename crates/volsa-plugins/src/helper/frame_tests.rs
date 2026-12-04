@@ -5,6 +5,7 @@ use std::io::Cursor;
 
 use super::frame::{FrameError, read_frame, write_frame};
 
+/// Shows PL-21.
 #[test]
 fn a_frame_round_trips() {
     let mut written = Vec::new();
@@ -22,6 +23,7 @@ fn a_frame_round_trips() {
     assert_eq!(read_frame(&mut reading).expect("read"), None);
 }
 
+/// Shows PL-21.
 #[test]
 fn a_length_over_one_gibibyte_is_refused_before_anything_is_read() {
     let mut header = vec![2_u8];
@@ -30,6 +32,7 @@ fn a_length_over_one_gibibyte_is_refused_before_anything_is_read() {
     assert_eq!(refused, FrameError::TooLong);
 }
 
+/// Shows PL-21.
 #[test]
 fn a_frame_cut_short_is_an_error_not_a_panic() {
     let mut written = Vec::new();

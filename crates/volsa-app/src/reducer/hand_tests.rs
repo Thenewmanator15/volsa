@@ -52,6 +52,7 @@ fn adjusting_a_fit() -> AppState {
     state
 }
 
+/// Shows WP-H6.
 #[test]
 fn adjusting_starts_from_what_is_shown() {
     let state = adjusting_a_fit();
@@ -86,6 +87,7 @@ fn adjusting_starts_from_what_is_shown() {
     assert_eq!(placement(&state), Some(Rigid::NONE));
 }
 
+/// Shows WP-H6 and WP-H13.
 #[test]
 fn a_step_moves_the_scan_and_asks_nothing_of_the_workers() {
     let mut state = adjusting_a_fit();
@@ -99,6 +101,7 @@ fn a_step_moves_the_scan_and_asks_nothing_of_the_workers() {
     assert_eq!(lined_up(&state), moved.first_to_second());
 }
 
+/// Shows WP-H6.
 #[test]
 fn undo_steps_back_one_drag_at_a_time() {
     let mut state = adjusting_a_fit();
@@ -120,6 +123,7 @@ fn undo_steps_back_one_drag_at_a_time() {
     assert_eq!(state, before, "nothing to take back changes nothing");
 }
 
+/// Shows WP-H6.
 #[test]
 fn cancel_puts_the_placement_and_the_switch_back_exactly() {
     let mut state = compared(&lined(fit_rigid(), false));
@@ -141,6 +145,7 @@ fn cancel_puts_the_placement_and_the_switch_back_exactly() {
     assert_eq!(it.lined_up(), Affine::identity());
 }
 
+/// Shows WP-H6.
 #[test]
 fn the_steps_of_a_go_are_bounded() {
     let mut state = adjusting_a_fit();
@@ -161,6 +166,7 @@ fn the_steps_of_a_go_are_bounded() {
     );
 }
 
+/// Shows WP-H6.
 #[test]
 fn the_switch_and_a_second_begin_do_nothing_while_adjusting() {
     let mut state = adjusting_a_fit();
@@ -175,6 +181,7 @@ fn the_switch_and_a_second_begin_do_nothing_while_adjusting() {
     );
 }
 
+/// Shows WP-H6.
 #[test]
 fn stopping_the_comparison_drops_the_go() {
     let mut state = adjusting_a_fit();
@@ -189,6 +196,7 @@ fn stopping_the_comparison_drops_the_go() {
     assert_eq!(adjusting(&state), None);
 }
 
+/// Shows WP-H6.
 #[test]
 fn two_scans_of_one_sitting_are_not_lined_up_by_hand_and_say_why() {
     let mut state = two_visits(Kind::Phase, true);

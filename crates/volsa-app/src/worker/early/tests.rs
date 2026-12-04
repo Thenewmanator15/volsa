@@ -40,6 +40,7 @@ fn watched(shared: &Shared, so_far: &Index, reading: &mut Reading) -> Option<Ope
     shared.watch(so_far, reading)
 }
 
+/// Shows BL-07.
 #[test]
 fn the_series_read_first_can_be_read_before_the_export_is_read_through_and_no_other() {
     let files = three_series_files();
@@ -80,6 +81,7 @@ fn the_series_read_first_can_be_read_before_the_export_is_read_through_and_no_ot
     assert!(bench.cached(THICK_SCAN, 3).is_none());
 }
 
+/// Shows BL-12.
 #[test]
 fn a_report_that_lists_the_series_as_before_changes_nothing_and_names_nothing_again() {
     let files = three_series_files();
@@ -97,6 +99,7 @@ fn a_report_that_lists_the_series_as_before_changes_nothing_and_names_nothing_ag
     assert_eq!(watched(shared, &fine_first(), &mut reading), None);
 }
 
+/// Shows BL-12.
 #[test]
 fn a_series_that_turns_out_to_hold_more_is_let_go_of_with_all_that_was_made_of_it() {
     let files = three_series_files();
@@ -147,6 +150,7 @@ fn a_series_that_turns_out_to_hold_more_is_let_go_of_with_all_that_was_made_of_i
     assert!(bench.cached(FINE_SCAN, 20).is_none());
 }
 
+/// Shows BL-11.
 #[test]
 fn what_an_export_that_is_no_longer_being_read_names_is_not_made_readable() {
     let files = three_series_files();
@@ -160,6 +164,7 @@ fn what_an_export_that_is_no_longer_being_read_names_is_not_made_readable() {
     assert!(!shared.is_reading(first.export) && shared.is_reading(second.export));
 }
 
+/// Shows BL-07.
 #[test]
 fn an_export_opened_on_disc_names_its_most_detailed_series_before_it_is_done() {
     // 124 files in a folder each: enough for the series to be sought out and read first.
@@ -193,6 +198,7 @@ fn an_export_opened_on_disc_names_its_most_detailed_series_before_it_is_done() {
     assert!(lock(&bench.workers.shared.early.held).is_none());
 }
 
+/// Shows BL-11.
 #[test]
 fn what_is_said_of_an_exports_index_carries_the_number_of_that_export() {
     let (sender, reports) = std::sync::mpsc::channel();
@@ -220,6 +226,7 @@ fn what_is_said_of_an_exports_index_carries_the_number_of_that_export() {
     }
 }
 
+/// Shows BL-07.
 #[test]
 fn a_file_of_the_series_read_first_can_be_read_at_every_moment_as_the_reading_ends() {
     use std::sync::atomic::{AtomicBool, AtomicU32};

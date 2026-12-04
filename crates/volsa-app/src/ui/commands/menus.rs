@@ -113,6 +113,7 @@ pub fn menu_button<R>(
 mod tests {
     use super::*;
 
+    /// Shows UI-03.
     #[test]
     fn every_menu_has_a_name_a_label_and_a_hint_and_no_two_share_a_name() {
         let mut names = std::collections::HashSet::new();
@@ -127,6 +128,7 @@ mod tests {
         }
     }
 
+    /// Shows UI-04.
     #[test]
     fn a_screen_reader_calls_a_menu_button_by_a_name_that_holds_the_words_it_writes() {
         // The name holds the words: the name alone, whatever the case.

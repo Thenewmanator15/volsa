@@ -86,6 +86,7 @@ fn the_errors_that_follow_a_loss_are_dropped_without_a_sound() {
     assert!(watch.is_lost());
 }
 
+/// Shows SF-01.
 #[test]
 fn a_watch_for_room_says_nothing_ran_out_when_nothing_did() {
     let Some(gpu) = started() else { return };
@@ -100,6 +101,7 @@ fn a_watch_for_room_says_nothing_ran_out_when_nothing_did() {
     made.destroy();
 }
 
+/// Shows SF-01.
 #[test]
 fn a_mistake_made_with_room_to_spare_still_stops_the_program_where_the_watch_ends() {
     let Some(gpu) = started() else { return };
@@ -119,6 +121,7 @@ fn a_mistake_made_with_room_to_spare_still_stops_the_program_where_the_watch_end
     assert_eq!(woken.load(Ordering::SeqCst), 0);
 }
 
+/// Shows SF-01.
 #[test]
 fn on_a_lost_device_a_watch_for_room_says_nothing_was_made_and_stops_nothing() {
     let Some(gpu) = started() else { return };

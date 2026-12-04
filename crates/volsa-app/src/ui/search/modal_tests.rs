@@ -115,6 +115,7 @@ fn added(actions: &[Action]) -> usize {
         .count()
 }
 
+/// Shows UI-05.
 #[test]
 fn a_click_away_from_the_box_closes_it_and_does_not_place_a_point_under_it() {
     for tool in [Tool::Marker, Tool::Ruler] {
@@ -144,6 +145,7 @@ fn a_click_away_from_the_box_closes_it_and_does_not_place_a_point_under_it() {
     }
 }
 
+/// Shows UI-05.
 #[test]
 fn the_box_answers_the_mouse_when_it_is_opened_after_a_click_away() {
     for tool in [Tool::Marker, Tool::Ruler] {

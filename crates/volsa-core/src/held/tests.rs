@@ -186,6 +186,7 @@ fn one_slice_can_be_read_as_held() {
     assert_eq!(held.with_slice(3, |_| ()), None, "no such slice");
 }
 
+/// Shows WP-F8.
 #[test]
 fn a_slice_read_whole_holds_the_values_read_one_by_one() {
     let held = counted();

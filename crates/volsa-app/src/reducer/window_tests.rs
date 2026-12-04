@@ -219,6 +219,7 @@ fn a_tick_does_nothing_while_playback_is_paused_or_was_never_started() {
     assert_eq!(state.viewports[0].slice, 15);
 }
 
+/// Shows SW-06.
 #[test]
 fn a_window_dragged_before_the_slice_has_given_its_own_waits_for_it() {
     let mut state = showing(THICK_SCAN);

@@ -143,6 +143,7 @@ fn a_series_of_one_volume_has_nowhere_to_step() {
     assert_eq!(state.viewports[0].series, Some(id(THICK_SCAN)));
 }
 
+/// Shows NV-05.
 #[test]
 fn one_volume_of_several_whole_on_the_card_keeps_its_values_in_memory() {
     // Its slices are not drawn from the card: put away, each step through them would read a

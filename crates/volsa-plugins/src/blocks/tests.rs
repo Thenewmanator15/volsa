@@ -32,6 +32,7 @@ fn owners(plan: &BlockPlan) -> Vec<usize> {
     owner
 }
 
+/// Shows PL-12.
 #[test]
 fn blocks_cover_the_grid_and_the_last_lies_against_the_end() {
     let plan = plan([10, 4, 7], [4, 4, 4], [4, 2, 3]);
@@ -57,6 +58,7 @@ fn a_grid_smaller_than_a_block_is_one_block() {
     );
 }
 
+/// Shows PL-15.
 #[test]
 fn ties_go_to_the_earlier_block() {
     // Centres at 1, 3 and 4: voxel 2 is as near the first as the second, and is the first's.
@@ -65,6 +67,7 @@ fn ties_go_to_the_earlier_block() {
     assert_eq!(owners(&plan), [0, 0, 0, 1, 2, 2]);
 }
 
+/// Shows PL-15.
 #[test]
 fn a_voxel_is_owned_by_the_block_whose_centre_is_nearest() {
     let cases = [
@@ -97,6 +100,7 @@ fn a_voxel_is_owned_by_the_block_whose_centre_is_nearest() {
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(128))]
 
+    /// Shows PL-12.
     #[test]
     fn every_voxel_is_owned_by_exactly_one_block(
         grid in prop::array::uniform3(1_usize..40),

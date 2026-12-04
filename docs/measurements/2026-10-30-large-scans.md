@@ -1,5 +1,7 @@
 # Measurements: very large scans
 
+Shows LS-03, LS-11, LS-17 and LS-20.
+
 > Volsa was earlier called Voxa. This record keeps the name it was written with.
 
 What opening very large series costs in time and memory, before this work (0.6.0) and after

@@ -26,6 +26,7 @@ fn written(series: &str, state: &AppState) -> Vec<Effect> {
     vec![Effect::StoreAnnotations { series, items }]
 }
 
+/// Shows KF-01.
 #[test]
 fn a_measurement_made_before_the_kept_ones_are_read_waits_for_them_and_is_written_with_them() {
     let mut state = built();
@@ -58,6 +59,7 @@ fn with_nothing_kept_what_was_measured_meanwhile_is_written_once_that_is_known()
     assert_eq!(effects, written(THICK_SCAN, &state));
 }
 
+/// Shows KF-01.
 #[test]
 fn a_series_left_before_its_kept_measurements_were_read_has_them_put_with_its_own_when_they_are() {
     let mut state = built();

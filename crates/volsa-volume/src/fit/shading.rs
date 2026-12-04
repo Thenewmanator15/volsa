@@ -167,6 +167,7 @@ mod tests {
 
     use super::*;
 
+    /// Shows WP-F11.
     #[test]
     fn a_slope_of_brightness_is_divided_out() {
         // A block of 500 on air, 20 per cent brighter for every 100 mm along x.
@@ -207,6 +208,7 @@ mod tests {
         assert_eq!(even.get(0, 0, 0), Some(0.0), "air stays air");
     }
 
+    /// Shows WP-F11.
     #[test]
     fn a_scan_of_one_value_or_with_too_little_head_is_left_as_it_is() {
         let flat = Volume::new([4, 4, 4], vec![3.0; 64], Affine::identity()).expect("ok");

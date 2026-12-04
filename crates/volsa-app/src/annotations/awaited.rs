@@ -101,6 +101,7 @@ mod tests {
         assert_eq!(said(&list), [(4, "the tip"), (5, "Marker 5")]);
     }
 
+    /// Shows KF-01.
     #[test]
     fn what_was_measured_before_the_kept_ones_came_is_put_after_them_and_numbered_on() {
         let mut list = Annotations::default();

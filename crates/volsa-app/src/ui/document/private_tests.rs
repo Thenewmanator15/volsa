@@ -31,6 +31,7 @@ fn names_the_patient(seen: &Seen) -> bool {
     said.iter().any(|text| text.contains("phantom"))
 }
 
+/// Shows UI-13.
 #[test]
 fn a_name_in_a_report_is_hidden_while_details_are_off_and_shown_as_written_while_on() {
     let ctx = seen::context(1.0);
@@ -72,6 +73,7 @@ fn a_name_in_a_report_is_hidden_while_details_are_off_and_shown_as_written_while
     assert!(!names_the_patient(&again.seen));
 }
 
+/// Shows UI-13.
 #[test]
 fn a_title_that_holds_the_name_is_hidden_in_the_header_while_details_are_off() {
     let ctx = seen::context(1.0);
@@ -88,6 +90,7 @@ fn a_title_that_holds_the_name_is_hidden_in_the_header_while_details_are_off() {
     assert!(words_of(&shown.seen).contains(&said.as_str()));
 }
 
+/// Shows UI-13.
 #[test]
 fn a_report_of_a_study_whose_patient_the_export_does_not_name_still_hides_the_items_that_hold_names()
  {
@@ -103,6 +106,7 @@ fn a_report_of_a_study_whose_patient_the_export_does_not_name_still_hides_the_it
     assert!(words.contains(&by.as_str()), "{words:?}");
 }
 
+/// Shows UI-13.
 #[test]
 fn a_report_in_an_export_of_documents_alone_hides_the_name_its_file_gives() {
     // No scan, so no study: the only place the export says whose report this is, is the report.
@@ -135,6 +139,7 @@ fn a_report_in_an_export_of_documents_alone_hides_the_name_its_file_gives() {
     assert!(words.contains(&"Note: Reviewed for Test Phantom (PHANTOM-001) today."));
 }
 
+/// Shows UI-13.
 #[test]
 fn a_note_under_the_heading_says_when_something_was_left_out() {
     // The note names what stands in the places it was done, and the switch that turns it off.

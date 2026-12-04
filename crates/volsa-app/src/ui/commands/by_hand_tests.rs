@@ -41,6 +41,7 @@ const SHIFT: Held = Held {
     shift: true,
 };
 
+/// Shows WP-H14.
 #[test]
 fn every_button_and_key_of_lining_up_by_hand_is_an_entry_greyed_with_a_reason_when_not_comparing() {
     let state = thick_scan_ready();
@@ -51,6 +52,7 @@ fn every_button_and_key_of_lining_up_by_hand_is_an_entry_greyed_with_a_reason_wh
     }
 }
 
+/// Shows WP-H14.
 #[test]
 fn line_up_by_hand_is_found_by_its_words() {
     let words = find("compare.adjust").expect("listed").words;
@@ -78,6 +80,7 @@ fn step(step: HandStep) -> Action {
     Action::Compare(CompareAction::Hand(action))
 }
 
+/// Shows WP-H5.
 #[test]
 fn q_e_a_and_z_turn_and_move_the_scan_and_five_times_as_far_with_shift() {
     let state = thick_scan_compared(true);
@@ -111,6 +114,7 @@ fn q_e_a_and_z_turn_and_move_the_scan_and_five_times_as_far_with_shift() {
     }
 }
 
+/// Shows WP-H14.
 #[test]
 fn the_switch_is_greyed_while_lining_up_by_hand() {
     let fit = find("compare.fit").expect("listed");

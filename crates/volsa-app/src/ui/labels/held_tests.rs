@@ -19,6 +19,7 @@ fn six_slices() -> Arc<LabelSet> {
     Arc::new(set)
 }
 
+/// Shows NW-02 and NW-04.
 #[test]
 fn labels_new_to_the_device_are_handed_over_a_slice_a_frame_and_drawn_only_once_whole() {
     let Some(render) = a_render_state() else {
@@ -58,6 +59,7 @@ fn labels_new_to_the_device_are_handed_over_a_slice_a_frame_and_drawn_only_once_
     assert_eq!(after, Kept::default(), "and they are not handed over again");
 }
 
+/// Shows NW-04.
 #[test]
 fn another_set_takes_the_place_of_one_still_on_its_way() {
     let Some(render) = a_render_state() else {
@@ -81,6 +83,7 @@ fn another_set_takes_the_place_of_one_still_on_its_way() {
     assert!(held.on_device().is_none(), "with no labels, none are drawn");
 }
 
+/// Shows BL-15.
 #[test]
 fn labels_that_wait_are_not_opened_on_a_series_shown_before_the_export_is_read_through() {
     let mut state = crate::testing::thick_scan_ready();

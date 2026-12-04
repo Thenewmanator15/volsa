@@ -6,6 +6,7 @@ use crate::testing::thick_scan_ready;
 use crate::ui::seen;
 use crate::ui::theme::ThemeChoice;
 
+/// Shows UI-29.
 #[test]
 fn every_tab_reads_in_both_themes_with_a_scan_open_and_with_none() {
     for choice in [ThemeChoice::Dark, ThemeChoice::Light] {

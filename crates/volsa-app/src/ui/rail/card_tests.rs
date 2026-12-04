@@ -22,6 +22,7 @@ fn words_in(seen: &Seen, rect: Rect) -> Vec<(String, Rect)> {
     inside.cloned().collect()
 }
 
+/// Shows UI-01 and UI-10.
 #[test]
 fn a_card_shows_the_plain_name_and_the_description_beneath() {
     let named = series(1, "MR", "made-up t2 ax", 30);
@@ -58,6 +59,7 @@ fn a_card_shows_the_plain_name_and_the_description_beneath() {
     );
 }
 
+/// Shows UI-12.
 #[test]
 fn a_faulted_series_has_a_mark_and_no_warning_words_in_the_list() {
     let uneven = faulted(1, "made-up t2 ax", SeriesProblem::UnevenSpacing);
@@ -110,6 +112,7 @@ fn a_faulted_series_has_a_mark_and_no_warning_words_in_the_list() {
     assert!(card::hover_of(&unread).contains("cannot read yet (made-up)"));
 }
 
+/// Shows UI-13.
 #[test]
 fn pages_show_an_icon_not_a_thumbnail_while_details_are_off() {
     let page = series(1, "SC", "made-up page", 1);
@@ -153,6 +156,7 @@ fn pages_show_an_icon_not_a_thumbnail_while_details_are_off() {
     );
 }
 
+/// Shows UI-13.
 #[test]
 fn radiotherapy_images_and_doses_show_an_icon_too_while_details_are_off() {
     let image = series(1, "RTIMAGE", "made-up portal image", 1);
@@ -194,6 +198,7 @@ fn radiotherapy_images_and_doses_show_an_icon_too_while_details_are_off() {
     assert_eq!(pictures(&drawn, &dose), 1);
 }
 
+/// Shows UI-10.
 #[test]
 fn a_long_name_is_cut_and_never_widens_the_rail() {
     let long: String = "made-up words of a scanner that go on ".repeat(8);
@@ -251,6 +256,7 @@ fn a_long_name_is_cut_and_never_widens_the_rail() {
     assert!(hover.contains(&long) && hover.contains(&name), "{hover}");
 }
 
+/// Shows UT-C-06.
 #[test]
 fn a_cards_menu_shows_its_tags_and_nothing_a_click_does() {
     let (scan, other) = (
@@ -345,6 +351,7 @@ fn menu_of(
     (opened, card)
 }
 
+/// Shows UI-33.
 #[test]
 fn a_card_that_has_the_keyboard_is_ringed_in_the_themes_colour_of_focus() {
     let scan = series(1, "MR", "made-up t2 ax", 30);
@@ -371,6 +378,7 @@ fn a_card_that_has_the_keyboard_is_ringed_in_the_themes_colour_of_focus() {
     );
 }
 
+/// Shows SL-03.
 #[test]
 fn a_card_pressed_and_moved_carries_its_series_to_be_let_go_over_a_viewport() {
     let scan = series(1, "MR", "made-up t1", 20);

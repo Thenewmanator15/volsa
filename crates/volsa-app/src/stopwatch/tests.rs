@@ -19,6 +19,7 @@ fn frame_of(recorder: &mut Recorder, at: Instant, pictures: Duration) -> Instant
     ended
 }
 
+/// Shows ST-01.
 #[test]
 fn each_lap_is_charged_to_its_phase_and_the_frame_is_their_sum() {
     let mut recorder = Recorder::new();
@@ -40,6 +41,7 @@ fn each_lap_is_charged_to_its_phase_and_the_frame_is_their_sum() {
     assert_eq!(frame.longest(), (Phase::Pictures, ms(5)));
 }
 
+/// Shows ST-01.
 #[test]
 fn a_phase_met_twice_in_a_frame_is_charged_both_times() {
     let mut recorder = Recorder::new();
@@ -52,6 +54,7 @@ fn a_phase_met_twice_in_a_frame_is_charged_both_times() {
     assert_eq!(frame.took(Phase::Actions), ms(5));
 }
 
+/// Shows ST-01.
 #[test]
 fn what_was_handed_to_the_card_is_taken_out_of_the_phase_it_happened_in() {
     let mut recorder = Recorder::new();
@@ -75,6 +78,7 @@ fn what_was_handed_to_the_card_is_taken_out_of_the_phase_it_happened_in() {
     assert_eq!(frame.took(Phase::Uploads), ms(9));
 }
 
+/// Shows ST-01.
 #[test]
 fn the_whole_of_a_frame_arrives_with_the_next_and_the_rest_is_painting() {
     let mut recorder = Recorder::new();
@@ -95,6 +99,7 @@ fn the_whole_of_a_frame_arrives_with_the_next_and_the_rest_is_painting() {
     assert_eq!(finished.whole(), ms(5));
 }
 
+/// Shows ST-01.
 #[test]
 fn the_time_between_frames_is_nobodys() {
     let mut recorder = Recorder::new();
@@ -106,6 +111,7 @@ fn the_time_between_frames_is_nobodys() {
     assert_eq!(wholes, [ms(2), ms(3)]);
 }
 
+/// Shows ST-04.
 #[test]
 fn a_frame_that_was_never_ended_is_kept_as_far_as_it_got_and_told_no_whole() {
     // A window out of sight has its reports taken in and nothing drawn.
@@ -122,6 +128,7 @@ fn a_frame_that_was_never_ended_is_kept_as_far_as_it_got_and_told_no_whole() {
     assert_eq!(wholes, [ms(6), ms(1), ms(2)]);
 }
 
+/// Shows ST-04.
 #[test]
 fn a_pass_drawn_again_in_the_same_frame_is_the_same_frame() {
     let mut recorder = Recorder::new();
@@ -145,6 +152,7 @@ fn a_pass_drawn_again_in_the_same_frame_is_the_same_frame() {
     assert_eq!(fresh.frames().count(), 1);
 }
 
+/// Shows ST-02.
 #[test]
 fn only_the_last_frames_are_kept_oldest_first() {
     let mut recorder = Recorder::new();
@@ -160,6 +168,7 @@ fn only_the_last_frames_are_kept_oldest_first() {
     assert_eq!(recorder.last().map(Frame::whole), kept.last().copied());
 }
 
+/// Shows ST-02.
 #[test]
 fn recording_a_frame_takes_no_room_that_was_not_there_from_the_start() {
     let mut recorder = Recorder::new();
@@ -172,6 +181,7 @@ fn recording_a_frame_takes_no_room_that_was_not_there_from_the_start() {
     assert_eq!(recorder.room(), (ring, room), "nothing grew");
 }
 
+/// Shows ST-03.
 #[test]
 fn the_summary_says_the_usual_the_99th_the_worst_and_how_many_were_over() {
     let mut recorder = Recorder::new();
@@ -197,6 +207,7 @@ fn the_summary_says_the_usual_the_99th_the_worst_and_how_many_were_over() {
     assert_eq!(summary.worst_in, Some((Phase::Panel, ms(89))));
 }
 
+/// Shows ST-03.
 #[test]
 fn a_frame_is_over_a_budget_only_when_it_is_longer() {
     let frames = [SMOOTH, SLOW, SLOW + Duration::from_micros(1)].map(Frame::of_pictures);
@@ -212,6 +223,7 @@ fn a_frame_is_over_a_budget_only_when_it_is_longer() {
     );
 }
 
+/// Shows ST-06.
 #[test]
 fn the_speed_line_says_the_usual_frame_and_the_worst_and_where_it_was() {
     assert_eq!(
@@ -232,6 +244,7 @@ fn the_speed_line_says_the_usual_frame_and_the_worst_and_where_it_was() {
     );
 }
 
+/// Shows ST-01.
 #[test]
 fn every_phase_has_its_own_name_in_plain_words() {
     let names: Vec<&str> = Phase::ALL.iter().map(|phase| phase.name()).collect();
@@ -242,6 +255,7 @@ fn every_phase_has_its_own_name_in_plain_words() {
     assert_eq!(names.len(), super::PHASES);
 }
 
+/// Shows ST-01.
 #[test]
 fn work_handed_to_the_card_is_timed_where_it_is_done_and_taken_once() {
     let _ = take_handed();

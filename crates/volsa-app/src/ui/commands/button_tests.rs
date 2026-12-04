@@ -86,6 +86,7 @@ fn acted(given: Option<Does>, state: &AppState) -> Option<Action> {
     }
 }
 
+/// Shows UI-04.
 #[test]
 fn a_button_shows_its_label_and_is_named_by_its_name() {
     let state = AppState::default();
@@ -106,6 +107,7 @@ fn listed(id: &str) -> &'static Command {
     find(id).expect("listed")
 }
 
+/// Shows UI-04.
 #[test]
 fn a_name_that_holds_the_label_is_the_name_alone() {
     // Whatever the case: a person who says the words they see is understood.
@@ -121,6 +123,7 @@ fn a_name_that_holds_the_label_is_the_name_alone() {
     }
 }
 
+/// Shows UI-04.
 #[test]
 fn a_name_that_lacks_the_label_says_the_label_first() {
     let said = |id: &str, label: &str| spoken(listed(id), label).into_owned();
@@ -141,6 +144,7 @@ fn a_name_that_lacks_the_label_says_the_label_first() {
     );
 }
 
+/// Shows UI-04.
 #[test]
 fn a_mark_with_no_letter_or_digit_is_a_picture_and_the_name_stands_alone() {
     for (id, label) in [
@@ -155,6 +159,7 @@ fn a_mark_with_no_letter_or_digit_is_a_picture_and_the_name_stands_alone() {
     }
 }
 
+/// Shows UI-04.
 #[test]
 fn a_button_made_for_the_action_is_named_by_the_words_it_writes() {
     let state = &AppState::default();
@@ -173,6 +178,7 @@ fn a_button_made_for_the_action_is_named_by_the_words_it_writes() {
     assert!(drawn.names.contains(&name), "{:?}", drawn.names);
 }
 
+/// Shows UI-04.
 #[test]
 fn a_label_that_follows_the_state_keeps_the_name() {
     let state = thick_scan_ready();

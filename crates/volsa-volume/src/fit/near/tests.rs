@@ -19,6 +19,7 @@ fn off(by: [f64; 3], degrees: f64) -> Rigid {
     Rigid::from_affine(&map, truth.about).expect("a turn")
 }
 
+/// Shows WP-H10.
 #[test]
 fn a_rough_placement_by_hand_is_fine_tuned_to_the_truth() {
     let case = turned(APART);
@@ -39,6 +40,7 @@ fn a_rough_placement_by_hand_is_fine_tuned_to_the_truth() {
     assert!(moved().degrees_from(&fit.rigid) <= 1.0);
 }
 
+/// Shows WP-H10.
 #[test]
 fn a_placement_right_already_is_confirmed_not_refused() {
     let case = turned(APART);
@@ -53,6 +55,7 @@ fn a_placement_right_already_is_confirmed_not_refused() {
     assert!(matches!(outcome, FitOutcome::Fitted(_)), "{outcome:?}");
 }
 
+/// Shows WP-H10.
 #[test]
 fn fine_tuning_stays_within_its_bounds_of_the_start() {
     let case = turned(APART);
@@ -77,6 +80,7 @@ fn fine_tuning_stays_within_its_bounds_of_the_start() {
     assert!(found.rigid.turn.iter().zip(&start.turn).all(within));
 }
 
+/// Shows WP-H10.
 #[test]
 fn shapes_that_are_not_a_head_are_not_confirmed_from_any_start() {
     let case = unrelated(APART);
@@ -91,6 +95,7 @@ fn shapes_that_are_not_a_head_are_not_confirmed_from_any_start() {
     assert_eq!(outcome.to_use(), None, "{outcome:?}");
 }
 
+/// Shows WP-H10.
 #[test]
 fn a_fine_tune_is_judged_by_the_floors_the_bounds_and_the_persons_placement() {
     let found = |after, covered, standout| Fit {
@@ -130,6 +135,7 @@ fn a_fine_tune_is_judged_by_the_floors_the_bounds_and_the_persons_placement() {
     );
 }
 
+/// Shows WP-H10.
 #[test]
 fn a_fine_tune_given_up_does_no_more_work_than_it_takes_to_hear_it() {
     // As `a_fit_given_up_does_no_more_work_than_it_takes_to_hear_it` in the fit's tests.
@@ -169,6 +175,7 @@ fn a_fine_tune_given_up_does_no_more_work_than_it_takes_to_hear_it() {
     }
 }
 
+/// Shows WP-H10.
 #[test]
 #[ignore = "a measurement at full size: run in a release build with --nocapture"]
 fn measure_fine_tuning_at_full_size() {

@@ -112,6 +112,7 @@ mod tests {
         }
     }
 
+    /// Shows NV-11.
     #[test]
     fn a_worker_makes_the_copy_halved_once_more_than_the_card_turned_down_and_says_so() {
         let (bench, volume) = keeping_a_cube();
@@ -129,6 +130,7 @@ mod tests {
         assert_eq!(volume.dims(), [8, 8, 8], "the volume itself is as it was");
     }
 
+    /// Shows NV-11.
     #[test]
     fn what_cannot_be_made_smaller_is_said_and_a_volume_no_longer_kept_gets_no_copy() {
         let (bench, volume) = keeping_a_cube();

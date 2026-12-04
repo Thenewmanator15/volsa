@@ -141,6 +141,7 @@ fn reports_of(source: &mut dyn SeriesSource) -> (Vec<Index>, Index) {
     (reports, found)
 }
 
+/// Shows BL-01 and BL-02.
 #[test]
 fn the_most_detailed_series_is_read_first_and_named_once_it_is_whole() {
     for layout in [Layout::Folders, Layout::Flat] {
@@ -180,6 +181,7 @@ fn the_most_detailed_series_is_read_first_and_named_once_it_is_whole() {
     }
 }
 
+/// Shows BL-03.
 #[test]
 fn few_files_are_read_before_the_series_read_first_however_large_the_export() {
     // Sixty series in one folder of 2,400 files, and the same in a folder each.
@@ -218,6 +220,7 @@ fn few_files_are_read_before_the_series_read_first_however_large_the_export() {
     }
 }
 
+/// Shows BL-04.
 #[test]
 fn every_file_is_read_once_scouts_and_all() {
     for layout in [Layout::Folders, Layout::Flat] {
@@ -238,6 +241,7 @@ fn every_file_is_read_once_scouts_and_all() {
     }
 }
 
+/// Shows BL-05.
 #[test]
 fn a_source_that_cannot_say_its_names_is_read_in_turn_and_names_no_series() {
     let files = export(&a_disc(), Layout::Folders);
@@ -254,6 +258,7 @@ fn a_source_that_cannot_say_its_names_is_read_in_turn_and_names_no_series() {
     assert_eq!(found.series.len(), 12);
 }
 
+/// Shows BL-05.
 #[test]
 fn a_small_export_is_read_in_turn_as_before() {
     let files = export(&[(1, 20, 8), (2, 30, 16)], Layout::Folders);
@@ -267,6 +272,7 @@ fn a_small_export_is_read_in_turn_as_before() {
     assert_eq!(handed, sorted, "read in name order");
 }
 
+/// Shows BL-02.
 #[test]
 fn a_series_whose_files_do_not_lie_together_is_not_named() {
     // Two series of 300 dealt out file by file into one folder: no stretch is one series.
@@ -285,6 +291,7 @@ fn a_series_whose_files_do_not_lie_together_is_not_named() {
     );
 }
 
+/// Shows BL-02.
 #[test]
 fn a_file_of_many_frames_found_by_a_scout_is_named_without_more_reading() {
     let frames = (0..90).map(|i| EnhancedFrame::at([0.0, 0.0, f64::from(i) * 1.5]));
@@ -309,6 +316,7 @@ fn a_file_of_many_frames_found_by_a_scout_is_named_without_more_reading() {
     assert!(first.series.len() <= 13, "only the scouts had been read");
 }
 
+/// Shows BL-06.
 #[test]
 fn a_file_that_cannot_be_read_ends_the_index_with_its_error() {
     let files = export(&a_disc(), Layout::Folders);

@@ -22,6 +22,7 @@ fn volume_slices_report_no_windows_while_building() {
     assert_eq!(frames, 0, "{reports:?}");
 }
 
+/// Shows LS-06.
 #[test]
 fn a_held_series_reports_windows_for_the_slice_shown() {
     let bench = Bench::with_budget(1 << 20);
@@ -82,6 +83,7 @@ fn worked_out(bench: &Bench) -> usize {
         .load(Ordering::SeqCst)
 }
 
+/// Shows NV-07.
 #[test]
 fn a_step_back_to_a_slice_already_seen_works_nothing_out_and_says_the_same_windows() {
     let (bench, _folder, index) = holding_the_thick_scan();
@@ -99,6 +101,7 @@ fn a_step_back_to_a_slice_already_seen_works_nothing_out_and_says_the_same_windo
     );
 }
 
+/// Shows NV-07.
 #[test]
 fn the_windows_remembered_are_those_of_one_volume_and_not_of_the_next() {
     let (bench, _folder, index) = holding_the_thick_scan();
@@ -110,6 +113,7 @@ fn the_windows_remembered_are_those_of_one_volume_and_not_of_the_next() {
     assert_eq!(worked_out(&bench), 2, "worked out for the new volume");
 }
 
+/// Shows NV-08.
 #[test]
 fn windows_asked_for_a_slice_stepped_past_are_not_worked_out() {
     let (bench, _folder, _index) = holding_the_thick_scan();

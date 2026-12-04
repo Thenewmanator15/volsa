@@ -98,6 +98,7 @@ fn choose(words: &str) -> Window {
     window
 }
 
+/// Shows UT-B-01.
 #[test]
 fn a_right_click_on_a_slice_opens_its_menu_with_every_item() {
     let (hand, state) = (Hand::new(SIZE, SIZE), holding(Tool::Navigate));
@@ -135,6 +136,7 @@ fn a_right_click_on_a_slice_opens_its_menu_with_every_item() {
     }
 }
 
+/// Shows UT-B-01.
 #[test]
 fn fit_and_reset_in_the_menu_do_what_their_actions_do() {
     let fit = choose("Fit");
@@ -163,6 +165,7 @@ fn fit_and_reset_in_the_menu_do_what_their_actions_do() {
     assert!(auto.actions.contains(&preset), "{:?}", auto.actions);
 }
 
+/// Shows UT-B-01.
 #[test]
 fn saving_and_the_tags_are_asked_of_the_window() {
     let save = choose("Save this slice as a picture…");
@@ -171,6 +174,7 @@ fn saving_and_the_tags_are_asked_of_the_window() {
     assert_eq!(tags.asked, [Request::Tags(TagsOf::Shown)]);
 }
 
+/// Shows UT-B-02.
 #[test]
 fn a_right_drag_sets_the_window_and_opens_no_menu() {
     let (hand, state) = (Hand::new(SIZE, SIZE), holding(Tool::Navigate));

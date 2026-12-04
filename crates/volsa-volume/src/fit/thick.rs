@@ -99,6 +99,7 @@ mod tests {
         Volume::new(dims, (0..count).map(value).collect(), to_patient).expect("adds up")
     }
 
+    /// Shows WP-F13.
     #[test]
     fn a_fine_scan_is_averaged_across_a_stacks_thick_slices() {
         // Fine voxels of 1 mm, a step in brightness half way up; a stack of slices 5 mm apart.
@@ -117,6 +118,7 @@ mod tests {
         );
     }
 
+    /// Shows WP-F13.
     #[test]
     fn a_fine_scan_is_averaged_over_a_coarser_scans_voxel_in_part_at_its_ends() {
         // Against voxels of 2.5 mm: a voxel and three quarters of each neighbour.
@@ -129,6 +131,7 @@ mod tests {
         assert_eq!(seen.get(9, 0, 0), Some(30.0));
     }
 
+    /// Shows WP-F13.
     #[test]
     fn nothing_is_averaged_against_a_scan_of_even_voxels_or_finer_ones() {
         let fine = grid([1.0; 3], [4, 4, 20], |at| {
@@ -143,6 +146,7 @@ mod tests {
         assert_eq!(as_seen_by(&stack, &fine), stack);
     }
 
+    /// Shows WP-F13.
     #[test]
     fn a_sagittal_stack_is_averaged_across_along_the_patients_x() {
         let fine = grid([1.0; 3], [20, 4, 4], |at| {

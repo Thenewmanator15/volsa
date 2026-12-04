@@ -13,6 +13,7 @@ fn offered() -> volsa_plugins::Offered {
     check_folder(folder.path(), SUPPORTED).expect("offered")
 }
 
+/// Shows PL-05.
 #[test]
 fn settings_lines_say_the_examples_words() {
     let offered = offered();
@@ -40,6 +41,7 @@ fn an_entry_says_what_the_plugin_accepts_and_gives() {
     assert_eq!(entry.source, "https://example.org/skull-strip");
 }
 
+/// Shows PL-18.
 #[test]
 fn a_card_names_the_version_it_replaces() {
     let offered = offered();
@@ -54,6 +56,7 @@ fn a_card_names_the_version_it_replaces() {
     );
 }
 
+/// Shows PL-22.
 #[test]
 fn tool_entries_carry_every_field_the_tools_tab_draws() {
     let entry = PluginEntry::of_offered(&offered(), "the processor");

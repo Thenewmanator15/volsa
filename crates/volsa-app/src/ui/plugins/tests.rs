@@ -220,6 +220,7 @@ impl<F: FnMut(&mut egui::Ui, &mut Vec<Action>) -> bool> Screen<F> {
     }
 }
 
+/// Shows PL-05 and PL-18.
 #[test]
 fn the_card_says_volsas_words_before_the_plugins() {
     let card = card();
@@ -240,6 +241,7 @@ fn the_card_says_volsas_words_before_the_plugins() {
     assert_eq!(screen.click_on("Cancel").actions, [cancel]);
 }
 
+/// Shows PL-19.
 #[test]
 fn a_source_is_text_not_a_link() {
     let card = card();
@@ -260,6 +262,7 @@ fn a_source_is_text_not_a_link() {
     assert!(shown(&swept), "the source is written: {:?}", swept.texts());
 }
 
+/// Shows PL-09.
 #[test]
 fn the_warning_runs_only_on_run_anyway() {
     let warning = warning();
@@ -289,6 +292,7 @@ fn the_warning_runs_only_on_run_anyway() {
     assert!(others.is_empty(), "{others:?}");
 }
 
+/// Shows PL-20.
 #[test]
 fn each_entry_says_what_it_is_and_its_buttons_ask_for_their_actions() {
     let entries = tool_entries(&added(vec![entry()]));
@@ -369,6 +373,7 @@ fn while_the_workers_are_busy_the_section_says_so_and_adding_waits() {
     assert!(swept.actions.contains(&stop), "{:?}", swept.actions);
 }
 
+/// Shows PL-17.
 #[test]
 fn removing_a_plugin_asks_first() {
     let mut state = added(vec![entry()]);

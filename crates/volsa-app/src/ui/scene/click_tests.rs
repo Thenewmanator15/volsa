@@ -75,6 +75,7 @@ fn at(x: f64, y: f64, z: f64) -> Point<Patient> {
     Point::new(x, y, z)
 }
 
+/// Shows NV-02.
 #[test]
 fn a_click_on_the_scan_asks_a_worker_and_reads_nothing_of_a_volume_put_away() {
     let state = thick_scan_ready();
@@ -94,6 +95,7 @@ fn a_click_on_the_scan_asks_a_worker_and_reads_nothing_of_a_volume_put_away() {
     assert!(all_away(&volume), "and every slab is still away");
 }
 
+/// Shows NV-03.
 #[test]
 fn with_no_volume_yet_a_click_with_the_marker_says_there_is_no_surface_at_once() {
     let mut state = thick_scan_ready();
@@ -126,6 +128,7 @@ fn with_no_volume_yet_a_click_with_the_marker_says_there_is_no_surface_at_once()
     assert_eq!(notice.text, tools::NO_SURFACE);
 }
 
+/// Shows NV-03.
 #[test]
 fn the_answers_to_two_clicks_with_the_ruler_make_one_ruler_between_them() {
     let mut state = thick_scan_ready();
@@ -161,6 +164,7 @@ fn the_answers_to_two_clicks_with_the_ruler_make_one_ruler_between_them() {
     assert_eq!(drawn.view.ruler_from, None, "the ruler is finished");
 }
 
+/// Shows NV-03.
 #[test]
 fn an_answer_places_a_marker_or_moves_the_position_and_a_double_click_centres_it() {
     let mut state = thick_scan_ready();
@@ -201,6 +205,7 @@ fn an_answer_places_a_marker_or_moves_the_position_and_a_double_click_centres_it
     );
 }
 
+/// Shows NV-04.
 #[test]
 fn an_answer_that_waited_while_the_tool_changed_places_nothing_and_is_let_go() {
     let mut state = thick_scan_ready();

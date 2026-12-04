@@ -4,6 +4,7 @@ use volsa_render::MAX_VOLUME_BYTES;
 use super::*;
 use crate::testing::a_render_state;
 
+/// Shows NW-07.
 #[test]
 fn what_the_first_scan_needs_is_built_a_piece_a_frame_after_the_first_frame() {
     let Some(render) = a_render_state() else {
@@ -34,6 +35,7 @@ fn what_the_first_scan_needs_is_built_a_piece_a_frame_after_the_first_frame() {
     assert!(!gpu.build_ahead(&render));
 }
 
+/// Shows NW-07.
 #[test]
 fn what_a_lit_picture_needs_is_built_a_piece_at_a_time_apart_from_the_rest() {
     let Some(render) = a_render_state() else {
@@ -64,6 +66,7 @@ fn what_a_lit_picture_needs_is_built_a_piece_at_a_time_apart_from_the_rest() {
     assert_eq!(averaged, 0, "none of it takes a picture's memory");
 }
 
+/// Shows NW-05 and NW-07.
 #[test]
 fn a_preview_a_worker_made_ready_is_drawn_until_it_is_given_up() {
     let Some(render) = a_render_state() else {
@@ -88,6 +91,7 @@ fn a_preview_a_worker_made_ready_is_drawn_until_it_is_given_up() {
     assert!(!gpu.preview(&render, None) && !gpu.has_volume());
 }
 
+/// Shows ST-01.
 #[test]
 fn the_bytes_of_a_preview_are_counted_with_what_is_handed_to_the_card() {
     let Some(render) = a_render_state() else {
@@ -111,6 +115,7 @@ fn the_bytes_of_a_preview_are_counted_with_what_is_handed_to_the_card() {
     assert!(took > Duration::ZERO, "the stopwatch counted the hand-over");
 }
 
+/// Shows LT-10.
 #[test]
 fn the_card_is_timed_over_a_lit_picture_in_full_and_not_over_one_with_rough_shadows() {
     use volsa_core::{Point, WindowLevel};

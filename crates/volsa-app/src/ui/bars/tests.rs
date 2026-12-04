@@ -73,6 +73,7 @@ fn holds(widget: &WidgetRect, rect: Rect) -> bool {
     !widget.sense.interactive() && widget.interact_rect.contains_rect(rect)
 }
 
+/// Shows UI-02 and UI-30.
 #[test]
 fn the_disclaimer_is_whole_and_uncovered_in_the_smallest_window_at_twice_the_size() {
     // The smallest window, 640 by 480, holds 320 by 240 points of an interface drawn at 200%.
@@ -126,6 +127,7 @@ fn written_with(speed: Option<Summary>) -> (Vec<String>, bool) {
     (seen.words, hand.ctx.has_requested_repaint())
 }
 
+/// Shows ST-05 and ST-06.
 #[test]
 fn the_speed_line_is_written_only_while_it_is_switched_on_and_asks_for_no_frame() {
     let frames = [3, 3, 12].map(|ms| Frame::of_pictures(Duration::from_millis(ms)));
@@ -147,6 +149,7 @@ fn the_speed_line_is_written_only_while_it_is_switched_on_and_asks_for_no_frame(
     assert!(!include_str!("../watch.rs").contains("request_repaint"));
 }
 
+/// Shows UI-29.
 #[test]
 fn choosing_a_theme_draws_the_whole_pass_again_in_it() {
     let ctx = egui::Context::default();

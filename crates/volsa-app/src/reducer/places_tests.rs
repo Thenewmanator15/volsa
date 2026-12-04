@@ -64,6 +64,7 @@ fn scroll(state: &mut AppState, delta: i32) {
     reduce(state, Action::Scroll { viewport, delta });
 }
 
+/// Shows LO-09.
 #[test]
 fn an_export_read_through_asks_for_what_is_kept_for_its_series_and_studies() {
     let mut state = loaded();
@@ -78,6 +79,7 @@ fn an_export_read_through_asks_for_what_is_kept_for_its_series_and_studies() {
     assert!(!state.places.read, "not until a worker says");
 }
 
+/// Shows LO-01.
 #[test]
 fn a_kept_place_is_put_back_on_a_series_still_as_choosing_it_left_it() {
     let mut state = opened();
@@ -96,6 +98,7 @@ fn a_kept_place_is_put_back_on_a_series_still_as_choosing_it_left_it() {
     assert_eq!(stored(&select(&mut state, 1, THICK_SCAN)), None);
 }
 
+/// Shows LO-01.
 #[test]
 fn a_window_that_was_volsas_own_choice_is_not_kept_and_is_chosen_again() {
     let mut state = opened();
@@ -109,6 +112,7 @@ fn a_window_that_was_volsas_own_choice_is_not_kept_and_is_chosen_again() {
     assert_eq!(Place::of(shown).window, None);
 }
 
+/// Shows LO-03.
 #[test]
 fn a_kept_place_does_not_take_the_place_of_what_the_person_has_done() {
     for touch in [
@@ -141,6 +145,7 @@ fn a_kept_place_does_not_take_the_place_of_what_the_person_has_done() {
     }
 }
 
+/// Shows LO-04.
 #[test]
 fn nothing_is_written_before_what_is_kept_has_been_read() {
     let mut state = opened();
@@ -163,6 +168,7 @@ fn nothing_is_written_before_what_is_kept_has_been_read() {
     assert_eq!(stored(&reduce(&mut state, keep)), None);
 }
 
+/// Shows LO-01 and LO-09.
 #[test]
 fn a_series_that_leaves_its_viewport_has_its_place_written_and_comes_back_to_it() {
     let mut state = opened();
@@ -194,6 +200,7 @@ fn a_series_that_leaves_its_viewport_has_its_place_written_and_comes_back_to_it(
     assert!(effects.contains(&frames_around(FINE_SCAN, 35)[0]));
 }
 
+/// Shows LO-09.
 #[test]
 fn opening_another_export_writes_where_every_series_shown_was_left() {
     let mut state = opened();
@@ -224,6 +231,7 @@ fn opening_another_export_writes_where_every_series_shown_was_left() {
     assert_eq!(state.places, crate::places::Places::default());
 }
 
+/// Shows LO-09.
 #[test]
 fn keeping_writes_what_has_changed_once_and_nothing_when_nothing_has() {
     let mut state = opened();
@@ -247,6 +255,7 @@ fn keeping_writes_what_has_changed_once_and_nothing_when_nothing_has() {
     assert_eq!(reduce(&mut state, keep), Vec::new(), "written already");
 }
 
+/// Shows LO-02.
 #[test]
 fn the_series_kept_as_the_studys_first_is_opened_in_place_of_volsas_own_choice() {
     let mut state = opened();
@@ -259,6 +268,7 @@ fn the_series_kept_as_the_studys_first_is_opened_in_place_of_volsas_own_choice()
     assert_eq!(stored(&effects), None, "the file holds it already");
 }
 
+/// Shows LO-02 and LO-03.
 #[test]
 fn a_series_the_person_chose_is_still_what_is_shown_and_becomes_the_studys_first() {
     // Chosen while the export was still being read.
@@ -285,6 +295,7 @@ fn a_series_the_person_chose_is_still_what_is_shown_and_becomes_the_studys_first
     assert_eq!(state.viewports[0].series, Some(id(FINE_SCAN)));
 }
 
+/// Shows LO-02.
 #[test]
 fn a_first_series_that_is_no_longer_in_the_export_is_not_looked_for() {
     let mut state = opened();
@@ -297,6 +308,7 @@ fn a_first_series_that_is_no_longer_in_the_export_is_not_looked_for() {
     );
 }
 
+/// Shows LO-08.
 #[test]
 fn numbers_that_cannot_be_a_place_are_refused_and_a_slice_past_the_end_is_the_last() {
     let refused = [
@@ -334,6 +346,7 @@ fn numbers_that_cannot_be_a_place_are_refused_and_a_slice_past_the_end_is_the_la
     assert_eq!(state.viewports[0].slice, 63);
 }
 
+/// Shows LO-01.
 #[test]
 fn a_linked_viewport_put_back_takes_the_planes_position_with_it() {
     let mut state = opened();
@@ -350,6 +363,7 @@ fn a_linked_viewport_put_back_takes_the_planes_position_with_it() {
     );
 }
 
+/// Shows LO-01.
 #[test]
 fn stepping_to_another_volume_keeps_the_slice_and_the_view_it_was_stepped_from() {
     let mut state = AppState::default();

@@ -1,5 +1,7 @@
 # Measurements: open in a blink
 
+Shows BL-01 and BL-14.
+
 2 December 2026, on the branch `next/blink`. How soon a picture is on show when an export of
 many series is opened, before this work (`8ea3d3a`, main) and after it, against the budgets of
 the design (`docs/superpowers/specs/2026-12-02-volsa-open-in-a-blink-design.md`).

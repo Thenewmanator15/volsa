@@ -10,6 +10,7 @@ use super::*;
 use crate::testing::thick_scan_ready;
 use crate::ui::keys;
 
+/// Shows UI-05.
 #[test]
 fn the_box_takes_the_keyboard_while_it_is_open() {
     let state = thick_scan_ready();
@@ -29,6 +30,7 @@ fn the_box_takes_the_keyboard_while_it_is_open() {
     assert!(search.open);
 }
 
+/// Shows UI-05.
 #[test]
 fn arrows_move_and_enter_runs_what_is_chosen() {
     let state = thick_scan_ready();
@@ -53,6 +55,7 @@ fn arrows_move_and_enter_runs_what_is_chosen() {
     assert!(!search.open, "choosing closes the box");
 }
 
+/// Shows UI-05.
 #[test]
 fn enter_runs_what_the_text_typed_in_the_same_pass_finds() {
     let state = thick_scan_ready();
@@ -92,6 +95,7 @@ fn the_choice_goes_back_to_the_first_when_the_query_changes() {
     assert_eq!(search.chosen, 0);
 }
 
+/// Shows UI-05.
 #[test]
 fn escape_closes_the_box_and_does_nothing_else() {
     let state = thick_scan_ready();
@@ -136,6 +140,7 @@ fn clicking_outside_the_box_closes_it() {
     assert!(!search.open);
 }
 
+/// Shows UI-05.
 #[test]
 fn clicking_a_result_chooses_it() {
     let state = thick_scan_ready();
@@ -183,6 +188,7 @@ fn the_slash_that_opens_the_box_is_not_typed_into_it() {
     assert_eq!(search.query, "/");
 }
 
+/// Shows UI-08.
 #[test]
 fn opening_the_box_again_starts_with_nothing_typed() {
     let state = thick_scan_ready();

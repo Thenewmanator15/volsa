@@ -12,6 +12,7 @@ fn all_of(feed: &Feed) -> Vec<ReadySlab> {
     std::iter::from_fn(|| feed.wait().ok()).collect()
 }
 
+/// Shows NW-03.
 #[test]
 fn slabs_come_in_order_as_the_texels_the_drawing_thread_used_to_make() {
     for (stored, format) in [
@@ -37,6 +38,7 @@ fn slabs_come_in_order_as_the_texels_the_drawing_thread_used_to_make() {
     }
 }
 
+/// Shows NW-03.
 #[test]
 fn the_largest_value_in_each_block_comes_with_the_last_slab_when_it_is_gathered() {
     for (stored, format) in [(Stored::Signed16, AS_STORED), (Stored::Float32, AS_FLOATS)] {
@@ -54,6 +56,7 @@ fn the_largest_value_in_each_block_comes_with_the_last_slab_when_it_is_gathered(
     }
 }
 
+/// Shows NW-01.
 #[test]
 fn slabs_put_away_are_read_back_by_the_feed_and_come_out_the_same() {
     let here = made_up(Stored::Float32);
@@ -78,6 +81,7 @@ fn slabs_put_away_are_read_back_by_the_feed_and_come_out_the_same() {
     );
 }
 
+/// Shows NW-01.
 #[test]
 fn asking_for_a_slab_never_waits_and_a_feed_let_go_lets_its_volume_go() {
     let held = made_up(Stored::Unsigned16);
@@ -99,6 +103,7 @@ fn asking_for_a_slab_never_waits_and_a_feed_let_go_lets_its_volume_go() {
     }
 }
 
+/// Shows NW-01.
 #[test]
 fn a_slab_never_put_comes_with_no_texels() {
     let [cols, rows, _] = DIMS;

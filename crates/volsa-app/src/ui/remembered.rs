@@ -145,6 +145,7 @@ pub(super) fn opening_theme(kept: &Arrangement, capturing: bool) -> ThemeChoice 
 mod tests {
     use super::*;
 
+    /// Shows LO-09.
     #[test]
     fn places_are_kept_at_a_slow_pace_and_not_at_once() {
         let (mut pace, start) = (Pace::default(), Instant::now());

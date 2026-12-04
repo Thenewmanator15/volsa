@@ -70,6 +70,7 @@ fn an_export_with_neither_images_nor_documents_is_still_refused() {
     assert!(refused.starts_with("No images were found"), "{refused}");
 }
 
+/// Shows UI-34.
 #[test]
 fn a_report_is_read_on_a_worker_as_its_lines() {
     let bench = Bench::with_budget(1 << 20);
@@ -87,6 +88,7 @@ fn a_report_is_read_on_a_worker_as_its_lines() {
     assert!(bench.is_quiet(), "it is said once");
 }
 
+/// Shows UI-34.
 #[test]
 fn a_report_that_cannot_be_read_is_said_in_the_windows_own_words() {
     let bench = Bench::with_budget(1 << 20);
@@ -126,6 +128,7 @@ impl SeriesSource for Gated {
     }
 }
 
+/// Shows UI-34.
 #[test]
 fn a_report_read_for_an_export_since_replaced_is_not_reported() {
     let bench = Bench::with_budget(1 << 20);
@@ -146,6 +149,7 @@ fn a_report_read_for_an_export_since_replaced_is_not_reported() {
     assert!(bench.is_quiet(), "the old export's report is not reported");
 }
 
+/// Shows UI-35.
 #[test]
 fn a_pdf_is_written_where_it_was_chosen_and_nowhere_else() {
     let bench = Bench::with_budget(1 << 20);
@@ -168,6 +172,7 @@ fn a_pdf_is_written_where_it_was_chosen_and_nowhere_else() {
     assert!(bench.is_quiet());
 }
 
+/// Shows UI-35.
 #[test]
 fn a_pdf_that_cannot_be_saved_says_why_and_writes_nothing() {
     let bench = Bench::with_budget(1 << 20);
@@ -223,6 +228,7 @@ fn the_tags_of_a_named_entry_are_listed_on_a_worker() {
     assert!(missing.is_err());
 }
 
+/// Shows UI-34.
 #[test]
 fn a_report_is_cleared_of_characters_that_turn_or_hide_text_once_where_it_is_read() {
     // Read from a file, a tab becomes a space and a line break stays one, so that the

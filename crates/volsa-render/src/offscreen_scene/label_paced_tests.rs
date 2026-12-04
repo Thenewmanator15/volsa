@@ -47,6 +47,7 @@ fn solids(gpu: &mut HeadlessScene, labels: LabelsOnDevice) -> (Vec<u8>, Vec<u16>
     (picture, gpu.part_blocks_as_held().unwrap_or_default())
 }
 
+/// Shows NW-04.
 #[test]
 fn labels_handed_over_a_little_a_step_are_the_labels_handed_over_at_once() {
     let Some(mut gpu) = headless_scene() else {
@@ -71,6 +72,7 @@ fn labels_handed_over_a_little_a_step_are_the_labels_handed_over_at_once() {
     }
 }
 
+/// Shows NW-02.
 #[test]
 fn no_step_of_labels_hands_over_more_than_it_is_allowed_and_one_slice_at_least() {
     let Some(gpu) = headless_scene() else {
@@ -92,6 +94,7 @@ fn no_step_of_labels_hands_over_more_than_it_is_allowed_and_one_slice_at_least()
     assert_eq!(steps, a_slice_a_step);
 }
 
+/// Shows NW-04.
 #[test]
 fn labels_are_given_to_draw_from_only_with_their_last_slice() {
     let Some(gpu) = headless_scene() else {

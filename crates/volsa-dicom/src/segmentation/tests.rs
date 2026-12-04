@@ -62,6 +62,7 @@ fn holding(numbers: &[u16], number: u16) -> Vec<usize> {
         .collect()
 }
 
+/// Shows SG-03.
 #[test]
 fn binary_masks_that_do_not_fill_whole_bytes_land_on_their_voxels() {
     let read = read_ok(&two_segments());
@@ -72,6 +73,7 @@ fn binary_masks_that_do_not_fill_whole_bytes_land_on_their_voxels() {
     assert!(!read.fractional);
 }
 
+/// Shows SG-06.
 #[test]
 fn segments_keep_their_names_order_and_titles() {
     let opts = SegOptions {
@@ -90,6 +92,7 @@ fn segments_keep_their_names_order_and_titles() {
     assert_eq!(series, Some("1.2.826.0.1.3680043.9.9999.1.1"));
 }
 
+/// Shows SG-06.
 #[test]
 fn a_recommended_colour_is_turned_from_cielab_into_srgb() {
     // CIELab of the sRGB red, as DICOM scales it: L* 53.24, a* 80.09, b* 67.20.
@@ -114,6 +117,7 @@ fn a_recommended_colour_is_turned_from_cielab_into_srgb() {
     assert_eq!(lab_to_srgb(0, 32_896, 32_896), [0, 0, 0]);
 }
 
+/// Shows SG-03.
 #[test]
 fn fractional_masks_are_cut_at_half_their_most() {
     let values = [0, 127, 128, 200, 255, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0];
@@ -132,6 +136,7 @@ fn fractional_masks_are_cut_at_half_their_most() {
     assert_eq!(holding(&read.numbers, 3), vec![2, 3, 4]);
 }
 
+/// Shows SG-05.
 #[test]
 fn compressed_masks_are_refused_in_a_sentence() {
     let opts = SegOptions {
@@ -146,6 +151,7 @@ fn compressed_masks_are_refused_in_a_sentence() {
     assert!(why.ends_with("which Volsa does not read."), "{why}");
 }
 
+/// Shows SG-05.
 #[test]
 fn masks_cut_short_are_refused() {
     let opts = SegOptions {
@@ -156,6 +162,7 @@ fn masks_cut_short_are_refused() {
     assert!(why.contains("less than its frames need"), "{why}");
 }
 
+/// Shows SG-05.
 #[test]
 fn damaged_or_truncated_files_are_refused_without_a_panic() {
     let whole = segmentation(&two_segments());
@@ -173,6 +180,7 @@ fn damaged_or_truncated_files_are_refused_without_a_panic() {
     }
 }
 
+/// Shows SG-05.
 #[test]
 fn a_file_that_is_not_a_segmentation_is_refused() {
     let why = refusal(&classic_slice(&SliceOptions::default()));
@@ -180,6 +188,7 @@ fn a_file_that_is_not_a_segmentation_is_refused() {
     assert_eq!(refusal(b"not dicom at all"), DAMAGED);
 }
 
+/// Shows SG-01.
 #[test]
 fn a_segmentation_is_listed_as_a_document_and_never_as_a_scan() {
     let files = vec![

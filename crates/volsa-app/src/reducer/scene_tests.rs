@@ -61,6 +61,7 @@ pub(super) fn ready() -> AppState {
     state
 }
 
+/// Shows UI-16.
 #[test]
 fn a_fresh_scene_is_empty_and_the_window_shows_the_slices() {
     let state = AppState::default();
@@ -298,6 +299,7 @@ fn a_volume_that_could_not_be_built_says_why() {
     assert_eq!(state.scene.status, SceneStatus::Unavailable(vec![reason]));
 }
 
+/// Shows NV-05.
 #[test]
 fn a_volume_whole_on_the_card_has_its_values_put_away_and_a_halved_one_keeps_them() {
     let mut state = ready();

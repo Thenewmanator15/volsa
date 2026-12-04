@@ -253,6 +253,7 @@ fn in_a_narrow_picture_the_words_go_beneath_the_letter_and_take_the_whole_width(
     assert!(down >= 18.0, "and beneath the letter: {down}");
 }
 
+/// Shows UI-25.
 #[test]
 fn the_pictures_own_writing_is_told_to_the_measurements_that_keep_clear_of_it() {
     use crate::testing::thick_scan_ready;

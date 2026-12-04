@@ -63,6 +63,7 @@ fn labelled() -> AppState {
     state
 }
 
+/// Shows VN-08.
 #[test]
 fn labels_taken_in_turn_the_3d_view_to_its_solids_so_they_are_seen() {
     assert_eq!(ready().scene.look, Look::Surface);

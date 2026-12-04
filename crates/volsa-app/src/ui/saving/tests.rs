@@ -53,6 +53,7 @@ fn value_of(name: &str, sources: &[(PathBuf, String)]) -> String {
     found.unwrap_or_else(|| panic!("no constant {name}"))
 }
 
+/// Shows UI-13 and UT-B-04.
 #[test]
 fn every_name_offered_for_a_saved_file_is_one_of_volsas_own() {
     // The needles are written in pieces, so that this file does not hold them.
@@ -106,6 +107,7 @@ fn every_name_offered_for_a_saved_file_is_one_of_volsas_own() {
     }
 }
 
+/// Shows UI-13 and NW-08.
 #[test]
 fn a_saved_picture_of_the_scene_is_the_same_whether_patient_details_are_shown_or_not() {
     let hidden = thick_scan_ready();

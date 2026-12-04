@@ -72,6 +72,7 @@ fn cut(all: &[u16], gpu: &HeadlessScene) -> Vec<Vec<u16>> {
         .collect()
 }
 
+/// Shows NW-03.
 #[test]
 fn the_device_holds_the_texels_it_held_when_the_drawing_thread_made_them() {
     let Some(mut gpu) = headless_scene() else {
@@ -95,6 +96,7 @@ fn the_device_holds_the_texels_it_held_when_the_drawing_thread_made_them() {
     }
 }
 
+/// Shows NW-03.
 #[test]
 fn the_blocks_of_largest_values_do_not_depend_on_the_bytes_a_step() {
     let Some(mut gpu) = headless_scene() else {
@@ -113,6 +115,7 @@ fn the_blocks_of_largest_values_do_not_depend_on_the_bytes_a_step() {
     }
 }
 
+/// Shows NW-02.
 #[test]
 fn no_step_hands_over_more_than_it_is_allowed_and_one_slice_at_least() {
     let Some(mut gpu) = headless_scene() else {
@@ -134,6 +137,7 @@ fn no_step_hands_over_more_than_it_is_allowed_and_one_slice_at_least() {
     assert_eq!(steps, vec![SLICE_BYTES; DIMS[2] as usize]);
 }
 
+/// Shows NW-01.
 #[test]
 fn the_thread_that_draws_reads_no_slab_that_has_been_put_away() {
     let Some(mut gpu) = headless_scene() else {
@@ -158,6 +162,7 @@ fn the_thread_that_draws_reads_no_slab_that_has_been_put_away() {
     }
 }
 
+/// Shows NW-01.
 #[test]
 fn a_step_with_no_slab_ready_hands_nothing_over_and_does_not_wait() {
     let Some(mut gpu) = headless_scene() else {

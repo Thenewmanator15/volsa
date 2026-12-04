@@ -2,6 +2,7 @@ use super::*;
 
 const GIB: u64 = 1 << 30;
 
+/// Shows LS-14.
 #[test]
 fn the_default_budget_is_two_gigabytes_or_a_quarter_of_memory() {
     assert_eq!(default_for(Some(32 * GIB)), 2 << 30);
@@ -13,12 +14,14 @@ fn the_default_budget_is_two_gigabytes_or_a_quarter_of_memory() {
     );
 }
 
+/// Shows LS-14.
 #[test]
 fn a_budget_set_is_taken_in_mebibytes_and_none_is_the_default() {
     assert_eq!(bytes_for(Some(512), Some(32 * GIB)), 512 << 20);
     assert_eq!(bytes_for(None, Some(4 * GIB)), 1 << 30);
 }
 
+/// Shows LS-14.
 #[test]
 fn the_frame_cache_gets_what_the_volume_leaves_and_never_less_than_its_floor() {
     let budget = 512 << 20;
@@ -37,6 +40,7 @@ fn the_frame_cache_gets_what_the_volume_leaves_and_never_less_than_its_floor() {
     );
 }
 
+/// Shows LS-14.
 #[test]
 fn on_an_integrated_card_the_cards_copy_counts() {
     let held = Held {

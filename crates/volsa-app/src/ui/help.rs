@@ -296,6 +296,7 @@ mod tests {
         assert_eq!(in_3d, 5, "what the mouse does in the 3D view is listed too");
     }
 
+    /// Shows UT-C-04.
     #[test]
     fn the_list_of_keys_has_the_ones_for_measuring_and_the_screen() {
         let listed = keys_listed();
@@ -368,6 +369,7 @@ mod tests {
         }
     }
 
+    /// Shows UT-C-04.
     #[test]
     fn the_list_is_whole_in_a_large_window_with_its_bar_still_drawn() {
         // As large as a screen of 3840 by 2160 pixels drawn at its own size.

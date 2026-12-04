@@ -132,6 +132,7 @@ mod tests {
     use super::*;
     use crate::ui::commands;
 
+    /// Shows UT-A-07.
     #[test]
     fn every_action_said_to_be_in_a_fold_is_one_in_the_list() {
         for (id, _) in FOLDED {
@@ -142,6 +143,7 @@ mod tests {
         }
     }
 
+    /// Shows UT-A-07.
     #[test]
     fn the_ways_of_drawing_labels_over_the_planes_are_under_more_and_others_are_not() {
         for way in ["off", "outline", "filled"] {
@@ -158,6 +160,7 @@ mod tests {
         assert_eq!(angle, "In the Measure tab, under More");
     }
 
+    /// Shows UT-A-01.
     #[test]
     fn a_fold_is_closed_until_it_is_opened_and_stays_as_it_was_left() {
         let ctx = Context::default();

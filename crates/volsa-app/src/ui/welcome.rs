@@ -82,6 +82,7 @@ mod tests {
         (seen, asked)
     }
 
+    /// Shows UI-33.
     #[test]
     fn the_middle_of_an_empty_window_says_how_to_begin_and_offers_the_ways_to_open() {
         let (seen, _) = drawn([700.0, 500.0], &AppState::default(), None);
@@ -124,6 +125,7 @@ mod tests {
         }
     }
 
+    /// Shows BL-13.
     #[test]
     fn while_an_export_is_being_opened_the_middle_says_so_from_the_first_frame() {
         // The state as it is the moment a drop has been taken in: nothing has been read.

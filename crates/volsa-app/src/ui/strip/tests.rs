@@ -56,6 +56,7 @@ fn clicked(state: &AppState, names: &[String]) -> Vec<Action> {
     actions
 }
 
+/// Shows UI-15.
 #[test]
 fn the_strip_offers_the_four_arrangements_and_the_viewports_while_the_slices_are_shown() {
     let state = thick_scan_ready();
@@ -84,6 +85,7 @@ fn the_strip_offers_the_four_arrangements_and_the_viewports_while_the_slices_are
     );
 }
 
+/// Shows UI-15.
 #[test]
 fn the_viewports_are_offered_only_while_the_slices_are_shown() {
     let mut state = thick_scan_ready();
@@ -104,6 +106,7 @@ fn the_viewports_are_offered_only_while_the_slices_are_shown() {
     }
 }
 
+/// Shows UI-15.
 #[test]
 fn an_arrangement_the_scan_cannot_have_is_greyed_and_says_why() {
     let mut state = AppState::default();
@@ -131,6 +134,7 @@ fn an_arrangement_the_scan_cannot_have_is_greyed_and_says_why() {
     assert!(seen(&state).named().contains(&slices.as_str()));
 }
 
+/// Shows UI-15.
 #[test]
 fn the_strip_says_which_slice_and_which_volume() {
     let state = thick_scan_ready();
@@ -159,6 +163,7 @@ fn the_strip_says_which_slice_and_which_volume() {
     );
 }
 
+/// Shows UI-01.
 #[test]
 fn the_labelled_parts_are_a_tab_of_the_panel_and_not_part_of_the_strip() {
     let mut state = thick_scan_ready();
@@ -172,6 +177,7 @@ fn the_labelled_parts_are_a_tab_of_the_panel_and_not_part_of_the_strip() {
     }
 }
 
+/// Shows UI-15.
 #[test]
 fn with_four_viewports_the_others_are_offered_and_four_is_not_asked_for_again() {
     let mut state = thick_scan_ready();
@@ -187,6 +193,7 @@ fn with_four_viewports_the_others_are_offered_and_four_is_not_asked_for_again() 
     );
 }
 
+/// Shows UI-15.
 #[test]
 fn the_slice_is_said_only_while_slices_are_in_sight() {
     let mut state = thick_scan_ready();
@@ -223,6 +230,7 @@ fn full_width(state: &AppState) -> f32 {
     seen.bounds_of(&last).expect("drawn").right()
 }
 
+/// Shows UI-15 and UI-30.
 #[test]
 fn in_a_narrow_strip_each_arrangement_and_viewport_count_can_still_be_chosen() {
     let state = thick_scan_ready();

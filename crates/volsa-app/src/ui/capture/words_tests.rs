@@ -32,6 +32,7 @@ fn a_picture_can_ask_for_any_tab_by_its_own_word() {
     );
 }
 
+/// Shows ST-06.
 #[test]
 fn a_picture_can_ask_for_the_windows_and_lists_that_open_over_it() {
     use super::tabs::Opens;
@@ -82,6 +83,7 @@ fn a_picture_can_ask_for_the_list_of_notices_and_it_opens_once_there_is_a_notice
     assert!(ask("noticed").has_opened_notices());
 }
 
+/// Shows CM-06.
 #[test]
 fn a_picture_can_ask_for_a_colour_map_and_for_it_inverted() {
     use crate::colours::{ColourAction, ColourMap};

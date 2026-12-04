@@ -9,6 +9,7 @@ use crate::reducer::reduce;
 use crate::testing::{labelled_head, thick_scan_ready};
 use crate::ui::commands::{self, Command, Request, Tab};
 
+/// Shows UI-06.
 #[test]
 fn an_action_not_offered_for_the_scan_shown_says_so() {
     let state = thick_scan_ready();
@@ -50,6 +51,7 @@ fn ran(target: &Target, state: &AppState) -> (Vec<Action>, Option<Request>) {
     (actions, asked)
 }
 
+/// Shows UI-05 and UI-39.
 #[test]
 fn choosing_a_result_does_what_its_kind_does() {
     let (state, _) = labelled_head();
@@ -107,6 +109,7 @@ fn a_hidden_part_is_shown_before_it_is_selected() {
     assert_eq!(state.labels.selected, Some(1));
 }
 
+/// Shows UI-07.
 #[test]
 fn clearing_the_measurements_through_search_can_be_taken_back() {
     let mut state = thick_scan_ready();
@@ -131,6 +134,7 @@ fn clearing_the_measurements_through_search_can_be_taken_back() {
     assert!(hint.contains("undone"), "{hint}");
 }
 
+/// Shows UI-06.
 #[test]
 fn every_action_in_the_list_runs_through_search_without_a_panic() {
     let states = [AppState::default(), thick_scan_ready(), labelled_head().0];
@@ -151,6 +155,7 @@ fn every_action_in_the_list_runs_through_search_without_a_panic() {
     }
 }
 
+/// Shows UI-08.
 #[test]
 fn nothing_typed_is_kept() {
     // The box has no way to be written out: it derives no serde traits.
@@ -171,6 +176,7 @@ fn nothing_typed_is_kept() {
     }
 }
 
+/// Shows UI-27.
 #[test]
 fn labelling_is_found_by_search_and_runs_as_the_button_does() {
     use super::entries::entries_for;
@@ -200,6 +206,7 @@ fn labelling_is_found_by_search_and_runs_as_the_button_does() {
     );
 }
 
+/// Shows UI-05 and UI-07.
 #[test]
 fn work_thrown_away_is_asked_about_when_run_from_the_search_as_from_its_button() {
     use crate::ui::commands::Confirm;

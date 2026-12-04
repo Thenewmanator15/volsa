@@ -40,6 +40,7 @@ fn table(added: Option<Added>) -> Table {
     }
 }
 
+/// Shows PL-11 and PL-17.
 #[test]
 fn added_by_you_round_trips_through_a_written_table() {
     let text = write_table(&table(Some(added()))).expect("written");
@@ -61,6 +62,7 @@ fn a_table_without_it_is_not_added() {
     assert_eq!(read.made.expect("who made it").added, None);
 }
 
+/// Shows PL-20.
 #[test]
 fn a_damaged_added_by_you_never_makes_a_table_unreadable() {
     let text = write_table(&table(Some(added()))).expect("written");
@@ -74,6 +76,7 @@ fn a_damaged_added_by_you_never_makes_a_table_unreadable() {
     }
 }
 
+/// Shows PL-20.
 #[test]
 fn text_too_long_is_cut_as_a_reader_cuts_it() {
     let long = Added {
@@ -96,6 +99,7 @@ fn text_too_long_is_cut_as_a_reader_cuts_it() {
     assert_eq!(added.sum, "");
 }
 
+/// Shows PL-11.
 #[test]
 fn the_banner_is_word_for_word() {
     let words = "Added by you, not part of Volsa. Example skull strip 1.0, made by An example lab. \

@@ -30,6 +30,7 @@ fn the_series_list_takes_a_share_of_the_window_within_limits() {
     );
 }
 
+/// Shows UI-32.
 #[test]
 fn dragging_the_series_list_changes_its_share_as_far_as_the_limits_allow() {
     let share = 1.0 / 6.0;
@@ -100,6 +101,7 @@ fn the_divider_says_how_far_it_was_dragged_and_no_widget_beneath_takes_the_drag(
     );
 }
 
+/// Shows UI-33.
 #[test]
 fn a_divider_is_called_what_it_resizes_for_a_screen_reader() {
     let ctx = egui::Context::default();

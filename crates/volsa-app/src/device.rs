@@ -99,6 +99,7 @@ pub(crate) fn limits(base: &wgpu::Limits, card: &wgpu::Limits) -> wgpu::Limits {
 mod tests {
     use super::*;
 
+    /// Shows LS-08.
     #[test]
     fn the_window_sets_memory_aside_in_small_blocks_on_a_card_and_as_wgpu_does_on_software_graphics()
      {
@@ -120,6 +121,7 @@ mod tests {
         );
     }
 
+    /// Shows NW-06.
     #[test]
     fn a_card_is_asked_for_stamps_to_time_its_pictures_by_and_software_graphics_are_not() {
         let stamps = wgpu::Features::TIMESTAMP_QUERY;
@@ -135,6 +137,7 @@ mod tests {
         assert_eq!(features(wgpu::DeviceType::Cpu), as_stored, "as in 0.8.0");
     }
 
+    /// Shows LS-08.
     #[test]
     fn the_cards_own_longest_side_and_largest_buffer_are_asked_for() {
         let card = wgpu::Limits {

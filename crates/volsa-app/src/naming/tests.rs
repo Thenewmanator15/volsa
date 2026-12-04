@@ -76,6 +76,7 @@ fn known_words_become_a_plain_name() {
     );
 }
 
+/// Shows UI-11.
 #[test]
 fn conflicting_weightings_name_none() {
     assert_eq!(
@@ -93,6 +94,7 @@ fn with_nothing_known_the_name_is_facts() {
     assert_eq!(plain_name(&mr("xyz123", None, None, "")), "Scan 7");
 }
 
+/// Shows UI-11.
 #[test]
 fn the_body_part_comes_only_from_its_element() {
     assert_eq!(
@@ -101,6 +103,7 @@ fn the_body_part_comes_only_from_its_element() {
     );
 }
 
+/// Shows UI-11.
 #[test]
 fn unknown_words_never_reach_the_name() {
     let name = plain_name(&mr("t2 zzqq secretname", Some(Axial), None, ""));
@@ -116,6 +119,7 @@ fn other_modalities_say_what_they_are() {
     assert_eq!(plain_name(&with("DX", "", None, "CHEST")), "Chest X-ray");
 }
 
+/// Shows UI-09.
 #[test]
 fn pages_and_locating_images_are_other_files() {
     assert_eq!(group_of(&with("SC", "", None, "")), Group::Other);
@@ -208,6 +212,7 @@ fn a_weighting_that_says_3d_is_not_followed_by_3d_again() {
     assert_eq!(three_d("t2 flair"), "T2 FLAIR, 3D, axial");
 }
 
+/// Shows UI-11.
 #[test]
 fn two_of_t1_t2_and_pd_name_no_weighting_at_all() {
     for conflict in [
@@ -295,6 +300,7 @@ fn the_body_part_is_said_in_plain_letters() {
     assert_eq!(named("_"), "T2, axial", "a lone underscore is unknown");
 }
 
+/// Shows UI-11.
 #[test]
 fn timings_never_name_a_weighting() {
     use volsa_core::Family;
@@ -315,6 +321,7 @@ fn timings_never_name_a_weighting() {
     assert_eq!(plain_name(&info), "T1, axial");
 }
 
+/// Shows UI-11.
 #[test]
 fn a_body_part_written_as_one_code_is_spelled_out() {
     // The defined terms of Body Part Examined that run words together would read as a typing
@@ -343,6 +350,7 @@ fn a_body_part_written_as_one_code_is_spelled_out() {
     assert_eq!(facts, "Cervical spine, axial scan");
 }
 
+/// Shows UI-11.
 #[test]
 fn an_unknown_body_part_is_as_written() {
     let named = |body| plain_name(&mr("t2", Some(Axial), None, body));
@@ -351,6 +359,7 @@ fn an_unknown_body_part_is_as_written() {
     assert_eq!(named("HEAD_NECK"), "Head neck, T2, axial");
 }
 
+/// Shows UI-11.
 #[test]
 fn a_star_weighting_is_a_t2_weighting_when_two_are_written() {
     // T1 and T2* are two contrasts, as T1 and T2 are: the description contradicts itself.

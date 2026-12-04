@@ -3,6 +3,7 @@
 use super::*;
 use crate::reducer::reduce;
 
+/// Shows LT-12.
 #[test]
 fn the_light_starts_lit_and_is_kept_as_the_person_leaves_it() {
     assert_eq!(Prefs::default().light, "lit");
@@ -16,6 +17,7 @@ fn the_light_starts_lit_and_is_kept_as_the_person_leaves_it() {
     assert_eq!(load(folder.path()).light, "even");
 }
 
+/// Shows LT-12.
 #[test]
 fn a_run_starts_in_the_light_the_run_before_left() {
     let even = Prefs {
@@ -33,6 +35,7 @@ fn a_run_starts_in_the_light_the_run_before_left() {
     assert_eq!(Prefs::default().actions(&state), [Action::SceneLit(true)]);
 }
 
+/// Shows LT-12.
 #[test]
 fn a_file_that_says_nothing_of_the_light_or_something_else_is_lit() {
     let folder = tempfile::tempdir().expect("a temporary folder");
@@ -45,6 +48,7 @@ fn a_file_that_says_nothing_of_the_light_or_something_else_is_lit() {
     assert_eq!(light_of(r#"{"light": "candle"}"#), "lit");
 }
 
+/// Shows LT-12.
 #[test]
 fn the_light_stays_the_persons_choice_when_another_scan_or_folder_is_opened() {
     use crate::testing::{THICK_SCAN, id, three_series};

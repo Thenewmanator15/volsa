@@ -131,6 +131,7 @@ mod tests {
         assert!(!aside(&file).exists());
     }
 
+    /// Shows KF-05.
     #[test]
     fn every_kind_of_file_that_cannot_be_read_is_left_alone_then_put_aside_when_written_over() {
         let folder = tempfile::tempdir().expect("a temporary folder");
@@ -178,6 +179,7 @@ mod every_file_tests {
     use crate::prefs::{self, Prefs};
     use crate::settings;
 
+    /// Shows KF-05 and LO-07.
     #[test]
     fn each_of_the_five_kept_files_puts_one_it_cannot_read_aside_before_writing_another() {
         type Save = fn(&std::path::Path) -> std::io::Result<()>;

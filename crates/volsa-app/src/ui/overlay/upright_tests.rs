@@ -65,6 +65,7 @@ fn every_view() -> Vec<ViewTransform> {
     views
 }
 
+/// Shows SW-07.
 #[test]
 fn a_slice_from_above_has_the_patients_left_on_the_right_however_its_file_stores_it() {
     let fit = ViewTransform::fit();
@@ -83,6 +84,7 @@ fn a_slice_from_above_has_the_patients_left_on_the_right_however_its_file_stores
     assert_eq!(letters(&face_down, &fit, true), ["R", "L", "A", "P"]);
 }
 
+/// Shows SW-07.
 #[test]
 fn a_slice_from_the_front_or_the_side_is_the_way_round_the_plane_views_have_it() {
     let fit = ViewTransform::fit();
@@ -97,6 +99,7 @@ fn a_slice_from_the_front_or_the_side_is_the_way_round_the_plane_views_have_it()
     }
 }
 
+/// Shows SW-07.
 #[test]
 fn the_persons_own_flips_and_turns_do_to_every_slice_what_they_do_to_one_stored_upright() {
     let upright = placed(LEFT, BACK);

@@ -98,6 +98,7 @@ fn the_layout_keeps_the_active_viewport_within_those_shown() {
     assert_eq!(state.active, 0);
 }
 
+/// Shows SW-01.
 #[test]
 fn finishing_the_index_opens_the_most_detailed_series_once() {
     let mut state = loaded();
@@ -151,6 +152,7 @@ fn finishing_the_index_opens_the_most_detailed_series_once() {
     );
 }
 
+/// Shows UI-16.
 #[test]
 fn finishing_an_index_with_no_volume_fit_to_open_shows_the_scan_it_holds() {
     // Three slices are too few to be the best volume; with no other scan, they are shown.
@@ -207,6 +209,7 @@ fn skipped_files_are_one_notice_that_keeps_up_with_the_count() {
     assert_eq!(state.notices, Vec::new());
 }
 
+/// Shows UI-40.
 #[test]
 fn files_refused_unread_are_one_warning_that_says_why_each_was() {
     let refused = |entry: &str| volsa_dicom::Refused {
@@ -238,6 +241,7 @@ fn files_refused_unread_are_one_warning_that_says_why_each_was() {
     assert_eq!(state.notices, Vec::new());
 }
 
+/// Shows UI-13.
 #[test]
 fn a_skipped_file_is_named_by_its_last_part_whatever_the_folders_it_lies_in_are_called() {
     let mut index = three_series();

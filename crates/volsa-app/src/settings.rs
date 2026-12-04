@@ -106,6 +106,7 @@ mod tests {
         assert_eq!(load(&folder.path().join("never made"), "one"), Vec::new());
     }
 
+    /// Shows KF-02.
     #[test]
     fn a_file_that_cannot_be_read_holds_nothing_and_is_put_aside_not_written_over() {
         let folder = tempfile::tempdir().expect("a temporary folder");
@@ -133,6 +134,7 @@ mod tests {
         }
     }
 
+    /// Shows KF-02.
     #[test]
     fn a_file_that_is_not_even_text_is_put_aside_too() {
         let folder = tempfile::tempdir().expect("a temporary folder");

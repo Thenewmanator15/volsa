@@ -50,6 +50,7 @@ fn read_effect(entry: &str) -> Effect {
     }
 }
 
+/// Shows UI-34.
 #[test]
 fn opening_a_report_asks_a_worker_to_read_it() {
     let mut state = with_documents();
@@ -128,6 +129,7 @@ fn opening_the_report_already_open_reads_it_again_only_if_it_could_not_be_read()
     );
 }
 
+/// Shows UI-34.
 #[test]
 fn choosing_a_scan_closes_the_document() {
     let mut state = with_documents();
@@ -162,6 +164,7 @@ fn closing_the_document_closes_it_and_another_export_starts_with_none() {
     assert_eq!(state.document, None);
 }
 
+/// Shows UI-35.
 #[test]
 fn a_pdf_is_saved_by_one_piece_of_work_and_nothing_else() {
     let mut state = with_documents();
@@ -183,6 +186,7 @@ fn a_pdf_is_saved_by_one_piece_of_work_and_nothing_else() {
     }
 }
 
+/// Shows UI-16.
 #[test]
 fn an_export_of_documents_alone_opens_the_first_of_them() {
     let mut state = AppState::default();
@@ -194,6 +198,7 @@ fn an_export_of_documents_alone_opens_the_first_of_them() {
     assert_eq!(state.viewports[0].series, None);
 }
 
+/// Shows UI-16.
 #[test]
 fn any_series_opens_before_a_document() {
     // Scans first.
@@ -253,6 +258,7 @@ fn said(state: &AppState) -> Vec<String> {
     notices.map(|notice| notice.text.clone()).collect()
 }
 
+/// Shows SG-02.
 #[test]
 fn a_segmentation_opens_as_labels_only_onto_a_volume_of_its_study() {
     use crate::labels::{LabelsStatus, NOTHING_TO_LABEL, OTHER_STUDY};
@@ -283,6 +289,7 @@ fn a_segmentation_opens_as_labels_only_onto_a_volume_of_its_study() {
     assert_eq!(said(&state), [OTHER_STUDY]);
 }
 
+/// Shows SG-02.
 #[test]
 fn only_a_segmentation_opens_as_labels() {
     let mut state = super::scene_tests::ready();
