@@ -10,6 +10,8 @@ publish.workspace = true
 [dependencies]
 # Reads what `cargo metadata` says of the packages Volsa is built from.
 serde_json.workspace = true
+# The checksum of the parts list, in the release record.
+sha2.workspace = true
 # Writes the zip a release offers.
 zip.workspace = true
 

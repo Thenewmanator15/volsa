@@ -1,6 +1,6 @@
 //! The tests of the tasks in `main.rs`.
 
-use super::{EVERY_TEST, listed, passed_in, skipped_in, some_listed};
+use super::{Counts, EVERY_TEST, counts_in, listed, passed_in, skipped_in, some_listed};
 
 #[test]
 fn the_gate_runs_every_test_program_however_many_fail() {
@@ -75,4 +75,21 @@ fn only_the_line_that_sums_up_a_run_says_how_many_tests_passed() {
     for line in others {
         assert_eq!(passed_in(line), 0, "{line}");
     }
+}
+
+#[test]
+fn the_line_that_sums_up_a_run_says_how_many_passed_failed_and_were_ignored() {
+    let line = "test result: ok. 12 passed; 0 failed; 3 ignored; 0 measured; 9 filtered out";
+    let twelve = Counts {
+        passed: 12,
+        failed: 0,
+        ignored: 3,
+    };
+    assert_eq!(counts_in(line), twelve);
+    let failed = "test result: FAILED. 4 passed; 2 failed; 0 ignored; 0 measured";
+    assert_eq!(counts_in(failed).failed, 2);
+    assert_eq!(counts_in("running 12 tests"), Counts::default());
+    let mut sum = twelve;
+    sum.add(counts_in(failed));
+    assert_eq!((sum.passed, sum.failed, sum.ignored), (16, 2, 3));
 }

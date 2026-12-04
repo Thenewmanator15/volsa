@@ -10,6 +10,9 @@
 mod checks;
 #[cfg(test)]
 mod checks_tests;
+pub mod release;
+#[cfg(test)]
+mod release_tests;
 pub mod sbom;
 #[cfg(test)]
 mod sbom_tests;

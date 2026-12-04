@@ -18,6 +18,7 @@
 #![forbid(unsafe_code)]
 #![deny(missing_docs)]
 
+mod counts;
 mod dist;
 mod notices;
 mod records;
@@ -26,6 +27,8 @@ use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode, Stdio};
 use std::time::Instant;
+
+pub use counts::{Counts, counts_in};
 
 /// Longest a source file may be before it should be split.
 const MAX_FILE_LINES: usize = 400;
@@ -64,15 +67,17 @@ const FOLDERS: [&str; 2] = ["VOLSA_MODELS", "VOLSA_RUNTIME"];
 fn main() -> ExitCode {
     let task = std::env::args().nth(1).unwrap_or_default();
     let result = match task.as_str() {
-        "check" => check(),
+        "check" => check().map(drop),
         "coverage" => coverage(),
         "check-models" => check_models(),
         "notices" => notices::write(),
         "records" => records::write(),
         "sbom" => records::sbom::write(),
+        "record" => records::release::make(),
         "dist" => dist::make(&std::env::args().skip(2).collect::<Vec<_>>()),
         _ => Err(
-            "usage: cargo xtask <check|coverage|check-models|notices|records|sbom|dist>".to_owned(),
+            "usage: cargo xtask <check|coverage|check-models|notices|records|sbom|record|dist>"
+                .to_owned(),
         ),
     };
     match result {
@@ -84,8 +89,9 @@ fn main() -> ExitCode {
     }
 }
 
-/// Every gate, in the order a contributor would want to hear about failures.
-fn check() -> Result<(), String> {
+/// Every gate, in the order a contributor would want to hear about failures, and what the
+/// test run counted.
+fn check() -> Result<Counts, String> {
     run("cargo", &["fmt", "--all", "--", "--check"], &[])?;
     run(
         "cargo",
@@ -104,13 +110,14 @@ fn check() -> Result<(), String> {
     notices::up_to_date()?;
     records::up_to_date()?;
     records::sbom::up_to_date()?;
-    run("cargo", &EVERY_TEST, &[])?;
+    let counts = counts::counted(&EVERY_TEST)?;
     run("cargo", &["deny", "check"], &[])?;
     run(
         "cargo",
         &["doc", "--workspace", "--no-deps", "--all-features"],
         &[("RUSTDOCFLAGS", "-D warnings")],
-    )
+    )?;
+    Ok(counts)
 }
 
 /// Line coverage of each non-GPU crate, each held to the floor on its own.
@@ -258,11 +265,7 @@ fn skipped_in(line: &str) -> Option<&str> {
 /// How many tests a line of a test program's output says passed: the line that sums up a
 /// run reads `test result: ok. 1 passed; 0 failed;` and so on. Any other line says none.
 fn passed_in(line: &str) -> u32 {
-    let summed = line
-        .strip_prefix("test result: ")
-        .and_then(|rest| rest.split_once(". "));
-    let count = summed.and_then(|(_, counts)| counts.split_once(" passed"));
-    count.and_then(|(count, _)| count.parse().ok()).unwrap_or(0)
+    counts_in(line).passed
 }
 
 /// Print a command, run it, and turn a failure into an error naming the command.
