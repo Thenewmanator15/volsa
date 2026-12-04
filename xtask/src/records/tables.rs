@@ -1,6 +1,7 @@
 //! Reading the requirements and risks tables, line by line. A table is a header row, the
-//! row of dashes under it, and the rows after it up to the first line that is not a row. Its
-//! columns are found by their headings, so tables laid out differently read alike.
+//! row of dashes under it, and the rows after it up to the next section; a row set apart by a
+//! blank line is still a row of the table above it. Its columns are found by their headings,
+//! so tables laid out differently read alike.
 
 /// One requirement: a row of a table in the requirements whose header has "Requirement".
 pub struct Requirement {
@@ -76,16 +77,17 @@ fn rows(text: &str) -> Vec<Row<'_>> {
     let (mut found, mut section, mut headings) = (Vec::new(), "", None::<Vec<&str>>);
     for (index, line) in lines.iter().enumerate() {
         if let Some(heading) = line.strip_prefix("## ") {
-            section = heading.trim();
+            (section, headings) = (heading.trim(), None);
         }
         let dashes_follow = lines
             .get(index + 1)
             .is_some_and(|next| next.starts_with("|---"));
-        if !line.starts_with('|') {
-            headings = None;
-        } else if dashes_follow {
+        if !line.starts_with('|') || line.starts_with("|---") {
+            continue;
+        }
+        if dashes_follow {
             headings = Some(cells(line));
-        } else if let Some(names) = headings.as_ref().filter(|_| !line.starts_with("|---")) {
+        } else if let Some(names) = &headings {
             let cells = names.iter().copied().zip(cells(line)).collect();
             found.push(Row {
                 line: index + 1,

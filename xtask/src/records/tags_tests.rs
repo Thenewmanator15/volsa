@@ -100,7 +100,7 @@ fn a_recorded_check_shows_a_requirement_by_a_line_in_its_entry() {
     let text = "# Usability\n\n### Recorded check: lit 3D (2026-12-02)\n\nLooked at.\n\n\
                 Shows LT-01 and LT-02.\n";
     let (read, problems) = in_markdown("docs/quality/usability.md", text);
-    assert!(problems.is_empty());
+    assert_eq!(problems, Vec::<String>::new());
     assert_eq!(read[0].line, 7);
     assert_eq!(read[0].ids, ["LT-01", "LT-02"]);
     let entry = By::Entry("Recorded check: lit 3D (2026-12-02)".to_owned());

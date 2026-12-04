@@ -13,6 +13,8 @@ Words before the first table.
 | UI-01 | The window has a bar. It is at the top. | 7.1 | | a test |
 | UI-02 | The disclaimer is on screen. | 7.1 | R-UI-01, R-UI-02 | |
 
+| UI-03 | A row set apart by a blank line is still one. | | | |
+
 ## SL: sliders (13 November 2026)
 
 | ID | Requirement | Usability | Risk | Verified by |
@@ -24,15 +26,15 @@ Words before the first table.
 fn both_layouts_of_the_requirements_table_are_read_alike() {
     let read = requirements(REQUIREMENTS);
     let ids: Vec<&str> = read.iter().map(|one| one.id.as_str()).collect();
-    assert_eq!(ids, ["UI-01", "UI-02", "SL-01"]);
+    assert_eq!(ids, ["UI-01", "UI-02", "UI-03", "SL-01"]);
     let first = &read[0];
     assert_eq!(first.section, "UI: the window (design: made-up.md)");
     assert_eq!(first.words, "The window has a bar. It is at the top.");
     assert_eq!(first.risks, "");
     assert_eq!(first.line, 9);
     assert_eq!(read[1].risks, "R-UI-01, R-UI-02");
-    assert_eq!(read[2].section, "SL: sliders (13 November 2026)");
-    assert_eq!(read[2].line, 16);
+    assert_eq!(read[3].section, "SL: sliders (13 November 2026)");
+    assert_eq!(read[3].line, 18);
 }
 
 #[test]

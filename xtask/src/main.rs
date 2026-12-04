@@ -68,8 +68,11 @@ fn main() -> ExitCode {
         "coverage" => coverage(),
         "check-models" => check_models(),
         "notices" => notices::write(),
+        "records" => records::write(),
         "dist" => dist::make(&std::env::args().skip(2).collect::<Vec<_>>()),
-        _ => Err("usage: cargo xtask <check|coverage|check-models|notices|dist>".to_owned()),
+        _ => {
+            Err("usage: cargo xtask <check|coverage|check-models|notices|records|dist>".to_owned())
+        }
     };
     match result {
         Ok(()) => ExitCode::SUCCESS,
@@ -98,6 +101,7 @@ fn check() -> Result<(), String> {
     )?;
     file_lengths()?;
     notices::up_to_date()?;
+    records::up_to_date()?;
     run("cargo", &EVERY_TEST, &[])?;
     run("cargo", &["deny", "check"], &[])?;
     run(
