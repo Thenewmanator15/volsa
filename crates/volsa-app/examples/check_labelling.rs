@@ -20,11 +20,14 @@
 //! Nothing else is printed, and nothing that says what the scan is: no name, identifier, date
 //! or description.
 
+mod checking;
+
+use checking::until;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::sync::Arc;
 use std::sync::mpsc::channel;
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 use volsa_app::{Action, NoticeKind, SceneStatus, Session};
 use volsa_core::{Grid, SeriesId, Volume};
@@ -34,9 +37,6 @@ use volsa_models::{
     Wanted, budget, cards, free_memory, read_model, rungs, unheld, why_not,
 };
 use volsa_segment::{ModelChoice, Networks, choose, label, sizes};
-
-/// How long the workers may take over one thing before the check gives up.
-const PATIENCE: Duration = Duration::from_secs(300);
 
 fn main() -> ExitCode {
     let mut args = std::env::args_os().skip(1).map(PathBuf::from);
@@ -79,18 +79,6 @@ fn folder(variable: &str, what: &str) -> Result<PathBuf, String> {
     std::env::var_os(variable)
         .map(PathBuf::from)
         .ok_or_else(|| format!("{variable} must name {what}."))
-}
-
-/// Take in what the workers report until `done` holds.
-fn until(session: &mut Session, done: impl Fn(&Session) -> bool) -> Result<(), String> {
-    let started = Instant::now();
-    while !done(session) {
-        if started.elapsed() > PATIENCE {
-            return Err("Gave up waiting for the workers.".to_owned());
-        }
-        session.wait(Duration::from_millis(50));
-    }
-    Ok(())
 }
 
 /// Whether indexing has ended: the best series has been opened, or the export could not be.

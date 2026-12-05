@@ -9,6 +9,7 @@ use egui_wgpu::wgpu;
 
 use crate::colour::Colour;
 use crate::colour_table::ColourTable;
+use crate::drawing;
 
 /// The number of the group the bar's shader binds the colour table as.
 const COLOURS: u32 = 1;
@@ -44,32 +45,16 @@ impl ColourBarShader {
                 count: None,
             }],
         });
-        let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: Some("volsa colour bar"),
-            bind_group_layouts: &[Some(&layout), Some(colours.layout())],
-            immediate_size: 0,
-        });
-        let pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-            label: Some("volsa colour bar"),
-            layout: Some(&pipeline_layout),
-            vertex: wgpu::VertexState {
-                module: &shader,
-                entry_point: Some("vertex"),
-                compilation_options: wgpu::PipelineCompilationOptions::default(),
-                buffers: &[],
-            },
-            primitive: wgpu::PrimitiveState::default(),
-            depth_stencil: None,
-            multisample: wgpu::MultisampleState::default(),
-            fragment: Some(wgpu::FragmentState {
-                module: &shader,
-                entry_point: Some("fragment"),
-                compilation_options: wgpu::PipelineCompilationOptions::default(),
-                targets: &[Some(target.into())],
-            }),
-            multiview_mask: None,
-            cache: None,
-        });
+        let pipeline_layout =
+            drawing::layout_of(device, "volsa colour bar", &[&layout, colours.layout()]);
+        let parts = (&pipeline_layout, &shader);
+        let pipeline = drawing::over_target(
+            device,
+            "volsa colour bar",
+            parts,
+            ("vertex", "fragment"),
+            target.into(),
+        );
         Self {
             pipeline,
             layout,

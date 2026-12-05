@@ -71,11 +71,7 @@ impl VolumePipeline {
     ) -> Self {
         let shader = shader_reading_slabs(device, "volsa volume", source);
         let layout = bindings(device);
-        let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: Some("volsa volume"),
-            bind_group_layouts: &[Some(&layout)],
-            immediate_size: 0,
-        });
+        let pipeline_layout = crate::drawing::layout_of(device, "volsa volume", &[&layout]);
         let pipeline = drawing(device, (&pipeline_layout, &shader, FRAGMENT), target.into());
         let params = device.create_buffer(&wgpu::BufferDescriptor {
             label: Some("volsa volume parameters"),

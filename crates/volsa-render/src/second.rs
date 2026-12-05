@@ -9,8 +9,8 @@ use volsa_core::{Affine, Grid, HeldVolume, Patient, Voxel};
 
 use crate::lost;
 use crate::slice_pipeline::RenderError;
-use crate::upload::feed::{Ended, Feed, ReadySlab};
-use crate::upload::{CardRoom, Mapping, SlabPlan, UploadState, hand_texels};
+use crate::upload::feed::Feed;
+use crate::upload::{CardRoom, Handing, Mapping, SlabPlan, UploadState};
 use crate::volume_texture::texture;
 
 /// The compared scan as the device holds it, shared by every plane that draws it.
@@ -68,15 +68,10 @@ impl SecondOnCard {
 /// The compared scan being handed to the device.
 struct Upload {
     texture: Option<wgpu::Texture>,
-    feed: Feed,
+    /// Its slabs on their way, and how far they have got.
+    handing: Handing,
     dims: [u32; 3],
-    slabs: usize,
     patient_to_voxel: Affine<Patient, Voxel>,
-    mapping: Option<Mapping>,
-    in_hand: Option<(ReadySlab, u32)>,
-    taken: usize,
-    done: u64,
-    of: u64,
 }
 
 impl Drop for Upload {
@@ -130,15 +125,9 @@ impl SecondVolume {
         self.begun += 1;
         self.upload = Some(Upload {
             texture: Some(made),
-            feed,
+            handing: Handing::new(feed, slabs, bytes_of(dims)),
             dims,
-            slabs,
             patient_to_voxel,
-            mapping: None,
-            in_hand: None,
-            taken: 0,
-            done: 0,
-            of: bytes_of(dims),
         });
         Ok(())
     }
@@ -155,21 +144,17 @@ impl SecondVolume {
         let Some(upload) = self.upload.as_mut() else {
             return UploadState::Idle;
         };
-        let handed = upload.hand(queue, at_most_bytes);
-        queue.submit(std::iter::empty());
-        if lost::poll(device, wgpu::PollType::Poll).is_none() {
-            self.upload = None;
-            return UploadState::Failed(RenderError::DeviceLost);
-        }
-        if handed.is_err() {
-            self.upload = None;
-            return UploadState::Failed(RenderError::NoRoom);
-        }
-        if !upload.all_handed() {
-            return UploadState::Going {
-                done: upload.done,
-                of: upload.of,
-            };
+        // One texture, holding every slice.
+        let plan = SlabPlan::whole(upload.dims[2]);
+        let into = (upload.texture.as_slice(), &plan);
+        let handed = (upload.handing).hand_more((device, queue), into, upload.dims, at_most_bytes);
+        match handed {
+            Err(why) => {
+                self.upload = None;
+                return UploadState::Failed(why);
+            }
+            Ok(false) => return upload.handing.going(),
+            Ok(true) => {}
         }
         match self
             .upload
@@ -187,12 +172,8 @@ impl SecondVolume {
     /// Hand over all of it at once, waiting for each slab: for a device with no window.
     pub fn upload_whole(&mut self, device: &wgpu::Device, queue: &wgpu::Queue) -> UploadState {
         loop {
-            if let Some(upload) = self.upload.as_mut()
-                && upload.in_hand.is_none()
-                && upload.taken < upload.slabs
-                && let Ok(slab) = upload.feed.wait()
-            {
-                upload.take(slab);
+            if let Some(upload) = self.upload.as_mut() {
+                upload.handing.await_slab();
             }
             match self.continue_upload(device, queue, u64::MAX) {
                 UploadState::Going { .. } => {}
@@ -217,7 +198,7 @@ impl SecondVolume {
     #[must_use]
     pub fn bytes(&self) -> u64 {
         let held = self.held.as_ref().map_or(0, |held| bytes_of(held.dims()));
-        let coming = self.upload.as_ref().map_or(0, |upload| upload.of);
+        let coming = self.upload.as_ref().map_or(0, |upload| upload.handing.of);
         held + coming
     }
 
@@ -243,61 +224,6 @@ fn bytes_of(dims: [u32; 3]) -> u64 {
 }
 
 impl Upload {
-    fn take(&mut self, slab: ReadySlab) {
-        self.taken += 1;
-        self.mapping = Some(slab.mapping);
-        self.in_hand = (!slab.texels.is_empty()).then_some((slab, 0));
-    }
-
-    fn all_handed(&self) -> bool {
-        self.taken == self.slabs && self.in_hand.is_none()
-    }
-
-    /// Hand over whole slices that are ready, at most `at_most_bytes` and one slice at least.
-    fn hand(&mut self, queue: &wgpu::Queue, at_most_bytes: u64) -> Result<(), Ended> {
-        let [cols, rows, slices] = self.dims;
-        let in_a_slice = cols as usize * rows as usize;
-        let slice_bytes = (in_a_slice as u64 * 2).max(1);
-        let plan = SlabPlan::whole(slices);
-        let mut handed = 0;
-        while !self.all_handed() {
-            if self.in_hand.is_none() {
-                match self.feed.ready()? {
-                    Some(slab) => self.take(slab),
-                    None => break,
-                }
-                continue;
-            }
-            let left = at_most_bytes.saturating_sub(handed) / slice_bytes;
-            let fit = u32::try_from(left)
-                .unwrap_or(u32::MAX)
-                .max(u32::from(handed == 0));
-            let (Some((slab, gone)), Some(texture)) = (
-                self.in_hand.as_mut().filter(|_| fit > 0),
-                self.texture.as_ref(),
-            ) else {
-                break;
-            };
-            let first = slab.slices.start.saturating_add(*gone);
-            let wanted = first..first.saturating_add(fit).min(slab.slices.end);
-            let from = *gone as usize * in_a_slice;
-            let part = slab.texels.get(from..from + wanted.len() * in_a_slice);
-            let Some(part) = part.filter(|part| !part.is_empty()) else {
-                self.in_hand = None;
-                continue;
-            };
-            let one = std::slice::from_ref(texture);
-            hand_texels(queue, (one, &plan), self.dims, wanted.clone(), part);
-            handed += part.len() as u64 * 2;
-            *gone += wanted.end - wanted.start;
-            if wanted.end >= slab.slices.end {
-                self.in_hand = None;
-            }
-        }
-        self.done += handed;
-        Ok(())
-    }
-
     /// The scan as the device now holds it. `None` if its texture is gone.
     fn finish(&mut self, number: u64) -> Option<SecondOnCard> {
         let texture = self.texture.take()?;
@@ -308,7 +234,7 @@ impl Upload {
             number,
             dims: self.dims,
             patient_to_voxel: self.patient_to_voxel,
-            mapping: self.mapping?,
+            mapping: self.handing.mapping?,
         })))
     }
 }

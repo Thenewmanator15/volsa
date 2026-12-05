@@ -14,11 +14,14 @@
 //! With a folder given, the pictures are written there: they are pictures of the scan, to
 //! be kept as the scan is.
 
+mod checking;
+
+use checking::until;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::sync::Arc;
 use std::sync::mpsc::channel;
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 use volsa_app::{
     Action, LabelsStatus, NOWHERE_NEAR, NoticeKind, SceneStatus, Session, png, table_beside,
@@ -32,8 +35,6 @@ use volsa_volume::{PlaneKind, plane_of};
 const SIDE: u32 = 513;
 /// How many times a picture is drawn to time it; the middle time is given.
 const TIMES: usize = 5;
-/// How long the workers may take over one thing before the check gives up.
-const PATIENCE: Duration = Duration::from_secs(300);
 /// About how many voxels of the labels are looked at to find where they lie; of a larger
 /// volume, every few.
 const LOOKED_AT: usize = 4_000_000;
@@ -60,18 +61,6 @@ fn said(why: impl std::fmt::Display) -> String {
 
 fn yes(held: bool) -> &'static str {
     if held { "yes" } else { "NO" }
-}
-
-/// Take in what the workers report until `done` holds.
-fn until(session: &mut Session, done: impl Fn(&Session) -> bool) -> Result<(), String> {
-    let started = Instant::now();
-    while !done(session) {
-        if started.elapsed() > PATIENCE {
-            return Err("Gave up waiting for the workers.".to_owned());
-        }
-        session.wait(Duration::from_millis(50));
-    }
-    Ok(())
 }
 
 /// Whether indexing has ended: the best series has been opened, or the export could not be.

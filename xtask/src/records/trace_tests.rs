@@ -1,10 +1,10 @@
 //! The tests of the trace table and of holding a written file to the committed one.
 
 use super::checks::Records;
-use super::held_to;
 use super::tables::{Requirement, requirements};
 use super::tags::{By, Tag};
 use super::trace::trace;
+use super::{OUT_OF_DATE, held_to};
 
 const LIST: &str = "## UI: the window
 
@@ -100,19 +100,19 @@ fn the_trace_is_the_same_however_the_tags_were_found() {
 fn a_written_file_is_held_to_the_committed_one_whatever_ends_its_lines() {
     let file = "docs/quality/trace.md";
     assert_eq!(
-        held_to(file, Some("a\r\nb\r\n"), "a\nb\n", "records"),
+        held_to(file, Some("a\r\nb\r\n"), "a\nb\n", "records", OUT_OF_DATE),
         Ok(())
     );
     let stale = "docs/quality/trace.md is out of date: run `cargo xtask records` and commit the \
                  file";
     assert_eq!(
-        held_to(file, Some("a\n"), "b\n", "records"),
+        held_to(file, Some("a\n"), "b\n", "records", OUT_OF_DATE),
         Err(stale.to_owned())
     );
     let missing = "docs/quality/trace.md is missing: run `cargo xtask records` and commit the \
                    file";
     assert_eq!(
-        held_to(file, None, "b\n", "records"),
+        held_to(file, None, "b\n", "records", OUT_OF_DATE),
         Err(missing.to_owned())
     );
 }

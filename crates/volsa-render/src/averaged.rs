@@ -279,11 +279,7 @@ fn copying(
             count: None,
         }],
     });
-    let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-        label: Some("volsa lit average"),
-        bind_group_layouts: &[Some(&layout)],
-        immediate_size: 0,
-    });
+    let pipeline_layout = crate::drawing::layout_of(device, "volsa lit average", &[&layout]);
     let copy = drawing(device, (&pipeline_layout, &shader, FRAGMENT), shown.into());
     (copy, layout)
 }

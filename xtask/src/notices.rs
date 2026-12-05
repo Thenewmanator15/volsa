@@ -77,15 +77,8 @@ pub fn up_to_date() -> Result<(), String> {
 /// Whether the committed notices are the same as those written now, whatever ends their
 /// lines; if they are not, a sentence that says what to do.
 pub fn held_to(committed: Option<&str>, now: &str) -> Result<(), String> {
-    let same = committed.is_some_and(|committed| committed.replace("\r\n", "\n") == now);
-    let how = match committed {
-        _ if same => return Ok(()),
-        Some(_) => "is out of date with the packages Volsa is built from",
-        None => "is missing",
-    };
-    Err(format!(
-        "{FILE} {how}: run `cargo xtask notices` and commit the file"
-    ))
+    let stale = "is out of date with the packages Volsa is built from";
+    crate::records::held_to(FILE, committed, now, "notices", stale)
 }
 
 /// The notices, from what cargo says of the workspace now.

@@ -7,6 +7,8 @@ use std::ops::Range;
 
 use egui_wgpu::wgpu;
 
+use crate::drawing;
+
 mod blocks;
 mod curve;
 mod filled;
@@ -108,32 +110,15 @@ impl IntoSlices {
             label: Some("volsa into slices"),
             entries: &[read_as(0, wgpu::ShaderStages::FRAGMENT, reads)],
         });
-        let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: Some("volsa into slices"),
-            bind_group_layouts: &[Some(&layout)],
-            immediate_size: 0,
-        });
-        let pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-            label: Some("volsa into slices"),
-            layout: Some(&pipeline_layout),
-            vertex: wgpu::VertexState {
-                module: &shader,
-                entry_point: Some("across"),
-                compilation_options: wgpu::PipelineCompilationOptions::default(),
-                buffers: &[],
-            },
-            primitive: wgpu::PrimitiveState::default(),
-            depth_stencil: None,
-            multisample: wgpu::MultisampleState::default(),
-            fragment: Some(wgpu::FragmentState {
-                module: &shader,
-                entry_point: Some(entry),
-                compilation_options: wgpu::PipelineCompilationOptions::default(),
-                targets: &[Some(format.into())],
-            }),
-            multiview_mask: None,
-            cache: None,
-        });
+        let pipeline_layout = drawing::layout_of(device, "volsa into slices", &[&layout]);
+        let parts = (&pipeline_layout, &shader);
+        let pipeline = drawing::over_target(
+            device,
+            "volsa into slices",
+            parts,
+            ("across", entry),
+            format.into(),
+        );
         Self { pipeline, layout }
     }
 

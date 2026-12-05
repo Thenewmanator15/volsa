@@ -4,6 +4,7 @@
 use egui_wgpu::wgpu;
 
 use crate::colour_table::ColourTable;
+use crate::drawing;
 
 /// The compiled slice shader with the layouts of what it reads. Cheap to clone: every part
 /// is a handle on what the device holds once.
@@ -57,32 +58,19 @@ impl SliceShader {
         });
         let layout = bindings(device);
         let labels_layout = crate::slice_labels::layout(device);
-        let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: Some("volsa slice"),
-            bind_group_layouts: &[Some(&layout), Some(&labels_layout), Some(colours.layout())],
-            immediate_size: 0,
-        });
-        let pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-            label: Some("volsa slice"),
-            layout: Some(&pipeline_layout),
-            vertex: wgpu::VertexState {
-                module: &shader,
-                entry_point: Some("vertex"),
-                compilation_options: wgpu::PipelineCompilationOptions::default(),
-                buffers: &[],
-            },
-            primitive: wgpu::PrimitiveState::default(),
-            depth_stencil: None,
-            multisample: wgpu::MultisampleState::default(),
-            fragment: Some(wgpu::FragmentState {
-                module: &shader,
-                entry_point: Some("fragment"),
-                compilation_options: wgpu::PipelineCompilationOptions::default(),
-                targets: &[Some(target.into())],
-            }),
-            multiview_mask: None,
-            cache: None,
-        });
+        let pipeline_layout = drawing::layout_of(
+            device,
+            "volsa slice",
+            &[&layout, &labels_layout, colours.layout()],
+        );
+        let parts = (&pipeline_layout, &shader);
+        let pipeline = drawing::over_target(
+            device,
+            "volsa slice",
+            parts,
+            ("vertex", "fragment"),
+            target.into(),
+        );
         Self {
             pipeline,
             layout,

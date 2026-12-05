@@ -46,7 +46,9 @@ pub use fit::{
     Guess, Guessed, Guesses, MOST_GUESSES, NEAR_MOVE_MM, NEAR_TURN_DEGREES, fine_tune, fit_guessing,
 };
 pub use histogram::Histogram;
-pub use measure::{RegionStats, angle_degrees, distance_mm, ellipse_stats};
+pub use measure::{
+    RegionSamples, RegionStats, angle_degrees, distance_mm, ellipse_stats, region_grid,
+};
 pub use plane::{
     Plane, PlaneKind, central_voxel, clamped_into, nearest_slice, pitch_along, plane_of,
     position_on_slice, reslice, rises_along, scrolled,

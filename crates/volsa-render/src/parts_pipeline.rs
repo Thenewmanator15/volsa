@@ -6,6 +6,7 @@ use std::sync::OnceLock;
 use bytemuck::{Pod, Zeroable};
 use egui_wgpu::wgpu;
 
+use crate::drawing;
 use crate::gpu::Gpu;
 use crate::labels::LabelsOnDevice;
 use crate::on_device::FilledMaker;
@@ -64,32 +65,15 @@ impl PartsPipeline {
     pub fn new(device: &wgpu::Device, target: wgpu::TextureFormat) -> Self {
         let shader = device.create_shader_module(wgpu::include_wgsl!("parts.wgsl"));
         let layout = bindings(device);
-        let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: Some("volsa parts"),
-            bind_group_layouts: &[Some(&layout)],
-            immediate_size: 0,
-        });
-        let pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-            label: Some("volsa parts"),
-            layout: Some(&pipeline_layout),
-            vertex: wgpu::VertexState {
-                module: &shader,
-                entry_point: Some("vertex"),
-                compilation_options: wgpu::PipelineCompilationOptions::default(),
-                buffers: &[],
-            },
-            primitive: wgpu::PrimitiveState::default(),
-            depth_stencil: None,
-            multisample: wgpu::MultisampleState::default(),
-            fragment: Some(wgpu::FragmentState {
-                module: &shader,
-                entry_point: Some("fragment"),
-                compilation_options: wgpu::PipelineCompilationOptions::default(),
-                targets: &[Some(target.into())],
-            }),
-            multiview_mask: None,
-            cache: None,
-        });
+        let pipeline_layout = drawing::layout_of(device, "volsa parts", &[&layout]);
+        let parts = (&pipeline_layout, &shader);
+        let pipeline = drawing::over_target(
+            device,
+            "volsa parts",
+            parts,
+            ("vertex", "fragment"),
+            target.into(),
+        );
         let params = device.create_buffer(&wgpu::BufferDescriptor {
             label: Some("volsa parts parameters"),
             size: size_of::<Params>() as wgpu::BufferAddress,

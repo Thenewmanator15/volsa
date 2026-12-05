@@ -3,13 +3,9 @@
 
 use volsa_core::{Patient, Point};
 use volsa_dicom::Frame;
-use volsa_volume::RegionStats;
+use volsa_volume::{RegionSamples, RegionStats, region_grid};
 
 use super::{SlicePlacement, dot};
-
-/// The most samples taken across a region either way, as on the planes. A larger region is
-/// sampled more coarsely, so that no region takes long to measure.
-const MOST_ACROSS: f64 = 1024.0;
 
 /// One slice's values, row by row, borrowed from wherever they are kept: the decoded slice, or
 /// the series' volume.
@@ -109,26 +105,19 @@ pub fn frame_ellipse_stats(
         down,
     };
     let (reach_across, reach_down) = reach(frame.size, at, slice, &ellipse);
-    let (left, right) = overlap((-wide, wide), reach_across)?;
-    let (top, bottom) = overlap((-high, high), reach_down)?;
     let [along_rows, along_columns, _] = at.placement.columns();
     let finest = dot(along_rows, along_rows)
         .sqrt()
         .min(dot(along_columns, along_columns).sqrt());
-    let apart = (finest / 2.0).max((right - left).max(bottom - top) / MOST_ACROSS);
-    if !(apart > 0.0 && apart.is_finite()) {
-        return None;
-    }
-    let mut seen = Seen::default();
-    for down_mm in spread(top, bottom, apart) {
-        for across_mm in spread(left, right, apart) {
-            if (across_mm / wide).powi(2) + (down_mm / high).powi(2) > 1.0 {
-                continue;
-            }
-            let pixel = to_pixel.apply(ellipse.at(across_mm, down_mm));
-            if let Some(value) = frame.nearest(pixel.x, pixel.y) {
-                seen.take(value);
-            }
+    let region = [(-wide, wide), (-high, high)];
+    let mut seen = RegionSamples::default();
+    for (across_mm, down_mm) in region_grid(region, [reach_across, reach_down], finest)? {
+        if (across_mm / wide).powi(2) + (down_mm / high).powi(2) > 1.0 {
+            continue;
+        }
+        let pixel = to_pixel.apply(ellipse.at(across_mm, down_mm));
+        if let Some(value) = frame.nearest(pixel.x, pixel.y) {
+            seen.take(value);
         }
     }
     seen.stats(std::f64::consts::PI * wide * high)
@@ -153,65 +142,6 @@ fn reach(
             let [along, below] = ellipse.of(corner);
             (widen(across, along), widen(down, below))
         })
-}
-
-/// The part two stretches share, if they share any.
-fn overlap(one: (f64, f64), other: (f64, f64)) -> Option<(f64, f64)> {
-    let (from, to) = (one.0.max(other.0), one.1.min(other.1));
-    (from < to).then_some((from, to))
-}
-
-/// Where samples fall along a stretch: every `apart` millimetres, the first half a step in.
-fn spread(from: f64, to: f64, apart: f64) -> impl Iterator<Item = f64> + Clone {
-    let count = steps(((to - from) / apart).ceil());
-    (0..count).map(move |at| from + (f64::from(at) + 0.5) * apart)
-}
-
-/// The samples taken so far, summed up.
-#[derive(Default)]
-struct Seen {
-    count: usize,
-    sum: f64,
-    squares: f64,
-    least: Option<f32>,
-    most: Option<f32>,
-}
-
-impl Seen {
-    fn take(&mut self, value: f32) {
-        let wide = f64::from(value);
-        self.count += 1;
-        self.sum += wide;
-        self.squares += wide * wide;
-        self.least = Some(self.least.map_or(value, |least| least.min(value)));
-        self.most = Some(self.most.map_or(value, |most| most.max(value)));
-    }
-
-    fn stats(&self, area_mm2: f64) -> Option<RegionStats> {
-        let (min, max) = self.least.zip(self.most)?;
-        let count = self.count as f64;
-        let mean = self.sum / count;
-        // Rounding can leave a hair below zero where every value is the same.
-        let spread = (self.squares / count - mean * mean).max(0.0);
-        Some(RegionStats {
-            mean,
-            sd: spread.sqrt(),
-            min,
-            max,
-            area_mm2,
-            samples: self.count,
-        })
-    }
-}
-
-/// A count of steps that has been held to a small whole number already.
-#[expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_sign_loss,
-    reason = "held between 0 and just over MOST_ACROSS first"
-)]
-fn steps(count: f64) -> u32 {
-    count.clamp(0.0, MOST_ACROSS + 1.0) as u32
 }
 
 /// A pixel's place, checked to lie between 0 and the number of pixels first.

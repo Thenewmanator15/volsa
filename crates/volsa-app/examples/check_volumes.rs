@@ -10,11 +10,14 @@
 //! Series are called by their place in the export. The pictures written to the folder given
 //! are pictures of the scan: keep them as you would the scan.
 
+mod checking;
+
+use checking::until;
 use std::fmt::{Display, Write as _};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::sync::mpsc::channel;
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 use volsa_app::{Action, NoticeKind, SUGGESTED_NAME, SceneStatus, Session, gif, png};
 use volsa_core::{Grid, SeriesId, WindowLevel};
@@ -24,8 +27,6 @@ use volsa_render::{CutPlane, HeadlessScene, Look, SceneParams, SlicePlane, turnt
 const PICTURE: [u32; 2] = [1280, 800];
 /// The size of a turntable's pictures.
 const SMALL: [u32; 2] = [512, 320];
-/// How long the workers may take over one thing before the check gives up.
-const PATIENCE: Duration = Duration::from_secs(300);
 const LOOKS: [(&str, Look); 3] = [
     ("Surface", Look::Surface),
     ("VR", Look::Vr),
@@ -75,18 +76,6 @@ fn indexed(session: &Session) -> bool {
 
 fn ready(session: &Session) -> bool {
     session.state().scene.status == SceneStatus::Ready
-}
-
-/// Take in what the workers report until `done` holds.
-fn until(session: &mut Session, done: impl Fn(&Session) -> bool) -> Result<(), String> {
-    let started = Instant::now();
-    while !done(session) {
-        if started.elapsed() > PATIENCE {
-            return Err("Gave up waiting for the workers.".to_owned());
-        }
-        session.wait(Duration::from_millis(50));
-    }
-    Ok(())
 }
 
 fn select(session: &mut Session, id: &SeriesId) {

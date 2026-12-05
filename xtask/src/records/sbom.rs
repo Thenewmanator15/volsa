@@ -28,7 +28,8 @@ pub fn write() -> Result<(), String> {
 pub fn up_to_date() -> Result<(), String> {
     println!("\n==> {FILE} lists every part built into Volsa as it is now");
     let committed = fs::read_to_string(crate::workspace_root().join(FILE)).ok();
-    super::held_to(FILE, committed.as_deref(), &now()?, "sbom")
+    let now = now()?;
+    super::held_to(FILE, committed.as_deref(), &now, "sbom", super::OUT_OF_DATE)
 }
 
 /// The parts list as it would be written now.

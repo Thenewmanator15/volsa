@@ -31,11 +31,7 @@ impl CurveMaker {
         if_the_device_can(device, || {
             let shader = device.create_shader_module(wgpu::include_wgsl!("curve.wgsl"));
             let layout = bindings(device);
-            let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-                label: Some("volsa curve"),
-                bind_group_layouts: &[Some(&layout)],
-                immediate_size: 0,
-            });
+            let pipeline_layout = crate::drawing::layout_of(device, "volsa curve", &[&layout]);
             let pipeline = |entry| {
                 device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
                     label: Some("volsa curve"),

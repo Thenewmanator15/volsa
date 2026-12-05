@@ -9,10 +9,9 @@ use std::sync::Arc;
 use egui_wgpu::wgpu;
 use volsa_core::{Affine, Grid, HeldVolume, Patient, Voxel};
 
-use super::feed::{Ended, Feed, ReadySlab};
-use super::hand::hand_texels;
-use super::{CardRoom, Mapping, SlabPlan};
-use crate::lost;
+use super::feed::Feed;
+use super::hand::Handing;
+use super::{CardRoom, SlabPlan};
 use crate::on_device::BlocksMaker;
 use crate::slice_pipeline::RenderError;
 use crate::volume_pipeline::VolumePipeline;
@@ -40,7 +39,6 @@ pub enum UploadState {
 /// volume itself is with the thread that makes its slabs ready.
 struct Shape {
     dims: [u32; 3],
-    slabs: usize,
     patient_to_voxel: Affine<Patient, Voxel>,
     /// The smallest distance between neighbouring voxels, in millimetres.
     finest_mm: f64,
@@ -49,23 +47,12 @@ struct Shape {
 /// A volume being handed to the device.
 pub(crate) struct Upload {
     shape: Shape,
-    /// Its slabs as they are made ready, in order.
-    feed: Feed,
+    /// Its slabs on their way, and how far they have got.
+    handing: Handing,
     /// The textures its values go into, cut along its slices as `plan` says; given up if
     /// the volume never gets there.
     values: Vec<wgpu::Texture>,
     plan: SlabPlan,
-    /// How a texel stands for a value, once the first slab has said.
-    mapping: Option<Mapping>,
-    /// The slab in hand, and how many of its slices have been handed over.
-    in_hand: Option<(ReadySlab, u32)>,
-    /// How many slabs have been taken from the feed.
-    taken: usize,
-    done: u64,
-    of: u64,
-    /// The largest value in each block, which comes with the last slab for a device that
-    /// cannot work it out.
-    largest: Option<Vec<u16>>,
 }
 
 impl Drop for Upload {
@@ -104,26 +91,21 @@ impl VolumePipeline {
         let values = textures(device, (&plan, dims), format).ok_or(RenderError::NoRoom)?;
         let shape = Shape {
             dims,
-            slabs: held.slab_count(),
             patient_to_voxel: held.patient_to_voxel(),
             finest_mm: held.spacing_mm().into_iter().fold(f64::INFINITY, f64::min),
         };
+        let slabs = held.slab_count();
         let gather = self.blocks_maker(device).is_none();
         let Ok(feed) = Feed::start(held, format, gather) else {
             values.iter().for_each(wgpu::Texture::destroy);
             return Err(RenderError::NoRoom);
         };
+        let of = dims.into_iter().map(u64::from).product::<u64>() * 2;
         self.upload = Some(Upload {
             shape,
-            feed,
+            handing: Handing::new(feed, slabs, of),
             values,
             plan,
-            mapping: None,
-            in_hand: None,
-            taken: 0,
-            done: 0,
-            of: dims.into_iter().map(u64::from).product::<u64>() * 2,
-            largest: None,
         });
         Ok(())
     }
@@ -141,22 +123,16 @@ impl VolumePipeline {
         let Some(upload) = self.upload.as_mut() else {
             return UploadState::Idle;
         };
-        let handed = upload.hand(queue, at_most_bytes);
-        // Sent on its way now, so that the device holds no more than this frame's bytes.
-        queue.submit(std::iter::empty());
-        if lost::poll(device, wgpu::PollType::Poll).is_none() {
-            self.upload = None;
-            return UploadState::Failed(RenderError::DeviceLost);
-        }
-        if handed.is_err() {
-            self.upload = None;
-            return UploadState::Failed(RenderError::NoRoom);
-        }
-        if !upload.all_handed() {
-            return UploadState::Going {
-                done: upload.done,
-                of: upload.of,
-            };
+        let into = (upload.values.as_slice(), &upload.plan);
+        let handed =
+            (upload.handing).hand_more((device, queue), into, upload.shape.dims, at_most_bytes);
+        match handed {
+            Err(why) => {
+                self.upload = None;
+                return UploadState::Failed(why);
+            }
+            Ok(false) => return upload.handing.going(),
+            Ok(true) => {}
         }
         let Some(mut upload) = self.upload.take() else {
             return UploadState::Idle;
@@ -179,81 +155,13 @@ impl VolumePipeline {
     /// hand: for a device with no window, which has nothing to draw meanwhile. The window
     /// never does this.
     pub(crate) fn await_upload(&mut self) {
-        if let Some(upload) = self.upload.as_mut()
-            && upload.in_hand.is_none()
-            && upload.taken < upload.shape.slabs
-            && let Ok(slab) = upload.feed.wait()
-        {
-            upload.take(slab);
+        if let Some(upload) = self.upload.as_mut() {
+            upload.handing.await_slab();
         }
     }
 }
 
 impl Upload {
-    /// Take a slab from the feed in hand, with what it says of the whole volume.
-    fn take(&mut self, mut slab: ReadySlab) {
-        self.taken += 1;
-        self.mapping = Some(slab.mapping);
-        if let Some(largest) = slab.largest.take() {
-            self.largest = Some(largest);
-        }
-        // A slab with nothing to hand over is left as the textures start: nought.
-        self.in_hand = (!slab.texels.is_empty()).then_some((slab, 0));
-    }
-
-    /// Whether every slab has been taken and handed over.
-    fn all_handed(&self) -> bool {
-        self.taken == self.shape.slabs && self.in_hand.is_none()
-    }
-
-    /// Hand over whole slices of the slabs that are ready, at most `at_most_bytes` of them
-    /// and one slice at least; the bytes handed over. A slab still being made ready is not
-    /// waited for.
-    ///
-    /// # Errors
-    ///
-    /// [`Ended`] when the slabs stopped coming before the last.
-    fn hand(&mut self, queue: &wgpu::Queue, at_most_bytes: u64) -> Result<u64, Ended> {
-        let [cols, rows, _] = self.shape.dims;
-        let in_a_slice = cols as usize * rows as usize;
-        let slice_bytes = (in_a_slice as u64 * 2).max(1);
-        let mut handed = 0;
-        while !self.all_handed() {
-            if self.in_hand.is_none() {
-                match self.feed.ready()? {
-                    Some(slab) => self.take(slab),
-                    None => break,
-                }
-                continue;
-            }
-            let left = at_most_bytes.saturating_sub(handed) / slice_bytes;
-            let fit = u32::try_from(left)
-                .unwrap_or(u32::MAX)
-                .max(u32::from(handed == 0));
-            let Some((slab, gone)) = self.in_hand.as_mut().filter(|_| fit > 0) else {
-                break;
-            };
-            let first = slab.slices.start.saturating_add(*gone);
-            let slices = first..first.saturating_add(fit).min(slab.slices.end);
-            let from = *gone as usize * in_a_slice;
-            let part = slab.texels.get(from..from + slices.len() * in_a_slice);
-            let Some(part) = part.filter(|part| !part.is_empty()) else {
-                // Fewer texels than its slices say: what is left is nought.
-                self.in_hand = None;
-                continue;
-            };
-            let into = (self.values.as_slice(), &self.plan);
-            hand_texels(queue, into, self.shape.dims, slices.clone(), part);
-            handed += part.len() as u64 * 2;
-            *gone += slices.end - slices.start;
-            if first + (slices.end - slices.start) >= slab.slices.end {
-                self.in_hand = None;
-            }
-        }
-        self.done += handed;
-        Ok(handed)
-    }
-
     /// The volume as the device now holds it, with the largest value in each block worked
     /// out by the device or from what came with the last slab. `None` if its texture is
     /// gone.
@@ -272,7 +180,7 @@ impl Upload {
             .collect();
         let dims = self.shape.dims;
         let blocks = dims.map(|count| count.div_ceil(BLOCK));
-        let largest = match (maker, self.largest.take()) {
+        let largest = match (maker, self.handing.largest.take()) {
             (Some(maker), _) => maker.make((device, queue), (&views, self.plan.step), blocks),
             (None, gathered) => {
                 let halves = wgpu::TextureFormat::R16Float;
@@ -286,7 +194,7 @@ impl Upload {
             (values, views, largest),
             (self.plan.clone(), dims),
             (self.shape.patient_to_voxel, self.shape.finest_mm),
-            self.mapping?,
+            self.handing.mapping?,
         )
     }
 }

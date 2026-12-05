@@ -1,4 +1,5 @@
-//! The volume shader's source, and the pipelines made from it.
+//! The volume shader's source, and the names of its functions that the pipelines made from it
+//! draw with ([`crate::drawing`]).
 
 use egui_wgpu::wgpu;
 
@@ -18,32 +19,13 @@ pub(crate) fn source() -> String {
 pub(crate) const FRAGMENT: &str = "fragment";
 pub(crate) const FRAGMENT_LIT: &str = "fragment_lit";
 
-/// A pipeline that draws over the whole of a target with the shader, the function of it
-/// that works out a pixel, and the layout given.
+/// A pipeline that draws over the whole of a target with the volume shader, the function of
+/// it that works out a pixel, and the layout given.
 pub(crate) fn drawing(
     device: &wgpu::Device,
     (layout, shader, fragment): (&wgpu::PipelineLayout, &wgpu::ShaderModule, &str),
     target: wgpu::ColorTargetState,
 ) -> wgpu::RenderPipeline {
-    device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-        label: Some("volsa volume"),
-        layout: Some(layout),
-        vertex: wgpu::VertexState {
-            module: shader,
-            entry_point: Some("vertex"),
-            compilation_options: wgpu::PipelineCompilationOptions::default(),
-            buffers: &[],
-        },
-        primitive: wgpu::PrimitiveState::default(),
-        depth_stencil: None,
-        multisample: wgpu::MultisampleState::default(),
-        fragment: Some(wgpu::FragmentState {
-            module: shader,
-            entry_point: Some(fragment),
-            compilation_options: wgpu::PipelineCompilationOptions::default(),
-            targets: &[Some(target)],
-        }),
-        multiview_mask: None,
-        cache: None,
-    })
+    let parts = (layout, shader);
+    crate::drawing::over_target(device, "volsa volume", parts, ("vertex", fragment), target)
 }

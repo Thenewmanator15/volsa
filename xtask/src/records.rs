@@ -60,21 +60,27 @@ pub fn up_to_date() -> Result<(), String> {
     let records = gather()?;
     sound(&records)?;
     let committed = fs::read_to_string(crate::workspace_root().join(TRACE)).ok();
-    held_to(
-        TRACE,
-        committed.as_deref(),
-        &trace::trace(&records),
-        "records",
-    )
+    let now = trace::trace(&records);
+    held_to(TRACE, committed.as_deref(), &now, "records", OUT_OF_DATE)
 }
 
-/// Whether a committed file is the same as the one written now, whatever ends its lines; if
-/// it is not, a sentence that says what to do.
-pub fn held_to(file: &str, committed: Option<&str>, now: &str, task: &str) -> Result<(), String> {
+/// What is said of a committed record that is there and not what would be written now.
+pub const OUT_OF_DATE: &str = "is out of date";
+
+/// Whether a committed file is the same as the one `cargo xtask <task>` writes now, whatever
+/// ends its lines; if it is not, a sentence that says what to do, saying `stale` of one that
+/// is there and out of date. The trace, the parts list and the notices are each held so.
+pub fn held_to(
+    file: &str,
+    committed: Option<&str>,
+    now: &str,
+    task: &str,
+    stale: &str,
+) -> Result<(), String> {
     let same = committed.is_some_and(|committed| committed.replace("\r\n", "\n") == now);
     let how = match committed {
         _ if same => return Ok(()),
-        Some(_) => "is out of date",
+        Some(_) => stale,
         None => "is missing",
     };
     Err(format!(

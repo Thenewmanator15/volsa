@@ -5,6 +5,7 @@ use egui_wgpu::wgpu;
 
 use super::layout::bindings;
 use crate::colour_table::ColourTable;
+use crate::drawing;
 use crate::volume_texture::shader_reading_slabs;
 
 /// The compiled plane shader, the layout of what it reads and how it reads it. Cheap to
@@ -57,32 +58,16 @@ impl PlaneShader {
     ) -> Self {
         let shader = shader_reading_slabs(device, "volsa plane", source);
         let layout = bindings(device);
-        let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: Some("volsa plane"),
-            bind_group_layouts: &[Some(&layout), Some(colours.layout())],
-            immediate_size: 0,
-        });
-        let pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-            label: Some("volsa plane"),
-            layout: Some(&pipeline_layout),
-            vertex: wgpu::VertexState {
-                module: &shader,
-                entry_point: Some("vertex"),
-                compilation_options: wgpu::PipelineCompilationOptions::default(),
-                buffers: &[],
-            },
-            primitive: wgpu::PrimitiveState::default(),
-            depth_stencil: None,
-            multisample: wgpu::MultisampleState::default(),
-            fragment: Some(wgpu::FragmentState {
-                module: &shader,
-                entry_point: Some("fragment"),
-                compilation_options: wgpu::PipelineCompilationOptions::default(),
-                targets: &[Some(target.into())],
-            }),
-            multiview_mask: None,
-            cache: None,
-        });
+        let pipeline_layout =
+            drawing::layout_of(device, "volsa plane", &[&layout, colours.layout()]);
+        let parts = (&pipeline_layout, &shader);
+        let pipeline = drawing::over_target(
+            device,
+            "volsa plane",
+            parts,
+            ("vertex", "fragment"),
+            target.into(),
+        );
         Self {
             pipeline,
             layout,

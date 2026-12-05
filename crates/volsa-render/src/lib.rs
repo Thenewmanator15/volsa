@@ -17,6 +17,7 @@ mod camera;
 mod colour;
 mod colour_bar;
 mod colour_table;
+mod drawing;
 mod gpu;
 mod handle;
 mod labels;
