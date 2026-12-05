@@ -98,12 +98,17 @@ fn the_line_that_sums_up_a_run_says_how_many_passed_failed_and_were_ignored() {
 
 #[test]
 fn a_line_that_is_only_a_requirement_tag_is_not_counted_against_the_length_limit() {
-    let text = "/// What the test is about.\n\
-                /// Shows UI-05.\n\
-                    /// Shows UI-05 and UI-07.\n\
-                #[test]\n\
-                fn a_made_up_test() {}\n";
-    assert_eq!(counted_lines(text), 3);
+    // Written in pieces, so that no line of this file is a tag the records would read.
+    let doc = "///";
+    let text = [
+        format!("{doc} What the test is about."),
+        format!("{doc} Shows UI-05."),
+        format!("    {doc} Shows UI-05 and UI-07."),
+        "#[test]".to_owned(),
+        "fn a_made_up_test() {}".to_owned(),
+    ]
+    .join("\n");
+    assert_eq!(counted_lines(&text), 3);
     // A line that only starts like one, or does not read as one, is counted as any other.
     let others = "/// Shows the way.\n/// Shows UI-05\n// Shows UI-05.\n";
     assert_eq!(counted_lines(others), 3);
