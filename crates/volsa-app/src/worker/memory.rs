@@ -207,9 +207,11 @@ fn gigabytes(bytes: usize) -> String {
 pub(crate) const TESTS_FREE_MEMORY: volsa_models::FreeMemory =
     volsa_models::FreeMemory::Promised(64 << 30);
 
-/// How much more memory the system can give Volsa now, as the workers ask it. Under test it is
-/// always [`TESTS_FREE_MEMORY`], so that no test turns on how busy the computer running it is;
-/// a test about the figure gives its own with [`Workers::set_free_memory`].
+/// How much more memory the system can give Volsa now, as the workers and the labeller ask
+/// it. In this crate's unit tests it is always [`TESTS_FREE_MEMORY`], so that none of them
+/// turns on how busy the computer running it is; a test about the figure gives its own with
+/// [`Workers::set_free_memory`], or a stand-in labeller. The tests in `tests/` still ask the
+/// computer.
 pub(super) fn free_memory_now() -> volsa_models::FreeMemory {
     #[cfg(test)]
     return TESTS_FREE_MEMORY;

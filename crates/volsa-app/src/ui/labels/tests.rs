@@ -1,4 +1,5 @@
-//! The tests of opening label files from the window: what is said while they wait, and what is held.
+//! The tests of opening label files from the window: what is said while they wait, and what
+//! is held.
 
 use super::*;
 

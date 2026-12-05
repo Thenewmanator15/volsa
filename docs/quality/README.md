@@ -83,10 +83,13 @@ met, the number of risks, and the parts list's count and SHA-256. Commit it. The
 
 A test that waits for a worker should wait for the report it needs, taking reports as they
 come and giving up only after a patience no passing test reaches, and never for a set number
-of frames or milliseconds: a busy computer is slower than any number chosen. The workers in
-the tests are always promised 64 GiB of memory (`TESTS_FREE_MEMORY` in
-`crates/volsa-app/src/worker/memory.rs`), so no test turns on what else the computer is
-running; a test about that figure sets its own with `set_free_memory`.
+of frames or milliseconds: a busy computer is slower than any number chosen. In the unit
+tests of `volsa-app`, the workers and the labeller are always promised 64 GiB of memory
+(`TESTS_FREE_MEMORY` in `crates/volsa-app/src/worker/memory.rs`), so none of them turns on
+what else the computer is running; a test about that figure sets its own with
+`set_free_memory`, or, for labelling and plugins, gives a stand-in `Labeller`. The phantom
+tests in `crates/volsa-app/tests/` and the example programs still ask the computer, and so
+does every test that asks about the graphics cards.
 
 These still wait on a clock, taking a short quiet as proof that nothing more will happen, or
 count frames or askings. They pass on a busy computer today and are the ones to tighten first:

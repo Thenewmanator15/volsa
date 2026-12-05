@@ -163,7 +163,7 @@ impl Handing {
 
 /// Write whole slices of texels of a volume of `dims`, the first of them its slice
 /// `slices.start`, into each of its textures, cut as `plan` says, that holds any of them.
-pub(crate) fn hand_texels(
+fn hand_texels(
     queue: &wgpu::Queue,
     (values, plan): (&[wgpu::Texture], &SlabPlan),
     dims: [u32; 3],

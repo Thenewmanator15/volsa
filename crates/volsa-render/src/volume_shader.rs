@@ -1,5 +1,5 @@
-//! The volume shader's source, and the names of its functions that the pipelines made from it
-//! draw with ([`crate::drawing`]).
+//! The volume shader's source, the names of its functions, and the pipelines made from it
+//! (by way of [`crate::drawing`]).
 
 use egui_wgpu::wgpu;
 
@@ -21,7 +21,7 @@ pub(crate) const FRAGMENT_LIT: &str = "fragment_lit";
 
 /// A pipeline that draws over the whole of a target with the volume shader, the function of
 /// it that works out a pixel, and the layout given.
-pub(crate) fn drawing(
+pub(crate) fn volume_drawing(
     device: &wgpu::Device,
     (layout, shader, fragment): (&wgpu::PipelineLayout, &wgpu::ShaderModule, &str),
     target: wgpu::ColorTargetState,

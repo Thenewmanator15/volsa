@@ -57,6 +57,8 @@ fn step(started: Instant, name: &str, more: &str) {
     println!("{ms:>9.0} ms  {name:<12} {more}");
 }
 
+/// Take in what the workers report until `done` holds. Not the check programs' `until`: this
+/// one looks every 2 ms, since what it measures is how soon, and waits longer for a big scan.
 fn until(session: &mut Session, done: impl Fn(&Session) -> bool) -> Result<(), String> {
     let began = Instant::now();
     while !done(session) {

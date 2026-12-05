@@ -1,7 +1,8 @@
 //! How every picture is drawn: a pipeline that covers the whole of its target, the shader's
 //! vertex function placing the corners with no buffers to read and its fragment function
 //! working out each pixel. The slices, the planes, the volume, the parts, the colour bar and
-//! the work done on the device into slices all draw so.
+//! the work done on the device into slices all draw so. The layouts serve the compute
+//! pipelines too.
 
 use egui_wgpu::wgpu;
 

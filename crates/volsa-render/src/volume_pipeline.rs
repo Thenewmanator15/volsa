@@ -16,7 +16,7 @@ use crate::slice_pipeline::RenderError;
 use crate::smoothed::SmoothedTexture;
 use crate::upload::Upload;
 use crate::volume_params::{Params, shader_params};
-use crate::volume_shader::{self, FRAGMENT, drawing};
+use crate::volume_shader::{self, FRAGMENT, volume_drawing};
 use crate::volume_texture::{Placed, more_slabs_layout, placed_by_halving, shader_reading_slabs};
 
 mod ahead;
@@ -72,7 +72,7 @@ impl VolumePipeline {
         let shader = shader_reading_slabs(device, "volsa volume", source);
         let layout = bindings(device);
         let pipeline_layout = crate::drawing::layout_of(device, "volsa volume", &[&layout]);
-        let pipeline = drawing(device, (&pipeline_layout, &shader, FRAGMENT), target.into());
+        let pipeline = volume_drawing(device, (&pipeline_layout, &shader, FRAGMENT), target.into());
         let params = device.create_buffer(&wgpu::BufferDescriptor {
             label: Some("volsa volume parameters"),
             size: size_of::<Params>() as wgpu::BufferAddress,

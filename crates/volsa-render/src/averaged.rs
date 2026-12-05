@@ -10,7 +10,7 @@ use crate::lit_picture::LitPicture;
 use crate::scene::SceneParams;
 use crate::slice_pipeline::RenderError;
 use crate::volume_pipeline::VolumePipeline;
-use crate::volume_shader::{FRAGMENT, FRAGMENT_LIT, drawing};
+use crate::volume_shader::{FRAGMENT, FRAGMENT_LIT, volume_drawing};
 
 /// The format the pictures are averaged in: 16-bit floats, which have room for the sums
 /// that 8 bits have not.
@@ -218,7 +218,7 @@ impl VolumePipeline {
     pub(crate) fn averaging(&self, device: &wgpu::Device) -> &wgpu::RenderPipeline {
         let (layout, shader) = &self.parts;
         self.averaging
-            .get_or_init(|| drawing(device, (layout, shader, FRAGMENT_LIT), counted_in()))
+            .get_or_init(|| volume_drawing(device, (layout, shader, FRAGMENT_LIT), counted_in()))
     }
 
     /// A lit picture of the uploaded volume, read back: the average of every picture of the
@@ -280,6 +280,6 @@ fn copying(
         }],
     });
     let pipeline_layout = crate::drawing::layout_of(device, "volsa lit average", &[&layout]);
-    let copy = drawing(device, (&pipeline_layout, &shader, FRAGMENT), shown.into());
+    let copy = volume_drawing(device, (&pipeline_layout, &shader, FRAGMENT), shown.into());
     (copy, layout)
 }
