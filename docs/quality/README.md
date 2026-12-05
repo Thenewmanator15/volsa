@@ -74,3 +74,36 @@ whole gate and, only if it passes, writes `docs/releases/<version>.md`: the vers
 date, how many tests passed, failed and were ignored, the requirements met and those not yet
 met, the number of risks, and the parts list's count and SHA-256. Commit it. The hand-written
 `docs/acceptance-*.md` stay as they are.
+
+## Tests that wait
+
+A test that waits for a worker should wait for the report it needs, taking reports as they
+come and giving up only after a patience no passing test reaches, and never for a set number
+of frames or milliseconds: a busy computer is slower than any number chosen. The workers in
+the tests are always promised 64 GiB of memory (`TESTS_FREE_MEMORY` in
+`crates/volsa-app/src/worker/memory.rs`), so no test turns on what else the computer is
+running; a test about that figure sets its own with `set_free_memory`.
+
+These still wait on a clock, taking a short quiet as proof that nothing more will happen, or
+count frames or askings. They pass on a busy computer today and are the ones to tighten first:
+
+- `Bench::is_quiet` and `Bench::drain` in `crates/volsa-app/src/worker/tests.rs`: 400 ms
+  without a report is taken as the workers having said all they will;
+- `session.wait` for 300 ms, then nothing said: `session/annotation_tests.rs` (twice),
+  `session/kept_tests.rs`, `session/views_tests.rs`; and for 200 ms in
+  `session/value_tests.rs`;
+- a sleep, then a look: `ui/scene/rest_tests.rs` and `ui/scene/sharpen/tests.rs` (250 ms, for
+  the view to count as still), `worker/kept_saved_tests.rs` (50 ms),
+  `worker/plugins_adding_tests.rs` (300 ms);
+- a time held as the most a stop may take: `worker/plugins_adding_tests.rs` (800 ms),
+  `volsa-plugins` `run/tests.rs` (3 s) and `helper/tests.rs` (2 s), `volsa-models`
+  `tests/helper.rs` (2 s);
+- a count in place of a patience: `until_quiet` in `ui/scene/sharpen/tests.rs` (2,000 frames),
+  `ui/scene/rest_tests.rs` (10,000 frames for the volume to reach the card),
+  `ui/document/lines/tests.rs` (200 passes), and `time_from` in `volsa-render`
+  `offscreen_scene/timing_tests.rs` (1,000 askings).
+
+The longest patience is 5 minutes, in `worker/susceptibility/tests.rs`; then 120 s in the
+labelling stand-ins (`worker/labelling_stand_ins.rs`), `worker/labelling_look_tests.rs` and
+`crates/volsa-app/tests/phantom_disc.rs` and `phantom_head.rs`; most others give 60 s. Other
+paths in this list are under `crates/volsa-app/src/` unless another crate is named.

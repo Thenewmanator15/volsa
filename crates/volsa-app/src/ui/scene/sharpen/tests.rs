@@ -30,17 +30,24 @@ fn picture(scene: &SceneParams) -> Option<u32> {
     drawn_lit(scene).map(|lit| lit.picture)
 }
 
-/// A viewport whose device holds the whole of `volume`. It is handed over a little each frame
-/// and no frame waits for it, so this goes on for as many frames as it takes.
+/// Long enough for any device on any machine, however busy; a test that waits this long has
+/// failed.
+const PATIENCE: std::time::Duration = std::time::Duration::from_secs(60);
+
+/// A viewport whose device holds the whole of `volume`. It is handed over a little each frame,
+/// a little less on a busy machine, and no frame waits for it, so this goes on for as many
+/// frames as it takes.
 fn holding(render: &RenderState, volume: &std::sync::Arc<volsa_core::HeldVolume>) -> SceneView {
     let (mut view, ctx) = (SceneView::new(Some(render)), egui::Context::default());
-    let mut frames = 0;
+    let started = std::time::Instant::now();
     while view
         .keep_on_card(Some(render), Some(volume), &ctx)
         .is_none()
     {
-        frames += 1;
-        assert!(frames < 10_000, "the volume never reached the card");
+        assert!(
+            started.elapsed() < PATIENCE,
+            "the volume never reached the card"
+        );
         std::thread::yield_now();
     }
     view
@@ -329,14 +336,16 @@ fn the_window_is_asked_to_draw_again_while_a_still_view_sharpens_and_not_once_it
         let (drawn, _) = view.gpu.as_ref().expect("a device").drawn_and_averaged();
         (again, drawn)
     };
-    // The volume goes to the device, and the view, just changed, is drawn as a moving one.
-    for _ in 0..200 {
-        if view.has_picture() {
-            break;
-        }
+    // The volume goes to the device, over as many frames as that takes, and the view, just
+    // changed, is drawn as a moving one.
+    let started = std::time::Instant::now();
+    while !view.has_picture() {
+        assert!(
+            started.elapsed() < PATIENCE,
+            "the volume is on the device and drawn"
+        );
         let _ = frame(&mut view);
     }
-    assert!(view.has_picture(), "the volume is on the device and drawn");
     std::thread::sleep(Duration::from_millis(250));
     let (_, before) = frame(&mut view);
     // Still: that frame drew the first of its 48 pictures, and each but the last asks for

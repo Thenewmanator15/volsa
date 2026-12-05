@@ -24,9 +24,11 @@ fn full_picture(timing: &mut Timing, render: &RenderState, of: Timed) -> bool {
     due
 }
 
-/// Take in the time on its way, asking as each frame would: the asking never waits.
+/// Take in the time on its way, asking as each frame would: the asking never waits. A busy
+/// device takes longer to give it, so this asks for as long as a minute, not so many times.
 fn until_settled(timing: &mut Timing, render: &RenderState) {
-    for _ in 0..100_000 {
+    let started = std::time::Instant::now();
+    while started.elapsed() < std::time::Duration::from_secs(60) {
         timing.settle(&render.device);
         if !timing.is_waiting() {
             return;
