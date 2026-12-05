@@ -3,19 +3,23 @@
 
 use std::collections::HashMap;
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize};
 use std::sync::mpsc::Sender;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 
 use volsa_core::SeriesId;
-use volsa_dicom::{Index, IndexedSeries, SeriesSource};
+use volsa_dicom::{Index, SeriesSource};
 use volsa_labels::LabelSet;
 use volsa_render::CardRoom;
 
 use crate::action::{Action, Effect};
 use crate::cache::FrameCache;
-use crate::opening::OpeningAction;
 use crate::volume_store::VolumeStore;
+// What the tests of the workers take with `use super::*`.
+#[cfg(test)]
+use crate::opening::OpeningAction;
+#[cfg(test)]
+use std::sync::atomic::Ordering;
 
 mod adding;
 mod annotations;
@@ -266,83 +270,6 @@ impl Workers {
             Effect::FindSurface(ask) => self.find_surface(*ask),
             Effect::None => {}
         }
-    }
-
-    /// Open another source. Everything belonging to the one before is dropped at once; work
-    /// still running for it finds itself out of date and stops.
-    fn start_index(&self, path: PathBuf) {
-        let reading = self.shared.begin_reading();
-        let (shared, export) = (Arc::clone(&self.shared), reading.export);
-        self.spawn(move || {
-            let finished = shielded(|| shared.index_source(&path, reading));
-            if !finished && shared.is_reading(export) {
-                // Without this the window would wait for ever for the index.
-                let why = "This scan could not be read: the reader stopped on one of its files";
-                shared.say_of(
-                    export,
-                    Action::Opening(OpeningAction::Failed(why.to_owned())),
-                );
-            }
-        });
-    }
-
-    /// Decode the slices of a series that are not yet in the cache, those nearest `around`
-    /// first, and no more of them than `at_most` or than the cache can hold. None of a series
-    /// held as a volume, and one at most of a series whose volume is being built.
-    fn request_frames(&self, listed: &IndexedSeries, around: usize, at_most: usize) {
-        let shared = &self.shared;
-        let series = listed.info.id.clone();
-        // A held series' slices and windows come from its volume. One whose volume is being
-        // built is decoded there once; here only the slice shown, and not even that one when
-        // the volume already has it.
-        if self.say_windows(&series, around) {
-            return;
-        }
-        let building = lock(&shared.wanted_volume).as_ref() == Some(&series);
-        let at_most = if building { at_most.min(1) } else { at_most };
-        let number = shared.requests.fetch_add(1, Ordering::SeqCst) + 1;
-        lock(&shared.newest).insert(series.clone(), number);
-        let request = Arc::new(Request {
-            series,
-            around,
-            opened: shared.opened.load(Ordering::SeqCst),
-            number,
-        });
-        if building && self.shown_from_the_build(listed, &request) {
-            return;
-        }
-
-        let frame_bytes =
-            usize::try_from(listed.info.voxel_count() / listed.slices.len().max(1) as u64)
-                .unwrap_or(usize::MAX)
-                .saturating_mul(size_of::<f32>());
-        let room = (lock(&shared.cache).budget() / frame_bytes.max(1)).max(1);
-        let mut nearest: Vec<usize> = (0..listed.slices.len()).collect();
-        nearest.sort_by_key(|slice| slice.abs_diff(around));
-        nearest.truncate(room.min(at_most));
-        let wanted = {
-            let cache = lock(&shared.cache);
-            nearest
-                .into_iter()
-                .filter(|slice| !cache.contains(&request.series, *slice))
-                .collect()
-        };
-        let mut batches = opened::batches(listed, wanted).into_iter();
-        let Some(first) = batches.next() else {
-            return;
-        };
-        // The file holding the slice being shown is decoded before the others are begun, so
-        // that slice is always the first to arrive.
-        let shared = Arc::clone(&self.shared);
-        self.spawn(move || {
-            shared.decode(&first, &request);
-            for batch in batches {
-                let (shared, request) = (Arc::clone(&shared), Arc::clone(&request));
-                rayon::spawn_fifo(move || {
-                    shielded(|| shared.decode(&batch, &request));
-                });
-            }
-        });
     }
 
     fn spawn(&self, work: impl FnOnce() + Send + 'static) {

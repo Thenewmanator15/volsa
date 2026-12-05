@@ -1,12 +1,13 @@
 //! Indexing the source that is opened: its headers read and grouped, with progress said on
 //! the way, and the source kept for decoding.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 use volsa_dicom::{Index, index, open_source};
 
 use super::early::Reading;
-use super::{Shared, post};
+use super::{Shared, Workers, post, shielded};
 use crate::action::Action;
 use crate::opening::OpeningAction;
 
@@ -49,5 +50,25 @@ impl Shared {
         if self.end_reading(&reading, source) {
             self.say_of(export, said);
         }
+    }
+}
+
+impl Workers {
+    /// Open another source. Everything belonging to the one before is dropped at once; work
+    /// still running for it finds itself out of date and stops.
+    pub(super) fn start_index(&self, path: PathBuf) {
+        let reading = self.shared.begin_reading();
+        let (shared, export) = (Arc::clone(&self.shared), reading.export);
+        self.spawn(move || {
+            let finished = shielded(|| shared.index_source(&path, reading));
+            if !finished && shared.is_reading(export) {
+                // Without this the window would wait for ever for the index.
+                let why = "This scan could not be read: the reader stopped on one of its files";
+                shared.say_of(
+                    export,
+                    Action::Opening(OpeningAction::Failed(why.to_owned())),
+                );
+            }
+        });
     }
 }

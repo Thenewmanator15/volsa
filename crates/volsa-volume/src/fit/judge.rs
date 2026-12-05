@@ -2,8 +2,9 @@
 //! guesses it leaves.
 
 use super::copies::GaveUp;
+use super::finding::Searched;
 use super::guesses::{Guess, Guesses, MOST_GUESSES};
-use super::setup::{Searched, Setup};
+use super::setup::Setup;
 use super::verdict::{verdict, verdict_near};
 use super::{Fit, FitOutcome, LEAST_COVERED, PROBE_MM, Rigid};
 

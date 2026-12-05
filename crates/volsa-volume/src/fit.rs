@@ -13,6 +13,7 @@ mod cases;
 #[cfg(test)]
 mod cases_more;
 mod copies;
+mod finding;
 mod guesses;
 mod head;
 mod judge;

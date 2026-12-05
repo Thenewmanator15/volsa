@@ -1,9 +1,9 @@
 //! The grid of viewports: what each one draws, what is written over it, what is measured on
 //! it, and its mouse.
 
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Arc, Mutex};
 
-use egui::{Align2, Color32, Rect, Sense, Stroke, StrokeKind, Ui, vec2};
+use egui::{Align2, Color32, Rect, Sense, Stroke, StrokeKind, Ui};
 use egui_wgpu::RenderState;
 use volsa_core::{SeriesId, SeriesInfo, StudyInfo};
 use volsa_dicom::Frame;
@@ -13,13 +13,14 @@ use super::overlay;
 use super::theme;
 use crate::action::Action;
 use crate::measuring::SliceValues;
-use crate::state::{AppState, Layout};
+use crate::state::AppState;
 use crate::ui::commands::Request;
 pub use dropped::Carried;
 
 mod annotate;
 mod by_hand;
 mod by_keys;
+mod cells;
 mod colour;
 mod drawn;
 mod dropped;
@@ -33,6 +34,9 @@ mod value;
 mod wipe;
 
 pub(in crate::ui) use by_hand::view_axes;
+use cells::narrowed;
+pub use cells::{grid, message, pixel_aspect};
+use drawn::slice;
 pub(super) use mouse::turned as wheel_turned;
 pub use picture::save as save_slice;
 pub use tools::Drafts;
@@ -132,66 +136,6 @@ impl Pane<'_> {
             .find(|study| study.series.iter().any(|s| s.id == *id))?;
         Some((study.series.iter().find(|series| series.id == *id)?, study))
     }
-}
-
-/// The areas the viewports of a layout take: one, two side by side, or two rows of two.
-pub fn grid(area: Rect, layout: Layout) -> Vec<Rect> {
-    let (across, down) = match layout {
-        Layout::One => (1_u8, 1_u8),
-        Layout::TwoAcross => (2, 1),
-        Layout::TwoByTwo => (2, 2),
-    };
-    let cell = vec2(
-        (area.width() - GAP * f32::from(across - 1)) / f32::from(across),
-        (area.height() - GAP * f32::from(down - 1)) / f32::from(down),
-    );
-    let place = |row: u8, col: u8| {
-        let (row, col) = (f32::from(row), f32::from(col));
-        let min = area.min + vec2(col * (cell.x + GAP), row * (cell.y + GAP));
-        Rect::from_min_size(min, cell)
-    };
-    (0..down)
-        .flat_map(|row| (0..across).map(move |col| place(row, col)))
-        .collect()
-}
-
-/// What to write over a viewport that has no picture to show: why not. `None` when the slice
-/// is there to be drawn, or there is no such viewport.
-pub fn message(state: &AppState, viewport: usize, has_frame: bool) -> Option<String> {
-    let viewport = state.viewports.get(viewport)?;
-    let Some(series) = &viewport.series else {
-        return Some("No series is shown here".to_owned());
-    };
-    if let Some(reason) = state.failed.get(&(series.clone(), viewport.slice)) {
-        return Some(format!("This slice could not be decoded\n{reason}"));
-    }
-    (!has_frame).then(|| "Loading…".to_owned())
-}
-
-/// How many times taller than wide one pixel of the series shown is: the distance between
-/// rows over the distance between columns. 1 when nothing is shown or the files do not say.
-pub fn pixel_aspect(state: &AppState, viewport: usize) -> f32 {
-    let shown = state
-        .viewports
-        .get(viewport)
-        .and_then(|viewport| viewport.series.as_ref());
-    let spacing = shown
-        .and_then(|id| state.series(id))
-        .map(|series| series.info.spacing_mm);
-    match spacing {
-        Some([between_cols, between_rows, _]) if between_cols > 0.0 && between_rows > 0.0 => {
-            narrowed(between_rows / between_cols)
-        }
-        _ => 1.0,
-    }
-}
-
-#[expect(
-    clippy::cast_possible_truncation,
-    reason = "ratios and screen lengths are small numbers"
-)]
-fn narrowed(value: f64) -> f32 {
-    value as f32
 }
 
 /// Draw the viewports of the current layout into `area`, and turn what the mouse does over
@@ -310,68 +254,6 @@ fn written_over(ui: &Ui, pane: &Pane<'_>, drawn: bool) {
         ui.painter()
             .rect_stroke(pane.cell, 0, line, StrokeKind::Inside);
     }
-}
-
-/// Upload the slice a viewport shows if it is not the one already uploaded, set window and
-/// view, and queue the drawing. False when the slice is not there yet or cannot be shown.
-fn slice(
-    ui: &Ui,
-    pane: &Pane<'_>,
-    slices: &Slices<'_>,
-    gpu: &mut Gpu,
-    render: &RenderState,
-) -> bool {
-    let Some(viewport) = pane.state.viewports.get(pane.at) else {
-        return false;
-    };
-    let Some(series) = &viewport.series else {
-        gpu.uploaded = None;
-        return false;
-    };
-    gpu.from_card = from_card::draw(ui, pane, slices, &gpu.plane, render);
-    if gpu.from_card {
-        return true;
-    }
-    let map = crate::susceptibility::shown(pane.state, series);
-    let wanted = (series.clone(), viewport.slice, map);
-    let mut pipeline = gpu.pipeline.lock().unwrap_or_else(PoisonError::into_inner);
-    if gpu.uploaded.as_ref() != Some(&wanted) {
-        let cached = (slices.frame)(series, viewport.slice);
-        let Some(frame) = cached else {
-            return false;
-        };
-        let (device, queue) = (&render.device, &render.queue);
-        gpu.coloured = colour::texture(ui.ctx(), &frame);
-        let grey = gpu.coloured.is_none();
-        let put = || {
-            let numbers = picture::numbers(&frame.values);
-            pipeline.upload_numbers((device, queue), frame.rows, frame.cols, numbers)
-        };
-        if grey && crate::stopwatch::handing(put).is_err() {
-            return false;
-        }
-        gpu.uploaded = Some(wanted);
-    }
-    let size = [pane.cell.width(), pane.cell.height()];
-    let aspect = pixel_aspect(pane.state, pane.at);
-    if let Some(picture) = &gpu.coloured {
-        colour::draw(ui, pane.cell, &pane.shown, picture, aspect);
-        return true;
-    }
-    let labels = slices
-        .labels
-        .filter(|_| crate::labels::on_study(pane.state, series));
-    let place = pane
-        .series()
-        .and_then(|(info, _)| info.voxel_to_patient.as_ref());
-    let place = place.map(|place| (place, viewport.slice));
-    pipeline.labels(&render.device, labels, pane.state.labels.overlay, place);
-    pipeline.colour(pane.state.colour_in(pane.at));
-    pipeline.set_params(&render.queue, viewport.wl, &pane.shown, size, aspect);
-    let draw = drawn::DrawSlice(Arc::clone(&gpu.pipeline));
-    ui.painter()
-        .add(egui_wgpu::Callback::new_paint_callback(pane.cell, draw));
-    true
 }
 
 #[cfg(test)]
