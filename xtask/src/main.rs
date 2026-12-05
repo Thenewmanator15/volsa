@@ -5,9 +5,9 @@
 //! documentation. Every test program runs even when one fails; any other failing step stops it
 //! there. `cargo xtask check --no-gpu-tests` has the tests that draw on a graphics device skip
 //! their work, for CI's Windows job, whose only device is slow software graphics.
-//! `cargo xtask coverage` measures line coverage of the crates that need no GPU and fails
-//! below the floor. The few files that cannot run without a graphics card or the networks'
-//! runtime are left out of the count.
+//! `cargo xtask coverage` measures line coverage of every crate and fails when one is below
+//! its floor. The tests that draw skip their work, and the files that cannot run without a
+//! graphics device or the networks' runtime are left out of the count (the module `coverage`).
 //! `cargo xtask check-models` holds the labelling of a scan against `SynthSeg`'s own answers,
 //! on a computer that has the networks: it runs the tests the other two tasks leave out,
 //! which need a model folder and the networks' runtime. Without them it does nothing.
@@ -26,6 +26,7 @@
 #![deny(missing_docs)]
 
 mod counts;
+mod coverage;
 mod dist;
 mod notices;
 mod records;
@@ -39,26 +40,6 @@ pub use counts::{Counts, counts_in};
 
 /// Longest a source file may be before it should be split.
 const MAX_FILE_LINES: usize = 400;
-/// Lowest acceptable line coverage, in percent, for each crate in [`COVERED_CRATES`].
-const COVERAGE_FLOOR: &str = "80";
-/// Crates whose tests need no GPU and so carry the coverage floor. See [`NOT_COUNTED`].
-const COVERED_CRATES: [&str; 7] = [
-    "volsa-core",
-    "volsa-dicom",
-    "volsa-volume",
-    "volsa-labels",
-    "volsa-models",
-    "volsa-segment",
-    "volsa-plugins",
-];
-
-/// Source files left out of a crate's count, as a pattern over their paths: what is in them
-/// runs only with the networks' runtime loaded or a graphics card in the computer, and
-/// neither is there when the gate runs. The paths are written with either slash.
-const NOT_COUNTED: [(&str, &str); 1] = [(
-    "volsa-models",
-    r"volsa-models[/\\]src[/\\](runtime|cards)(\.rs|[/\\]opened\.rs)$",
-)];
 
 /// What the gate has cargo test: every crate's tests, each test program run to its end
 /// however many before it failed, so that one failure does not hide another. Cargo still
@@ -82,7 +63,7 @@ fn main() -> ExitCode {
     let asked: Vec<String> = std::env::args().skip(2).collect();
     let result = match task.as_str() {
         "check" => gpu_tests_asked(&asked).and_then(check).map(drop),
-        "coverage" => coverage(),
+        "coverage" => coverage::measure(),
         "check-models" => check_models(),
         "notices" => notices::write(),
         "records" => records::write(),
@@ -159,25 +140,6 @@ fn check(gpu_tests: bool) -> Result<Counts, String> {
         &[("RUSTDOCFLAGS", "-D warnings")],
     )?;
     Ok(counts)
-}
-
-/// Line coverage of each non-GPU crate, each held to the floor on its own.
-fn coverage() -> Result<(), String> {
-    for name in COVERED_CRATES {
-        let mut args = vec![
-            "llvm-cov",
-            "--package",
-            name,
-            "--all-features",
-            "--fail-under-lines",
-            COVERAGE_FLOOR,
-        ];
-        if let Some((_, files)) = NOT_COUNTED.iter().find(|(owner, _)| *owner == name) {
-            args.extend(["--ignore-filename-regex", files]);
-        }
-        run("cargo", &args, &[])?;
-    }
-    Ok(())
 }
 
 /// Every ignored test of the crates in [`WITH_MODELS`], one at a time and each in a process

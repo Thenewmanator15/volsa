@@ -54,7 +54,11 @@ jobs:
         run: rustup show
       - name: Install cargo-llvm-cov
         run: cargo install --locked cargo-llvm-cov
-      - name: Coverage floor on the crates that need no GPU
+      # What the check job installs to build volsa-app on Linux, without the Vulkan driver:
+      # here the tests that draw skip their work, and the files that need a device are not counted.
+      - name: Libraries to build the window
+        run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev
+      - name: Coverage floor on every crate, the code that needs a GPU left out
         run: cargo xtask coverage
 
   book:

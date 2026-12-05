@@ -94,6 +94,24 @@ The variable is read in `crates/volsa-render/src/testing.rs` and
 helpers there, so that it is left out too. `cargo xtask check` with no option takes the variable
 away for the test step, whatever the shell holds, and `cargo xtask record` always runs every test.
 
+## Coverage floors
+
+`cargo xtask coverage` measures the line coverage of each crate and fails when one is below its
+floor; CI runs it on Linux, with no graphics device. The tests that draw skip their work there,
+and the task has them skip it on every computer, so that a computer with a graphics card
+measures what CI does. The files whose code runs only on a graphics device or with the
+networks' runtime are left out of the count; they are listed in `xtask/src/coverage.rs`. A new
+file of `volsa-render` whose code all needs a device goes in that list; one that also holds work
+done on the processor stays counted.
+
+`volsa-render` and `volsa-app` were first held to a floor on 5 December 2026. Measured then on
+Windows, so counted, they stood at 87.37% (3,088 lines counted, the 27 files and folders that
+need a device left out) and 87.33% to 87.34% over two runs (31,585 lines, nothing left out).
+Their floors are those figures rounded down, less one: 86% each. The other seven crates keep
+the floor of 80% they had. When a crate's coverage rises well past its floor, raise the floor
+with it. CI measures on Linux, where code only for Windows is not built and code only for Linux
+is; the margin of one percent is meant to cover that, and the first CI run shows whether it does.
+
 ## Tests that wait
 
 A test that waits for a worker should wait for the report it needs, taking reports as they

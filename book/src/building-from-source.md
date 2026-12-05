@@ -64,9 +64,11 @@ repository to a file in it. ci.yml also builds the guide with mdBook.
 cargo xtask coverage
 ```
 
-measures line coverage of `volsa-core`, `volsa-dicom`, `volsa-volume`, `volsa-labels`,
-`volsa-models` and `volsa-segment` and fails below 80% on any of them. The two files that need
-the runtime or a graphics card, `runtime.rs` and `cards.rs`, are left out of the count. It
+measures line coverage of every crate and fails when one is below its floor: 80% for
+`volsa-core`, `volsa-dicom`, `volsa-volume`, `volsa-labels`, `volsa-models`, `volsa-segment` and
+`volsa-plugins`, and 86% for `volsa-render` and `volsa-app`. The tests that draw on a graphics
+device skip their work, and the files that need the runtime or a graphics device, listed in
+`xtask/src/coverage.rs`, are left out of the count, as CI has neither. It
 needs `cargo install --locked cargo-llvm-cov`.
 
 ```bash
