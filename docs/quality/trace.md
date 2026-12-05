@@ -1762,8 +1762,8 @@ Ctrl+1 to Ctrl+5 show the tabs View, Measure, 3D, Labels and Tools, and M still 
 - `crates/volsa-app/src/ui/commands/tests.rs::no_two_commands_share_a_key`
 - `crates/volsa-app/src/ui/commands/tests.rs::the_help_lists_every_command_with_a_key`
 - `crates/volsa-app/src/ui/commands/tests.rs::the_panel_is_folded_by_a_key_as_the_series_list_is_and_each_tab_is_shown_by_its_action`
-- `crates/volsa-app/src/ui/help.rs::the_list_of_keys_has_the_ones_for_measuring_and_the_screen`
-- `crates/volsa-app/src/ui/help.rs::the_list_is_whole_in_a_large_window_with_its_bar_still_drawn`
+- `crates/volsa-app/src/ui/help/tests.rs::the_list_of_keys_has_the_ones_for_measuring_and_the_screen`
+- `crates/volsa-app/src/ui/help/tests.rs::the_list_is_whole_in_a_large_window_with_its_bar_still_drawn`
 
 ### UT-C-05
 
