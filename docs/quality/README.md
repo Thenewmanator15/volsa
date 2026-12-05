@@ -27,6 +27,10 @@ A test that shows more than one names them all, `/// Shows UI-05 and UI-07.` or
 requirements table has them. When you rename or move the test, the line goes with it; nothing
 else needs to change. Then run `cargo xtask records` and commit `trace.md` with the test.
 
+A line that is only a tag is a record, not code: `cargo xtask check` does not count it
+towards the 400 lines a source file may hold. A line that only starts like a tag, or does not
+read as one, counts as any other.
+
 A recorded check in `usability.md`, or a measurement in `docs/measurements/`, shows a
 requirement by a line of its own in its entry, under the entry's heading:
 

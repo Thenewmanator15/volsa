@@ -291,9 +291,10 @@ fn run(program: &str, args: &[&str], env: &[(&str, &str)]) -> Result<(), String>
     }
 }
 
-/// Fail if any Rust source file is longer than [`MAX_FILE_LINES`].
+/// Fail if any Rust source file is longer than [`MAX_FILE_LINES`], its tags not counted.
 fn file_lengths() -> Result<(), String> {
-    println!("\n==> file lengths (at most {MAX_FILE_LINES} lines per source file)");
+    let most = format!("at most {MAX_FILE_LINES} lines per source file, tags not counted");
+    println!("\n==> file lengths ({most})");
     let root = workspace_root();
     let mut files = Vec::new();
     for folder in ["crates", "xtask"] {
@@ -303,7 +304,7 @@ fn file_lengths() -> Result<(), String> {
     for file in files {
         let text = std::fs::read_to_string(&file)
             .map_err(|error| format!("could not read {}: {error}", file.display()))?;
-        let lines = text.lines().count();
+        let lines = counted_lines(&text);
         if lines > MAX_FILE_LINES {
             too_long.push(format!("{} has {lines} lines", file.display()));
         }
@@ -313,6 +314,12 @@ fn file_lengths() -> Result<(), String> {
     } else {
         Err(format!("files over the limit: {}", too_long.join("; ")))
     }
+}
+
+/// The lines of a source file that count against [`MAX_FILE_LINES`]: all but those that are
+/// only a requirement tag (`/// Shows UI-05.`), which are records, not code.
+fn counted_lines(text: &str) -> usize {
+    text.lines().filter(|line| !records::is_tag(line)).count()
 }
 
 /// Collect every `.rs` file under `folder`, skipping build output.

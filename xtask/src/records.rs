@@ -64,6 +64,11 @@ pub fn up_to_date() -> Result<(), String> {
     held_to(TRACE, committed.as_deref(), &now, "records", OUT_OF_DATE)
 }
 
+/// Whether a line of Rust is a requirement tag, `/// Shows UI-05.`, and nothing else.
+pub fn is_tag(line: &str) -> bool {
+    matches!(tags::shown(line), Some(Ok(_)))
+}
+
 /// What is said of a committed record that is there and not what would be written now.
 pub const OUT_OF_DATE: &str = "is out of date";
 

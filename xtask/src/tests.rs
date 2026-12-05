@@ -1,6 +1,8 @@
 //! The tests of the tasks in `main.rs`.
 
-use super::{Counts, EVERY_TEST, counts_in, listed, passed_in, skipped_in, some_listed};
+use super::{
+    Counts, EVERY_TEST, counted_lines, counts_in, listed, passed_in, skipped_in, some_listed,
+};
 
 #[test]
 fn the_gate_runs_every_test_program_however_many_fail() {
@@ -92,4 +94,17 @@ fn the_line_that_sums_up_a_run_says_how_many_passed_failed_and_were_ignored() {
     let mut sum = twelve;
     sum.add(counts_in(failed));
     assert_eq!((sum.passed, sum.failed, sum.ignored), (16, 2, 3));
+}
+
+#[test]
+fn a_line_that_is_only_a_requirement_tag_is_not_counted_against_the_length_limit() {
+    let text = "/// What the test is about.\n\
+                /// Shows UI-05.\n\
+                    /// Shows UI-05 and UI-07.\n\
+                #[test]\n\
+                fn a_made_up_test() {}\n";
+    assert_eq!(counted_lines(text), 3);
+    // A line that only starts like one, or does not read as one, is counted as any other.
+    let others = "/// Shows the way.\n/// Shows UI-05\n// Shows UI-05.\n";
+    assert_eq!(counted_lines(others), 3);
 }
