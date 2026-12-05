@@ -126,7 +126,7 @@ impl Labeller for ThisComputer {
     }
 
     fn free_memory(&self) -> FreeMemory {
-        volsa_models::free_memory()
+        crate::worker::memory::free_memory_now()
     }
 
     fn today(&self) -> String {

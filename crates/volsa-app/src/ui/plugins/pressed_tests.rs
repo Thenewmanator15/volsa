@@ -108,17 +108,14 @@ fn a_session_with_a_scan() -> (Session, Folders) {
     let (sender, reports) = channel();
     let kept_in = Some(settings.path().to_owned());
     let mut session = Session::new(sender, reports, 1 << 24, kept_in);
-    // The stand-in helper says it held 64 MiB at most, and the computer that it has 32 GiB to
-    // give, so that what this computer has free as the test runs decides nothing.
+    // The stand-in helper says it held 64 MiB at most. What this computer has free as the test
+    // runs decides nothing: under test the workers are always promised the same.
     let helper = InProcessStarter {
         opener: Threshold::default(),
         peak: 64 << 20,
         ..InProcessStarter::default()
     };
     session.workers().set_plugin_starter(Arc::new(helper));
-    session
-        .workers()
-        .set_free_memory(|| volsa_models::FreeMemory::Promised(32 << 30));
     let chosen = LabellingAction::SetRuntimeFolder(runtime.path().to_owned());
     session.dispatch(Action::Labelling(chosen));
     let export = tempfile::tempdir().expect("a folder");

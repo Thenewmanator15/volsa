@@ -276,6 +276,13 @@ fn what_the_computer_has_is_read_with_the_card_volsa_draws_on_found_by_its_name(
 }
 
 #[test]
+fn under_test_this_computer_is_promised_the_same_memory_whatever_it_has_free() {
+    use super::labeller::{Labeller, ThisComputer};
+    let promised = ThisComputer::default().free_memory();
+    assert_eq!(promised, crate::worker::TESTS_FREE_MEMORY);
+}
+
+#[test]
 fn the_free_memory_is_what_the_system_can_promise_or_failing_that_the_physical() {
     assert_eq!(free_bytes(FreeMemory::Promised(12 * GIB)), 12 * GIB);
     assert_eq!(free_bytes(FreeMemory::Physical(4 * GIB)), 4 * GIB);

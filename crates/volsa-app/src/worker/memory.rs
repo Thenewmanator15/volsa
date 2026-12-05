@@ -202,7 +202,28 @@ fn gigabytes(bytes: usize) -> String {
     format!("{gigabytes:.1}")
 }
 
+/// What the workers are told the system can give Volsa when a test does not say: 64 GiB.
+#[cfg(test)]
+pub(crate) const TESTS_FREE_MEMORY: volsa_models::FreeMemory =
+    volsa_models::FreeMemory::Promised(64 << 30);
+
+/// How much more memory the system can give Volsa now, as the workers ask it. Under test it is
+/// always [`TESTS_FREE_MEMORY`], so that no test turns on how busy the computer running it is;
+/// a test about the figure gives its own with [`Workers::set_free_memory`].
+pub(super) fn free_memory_now() -> volsa_models::FreeMemory {
+    #[cfg(test)]
+    return TESTS_FREE_MEMORY;
+    #[cfg(not(test))]
+    volsa_models::free_memory()
+}
+
 impl Workers {
+    /// How much more memory the workers are told the system can give Volsa now.
+    #[cfg(test)]
+    pub(crate) fn free_memory(&self) -> volsa_models::FreeMemory {
+        (lock(&self.shared.free_memory))()
+    }
+
     /// Have the workers ask `free` how much memory the system can give, in place of the
     /// system itself, for tests.
     #[cfg(test)]

@@ -93,6 +93,14 @@ fn notice_texts(session: &Session) -> Vec<&str> {
 }
 
 #[test]
+fn a_test_session_is_promised_the_same_memory_whatever_the_computer_has_free() {
+    // Otherwise every test that builds a volume would fail when other programs hold the
+    // memory of the computer it runs on.
+    let promised = session().workers().free_memory();
+    assert_eq!(promised, crate::worker::TESTS_FREE_MEMORY);
+}
+
+#[test]
 fn opening_a_zip_shows_its_most_detailed_series_without_any_error() {
     let (_folder, zip) = zip_of(&three_series_files());
     let mut session = session();

@@ -49,6 +49,8 @@ mod views;
 mod volume;
 
 pub use labels::{MAX_LABEL_FILE_BYTES, NAMES_NOT_READ, table_beside};
+#[cfg(test)]
+pub(crate) use memory::TESTS_FREE_MEMORY;
 use request::{Batch, Request};
 #[cfg(test)]
 pub(crate) use second::TOO_LARGE as TOO_LARGE_TO_COMPARE;
@@ -161,7 +163,7 @@ impl Workers {
             slab_bytes: AtomicUsize::new(held::SLAB_BYTES),
             told_no_room: AtomicBool::new(false),
             putting_away: Mutex::new(()),
-            free_memory: Mutex::new(Box::new(volsa_models::free_memory)),
+            free_memory: Mutex::new(Box::new(memory::free_memory_now)),
             me: me.clone(),
             source: Mutex::new(None),
             opened: AtomicU64::new(0),
