@@ -1,16 +1,38 @@
 # Keeps the pinned Actions, the Rust workspace's crates and the model converter's
 # Python packages up to date.
+#
+# Once a month, and grouped, so that each kind opens at most one request a month for the
+# minor and patch updates rather than one for every package. A major update, which may need
+# code changed, still comes in a request of its own. egui, eframe and egui-wgpu are released
+# together and egui-wgpu brings the one wgpu in the tree, so that family moves as one, majors
+# too: updated apart they would not build.
+#
+# A package goes in the first group it matches, so the egui and wgpu group comes first.
 version: 2
 updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
+    groups:
+      minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
   - package-ecosystem: "cargo"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
+    groups:
+      egui-and-wgpu:
+        patterns: ["egui*", "eframe", "epaint*", "emath", "ecolor", "wgpu*", "naga*"]
+      minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
   - package-ecosystem: "pip"
     directory: "/tools/synthseg-to-onnx"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
+    groups:
+      minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
