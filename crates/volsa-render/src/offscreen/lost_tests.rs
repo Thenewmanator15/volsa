@@ -9,8 +9,12 @@ fn ramp() -> Vec<f32> {
     (0..16u8).map(f32::from).collect()
 }
 
-/// A renderer holding the ramp, or `None` with a printed notice on a machine with no adapter.
+/// A renderer holding the ramp, or `None` with a printed notice on a machine with no adapter
+/// or when [`crate::testing::NO_GPU_TESTS`] is set.
 fn holding_the_ramp() -> Option<Headless> {
+    if crate::testing::no_gpu_tests() {
+        return None;
+    }
     match Headless::new() {
         Ok(mut gpu) => {
             gpu.upload(4, 4, &ramp()).expect("uploads");

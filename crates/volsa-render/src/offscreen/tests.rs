@@ -16,8 +16,12 @@ pub(super) fn centre(rgba: &[u8], col: usize, row: usize) -> u8 {
     rgba[(y * 60 + x) * 4]
 }
 
-/// A renderer, or `None` with a printed notice on a machine with no graphics adapter.
+/// A renderer, or `None` with a printed notice on a machine with no graphics adapter or when
+/// [`crate::testing::NO_GPU_TESTS`] is set.
 pub(super) fn headless() -> Option<Headless> {
+    if crate::testing::no_gpu_tests() {
+        return None;
+    }
     match Headless::new() {
         Ok(gpu) => Some(gpu),
         Err(RenderError::NoAdapter) => {

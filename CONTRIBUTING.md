@@ -49,7 +49,9 @@ cargo install --locked cargo-llvm-cov
 
 Volsa is built and tried on Windows. The continuous integration also runs the gate on Ubuntu,
 where it first installs `libgtk-3-dev`, and `mesa-vulkan-drivers`, a Vulkan driver in software,
-so that the drawing tests run without a graphics card.
+so that the drawing tests run without a graphics card. On Windows it runs
+`cargo xtask check --no-gpu-tests`, which has the tests that draw on a graphics device skip their
+work, since there they would draw on slow software graphics; see `docs/quality/README.md`.
 
 The tests of `volsa-render` draw with a graphics device. On a computer with two,
 `WGPU_POWER_PREF=high` has them use the faster one, and `WGPU_BACKEND` (`dx12` or `vulkan`)

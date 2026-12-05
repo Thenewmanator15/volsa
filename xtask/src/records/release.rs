@@ -45,7 +45,8 @@ pub fn make() -> Result<(), String> {
             "the working tree has changes not committed: commit them first, {why}"
         ));
     }
-    let counts = crate::check()?;
+    // A release is checked in full: the tests that draw on a graphics device run too.
+    let counts = crate::check(true)?;
     let records = super::gather()?;
     let (parts, sbom_sha256) = parts_list()?;
     let seconds = SystemTime::now().duration_since(UNIX_EPOCH);

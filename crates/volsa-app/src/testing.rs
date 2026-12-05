@@ -5,12 +5,14 @@ use volsa_dicom::testkit::{MemorySource, SliceOptions, classic_slice};
 use volsa_dicom::{Index, index};
 
 mod comparing;
+mod device;
 pub mod documents;
 pub mod patient;
 pub mod spill;
 mod volumes;
 
 pub use comparing::thick_scan_compared;
+pub use device::{a_device, a_render_state, lose};
 pub use volumes::{cube, held_of};
 
 /// Thirty 4 × 4 slices, series number 1.
@@ -267,27 +269,6 @@ pub fn written_labels() -> (Vec<u8>, String) {
     )
 }
 
-/// A graphics device with no window and its queue, as the window's are, or `None` with a
-/// printed notice on a computer with no graphics adapter, not even a software one. An adapter
-/// that will not start is not a reason to skip a test, and stops it.
-pub fn a_device() -> Option<(egui_wgpu::wgpu::Device, egui_wgpu::wgpu::Queue)> {
-    match volsa_render::HeadlessScene::new() {
-        Ok(scene) => Some(scene.device()),
-        Err(volsa_render::RenderError::NoAdapter) => {
-            eprintln!("skipped: no graphics adapter here, not even a software one");
-            None
-        }
-        Err(other) => panic!("{other}"),
-    }
-}
-
-/// Lose a graphics device, as a test may: destroy it, and wait for what it was doing to end,
-/// which is when a destroyed device says so. A real reset is never provoked.
-pub fn lose(device: &egui_wgpu::wgpu::Device) {
-    device.destroy();
-    let _ = device.poll(egui_wgpu::wgpu::PollType::wait_indefinitely());
-}
-
 /// A made-up picture of 16 x 16 pixels, series number 9, whose file says nothing of where it
 /// lies in the patient.
 pub const PICTURE: &str = "1.2.3.9";
@@ -367,18 +348,4 @@ pub fn showing_a_scan_of(modality: &str, rescale_type: Option<&str>) -> crate::s
     let (viewport, series) = (0, id(KIND_SCAN));
     reduce(&mut state, Action::SelectSeries { viewport, series });
     state
-}
-
-/// The graphics device as the window has it, made on the one adapter every device with no window
-/// shares; `None` with a printed notice on a computer with no graphics adapter, not even a
-/// software one. An adapter that will not start is not a reason to skip a test, and stops it.
-pub fn a_render_state() -> Option<egui_wgpu::RenderState> {
-    match volsa_render::render_state_without_a_window() {
-        Ok(render) => Some(render),
-        Err(volsa_render::RenderError::NoAdapter) => {
-            eprintln!("skipped: no graphics adapter here, not even a software one");
-            None
-        }
-        Err(other) => panic!("{other}"),
-    }
 }

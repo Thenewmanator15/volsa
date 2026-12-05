@@ -1,13 +1,64 @@
 //! The tests of the tasks in `main.rs`.
 
+use std::ffi::OsStr;
+use std::process::Command;
+
 use super::{
-    Counts, EVERY_TEST, counted_lines, counts_in, listed, passed_in, skipped_in, some_listed,
+    Counts, EVERY_TEST, NO_GPU_TESTS, counted_lines, counts_in, gpu_tests_asked, gpu_tests_in,
+    listed, passed_in, skipped_in, some_listed, workspace_root,
 };
 
 #[test]
 fn the_gate_runs_every_test_program_however_many_fail() {
     // Cargo otherwise stops at the first test program that fails, and hides the rest.
     assert!(EVERY_TEST.contains(&"--no-fail-fast"), "{EVERY_TEST:?}");
+}
+
+#[test]
+fn the_gate_leaves_out_the_tests_that_draw_only_when_asked_and_refuses_anything_else() {
+    let asked = |words: &[&str]| -> Vec<String> { words.iter().map(|&w| w.to_owned()).collect() };
+    assert_eq!(gpu_tests_asked(&asked(&[])), Ok(true));
+    assert_eq!(gpu_tests_asked(&asked(&["--no-gpu-tests"])), Ok(false));
+    let usage = Err("usage: cargo xtask check [--no-gpu-tests]".to_owned());
+    let wrong: [&[&str]; 4] = [
+        &["--no-gpu-test"],
+        &["--no-gpu-tests", "--no-gpu-tests"],
+        &["--local"],
+        &[""],
+    ];
+    for words in wrong {
+        assert_eq!(gpu_tests_asked(&asked(words)), usage, "{words:?}");
+    }
+}
+
+#[test]
+fn the_test_step_sets_the_variable_only_when_asked_and_otherwise_takes_it_away() {
+    let variable = |gpu_tests: bool| {
+        let mut command = Command::new("cargo");
+        // As if the shell that started the gate held it already.
+        command.env(NO_GPU_TESTS, "1");
+        gpu_tests_in(&mut command, gpu_tests);
+        let envs: Vec<_> = command.get_envs().collect();
+        assert_eq!(envs.len(), 1, "{envs:?}");
+        assert_eq!(envs[0].0, OsStr::new(NO_GPU_TESTS));
+        envs[0].1.map(OsStr::to_owned)
+    };
+    assert_eq!(variable(false).as_deref(), Some(OsStr::new("1")));
+    // A full run takes it away, so that a shell that has it set does not skip those tests.
+    assert_eq!(variable(true), None);
+}
+
+#[test]
+fn the_crates_whose_tests_draw_read_the_variable_the_gate_sets() {
+    let read = format!("const NO_GPU_TESTS: &str = \"{NO_GPU_TESTS}\";");
+    let readers = [
+        "crates/volsa-render/src/testing.rs",
+        "crates/volsa-app/src/testing/device.rs",
+    ];
+    for path in readers {
+        let text = std::fs::read_to_string(workspace_root().join(path)).expect("readable");
+        assert!(text.contains(&read), "{path} does not hold {read}");
+    }
 }
 
 #[test]

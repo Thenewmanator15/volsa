@@ -39,7 +39,10 @@ jobs:
       - name: Install cargo-deny
         run: cargo install --locked cargo-deny
       - name: Every quality gate
-        run: cargo xtask check
+        # On Windows the tests that draw on a graphics device skip their work: the only device
+        # there is slow software graphics (volsa-render's tests alone took 9 minutes), and the
+        # Linux job runs them. Every other step and test runs on both.
+        run: cargo xtask check ${{ runner.os == 'Windows' && '--no-gpu-tests' || '' }}
 
   coverage:
     runs-on: ubuntu-latest

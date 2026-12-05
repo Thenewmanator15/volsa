@@ -3,7 +3,8 @@
 //! `cargo xtask check` runs every quality gate in order: formatting, lints, file length, the
 //! third-party notices, the records and the parts list, tests, licence and advisory checks,
 //! documentation. Every test program runs even when one fails; any other failing step stops it
-//! there.
+//! there. `cargo xtask check --no-gpu-tests` has the tests that draw on a graphics device skip
+//! their work, for CI's Windows job, whose only device is slow software graphics.
 //! `cargo xtask coverage` measures line coverage of the crates that need no GPU and fails
 //! below the floor. The few files that cannot run without a graphics card or the networks'
 //! runtime are left out of the count.
@@ -64,6 +65,12 @@ const NOT_COUNTED: [(&str, &str); 1] = [(
 /// fails at the end if any did, and so does the gate.
 const EVERY_TEST: [&str; 4] = ["test", "--workspace", "--all-features", "--no-fail-fast"];
 
+/// What `cargo xtask check` is asked, to leave out the tests that draw on a graphics device.
+const NO_GPU_OPTION: &str = "--no-gpu-tests";
+/// The variable that has those tests skip their work, set for the test step only. The tests of
+/// `volsa-render` and `volsa-app` read it in their `testing` modules.
+const NO_GPU_TESTS: &str = "VOLSA_NO_GPU_TESTS";
+
 /// The crates with tests that need a model folder and the runtime. Such a test is marked
 /// `ignore`, so that the other tasks pass it by.
 const WITH_MODELS: [&str; 3] = ["volsa-models", "volsa-segment", "volsa-plugins"];
@@ -72,15 +79,16 @@ const FOLDERS: [&str; 2] = ["VOLSA_MODELS", "VOLSA_RUNTIME"];
 
 fn main() -> ExitCode {
     let task = std::env::args().nth(1).unwrap_or_default();
+    let asked: Vec<String> = std::env::args().skip(2).collect();
     let result = match task.as_str() {
-        "check" => check().map(drop),
+        "check" => gpu_tests_asked(&asked).and_then(check).map(drop),
         "coverage" => coverage(),
         "check-models" => check_models(),
         "notices" => notices::write(),
         "records" => records::write(),
         "sbom" => records::sbom::write(),
         "record" => records::release::make(),
-        "dist" => dist::make(&std::env::args().skip(2).collect::<Vec<_>>()),
+        "dist" => dist::make(&asked),
         _ => Err(
             "usage: cargo xtask <check|coverage|check-models|notices|records|sbom|record|dist>"
                 .to_owned(),
@@ -95,9 +103,31 @@ fn main() -> ExitCode {
     }
 }
 
+/// Whether `cargo xtask check` is to run the tests that draw on a graphics device: yes, unless
+/// asked [`NO_GPU_OPTION`]. Anything else asked is refused, so that a misspelt option is not
+/// passed by.
+fn gpu_tests_asked(asked: &[String]) -> Result<bool, String> {
+    match asked {
+        [] => Ok(true),
+        [option] if option == NO_GPU_OPTION => Ok(false),
+        _ => Err(format!("usage: cargo xtask check [{NO_GPU_OPTION}]")),
+    }
+}
+
+/// Has `command` run the tests that draw on a graphics device, or has them skip their work:
+/// [`NO_GPU_TESTS`] taken away or set, whatever the shell that started the gate holds.
+fn gpu_tests_in(command: &mut Command, gpu_tests: bool) {
+    if gpu_tests {
+        command.env_remove(NO_GPU_TESTS);
+    } else {
+        command.env(NO_GPU_TESTS, "1");
+    }
+}
+
 /// Every gate, in the order a contributor would want to hear about failures, and what the
-/// test run counted.
-fn check() -> Result<Counts, String> {
+/// test run counted. Without `gpu_tests`, the tests that draw on a graphics device skip their
+/// work; every other step and test runs all the same.
+fn check(gpu_tests: bool) -> Result<Counts, String> {
     run("cargo", &["fmt", "--all", "--", "--check"], &[])?;
     run(
         "cargo",
@@ -116,7 +146,12 @@ fn check() -> Result<Counts, String> {
     notices::up_to_date()?;
     records::up_to_date()?;
     records::sbom::up_to_date()?;
-    let counts = counts::counted(&EVERY_TEST)?;
+    if !gpu_tests {
+        println!(
+            "\n==> the tests that draw on a graphics device skip their work ({NO_GPU_OPTION})"
+        );
+    }
+    let counts = counts::counted(&EVERY_TEST, gpu_tests)?;
     run("cargo", &["deny", "check"], &[])?;
     run(
         "cargo",

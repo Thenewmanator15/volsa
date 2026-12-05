@@ -10,8 +10,12 @@ use super::*;
 use crate::gpu::Gpu;
 use crate::slice_pipeline::RenderError;
 
-/// A device with no window, or `None` with a printed notice on a machine with no adapter.
+/// A device with no window, or `None` with a printed notice on a machine with no adapter or
+/// when [`crate::testing::NO_GPU_TESTS`] is set.
 fn started() -> Option<Gpu> {
+    if crate::testing::no_gpu_tests() {
+        return None;
+    }
     match Gpu::start() {
         Ok(gpu) => Some(gpu),
         Err(RenderError::NoAdapter) => {

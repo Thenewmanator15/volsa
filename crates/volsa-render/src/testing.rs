@@ -156,8 +156,28 @@ pub(crate) fn scene_of(volume: &Volume, view: NamedView, look: Look) -> ScenePar
     }
 }
 
-/// A scene renderer, or `None` with a printed notice on a machine with no graphics adapter.
+/// The variable `cargo xtask check --no-gpu-tests` sets for the test programs. With it set,
+/// every test that would start a graphics device to draw on skips its work, saying so: the
+/// Windows job of CI sets it, as its only device there is slow software graphics and the
+/// Linux job runs those tests. The tests in `gpu/tests.rs` of how a device is found and
+/// started still run, as some of them are only for Windows.
+pub(crate) const NO_GPU_TESTS: &str = "VOLSA_NO_GPU_TESTS";
+
+/// Whether [`NO_GPU_TESTS`] is set, saying that the test skips its work when it is.
+pub(crate) fn no_gpu_tests() -> bool {
+    let set = std::env::var_os(NO_GPU_TESTS).is_some_and(|value| !value.is_empty());
+    if set {
+        eprintln!("skipped: {NO_GPU_TESTS} is set, so nothing is drawn on a graphics device");
+    }
+    set
+}
+
+/// A scene renderer, or `None` with a printed notice on a machine with no graphics adapter
+/// or when [`NO_GPU_TESTS`] is set.
 pub(crate) fn headless_scene() -> Option<HeadlessScene> {
+    if no_gpu_tests() {
+        return None;
+    }
     match HeadlessScene::new() {
         Ok(gpu) => Some(gpu),
         Err(RenderError::NoAdapter) => {
@@ -169,8 +189,11 @@ pub(crate) fn headless_scene() -> Option<HeadlessScene> {
 }
 
 /// A scene renderer on the graphics device emulated in software, or `None` with a printed
-/// notice on a machine that has none.
+/// notice on a machine that has none or when [`NO_GPU_TESTS`] is set.
 pub(crate) fn software_scene() -> Option<HeadlessScene> {
+    if no_gpu_tests() {
+        return None;
+    }
     match HeadlessScene::in_software() {
         Ok(gpu) => Some(gpu),
         Err(RenderError::NoAdapter) => {

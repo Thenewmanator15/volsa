@@ -49,14 +49,18 @@ pub fn counts_in(line: &str) -> Counts {
 }
 
 /// Runs cargo with `args` at the root of the repository, as `run` does, letting through what
-/// it prints, and adds up what the test programs counted.
-pub fn counted(args: &[&str]) -> Result<Counts, String> {
+/// it prints, and adds up what the test programs counted. Without `gpu_tests`, the tests that
+/// draw on a graphics device skip their work.
+pub fn counted(args: &[&str], gpu_tests: bool) -> Result<Counts, String> {
     let shown = format!("cargo {}", args.join(" "));
     println!("\n==> {shown}");
-    let mut running = Command::new("cargo")
+    let mut command = Command::new("cargo");
+    command
         .args(args)
         .current_dir(crate::workspace_root())
-        .stdout(Stdio::piped())
+        .stdout(Stdio::piped());
+    crate::gpu_tests_in(&mut command, gpu_tests);
+    let mut running = command
         .spawn()
         .map_err(|error| format!("could not start `{shown}`: {error}"))?;
     let printed = running.stdout.take();

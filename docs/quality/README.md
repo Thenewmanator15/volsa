@@ -79,6 +79,21 @@ date, how many tests passed, failed and were ignored, the requirements met and t
 met, the number of risks, and the parts list's count and SHA-256. Commit it. The hand-written
 `docs/acceptance-*.md` stay as they are.
 
+## The tests that draw, on CI's Windows job
+
+CI runs the gate on Windows as `cargo xtask check --no-gpu-tests`. The option sets
+`VOLSA_NO_GPU_TESTS` for the test step, and every test of `volsa-render` and `volsa-app` that
+would start a graphics device to draw on then skips its work, printing `skipped:` and why, and
+passes. Windows' runners have only software graphics, on which `volsa-render`'s tests alone took
+about 9 minutes (1 minute on Linux); the Linux job runs them all, on its software Vulkan driver.
+Every other step and test still runs on Windows, and so do the tests in `volsa-render`'s
+`gpu/tests.rs` of how a device is found and started, some of which are only for Windows.
+
+The variable is read in `crates/volsa-render/src/testing.rs` and
+`crates/volsa-app/src/testing/device.rs`; a new test that starts a device goes through the
+helpers there, so that it is left out too. `cargo xtask check` with no option takes the variable
+away for the test step, whatever the shell holds, and `cargo xtask record` always runs every test.
+
 ## Tests that wait
 
 A test that waits for a worker should wait for the report it needs, taking reports as they
