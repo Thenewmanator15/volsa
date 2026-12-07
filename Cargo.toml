@@ -43,7 +43,7 @@ pollster = "0.4"
 eframe = { version = "0.36", default-features = false }
 egui = "0.36"
 egui-wgpu = "0.36"
-rfd = "0.17"
+rfd = "0.18"
 
 # DICOM and archives.
 # The dicom-rs crates are taken one by one, not through the `dicom` umbrella crate, which would
