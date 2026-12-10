@@ -1414,6 +1414,7 @@ The file is read and written by the one rule every kept file follows (KF-05): mi
 Numbers read from the file are trusted no further than a place can be: a slice past the last becomes the last; a number that is not a number, a zoom Volsa does not go to, a picture moved out of all reach or more than three quarter turns makes the place one that is ignored; a window is held as any window is.
 
 - `crates/volsa-app/src/places/kept/tests.rs::a_number_too_large_to_be_one_is_read_and_then_refused_as_a_place`
+- `crates/volsa-app/src/places/kept/tests.rs::a_number_past_what_can_be_read_drops_its_entry_alone`
 - `crates/volsa-app/src/places/tests.rs::a_place_never_holds_what_is_not_a_number`
 - `crates/volsa-app/src/places/tests.rs::a_slice_past_the_end_becomes_the_last_and_a_series_of_no_slices_has_no_place`
 - `crates/volsa-app/src/places/tests.rs::numbers_that_are_not_numbers_or_out_of_all_reach_are_refused`
@@ -2811,9 +2812,10 @@ Shift with a left drag turns the scan compared about the axis out of the screen 
 
 ### WP-H5
 
-In the view lined up by hand, the arrows move the scan 1 mm in the view's plane (5 mm with Shift; Alt with an arrow stays the line's), Enter locks, Ctrl+Z takes back and Esc cancels; Q and E turn it 1 degree (5 with Shift) about the middle of the slice shown, however the view is zoomed and moved, A and Z move it 1 mm through the slices (5 with Shift).
+In the view lined up by hand, the arrows move the scan 1 mm in the view's plane (5 mm with Shift; Alt with an arrow stays the line's), Enter locks, Ctrl+Z takes back and Esc cancels (with the pointer over the view and no measuring tool in hand, as Cancel's hint says); Q and E turn it 1 degree (5 with Shift) about the middle of the slice shown, however the view is zoomed and moved, A and Z move it 1 mm through the slices (5 with Shift).
 
 - `crates/volsa-app/src/ui/commands/by_hand_tests.rs::q_e_a_and_z_turn_and_move_the_scan_and_five_times_as_far_with_shift`
+- `crates/volsa-app/src/ui/commands/by_hand_tests.rs::the_hints_of_cancel_and_lock_say_when_what_they_promise_holds`
 - `crates/volsa-app/src/ui/commands/tests.rs::no_two_commands_share_a_key`
 - `crates/volsa-app/src/ui/viewport/by_hand_drag_tests.rs::the_view_leaves_enter_and_the_arrows_to_a_button_that_has_the_keyboard`
 - `crates/volsa-app/src/ui/viewport/by_hand_drag_tests.rs::ctrl_z_while_volsa_fine_tunes_takes_nothing_back_of_the_measurements`
@@ -2853,7 +2855,7 @@ The hand line-up wins over Volsa's while it exists; Forget gives Volsa's own bac
 
 ### WP-H9
 
-A lock of two dates with Frames of Reference is kept on this computer in `places.json`, under the two 64-bit digests (never the identifiers), as six numbers and who lined it up; read back with an export's places, it shows the two locked as they were; at most 500 are kept, the oldest dropped first; a lock that does not read as one (a number that is not one, a turn past half a turn, a move past 1000 mm, an unknown who, a key that is not two digests) is left out and the file's places kept.
+A lock of two dates with Frames of Reference is kept on this computer in `places.json`, under the two 64-bit digests (never the identifiers), as six numbers and who lined it up; read back with an export's places, it shows the two locked as they were; at most 500 are kept, the oldest dropped first; a lock that does not read as one (a number that is not one, a turn past half a turn, a move past 1000 mm, an unknown who, a key that is not two digests) is left out and the file's places kept, and one the file would not give back so is never written: an older lock kept for the two dates is forgotten in its place.
 
 - `crates/volsa-app/src/places/kept/tests.rs::a_lock_is_kept_under_the_two_frames_read_back_and_forgotten`
 - `crates/volsa-app/src/places/kept/tests.rs::a_lock_holds_six_numbers_and_who_and_nothing_from_the_files`
@@ -2861,10 +2863,13 @@ A lock of two dates with Frames of Reference is kept on this computer in `places
 - `crates/volsa-app/src/places/kept/tests.rs::at_most_500_locks_are_kept_the_oldest_dropped_first`
 - `crates/volsa-app/src/places/kept/tests.rs::a_file_without_locks_or_with_a_lock_changed_by_hand_keeps_its_places`
 - `crates/volsa-app/src/places/kept/tests.rs::locks_written_as_nothing_or_as_a_list_keep_the_places_and_hold_no_lock`
+- `crates/volsa-app/src/places/kept/tests.rs::a_number_past_what_can_be_read_drops_its_entry_alone`
 - `crates/volsa-app/src/reducer/lock_tests.rs::dates_with_no_frame_of_reference_are_locked_while_the_export_is_open_only`
 - `crates/volsa-app/src/reducer/lock_tests.rs::a_lock_read_from_this_computer_shows_the_two_dates_locked_as_they_were`
 - `crates/volsa-app/src/reducer/lock_tests.rs::a_lock_made_in_this_run_is_not_replaced_by_what_the_file_held`
 - `crates/volsa-app/src/worker/places/tests.rs::a_lock_kept_is_read_back_with_the_places`
+- `crates/volsa-app/src/worker/places/tests.rs::a_lock_that_would_not_be_read_back_is_not_written_and_forgets_the_one_before`
+- `crates/volsa-app/src/worker/places/tests.rs::places_asked_for_while_a_write_is_under_way_wait_on_no_worker_and_come_once_it_lands`
 - `crates/volsa-core/src/frame.rs::the_digest_is_read_back_as_it_was_kept`
 
 ### WP-H10
@@ -2909,6 +2914,7 @@ Every button and key is an entry of the list of actions, greyed with a reason en
 - `crates/volsa-app/src/ui/commands/by_hand_tests.rs::every_button_and_key_of_lining_up_by_hand_is_an_entry_greyed_with_a_reason_when_not_comparing`
 - `crates/volsa-app/src/ui/commands/by_hand_tests.rs::line_up_by_hand_is_found_by_its_words`
 - `crates/volsa-app/src/ui/commands/by_hand_tests.rs::the_switch_is_greyed_while_lining_up_by_hand`
+- `crates/volsa-app/src/ui/commands/by_hand_tests.rs::the_hints_of_cancel_and_lock_say_when_what_they_promise_holds`
 - `crates/volsa-app/src/ui/rail/card_compare_tests.rs::the_scan_compareds_menu_offers_line_up_by_hand_and_unlock_once_locked`
 - `crates/volsa-app/src/ui/search/tests.rs::every_command_is_found_by_its_name_and_each_of_its_words`
 - `crates/volsa-app/src/ui/tabs/view/compare_tests.rs::the_compare_section_offers_what_fits_what_the_view_is_doing`

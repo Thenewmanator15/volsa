@@ -119,9 +119,38 @@ impl Kept {
     }
 }
 
-/// The file as it is read. It says no version: whatever reads as places is understood.
+/// The file as it is read. It says no version: whatever reads as places is understood. An
+/// entry holding a number too large to be read (`1e999`) is left out and the rest kept, and
+/// the count goes on from the highest number an entry has, should it be lower; anything else
+/// that does not read makes the file one that is not understood.
 fn read(folder: &Path) -> Read<Kept> {
-    kept_file::read(&folder.join(FILE), |_: &Kept| true)
+    let file = folder.join(FILE);
+    match kept_file::read_marking_past_range(&file, |_: &Kept| true, past_range) {
+        Read::Held(mut kept) => {
+            let numbers = (kept.series.values().map(|kept| kept.number))
+                .chain(kept.studies.values().map(|kept| kept.number))
+                .chain(kept.locks.values().map(|kept| kept.number));
+            kept.written = numbers.fold(kept.written, u64::max);
+            Read::Held(kept)
+        }
+        other => other,
+    }
+}
+
+/// Leave out of what was read every entry holding a number too large to be read; a count that
+/// is one is taken as 0, for [`read`] to take from the entries.
+fn past_range(read: &mut serde_json::Value) {
+    for map in ["series", "studies", "locks"] {
+        if let Some(entries) = read.get_mut(map).and_then(serde_json::Value::as_object_mut) {
+            entries.retain(|_, entry| !kept_file::holds_mark(entry));
+        }
+    }
+    if let Some(written) = read
+        .get_mut("written")
+        .filter(|count| kept_file::holds_mark(count))
+    {
+        *written = 0.into();
+    }
 }
 
 /// What is kept in `folder`. A file that is missing, damaged, cut short or not what this

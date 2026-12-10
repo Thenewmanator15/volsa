@@ -323,3 +323,44 @@ fn locks_written_as_nothing_or_as_a_list_keep_the_places_and_hold_no_lock() {
         assert_eq!(kept.locks(), vec![], "{locks}");
     }
 }
+
+/// Shows LO-08 and WP-H9.
+#[test]
+fn a_number_past_what_can_be_read_drops_its_entry_alone() {
+    let folder = tempfile::tempdir().expect("a folder");
+    let file = folder.path().join(FILE);
+    save(
+        folder.path(),
+        &[("one".into(), place(1)), ("two".into(), place(2))],
+        None,
+    )
+    .expect("saves");
+    save_lock(folder.path(), frames(), Some(a_lock())).expect("written");
+    let text = std::fs::read_to_string(&file).expect("reads");
+    let spoilt = text.replace("\"slice\": 2,", "\"slice\": 1e999,");
+    let spoilt = spoilt.replace("\"who\": 0", "\"who\": -1e999");
+    let written = text.find("\"written\": ").expect("a count") + "\"written\": ".len();
+    let count = text[written..]
+        .split(',')
+        .next()
+        .expect("a number")
+        .to_owned();
+    let spoilt = spoilt.replacen(&format!("\"written\": {count}"), "\"written\": 1e999", 1);
+    assert_eq!(spoilt.matches("1e999").count(), 3, "{spoilt}");
+    std::fs::write(&file, &spoilt).expect("writes");
+    let kept = load(folder.path());
+    assert_eq!(kept.place("one"), Some(place(1)), "the other place is kept");
+    assert_eq!(
+        kept.place("two"),
+        None,
+        "the entry with the number is dropped"
+    );
+    assert_eq!(kept.locks(), vec![], "and so is the lock with one");
+    keep(folder.path(), "three", 3);
+    assert!(!aside(&file).exists(), "the file was read, not put aside");
+    let kept = load(folder.path());
+    assert_eq!(
+        (kept.place("one"), kept.place("three")),
+        (Some(place(1)), Some(place(3)))
+    );
+}

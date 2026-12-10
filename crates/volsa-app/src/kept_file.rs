@@ -13,6 +13,10 @@ use std::path::{Path, PathBuf};
 
 use serde::de::DeserializeOwned;
 
+mod past_range;
+
+pub(crate) use past_range::{holds_mark, read_marking_past_range};
+
 /// What reading a kept file came to.
 pub(crate) enum Read<T> {
     /// There is no file.

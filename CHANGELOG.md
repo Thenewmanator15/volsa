@@ -96,8 +96,12 @@ Volsa was earlier called Voxa: the entries before 0.7.0 keep that name.
   turns it; the arrows move it a millimetre, Q and E turn it, A and Z move it through the
   slices, five times as far with Shift. Fine-tune asks Volsa to search close to where you put
   it, and says whether it could confirm it. Lock keeps the line-up for every scan of the two
-  dates, and remembers it on this computer; Unlock and Forget undo it. The corner always says
-  who lined the two up.
+  dates, and remembers it on this computer (dates whose files do not say how their scans were
+  placed are remembered until they are closed); Unlock and Forget undo it. The corner always
+  says who lined the two up. Where Volsa shows a best guess, switching Line up off and on
+  shows the two as scanned and then the same guess again: it does not line the two dates up
+  afresh, which would find the same. Where it had nothing to offer, switching it on tries
+  again.
 - **Compare two scans in one picture.** Choose Compare in the View tab (or "Compare with the
   scan shown" in a scan's menu in the list, or let a scan go over a view with Alt held): the
   picture shows the scan you were looking at on the left of a line and the other on the right,
@@ -146,6 +150,10 @@ Volsa was earlier called Voxa: the entries before 0.7.0 keep that name.
   things such as vessels.
 
 ### Fixed
+
+- **One damaged number no longer loses where every scan was left.** A number too large to be
+  read in the file of places (`places.json`), as a file changed by hand can hold, now drops
+  only the scan's place or the line-up it is in; the rest are read as before.
 
 - **Labels and veins show on the slices too.** The Slices layout drew no labels: the veins found
   and the parts of a brain showed on the planes and in 3D but not on a slice. They are now drawn

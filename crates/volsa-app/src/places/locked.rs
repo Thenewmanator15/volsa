@@ -23,7 +23,8 @@ pub(crate) struct KeptLock {
 
 impl KeptLock {
     /// The six numbers of a lock, its turn read back about the patient's origin; `None` when
-    /// any is not a number, which the file has no way to hold.
+    /// any is not a number, which the file has no way to hold, or when the lock would not be
+    /// taken back on reading ([`KeptLock::taken`]): what is written is what is read.
     pub(crate) fn of(by_hand: &ByHand) -> Option<Self> {
         let about_origin = Rigid::from_affine(&by_hand.placement.first_to_second(), [0.0; 3])?;
         let finite = about_origin
@@ -31,11 +32,12 @@ impl KeptLock {
             .iter()
             .chain(&about_origin.shift)
             .all(|n| n.is_finite());
-        finite.then_some(Self {
+        let kept = finite.then_some(Self {
             turn: about_origin.turn,
             shift: about_origin.shift,
             who: who_number(by_hand.who),
-        })
+        });
+        kept.filter(|kept| kept.taken().is_some())
     }
 
     /// The lock read back; `None` for a number that is not finite, a turn past half a turn, a

@@ -27,6 +27,9 @@ pub(super) struct Kit {
     in_flight: Mutex<usize>,
     /// Told each time a write on a worker's thread is done.
     settled: Condvar,
+    /// Places asked for while writes were under way: read by the thread that finishes the last
+    /// of them, so that no worker waits for a write.
+    pub(super) after_writes: Mutex<Vec<Box<dyn FnOnce() + Send>>>,
 }
 
 /// The longest Volsa waits on closing for writes already under way, so that a file system
@@ -46,11 +49,22 @@ impl Flying {
 }
 
 impl Drop for Flying {
+    /// The write is done. The last of them reads the places asked for meanwhile, on its own
+    /// thread, a worker's.
     fn drop(&mut self) {
         let kit = &self.0.places;
         let mut count = lock(&kit.in_flight);
         *count = count.saturating_sub(1);
+        let then = if *count == 0 {
+            std::mem::take(&mut *lock(&kit.after_writes))
+        } else {
+            Vec::new()
+        };
         kit.settled.notify_all();
+        drop(count);
+        for read in then {
+            let _ = super::shielded(read);
+        }
     }
 }
 
@@ -87,15 +101,16 @@ impl Workers {
     /// Read what is kept for these series and studies and report it: the place of each
     /// series that has one, the series kept as the first of whichever of the studies was
     /// written last, if it is among these, and every line-up locked whose numbers read as one.
-    /// Writes asked for before are let land first, so that a lock made a moment ago is read.
-    /// With nowhere to keep settings there is nothing to read and nothing is reported.
+    /// Writes asked for before land first, so that a lock made a moment ago is read: while any
+    /// is under way the places are read by the thread that finishes the last, and no worker
+    /// waits for them. With
+    /// nowhere to keep settings there is nothing to read and nothing is reported.
     fn load_places(&self, opened: u64, series: Vec<SeriesId>, studies: Vec<StudyId>) {
         let Some(folder) = self.shared.settings.clone() else {
             return;
         };
         let shared = Arc::clone(&self.shared);
-        self.spawn(move || {
-            wait_for_writes(&shared.places);
+        let read = move || {
             // Not while the file is half written.
             let _written = lock(&shared.places.written);
             let kept = places::load(&folder);
@@ -118,7 +133,15 @@ impl Workers {
                 first,
                 locks: locks.collect(),
             }));
-        });
+        };
+        let kit = &self.shared.places;
+        let writing = lock(&kit.in_flight);
+        if *writing > 0 {
+            lock(&kit.after_writes).push(Box::new(read));
+            return;
+        }
+        drop(writing);
+        self.spawn(read);
     }
 
     /// Keep a line-up locked for two dates, or forget it, as places are kept: on a worker's
@@ -128,11 +151,10 @@ impl Workers {
         let Some(folder) = self.shared.settings.clone() else {
             return;
         };
-        // A lock that is not numbers is never written; one already kept is still forgotten.
-        let kept = by_hand.as_ref().map(KeptLock::of);
-        if kept == Some(None) {
-            return;
-        }
+        // A lock that would not be read back (not numbers, or out of reach) is never written;
+        // one already kept for the two dates is then forgotten, so that it never comes back in
+        // the place of the one made.
+        let kept = by_hand.as_ref().and_then(KeptLock::of);
         let number = self.shared.places.asked.fetch_add(1, Ordering::SeqCst) + 1;
         let shared = Arc::clone(&self.shared);
         let flying = Flying::start(&self.shared);
@@ -142,7 +164,7 @@ impl Workers {
             let (one, other) = (frames.0.digest(), frames.1.digest());
             let key = format!("lock {:016x}-{:016x}", one.min(other), one.max(other));
             if newest.takes(&key, number)
-                && places::save_lock(&folder, frames, kept.flatten()).is_err()
+                && places::save_lock(&folder, frames, kept).is_err()
                 && !shared.places.failed.swap(true, Ordering::SeqCst)
             {
                 tracing::warn!("a locked line-up could not be written");

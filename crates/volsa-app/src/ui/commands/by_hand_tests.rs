@@ -125,3 +125,21 @@ fn the_switch_is_greyed_while_lining_up_by_hand() {
         Some("Lock or cancel the line-up by hand first.")
     );
 }
+
+/// Shows WP-H5 and WP-H14.
+#[test]
+fn the_hints_of_cancel_and_lock_say_when_what_they_promise_holds() {
+    let cancel = find("compare.cancel").expect("listed").explains;
+    assert!(
+        cancel.contains("Esc")
+            && cancel.contains("pointer over the picture")
+            && cancel.contains("no measuring tool in hand"),
+        "{cancel}"
+    );
+    let lock = find("compare.lock").expect("listed").explains;
+    assert!(lock.contains("on this computer"), "{lock}");
+    assert!(
+        lock.contains("until they are closed"),
+        "dates whose files say not: {lock}"
+    );
+}

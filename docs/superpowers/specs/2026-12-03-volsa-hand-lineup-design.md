@@ -260,3 +260,16 @@ changes:
   one sitting and lie as scanned: there is nothing to line up by hand."), since a lock of them
   would be one of every pair of that sitting's scans. A places file whose locks are not a map
   (nothing, a list) keeps its places.
+- **Leftovers of the review, put right on 10 December 2026.** Cancel's hint says when Esc does
+  the same (the pointer over the picture, no measuring tool in hand); Lock's no longer says a
+  lock is always kept on this computer (of dates whose files do not say how their scans were
+  placed, until they are closed). A number too large to be read in `places.json` (`1e999`)
+  drops the place or lock holding it, not the whole file: such numbers are marked as the file
+  is read (`kept_file/past_range.rs`) and the entries holding them left out, while anything
+  else that does not read still leaves the file unread and put aside. A lock the file would
+  not give back (a move past 1000 mm) is not written, and an older lock kept for the two dates
+  is forgotten in its place, so that what is written is what is read. Reading the places no
+  longer holds a worker for up to 5 s while a write is under way: the thread that finishes the
+  last write reads them. Switching Line up on while a best guess shows does not fit the two
+  dates again, as WP-H2 has it (the same dates give the same fit); the changelog now says so,
+  and where Volsa had nothing to offer, switching it on still tries again (WP-16).

@@ -92,8 +92,9 @@ pub(super) const COMMANDS: &[Command] = &[
         id: "compare.lock",
         name: "Keep the scan on the right where it is",
         label: "Lock",
-        explains: "Enter does the same. Nothing moves it until you unlock it, and it is kept \
-                   on this computer for these two dates.",
+        explains: "Enter does the same. Nothing moves it until you unlock it. It is kept on \
+                   this computer for these two dates; where their files do not say how their \
+                   scans were placed, until they are closed.",
         words: &["lock", "padlock"],
         place: Place::Tab(Tab::View),
         why_not: |state| why(why_not_lock, state),
@@ -104,7 +105,8 @@ pub(super) const COMMANDS: &[Command] = &[
         id: "compare.cancel",
         name: "Put the scan on the right where it was before adjusting",
         label: "Cancel",
-        explains: "Esc does the same.",
+        explains: "Esc does the same, with the pointer over the picture and no measuring tool \
+                   in hand.",
         words: &["cancel", "as it was"],
         place: Place::Tab(Tab::View),
         why_not: |state| why(why_not_cancel, state),
