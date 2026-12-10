@@ -47,10 +47,9 @@ fn the_value_under_the_pointer_on_a_plane_is_read_by_a_worker_and_brings_no_slab
     };
     // One voxel in each slab, as the pointer crosses the planes.
     let points = [[1.0, 2.0, 0.0], [3.0, 0.0, 3.0], [0.0, 3.0, 5.0]];
+    // As the pointer rests on each: nothing at first, while a worker reads it, then the value.
     for at in points {
         assert_eq!(said(at), None, "asked of a worker: nothing yet");
-    }
-    for _ in points {
         let report = reports.recv_timeout(Duration::from_secs(60));
         assert_eq!(report.ok(), Some(crate::action::Action::ValueRead));
     }
@@ -78,4 +77,31 @@ fn cache() -> Arc<Mutex<crate::cache::FrameCache>> {
 /// An empty store of volumes.
 fn volumes() -> Arc<Mutex<crate::volume_store::VolumeStore>> {
     Arc::new(Mutex::new(crate::volume_store::VolumeStore::default()))
+}
+
+/// Shows NV-01.
+#[test]
+fn a_pointer_swept_across_a_plane_has_the_last_voxel_it_rested_on_read() {
+    let (_, scan) = scan_and_scene();
+    let scan = Arc::new(scan);
+    let store = put_away(&scan);
+    let (sender, reports) = std::sync::mpsc::channel();
+    let workers = crate::worker::Workers::new(sender, cache(), volumes(), None, None);
+    // Sixteen voxels asked for in a row, faster than a worker reads one.
+    for col in 0..4 {
+        for row in 0..4 {
+            let _ = workers.value_of(&scan, [col, row, 5]);
+        }
+    }
+    let last = [3, 3, 5];
+    let started = std::time::Instant::now();
+    while workers.value_of(&scan, last).is_none() {
+        assert!(
+            started.elapsed().as_secs() < 60,
+            "the last voxel was never read"
+        );
+        let _ = reports.recv_timeout(Duration::from_millis(50));
+    }
+    // How many of the others were read depends on how soon a worker began: not held here.
+    assert_eq!(store.read_here(), Vec::<usize>::new());
 }

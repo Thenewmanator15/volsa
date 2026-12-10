@@ -114,7 +114,10 @@ mod tests {
             at: 0.25,
         };
         reduce(&mut state, Action::Compare(line));
-        let pane = super::super::super::pane(&state, 0, cell);
+        let mut pane = super::super::super::pane(&state, 0, cell);
+        let unseen = OnSlice::of(&pane).expect("placed");
+        assert_eq!(unseen.shown_part(cell), cell, "no line drawn: all of it");
+        pane.both = true;
         let on = OnSlice::of(&pane).expect("placed");
         let left = Rect::from_min_max(cell.min, Pos2::new(110.0, cell.max.y));
         assert_eq!(on.shown_part(cell), left, "left of the line");

@@ -2,47 +2,41 @@
 //! reads no disk and never waits: it reads a voxel from memory where it can, and otherwise asks
 //! here, getting the value a worker has read from disk for it, or nothing while the worker
 //! reads it. The worker then says so, and the window looks again.
+//!
+//! One worker reads at a time, the voxel asked for last: a pointer swept across a picture
+//! queues no read of every voxel it passed behind the slices other workers decode.
 
-use std::sync::{Arc, Weak};
+use std::sync::{Arc, Mutex, Weak};
 
 use volsa_core::HeldVolume;
 
-use super::{Workers, lock};
+use super::{Shared, Workers, lock};
 use crate::action::Action;
 
 /// How many voxels read from disk are remembered: the pointer resting on, or going back over,
 /// one of them is answered at once.
 const REMEMBERED: usize = 64;
 
-/// The voxels asked for, and the values read of those a worker has got to.
+/// The values read, and what is to be read next.
 #[derive(Default)]
 pub(super) struct Kit {
-    asked: std::sync::Mutex<Vec<Asked>>,
+    asked: Mutex<Asked>,
 }
 
-/// One voxel asked for: of which volume, where, and whether a worker has read it.
+#[derive(Default)]
 struct Asked {
-    volume: Weak<HeldVolume>,
-    at: [u32; 3],
-    read: Read,
+    /// The voxels read, with their values, the oldest first.
+    read: Vec<(Weak<HeldVolume>, [u32; 3], f32)>,
+    /// The voxel asked for last and not read yet.
+    next: Option<(Arc<HeldVolume>, [u32; 3])>,
+    /// Whether a worker is reading.
+    reading: bool,
 }
 
-/// How far a worker has got with a voxel asked for.
-#[derive(Clone, Copy)]
-enum Read {
-    /// It is being read.
-    Asked,
-    /// It has been read: its value, or none where it could not be.
-    Got(Option<f32>),
-}
-
-impl Asked {
-    fn is(&self, volume: &Arc<HeldVolume>, at: [u32; 3]) -> bool {
-        // A volume let go of is no other, whatever its place in memory was.
-        self.at == at
-            && self.volume.strong_count() > 0
-            && std::ptr::eq(self.volume.as_ptr(), Arc::as_ptr(volume))
-    }
+/// Whether a voxel remembered is of this very volume. A volume let go of is no other, whatever
+/// its place in memory was.
+fn is(of: &Weak<HeldVolume>, volume: &Arc<HeldVolume>) -> bool {
+    of.strong_count() > 0 && std::ptr::eq(of.as_ptr(), Arc::as_ptr(volume))
 }
 
 impl Workers {
@@ -56,33 +50,41 @@ impl Workers {
             return value;
         }
         let mut asked = lock(&self.shared.values.asked);
-        if let Some(before) = asked.iter().find(|before| before.is(volume, at)) {
-            return match before.read {
-                Read::Got(value) => value,
-                Read::Asked => None,
-            };
+        let known = (asked.read.iter()).find(|(of, place, _)| *place == at && is(of, volume));
+        if let Some((_, _, value)) = known {
+            return Some(*value);
         }
-        asked.retain(|before| before.volume.strong_count() > 0);
-        if asked.len() >= REMEMBERED {
-            asked.remove(0);
+        asked.next = Some((Arc::clone(volume), at));
+        if !std::mem::replace(&mut asked.reading, true) {
+            let shared = Arc::clone(&self.shared);
+            self.spawn(move || read_until_none_left(&shared));
         }
-        asked.push(Asked {
-            volume: Arc::downgrade(volume),
-            at,
-            read: Read::Asked,
-        });
-        drop(asked);
-        let (shared, volume) = (Arc::clone(&self.shared), Arc::clone(volume));
-        self.spawn(move || {
-            // One number, read where it lies: the slab stays on disk.
-            let value = volume.value_in_place(col, row, slice);
-            let mut asked = lock(&shared.values.asked);
-            if let Some(read) = asked.iter_mut().find(|asked| asked.is(&volume, at)) {
-                read.read = Read::Got(value);
-            }
-            drop(asked);
-            shared.report(Action::ValueRead);
-        });
         None
+    }
+}
+
+/// Read the voxel asked for last, one number where it lies (its slab stays on disk), and again
+/// while another has been asked for meanwhile. A value that could not be read is not
+/// remembered, so that it is asked for again.
+fn read_until_none_left(shared: &Shared) {
+    loop {
+        let mut asked = lock(&shared.values.asked);
+        let Some((volume, at)) = asked.next.take() else {
+            asked.reading = false;
+            return;
+        };
+        drop(asked);
+        let [col, row, slice] = at;
+        let value = volume.value_in_place(col, row, slice);
+        let mut asked = lock(&shared.values.asked);
+        if let Some(value) = value {
+            asked.read.retain(|(of, _, _)| of.strong_count() > 0);
+            if asked.read.len() >= REMEMBERED {
+                asked.read.remove(0);
+            }
+            asked.read.push((Arc::downgrade(&volume), at, value));
+        }
+        drop(asked);
+        shared.report(Action::ValueRead);
     }
 }

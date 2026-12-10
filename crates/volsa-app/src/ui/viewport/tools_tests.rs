@@ -65,6 +65,8 @@ pub(super) struct Rig {
     pub(super) wants_keys: bool,
     /// Whether the viewport had the keyboard in the last frame.
     pub(super) has_keys: bool,
+    /// Whether the viewport is drawn with both scans it compares, the line between them.
+    pub(super) both: bool,
 }
 
 impl Default for Rig {
@@ -82,6 +84,7 @@ impl Rig {
             actions: Vec::new(),
             reads: Cell::new(0),
             wants_keys: false,
+            both: false,
             has_keys: false,
         }
     }
@@ -97,6 +100,7 @@ impl Rig {
         let cell = self.cell;
         let (drafts, actions, reads) = (&mut self.drafts, &mut self.actions, &self.reads);
         let (wants, has) = (std::mem::take(&mut self.wants_keys), &mut self.has_keys);
+        let both = self.both;
         let sevens = volsa_dicom::Values::from(SEVENS.to_vec());
         let read = |_: &SeriesId, _: usize, with: &mut dyn FnMut(SliceValues<'_>)| {
             reads.set(reads.get() + 1);
@@ -115,7 +119,8 @@ impl Rig {
             }
             *has = response.has_focus();
             let keyed = by_keys::take(ui, &response, state, at);
-            let pane = super::pane(state, at, cell);
+            let mut pane = super::pane(state, at, cell);
+            pane.both = both;
 
             actions.extend(tools::measure(
                 ui,

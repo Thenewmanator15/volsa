@@ -70,8 +70,8 @@ Volsa was earlier called Voxa: the entries before 0.7.0 keep that name.
   side of a wipe's line, is read by a worker, one number where it lies, and shows a moment
   later; the window itself reads nothing from disk for it. The surface under a click in the 3D
   view is found by a worker: the click is answered a moment later, in the order the clicks were
-  made, and the position, a marker or a ruler's end goes where it went before. A scan whose slices are not drawn from
-  the graphics card (one volume of several) is no longer put on disk.
+  made, and the position, a marker or a ruler's end goes where it went before. A scan whose
+  slices are not drawn from the graphics card (one volume of several) is no longer put on disk.
 - **A slice's brightness settings are worked out once.** The Auto, Soft and Hard windows of a
   slice come from one count of its values, not three, and those of the scan shown in 3D are
   remembered: stepping back to a slice already seen works nothing out. The windows are the

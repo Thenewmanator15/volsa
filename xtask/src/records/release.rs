@@ -101,7 +101,8 @@ pub fn replace_asked(asked: &[String]) -> Result<bool, String> {
 pub fn may_write(file: &str, exists: bool, again: bool) -> Result<(), String> {
     if exists && !again {
         return Err(format!(
-            "{file} is written already, for a release checked before: it is kept. To write              it again for this commit, run `cargo xtask record {AGAIN}`"
+            "{file} is written already, for a release checked before: it is kept. To write it \
+             again for this commit, run `cargo xtask record {AGAIN}`"
         ));
     }
     Ok(())

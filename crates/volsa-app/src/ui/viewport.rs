@@ -123,9 +123,19 @@ struct Pane<'a> {
     shown: ViewTransform,
     /// Whether the value under the pointer is the scan compared's, right of the line.
     of_compared: bool,
+    /// Whether the view is drawn with both scans it compares, the line between them: only then
+    /// is the right of the line the scan compared, for the value under the pointer and for
+    /// measuring. While the scan compared is read, or cannot be shown, all of it is the scan
+    /// shown.
+    both: bool,
 }
 
 impl Pane<'_> {
+    /// What the view compares, while it is drawn with both scans.
+    fn wiped(&self) -> Option<&crate::compare::Comparing> {
+        self.state.comparing(self.at).filter(|_| self.both)
+    }
+
     /// The series this viewport shows and the study it belongs to.
     fn series(&self) -> Option<(&SeriesInfo, &StudyInfo)> {
         let id = self.state.viewports.get(self.at)?.series.as_ref()?;
@@ -183,6 +193,7 @@ pub fn show(
         };
         let both = drawn && gpu.as_deref().is_some_and(|gpu| gpu.from_card);
         let both = both && slices.compared.is_some();
+        pane.both = both;
         if drawn {
             if both {
                 wipe::draw_line(ui, &pane);
@@ -225,6 +236,7 @@ fn pane(state: &AppState, at: usize, cell: Rect) -> Pane<'_> {
         cell,
         shown: overlay::display_view(placement, &view, state.radiological),
         of_compared: false,
+        both: false,
     }
 }
 

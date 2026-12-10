@@ -1,5 +1,5 @@
-//! Numbers in a kept file too large to be read, such as `1e999`: past the largest a 64-bit
-//! number holds. JSON can hold them and its reader cannot, so one would make the whole file
+//! Numbers in a kept file too large to be read, such as `1e999`, or a whole number past what
+//! 64 bits hold. JSON can hold them and its reader cannot, so one would make the whole file
 //! unreadable. Read this way, each is marked, and the file's own reading leaves out the entry
 //! that holds it and keeps the rest; anything else that does not read still makes the file one
 //! that is not understood.
@@ -41,6 +41,16 @@ pub(crate) fn read_marking_past_range<T: DeserializeOwned>(
     }
 }
 
+/// Whether a number of JSON is too large to be read: one with a fraction or an exponent past
+/// the largest 64-bit number, or a whole number past what 64 bits hold, signed or not.
+fn too_large(number: &str) -> bool {
+    let whole = !number.contains(['.', 'e', 'E']);
+    if whole {
+        return number.parse::<i64>().is_err() && number.parse::<u64>().is_err();
+    }
+    number.parse::<f64>().is_ok_and(f64::is_infinite)
+}
+
 /// Whether a value read is, or holds, a number too large to be read.
 pub(crate) fn holds_mark(value: &Value) -> bool {
     match value {
@@ -73,7 +83,7 @@ fn marked(text: &str) -> Cow<'_, str> {
                     chars.next();
                 }
                 let number = text.get(at..end).unwrap_or_default();
-                if number.parse::<f64>().is_ok_and(f64::is_infinite) {
+                if too_large(number) {
                     out.push_str(text.get(last..at).unwrap_or_default());
                     out.push_str(&serde_json::to_string(MARK).unwrap_or_default());
                     last = end;
@@ -102,5 +112,10 @@ mod tests {
         assert_eq!(value["c"], "1e999 \" 1e999");
         assert_eq!(value["d"], 1e308);
         assert!(matches!(marked("{\"a\": 1}"), Cow::Borrowed(_)));
+        let whole =
+            r#"{"a": 18446744073709551616, "b": -9223372036854775809, "c": 18446744073709551615}"#;
+        let value: Value = serde_json::from_str(&marked(whole)).expect("reads");
+        assert!(holds_mark(&value["a"]) && holds_mark(&value["b"]));
+        assert_eq!(value["c"], u64::MAX);
     }
 }

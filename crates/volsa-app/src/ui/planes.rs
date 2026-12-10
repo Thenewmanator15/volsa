@@ -288,6 +288,34 @@ fn measured_on(shape: Shape, plane: &Plane, scan: Option<&HeldVolume>) -> Shape 
     }
 }
 
+/// What the planes are drawn from: the scene's volume on the card, with the window's device;
+/// the same volume on the processor; and the labels read.
+type HeldSources<'a> = (
+    Option<(&'a VolumePipeline, &'a RenderState)>,
+    Option<&'a Arc<HeldVolume>>,
+    Option<&'a LabelSet>,
+);
+
+/// Draw the three planes into `cells`, from the scene's volume on the card and on the processor
+/// and the labels read. The value under the pointer is read as on a slice, never from disk on
+/// this thread.
+pub fn show_held(
+    ui: &mut egui::Ui,
+    cells: [egui::Rect; 3],
+    (session, view): (&crate::session::Session, &mut PlanesView),
+    (on_device, volume, labels): HeldSources<'_>,
+    actions: &mut Vec<Action>,
+) {
+    let workers = session.workers();
+    let read = |at| volume.and_then(|volume| workers.value_of(volume, at));
+    let scan = volume.map(|volume| Scan {
+        volume,
+        value: &read,
+    });
+    let state = session.state();
+    show(ui, cells, state, (on_device, scan, labels), view, actions);
+}
+
 #[cfg(test)]
 mod away_tests;
 #[cfg(test)]

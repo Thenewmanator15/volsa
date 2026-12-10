@@ -137,7 +137,8 @@ fn each_top_corner_names_its_scan_and_the_left_says_how_they_were_lined_up() {
 fn no_value_is_read_right_of_the_line() {
     let state = comparing();
     let cell = Rect::from_min_size(Pos2::ZERO, vec2(SIDE, SIDE));
-    let pane = pane(&state, 0, cell);
+    let mut pane = pane(&state, 0, cell);
+    pane.both = true;
     let (left, right) = (pos2(100.0, 200.0), pos2(300.0, 200.0));
     assert_eq!(wipe::over_the_shown(&pane, Some(left)), Some(left));
     assert_eq!(wipe::over_the_shown(&pane, Some(right)), None);
@@ -147,6 +148,12 @@ fn no_value_is_read_right_of_the_line() {
         wipe::over_the_shown(&pane, Some(right)),
         Some(right),
         "not comparing"
+    );
+    let pane = super::pane(&state, 0, cell);
+    assert_eq!(
+        wipe::over_the_shown(&pane, Some(right)),
+        Some(right),
+        "comparing, the scan compared not drawn yet: all of the picture is the scan shown"
     );
 }
 
@@ -225,6 +232,7 @@ fn right_of_the_line_the_value_is_the_scan_compareds_read_in_its_own_place() {
         Some(42.0)
     };
     let mut pane = pane(&state, 0, cell);
+    pane.both = true;
     let right = wipe::value_under(&mut pane, &value_at, Some(pos2(300.0, 200.0)));
     assert_eq!(right, Some(42.0));
     assert!(pane.of_compared);
@@ -233,6 +241,7 @@ fn right_of_the_line_the_value_is_the_scan_compareds_read_in_its_own_place() {
     assert!(col < 8 && row < 8, "{col} {row}");
     asked.borrow_mut().clear();
     let mut pane = super::pane(&state, 0, cell);
+    pane.both = true;
     let left = wipe::value_under(&mut pane, &value_at, Some(pos2(100.0, 200.0)));
     assert_eq!(left, Some(42.0));
     assert!(!pane.of_compared);

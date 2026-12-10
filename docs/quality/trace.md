@@ -1894,6 +1894,7 @@ The value under the pointer on a plane view, and on a slice on either side of a 
 - `crates/volsa-app/src/session/away_value_tests.rs::the_scan_compared_put_away_is_read_by_a_worker_and_never_on_the_windows_thread`
 - `crates/volsa-app/src/session/away_value_tests.rs::the_scan_shown_put_away_is_read_the_same_way`
 - `crates/volsa-app/src/ui/planes/away_tests.rs::the_value_under_the_pointer_on_a_plane_is_read_by_a_worker_and_brings_no_slab_back`
+- `crates/volsa-app/src/ui/planes/away_tests.rs::a_pointer_swept_across_a_plane_has_the_last_voxel_it_rested_on_read`
 - `crates/volsa-core/src/held/away_tests.rs::a_volume_read_in_place_as_a_grid_gives_its_own_values_and_brings_nothing_back`
 - `crates/volsa-core/src/held/away_tests.rs::a_value_read_in_memory_alone_never_asks_the_store_and_says_when_its_slab_is_away`
 
@@ -2764,7 +2765,7 @@ Where two dates have more than one pair of anatomical scans, two pairs are lined
 
 ### WP-20
 
-While a view compares, the measuring tools measure the scan shown, left of the line, as rulers and values are of the scan under the pointer: a press right of the line, with the mouse or Enter, begins nothing; a ruler, angle, marker or region with any part right of the line (the whole of a region's ellipse counts) is not added; both say "Only the scan left of the line is measured: nothing was added.
+While a view is drawn with both scans it compares, the measuring tools measure the scan shown, left of the line, as rulers and values are of the scan under the pointer: a press right of the line, with the mouse or Enter, begins nothing; a ruler, angle, marker or region with any part right of the line (the whole of a region's ellipse counts) is not added; both say "Only the scan left of the line is measured: nothing was added.
 
 - `crates/volsa-app/src/ui/viewport/tools/sides.rs::what_is_measured_is_drawn_over_the_scan_shown_alone`
 - `crates/volsa-app/src/ui/viewport/wipe_measure_tests.rs::a_ruler_left_of_the_line_is_measured_and_one_that_crosses_it_is_refused_with_a_sentence`
@@ -2772,6 +2773,8 @@ While a view compares, the measuring tools measure the scan shown, left of the l
 - `crates/volsa-app/src/ui/viewport/wipe_measure_tests.rs::a_region_that_reaches_past_the_line_is_refused_and_one_left_of_it_is_measured`
 - `crates/volsa-app/src/ui/viewport/wipe_measure_tests.rs::enter_right_of_the_line_places_nothing_and_left_of_it_places_the_point`
 - `crates/volsa-app/src/ui/viewport/wipe_measure_tests.rs::with_the_line_at_the_right_edge_the_whole_picture_is_measured_as_before`
+- `crates/volsa-app/src/ui/viewport/wipe_measure_tests.rs::a_region_whose_middle_and_corner_are_left_of_the_line_but_whose_edge_is_not_is_refused`
+- `crates/volsa-app/src/ui/viewport/wipe_measure_tests.rs::while_the_scan_compared_is_not_drawn_the_whole_picture_is_the_scan_shown_and_measured`
 
 ## WP-H: lining up by hand, fine-tuning and locking (design: 2026-12-03-volsa-hand-lineup-design.md)
 

@@ -72,7 +72,8 @@ impl<'a> OnSlice<'a> {
             from_mm: at.placement.inverse()?,
             size,
             plane: slice_plane(&at, viewport.slice, size),
-            line: (pane.state.comparing(pane.at))
+            line: pane
+                .wiped()
                 .map(|comparing| comparing.line * pane.cell.width()),
         })
     }
@@ -334,5 +335,5 @@ fn draw(ui: &Ui, pane: &Pane<'_>, on: &OnSlice<'_>, (so_far, taken): (Option<Sha
         colour: theme::WARNING,
         words: measured(&shape, placement, on.at.scale).shown(),
     }));
-    paint_all(&pen, (pane.cell, TOP), taken, &marks);
+    paint_all(&pen, (on.shown_part(pane.cell), TOP), taken, &marks);
 }

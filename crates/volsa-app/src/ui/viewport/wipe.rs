@@ -157,11 +157,11 @@ fn draw(ui: &Ui, cell: Rect, x: f32) {
     }
 }
 
-/// The pointer, if it is over the scan shown: in a view that compares, only left of the line.
-/// The value under the pointer is the scan shown's, read in its own place, and nothing is
-/// read of the scan compared as if it were the scan shown.
+/// The pointer, if it is over the scan shown: in a view drawn with both scans it compares, only
+/// left of the line. The value under the pointer is the scan shown's, read in its own place,
+/// and nothing is read of the scan compared as if it were the scan shown.
 pub(super) fn over_the_shown(pane: &Pane<'_>, pointer: Option<egui::Pos2>) -> Option<egui::Pos2> {
-    let Some(comparing) = pane.state.comparing(pane.at) else {
+    let Some(comparing) = pane.wiped() else {
         return pointer;
     };
     let x = pane.cell.left() + comparing.line * pane.cell.width();
@@ -218,7 +218,7 @@ pub(super) fn value_of_compared(
     value_at: &super::ValueAt<'_>,
     pointer: Option<egui::Pos2>,
 ) -> Option<f32> {
-    let comparing = pane.state.comparing(pane.at)?;
+    let comparing = pane.wiped()?;
     let pointer = pointer?;
     let x = pane.cell.left() + comparing.line * pane.cell.width();
     if pointer.x < x {

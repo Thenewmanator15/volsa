@@ -220,7 +220,9 @@ risks R-WP-01 to R-WP-08, and the times are in `docs/measurements/2026-12-03-wip
   measured: nothing was added. To measure the other scan, show it on its own." The scan
   shown's measurements are drawn left of the line alone, as its picture is. With the line at
   the right edge (the flick's "all of the scan shown") the whole picture is measured as before
-  (WP-20).
+  (WP-20). The line counts only while the view is drawn with both scans: while the scan
+  compared is read, or cannot be shown, all of the picture is the scan shown, for measuring and
+  for the value under the pointer alike (found by the whole-branch review).
 - **The window's thread is put first** (`volsa_models::put_this_thread_first`), and the scan
   compared is handed over 2 MiB a frame, not 16: both found as the causes of the long frames
   when comparing begins (the measurements). Since 10 December 2026, 512 KiB a frame: writing

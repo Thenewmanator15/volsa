@@ -105,13 +105,8 @@ impl VolsaApp {
             // After the scene, which is what puts the volume on the graphics device.
             let held = self.scene.volume_pipeline();
             let sources = (held.zip(render), volume, set.as_deref());
-            show_planes(
-                ui,
-                cells,
-                (&self.session, &mut self.planes),
-                sources,
-                actions,
-            );
+            let held_by = (&self.session, &mut self.planes);
+            planes::show_held(ui, cells, held_by, sources, actions);
         }
         let on_card = (
             (self.held.on_device(), self.compared.on_card()),
@@ -287,34 +282,6 @@ type OnCard<'a> = (
     ),
     Option<&'a volsa_render::VolumePipeline>,
 );
-
-/// What the planes are drawn from: the scene's volume on the card, with the window's device;
-/// the same volume on the processor; and the labels read.
-type PlaneSources<'a> = (
-    Option<(&'a VolumePipeline, &'a RenderState)>,
-    Option<&'a Arc<HeldVolume>>,
-    Option<&'a LabelSet>,
-);
-
-/// Draw the three planes into `cells`, from the scene's volume on the card and on the processor
-/// and the labels read. The value under the pointer is read as on a slice, never from disk on
-/// this thread.
-fn show_planes(
-    ui: &mut egui::Ui,
-    cells: [egui::Rect; 3],
-    (session, view): (&Session, &mut planes::PlanesView),
-    (on_device, volume, labels): PlaneSources<'_>,
-    actions: &mut Vec<Action>,
-) {
-    let workers = session.workers();
-    let read = |at| volume.and_then(|volume| workers.value_of(volume, at));
-    let scan = volume.map(|volume| planes::Scan {
-        volume,
-        value: &read,
-    });
-    let state = session.state();
-    planes::show(ui, cells, state, (on_device, scan, labels), view, actions);
-}
 
 /// The scene's volume on the card, once the whole of `volume` is there, for the slices of its
 /// series to be drawn from with no copy of their own.

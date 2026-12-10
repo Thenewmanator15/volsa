@@ -20,7 +20,7 @@ use crate::session::Session;
 /// the window's thread 0.9 to 1.6 ms (1.5 ms by a probe) while the workers built the scan and
 /// lined it up, which with the rest of a frame passed 2 ms. At 512 KiB it takes about 0.4 ms
 /// (docs/measurements/2026-12-03-wipe.md, 10 December 2026). A scan of 26 MB takes 52 frames,
-/// under a second at sixty a second, while it is lined up on the workers meanwhile.
+/// under a second at sixty a second, while the workers line it up.
 pub const COMPARED_BYTES_A_FRAME: u64 = 512 << 10;
 
 /// The scan compared as the window keeps it on the card.
