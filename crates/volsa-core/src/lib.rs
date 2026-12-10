@@ -29,7 +29,7 @@ pub use dates::date_in_words;
 pub use error::VolsaError;
 pub use frame::FrameOfReference;
 pub use grid::Grid;
-pub use held::{HeldError, HeldVolume, InPlace, SlabRaw, SlabStore, SliceIn, Stored};
+pub use held::{HeldError, HeldVolume, InPlace, NotInMemory, SlabRaw, SlabStore, SliceIn, Stored};
 pub use kind::{MOST_LOCATING, SeriesKind};
 pub use model::{SeriesId, SeriesInfo, SeriesProblem, StudyId, StudyInfo, VolumeSet};
 pub use rescale::Rescale;

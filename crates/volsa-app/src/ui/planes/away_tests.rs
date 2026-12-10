@@ -1,8 +1,13 @@
-//! The value under the pointer on a plane, of a volume that has been put away on disk: one
-//! number is read where it lies, and no slab comes back on the thread that asks.
+//! The value under the pointer on a plane, of a volume that has been put away on disk: the
+//! thread that asks reads nothing from disk; a worker reads the one number where it lies, no
+//! slab comes back, and the value is there once the worker has said so.
+
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 use volsa_core::{Affine, Point};
 
+use super::Scan;
 use super::overlay::value_under;
 use crate::testing::spill::{all_away, put_away};
 
@@ -25,22 +30,52 @@ fn scan_and_scene() -> (crate::state::AppState, volsa_core::HeldVolume) {
 
 /// Shows NV-01.
 #[test]
-fn the_value_under_the_pointer_on_a_plane_brings_no_slab_back_from_disk() {
+fn the_value_under_the_pointer_on_a_plane_is_read_by_a_worker_and_brings_no_slab_back() {
     let (state, scan) = scan_and_scene();
     assert_eq!(scan.slab_count(), 3);
+    let scan = Arc::new(scan);
     let store = put_away(&scan);
-    let said = |x: f64, y: f64, z: f64| value_under(&state, Some(&scan), Some(Point::new(x, y, z)));
+    let (sender, reports) = std::sync::mpsc::channel();
+    let workers = crate::worker::Workers::new(sender, cache(), volumes(), None, None);
+    let read = |at: [u32; 3]| workers.value_of(&scan, at);
+    let said = |[x, y, z]: [f64; 3]| {
+        let scan = Scan {
+            volume: &scan,
+            value: &read,
+        };
+        value_under(&state, Some(scan), Some(Point::new(x, y, z)))
+    };
     // One voxel in each slab, as the pointer crosses the planes.
-    assert_eq!(said(1.0, 2.0, 0.0).as_deref(), Some("Value -31 HU"));
-    assert_eq!(said(3.0, 0.0, 3.0).as_deref(), Some("Value 11 HU"));
-    assert_eq!(said(0.0, 3.0, 5.0).as_deref(), Some("Value 52 HU"));
-    assert_eq!(said(9.0, 0.0, 0.0), None, "outside the volume");
+    let points = [[1.0, 2.0, 0.0], [3.0, 0.0, 3.0], [0.0, 3.0, 5.0]];
+    for at in points {
+        assert_eq!(said(at), None, "asked of a worker: nothing yet");
+    }
+    for _ in points {
+        let report = reports.recv_timeout(Duration::from_secs(60));
+        assert_eq!(report.ok(), Some(crate::action::Action::ValueRead));
+    }
+    let values = points.map(&said);
+    let values = values.each_ref().map(|said| said.as_deref());
+    let expected = ["Value -31 HU", "Value 11 HU", "Value 52 HU"].map(Some);
+    assert_eq!(values, expected);
+    assert_eq!(said([9.0, 0.0, 0.0]), None, "outside the volume");
     assert_eq!(store.slabs_brought_back(), 0, "no slab came back");
     assert!(all_away(&scan), "and every slab is still away");
+    assert_eq!(store.read_here(), Vec::<usize>::new(), "nothing read here");
     assert_eq!(
-        store.read_here(),
-        [2, 2, 2],
-        "one 16-bit number read where it lies, for each value said"
+        store.reads_elsewhere(),
+        3,
+        "one number for each value, on a worker"
     );
     assert_eq!(scan.bytes_held(), 0, "nothing of the volume is in memory");
+}
+
+/// An empty frame cache.
+fn cache() -> Arc<Mutex<crate::cache::FrameCache>> {
+    Arc::new(Mutex::new(crate::cache::FrameCache::new(1 << 20)))
+}
+
+/// An empty store of volumes.
+fn volumes() -> Arc<Mutex<crate::volume_store::VolumeStore>> {
+    Arc::new(Mutex::new(crate::volume_store::VolumeStore::default()))
 }

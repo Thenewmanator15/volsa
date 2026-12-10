@@ -246,3 +246,29 @@ fn a_volume_read_in_place_as_a_grid_gives_its_own_values_and_brings_nothing_back
     assert_eq!(held.bytes_held(), 0, "with every slab still away");
     assert_eq!(grid.value(0, 0, 6), None, "and none outside");
 }
+
+/// Shows NV-01.
+#[test]
+fn a_value_read_in_memory_alone_never_asks_the_store_and_says_when_its_slab_is_away() {
+    let held = three_slabs();
+    let store = Arc::new(Kept::default());
+    held.keep_away_in(Arc::clone(&store) as Arc<dyn SlabStore>);
+    assert_eq!(held.value_in_memory(1, 0, 2), Ok(Some(-79.0)), "in memory");
+    assert_eq!(
+        held.value_in_memory(2, 0, 0),
+        Ok(None),
+        "outside the volume"
+    );
+    while held.put_away_least_used().expect("put") > 0 {}
+    // Were the store asked, it would fail: nothing is read from it.
+    store.failing.store(true, Ordering::SeqCst);
+    assert_eq!(held.value_in_memory(1, 0, 2), Err(NotInMemory));
+    assert_eq!(held.bytes_held(), 0, "and nothing came back");
+    // A slab another thread holds to write is not waited for.
+    let empty = three_slabs();
+    let cell = empty.slabs.first().expect("a slab");
+    let writing = cell.write().expect("held");
+    assert_eq!(empty.value_in_memory(0, 0, 0), Err(NotInMemory));
+    drop(writing);
+    assert_eq!(empty.value_in_memory(0, 0, 0), Ok(Some(-100.0)));
+}

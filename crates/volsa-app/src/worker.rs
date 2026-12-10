@@ -48,6 +48,7 @@ mod shown;
 mod surface;
 mod susceptibility;
 mod tags;
+mod values;
 mod veins;
 mod views;
 mod volume;
@@ -143,6 +144,8 @@ struct Shared {
     /// The scan compared with the one shown: how many have been asked for, and the room the
     /// card has for one.
     second: second::Kit,
+    /// The values under the pointer read from disk for the window.
+    values: values::Kit,
 }
 
 impl Workers {
@@ -197,6 +200,7 @@ impl Workers {
             windows: shown::Kit::default(),
             smaller: card::Asked::default(),
             second: second::Kit::default(),
+            values: values::Kit::default(),
         });
         // Every thread that opens files has the stack a reader of DICOM files is given.
         Self {

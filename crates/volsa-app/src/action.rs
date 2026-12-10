@@ -384,4 +384,7 @@ pub enum Action {
     Colour(crate::colours::ColourAction),
     /// Something about comparing two scans in one slice view.
     Compare(crate::compare::CompareAction),
+    /// A worker has read from disk a value the window asked for under the pointer: nothing
+    /// changes, and the window looks again.
+    ValueRead,
 }

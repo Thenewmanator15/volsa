@@ -147,6 +147,7 @@ fn act(state: &mut AppState, action: Action) -> Vec<Effect> {
         Action::Compare(about_comparing) => compare::reduce(state, about_comparing),
         Action::Plugins(about_plugins) => plugins::reduce(state, about_plugins),
         Action::Surface(about_surfaces) => surface::reduce(state, about_surfaces),
+        Action::ValueRead => Vec::new(),
         about_a_document if documents::concerns(&about_a_document) => {
             documents::reduce(state, about_a_document)
         }

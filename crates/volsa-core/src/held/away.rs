@@ -236,3 +236,42 @@ impl HeldVolume {
         self.held_bytes.fetch_add(bytes, Ordering::SeqCst);
     }
 }
+
+/// Why a value could not be read from memory alone: its slab is put away, or another thread
+/// holds it to put it away or bring it back. Reading it means the store, and so a disk.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct NotInMemory;
+
+impl HeldVolume {
+    /// The value of one voxel, from memory alone and without waiting: `Ok(None)` outside the
+    /// volume or where its slab has not been made, and [`NotInMemory`] where its slab is away
+    /// or held by another thread. For the window's thread, which reads no disk and never waits;
+    /// what is not in memory is read elsewhere, with [`HeldVolume::value_in_place`].
+    ///
+    /// # Errors
+    ///
+    /// [`NotInMemory`] when the value cannot be read without the store or a wait.
+    pub fn value_in_memory(
+        &self,
+        col: u32,
+        row: u32,
+        slice: u32,
+    ) -> Result<Option<f32>, NotInMemory> {
+        let Some((slab, at)) = self.place_of(col, row, slice) else {
+            return Ok(None);
+        };
+        let Some(cell) = self.slabs.get(slab) else {
+            return Ok(None);
+        };
+        let held = match cell.try_read() {
+            Ok(held) => held,
+            Err(std::sync::TryLockError::Poisoned(poisoned)) => poisoned.into_inner(),
+            Err(std::sync::TryLockError::WouldBlock) => return Err(NotInMemory),
+        };
+        match &*held {
+            Slab::Here(values) => Ok(values.value(at, self.rescale)),
+            Slab::Empty => Ok(None),
+            Slab::Away => Err(NotInMemory),
+        }
+    }
+}

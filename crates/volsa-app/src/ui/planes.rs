@@ -103,13 +103,27 @@ pub fn no_room_to_smooth() -> Notice {
 }
 
 /// What the panels are drawn from: the scene's volume on the graphics device, with the
-/// window's device; the same volume on the processor, for measuring; and the labels read,
-/// for telling which part lies under the pointer.
+/// window's device; the same volume on the processor, for measuring and the value under the
+/// pointer; and the labels read, for telling which part lies under the pointer.
 pub type Sources<'a> = (
     Option<(&'a VolumePipeline, &'a RenderState)>,
-    Option<&'a HeldVolume>,
+    Option<Scan<'a>>,
     Option<&'a LabelSet>,
 );
+
+/// How one voxel of the scene's volume, by its column, row and slice, is read for the window's
+/// thread: from memory, or, where it is on disk, as a worker has read it
+/// ([`crate::worker::Workers::value_of`]).
+pub type VoxelValue<'a> = dyn Fn([u32; 3]) -> Option<f32> + 'a;
+
+/// The scene's volume on the processor, and how the value under the pointer is read of it.
+#[derive(Clone, Copy)]
+pub struct Scan<'a> {
+    /// The volume, for what is measured on a plane.
+    pub volume: &'a HeldVolume,
+    /// How one of its voxels is read, never from disk on the window's thread.
+    pub value: &'a VoxelValue<'a>,
+}
 
 /// Draw the three planes into `cells`, in the order of [`PlaneKind::ALL`], and turn what the
 /// mouse does over each into actions: moving the position and the panel, or drawing with the
@@ -134,7 +148,14 @@ pub fn show(
         let shown = panel(ui, (kind, cell), state, on_device, &view.drawing);
         if let Some((response, shown)) = shown {
             let input = mouse::gather(ui, &response, cell, &shown, part_notch);
-            let drawn = handled(state, kind, &input, (&shown.plane, scan), &mut view.drawing);
+            let volume = scan.map(|scan| scan.volume);
+            let drawn = handled(
+                state,
+                kind,
+                &input,
+                (&shown.plane, volume),
+                &mut view.drawing,
+            );
             actions.extend(drawn);
             write_value(ui, cell, overlay::value_under(state, scan, input.hover_at));
             // The press that moves the position also selects the part pressed on.

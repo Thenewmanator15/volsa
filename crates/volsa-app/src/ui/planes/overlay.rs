@@ -1,12 +1,13 @@
 //! What is written and drawn over a plane view: pure functions.
 
 use egui::{Color32, WidgetInfo, WidgetType};
-use volsa_core::{Grid, HeldVolume, Patient, Point};
+use volsa_core::{Grid, Patient, Point};
 use volsa_render::PlaneView;
 use volsa_volume::{Plane, PlaneKind};
 
 use super::super::overlay::{EdgeLabels, letter, value_line};
 use super::super::theme;
+use super::Scan;
 use crate::naming::plain_name;
 use crate::state::AppState;
 
@@ -73,10 +74,11 @@ pub fn plane_letters(plane: &Plane) -> EdgeLabels {
 /// What a panel says of the value under the pointer: `Value -12 HU`, or in the unit the scan's
 /// files give, or with none. It is worked out from the scene's volume `scan` at `at`, a point
 /// of the patient. `None` when there is no pointer over the panel, no volume yet, the point is
-/// outside the volume, or the scene shows no scan.
+/// outside the volume, the scene shows no scan, or the voxel is on disk and a worker has not
+/// yet read it.
 pub fn value_under(
     state: &AppState,
-    scan: Option<&HeldVolume>,
+    scan: Option<Scan<'_>>,
     at: Option<Point<Patient>>,
 ) -> Option<String> {
     let (scan, at) = scan.zip(at)?;
@@ -90,12 +92,12 @@ pub fn value_under(
 /// The value of the voxel `at` lies in, never a blend of several, as the value under the pointer
 /// on a slice is the pixel's own; a point that is more than half a voxel outside the volume has
 /// none. The planes are drawn smooth, but a value between bone and air that no voxel holds is
-/// not one to read off them. It is read where it lies: asked for as the pointer moves, on the
-/// window's thread, it brings back no slab of a volume that has been put away on disk.
-fn nearest(volume: &HeldVolume, at: Point<Patient>) -> Option<f32> {
-    let voxel = volume.patient_to_voxel().apply(at);
+/// not one to read off them. It is read as `scan` reads a voxel: asked for as the pointer
+/// moves, on the window's thread, it reads nothing from disk and brings no slab back.
+fn nearest(scan: Scan<'_>, at: Point<Patient>) -> Option<f32> {
+    let voxel = scan.volume.patient_to_voxel().apply(at);
     let place = |coord: f64| whole(coord.round());
-    volume.value_in_place(place(voxel.x)?, place(voxel.y)?, place(voxel.z)?)
+    (scan.value)([place(voxel.x)?, place(voxel.y)?, place(voxel.z)?])
 }
 
 /// A whole coordinate as a place among the voxels; `None` for one before the first or that is

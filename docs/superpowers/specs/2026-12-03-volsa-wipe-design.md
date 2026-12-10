@@ -201,7 +201,13 @@ risks R-WP-01 to R-WP-08, and the times are in `docs/measurements/2026-12-03-wip
   and half, in turn. Escape stops comparing only with no measuring tool in hand, since Escape
   first puts a tool down.
 - **The value under the pointer** right of the line is the scan compared's, read in its own
-  place and said with "scan compared".
+  place and said with "scan compared". It was read on the window's thread with
+  `value_in_place`, which reads one number from the spill file where the scan compared was put
+  away on disk; so was the scan shown's, left of the line, and a plane's. Since 10 December
+  2026 every value under the pointer is read from memory alone on the window's thread
+  (`HeldVolume::value_in_memory`, which never waits for a slab), and one that is on disk is
+  read by a worker (`Workers::value_of`), which says `Action::ValueRead` so that the window
+  looks again a frame later (NV-01).
 - **Measuring is of the scan shown alone, left of the line** (10 December 2026). Rulers drawn
   right of the line used to measure the scan shown over the picture of the scan compared,
   against the rule above that rulers and values are of the scan under the pointer. Measuring

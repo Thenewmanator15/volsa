@@ -451,12 +451,16 @@ holds no scan data of its own: the pictures read their slices and volumes from t
 
 The window's own thread brings no slab of a volume back from disk and does no work that grows
 with the scan, so that a frame never waits (the stage design of 2 December 2026, part 2;
-requirements NV-01 to NV-11). Where it needs a value it reads one number where it lies, and
-anything larger it asks of a worker, which answers with an `Action`:
+requirements NV-01 to NV-11). Where it needs a value it reads one number in memory, or has a
+worker read it, and anything larger it asks of a worker, which answers with an `Action`:
 
-- **The value under the pointer**, on a slice and on a plane, is one voxel read with
-  `HeldVolume::value_in_place`. Of a volume put away on disk that is one number read from the
-  spill file; the slab stays where it is.
+- **The value under the pointer**, on a slice (either side of a wipe's line) and on a plane,
+  is one voxel read from memory with `HeldVolume::value_in_memory`, which neither reads the
+  disk nor waits for a slab another thread holds. Where the voxel is on disk, or its slab is
+  busy, `Workers::value_of` (`worker/values.rs`) has a worker read that one number from the
+  spill file with `HeldVolume::value_in_place`, the slab staying where it is, and say
+  `Action::ValueRead`; the window shows the value when it looks again. The last 64 values read
+  so are remembered.
 - **A click on the scan in the 3D view** becomes `Action::Surface(Ask)` and then
   `Effect::FindSurface`. A worker follows the line of sight through `HeldVolume::in_place`,
   a view of the volume whose every value is read where it lies, and answers with

@@ -138,12 +138,13 @@ impl Session {
         Some(read(SliceValues::from(&frame)))
     }
 
-    /// The value of one pixel, as its column and row, of a slice, read where it lies as
-    /// [`Session::read_slice`] reads it, so that it can be asked for each time the pointer
-    /// moves: from the decoded slice if the cache holds it, and otherwise the one voxel of the
-    /// kept volume, with no slice turned or copied, and none of it brought back from disk.
-    /// `None` when the slice is not there to read, the pixel is not in it, or it is a picture
-    /// in colour.
+    /// The value of one pixel, as its column and row, of a slice, so that it can be asked for
+    /// each time the pointer moves on the window's thread, which reads no disk and never waits:
+    /// from the decoded slice if the cache holds it, and otherwise the one voxel of the kept
+    /// volume or the scan compared, from memory, with no slice turned or copied. Where that
+    /// voxel is on disk a worker reads it ([`Workers::value_of`]), and until it has, the value
+    /// is `None`. `None` also when the slice is not there to read, the pixel is not in it, or
+    /// it is a picture in colour.
     pub fn value_at(&self, series: &SeriesId, slice: usize, pixel: (usize, usize)) -> Option<f32> {
         let cached = self
             .cache
@@ -157,7 +158,8 @@ impl Session {
         // The scan compared is read where it is kept, as the scan shown is.
         let volume = self.volume(series).or_else(|| self.second(series))?;
         let place = |at: usize| u32::try_from(at).ok();
-        volume.value_in_place(place(pixel.0)?, place(pixel.1)?, place(slice)?)
+        let at = [place(pixel.0)?, place(pixel.1)?, place(slice)?];
+        self.workers.value_of(&volume, at)
     }
 
     /// The volume built for a series, if it is the one kept for the 3D scene.
@@ -287,6 +289,8 @@ fn shown_slices(state: &AppState) -> Vec<(SeriesId, usize)> {
 
 #[cfg(test)]
 mod annotation_tests;
+#[cfg(test)]
+mod away_value_tests;
 #[cfg(test)]
 mod holding;
 #[cfg(test)]

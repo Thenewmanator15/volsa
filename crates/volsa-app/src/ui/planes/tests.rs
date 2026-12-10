@@ -313,12 +313,27 @@ fn two_voxels() -> volsa_core::HeldVolume {
     crate::testing::held_of(&volume)
 }
 
+/// What a plane says of the value under the pointer at `at` of `scan`, its voxels read from
+/// memory, as the window reads those that are there.
+fn value_of(
+    state: &crate::state::AppState,
+    scan: &volsa_core::HeldVolume,
+    at: Option<Point<Patient>>,
+) -> Option<String> {
+    let read = |[c, r, s]: [u32; 3]| scan.value_in_memory(c, r, s).ok().flatten();
+    let scan = super::Scan {
+        volume: scan,
+        value: &read,
+    };
+    value_under(state, Some(scan), at)
+}
+
 /// Shows UI-19.
 #[test]
 fn the_value_under_the_pointer_on_a_plane_is_read_from_the_volume_in_the_scans_unit() {
     let scan = two_voxels();
     let at = Some(Point::new(0.0, 0.0, 0.0));
-    let said = |state: &crate::state::AppState, at| value_under(state, Some(&scan), at);
+    let said = |state: &crate::state::AppState, at| value_of(state, &scan, at);
     assert_eq!(
         said(&scene_of("CT", None), at).as_deref(),
         Some("Value -12 HU")
@@ -340,7 +355,7 @@ fn between_two_voxels_the_value_is_the_nearest_voxels_never_a_blend() {
     // on a slice: -12 and 8 are in the volume, and -2 between them is in neither.
     let scan = two_voxels();
     let state = scene_of("CT", None);
-    let said = |x: f64| value_under(&state, Some(&scan), Some(Point::new(x, 0.0, 0.0)));
+    let said = |x: f64| value_of(&state, &scan, Some(Point::new(x, 0.0, 0.0)));
     assert_eq!(said(0.4).as_deref(), Some("Value -12 HU"));
     assert_eq!(said(0.6).as_deref(), Some("Value 8 HU"));
     // Within half a voxel beyond an edge the edge voxel is read; further, nothing is.
@@ -356,16 +371,12 @@ fn off_the_volume_or_with_nothing_to_read_the_plane_says_no_value() {
     let scan = two_voxels();
     let state = scene_of("CT", None);
     let away = Some(Point::new(40.0, 0.0, 0.0));
-    assert_eq!(value_under(&state, Some(&scan), away), None, "outside it");
+    assert_eq!(value_of(&state, &scan, away), None, "outside it");
     let at = Some(Point::new(0.0, 0.0, 0.0));
     assert_eq!(value_under(&state, None, at), None, "no volume yet");
-    assert_eq!(value_under(&state, Some(&scan), None), None, "no pointer");
+    assert_eq!(value_of(&state, &scan, None), None, "no pointer");
     let unplaced = crate::state::AppState::default();
-    assert_eq!(
-        value_under(&unplaced, Some(&scan), at),
-        None,
-        "no scan in the scene"
-    );
+    assert_eq!(value_of(&unplaced, &scan, at), None, "no scan in the scene");
 }
 
 /// Shows UI-19 and CM-11.

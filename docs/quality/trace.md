@@ -1887,10 +1887,13 @@ Not shown by a test, recorded check or measurement: its Notes say whether it is 
 
 ### NV-01
 
-The value under the pointer on a plane view is that of the voxel the point lies in, read where it lies: of a volume put away on disk one number is read, and no slab is brought back into memory.
+The value under the pointer on a plane view, and on a slice on either side of a wipe's line, is that of the voxel the point lies in, and the window's thread reads nothing from disk for it and never waits for a slab: it reads the voxel from memory where its slab is there; of a volume put away on disk a worker reads the one number where it lies, no slab is brought back into memory, and the value is shown once the worker has said so (until then none is).
 
-- `crates/volsa-app/src/ui/planes/away_tests.rs::the_value_under_the_pointer_on_a_plane_brings_no_slab_back_from_disk`
+- `crates/volsa-app/src/session/away_value_tests.rs::the_scan_compared_put_away_is_read_by_a_worker_and_never_on_the_windows_thread`
+- `crates/volsa-app/src/session/away_value_tests.rs::the_scan_shown_put_away_is_read_the_same_way`
+- `crates/volsa-app/src/ui/planes/away_tests.rs::the_value_under_the_pointer_on_a_plane_is_read_by_a_worker_and_brings_no_slab_back`
 - `crates/volsa-core/src/held/away_tests.rs::a_volume_read_in_place_as_a_grid_gives_its_own_values_and_brings_nothing_back`
+- `crates/volsa-core/src/held/away_tests.rs::a_value_read_in_memory_alone_never_asks_the_store_and_says_when_its_slab_is_away`
 
 ### NV-02
 
@@ -2739,6 +2742,8 @@ Nothing the window says of two scans compared speaks of a difference in the body
 
 No value of the scan compared is read as the scan shown's: right of the line the value under the pointer is the scan compared's, read in its own place through the lining up and its own placement, in its own unit, and says so; left of it, the scan shown's.
 
+- `crates/volsa-app/src/session/away_value_tests.rs::the_scan_compared_put_away_is_read_by_a_worker_and_never_on_the_windows_thread`
+- `crates/volsa-app/src/session/away_value_tests.rs::the_scan_shown_put_away_is_read_the_same_way`
 - `crates/volsa-app/src/ui/viewport/wipe_tests.rs::no_value_is_read_right_of_the_line`
 - `crates/volsa-app/src/ui/viewport/wipe_tests.rs::the_grip_is_whole_inside_the_view_wherever_the_line_is`
 - `crates/volsa-app/src/ui/viewport/wipe_tests.rs::the_window_numbers_are_those_of_the_scan_under_them`

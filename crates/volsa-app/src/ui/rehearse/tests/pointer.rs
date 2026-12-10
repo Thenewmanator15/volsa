@@ -102,7 +102,12 @@ fn planes_after(events: Vec<Event>) -> (Vec<Action>, Vec<String>) {
     let mut actions = Vec::new();
     let mut draw = |ui: &mut egui::Ui| {
         actions.clear();
-        let sources = (None, Some(&*scan), None);
+        let read = |[c, r, s]: [u32; 3]| scan.value_in_memory(c, r, s).ok().flatten();
+        let scan = planes::Scan {
+            volume: &scan,
+            value: &read,
+        };
+        let sources = (None, Some(scan), None);
         planes::show(ui, cells, &state, sources, &mut view, &mut actions);
     };
     let _ = hand.settle(&mut draw);

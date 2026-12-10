@@ -17,7 +17,7 @@ mod in_place;
 mod values;
 
 use away::Slab;
-pub use away::SlabStore;
+pub use away::{NotInMemory, SlabStore};
 pub use in_place::InPlace;
 use values::Values;
 
