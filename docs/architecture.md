@@ -564,7 +564,7 @@ another series shown and left again. Its actions go through `reduce` as a person
 pointer goes into the frame's input in `raw_input_hook`, so the planes read the value under it
 and move the position by their own code. Each stage's frames are summed up apart (frames,
 median, 99th in a hundred, worst, how many over 16.7 ms and 33 ms, the worst frame's longest
-phase), the file is written and the window closes. The file holds times, counts, the names of
+phase, and every frame over 2 ms, the longest 24, by part), the file is written and the window closes. The file holds times, counts, the names of
 stages and phases, the scan's dimensions and the adapter's name, and nothing else; like a
 picture, a rehearsal reads and writes none of what Volsa keeps between runs. The budgets and
 what was measured are in `docs/measurements/2026-12-02-in-the-window.md`.

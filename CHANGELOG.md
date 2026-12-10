@@ -128,7 +128,8 @@ Volsa was earlier called Voxa: the entries before 0.7.0 keep that name.
   of a few readings of the clock. Started with `VOLSA_REHEARSE` set to the path of a `.json`
   file and a study to open, Volsa plays the same script every time (through the slices, the
   brightness changed, the 3D view turned, the pointer over the planes, another series and back),
-  writes how long the frames of each stage took, and closes. The file holds times, counts and
+  writes how long the frames of each stage took, with the parts of each frame over 2 ms, and
+  closes. The file holds times, counts and
   the graphics card's name: no file name, path or anything else from the scan. The first
   measurement is in `docs/measurements/2026-12-02-in-the-window.md`.
 

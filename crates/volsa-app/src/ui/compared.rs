@@ -15,13 +15,13 @@ use crate::action::Action;
 use crate::compare::{CompareAction, Readiness};
 use crate::session::Session;
 
-/// The most bytes of the scan compared handed to the card in one frame: an eighth of what the
-/// scan shown is given. Handed over 16 MiB at a time it made frames of 5 to 12 ms while the
-/// comparison began; 4 MiB at a time, the first such piece still took about 4 ms, the graphics
-/// library setting aside room for a piece that large for the first time, and each after it
-/// 0.5 ms. Pieces of 2 MiB took 0.3 ms or less from the first (docs/measurements/2026-12-03-wipe.md).
-/// A scan of 26 MB takes thirteen frames, a fifth of a second at sixty a second.
-pub const COMPARED_BYTES_A_FRAME: u64 = 2 << 20;
+/// The most bytes of the scan compared handed to the card in one frame. Handed over 16 MiB at a
+/// time it made frames of 5 to 12 ms while the comparison began; at 2 MiB, writing a piece took
+/// the window's thread 0.9 to 1.6 ms (1.5 ms by a probe) while the workers built the scan and
+/// lined it up, which with the rest of a frame passed 2 ms. At 512 KiB it takes about 0.4 ms
+/// (docs/measurements/2026-12-03-wipe.md, 10 December 2026). A scan of 26 MB takes 52 frames,
+/// under a second at sixty a second, while it is lined up on the workers meanwhile.
+pub const COMPARED_BYTES_A_FRAME: u64 = 512 << 10;
 
 /// The scan compared as the window keeps it on the card.
 #[derive(Default)]
@@ -178,4 +178,17 @@ pub(super) fn keep(
 /// The bytes the card holds of a volume: two a voxel.
 fn bytes_of(held: &HeldVolume) -> u64 {
     held.dims().into_iter().map(u64::from).product::<u64>() * 2
+}
+
+#[cfg(test)]
+mod tests {
+    /// Shows WP-09.
+    #[test]
+    fn the_scan_compared_goes_to_the_card_half_a_mebibyte_a_frame_at_most() {
+        // Measured on 10 December 2026: writing 2 MiB took the window's thread 1.5 ms while
+        // the workers built and lined up, and 512 KiB 0.4 ms (docs/measurements/2026-12-03-wipe.md).
+        const { assert!(super::COMPARED_BYTES_A_FRAME <= 512 << 10) };
+        // Whole slices of a 256 x 256 scan of two bytes a voxel: four a frame.
+        assert_eq!(super::COMPARED_BYTES_A_FRAME % (256 * 256 * 2), 0);
+    }
 }

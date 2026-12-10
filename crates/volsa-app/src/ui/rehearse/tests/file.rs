@@ -45,6 +45,10 @@ fn the_file_holds_times_counts_and_names_and_nothing_that_says_whose_scan_it_was
         "worst_phase",
         "worst_phase_ms",
         "worst_frame",
+        "slow_frames",
+        "at",
+        "ms",
+        "parts",
     ];
     let mut words = vec!["Made-up Card 9000", OPENING];
     words.extend(script::of(&private).iter().map(|stage| stage.name));
@@ -84,4 +88,38 @@ fn gather(value: &serde_json::Value, names: &mut Vec<String>, words: &mut Vec<St
         }
         _ => {}
     }
+}
+
+/// Shows ST-08.
+#[test]
+fn every_frame_over_the_budget_is_listed_with_its_parts_the_longest_first() {
+    use std::time::Duration;
+
+    use crate::stopwatch::Frame;
+    use crate::ui::rehearse::report::{SLOWEST_LISTED, StageReport};
+
+    let ms = |took: f64| Duration::from_secs_f64(took / 1000.0);
+    let mut frames: Vec<Frame> = [0.5, 3.0, 0.7, 6.5, 2.0, 2.4]
+        .into_iter()
+        .map(|took| Frame::of_pictures(ms(took)))
+        .collect();
+    let stage = StageReport::of("made up", &frames, ms(100.0));
+    let listed: Vec<(usize, f64)> = stage
+        .slow_frames
+        .iter()
+        .map(|slow| (slow.at, slow.ms))
+        .collect();
+    assert_eq!(
+        listed,
+        [(3, 6.5), (1, 3.0), (5, 2.4)],
+        "over 2 ms, the longest first"
+    );
+    assert_eq!(stage.slow_frames[0].parts, [("pictures", 6.5)]);
+    frames = vec![Frame::of_pictures(ms(9.0)); SLOWEST_LISTED + 5];
+    let stage = StageReport::of("made up", &frames, ms(100.0));
+    assert_eq!(
+        stage.slow_frames.len(),
+        SLOWEST_LISTED,
+        "no more than so many"
+    );
 }

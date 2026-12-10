@@ -1860,10 +1860,11 @@ Started with `VOLSA_REHEARSE` set to the path of a file and a study on its comma
 
 ### ST-08
 
-Each stage is summed up apart, the frames before the script as a stage of their own: how many frames, how long it lasted by the clock, the median, the 99th in a hundred, the worst, how many over 16.7 ms and over 33 ms, and the worst frame's longest phase; with them, the time from the window being made to the first slice shown and to the volume on the card.
+Each stage is summed up apart, the frames before the script as a stage of their own: how many frames, how long it lasted by the clock, the median, the 99th in a hundred, the worst, how many over 16.7 ms and over 33 ms, and the worst frame's longest phase; and the frames over the window's budget of 2 ms, the longest 24 at most, each with its parts; with them, the time from the window being made to the first slice shown and to the volume on the card.
 
 - `crates/volsa-app/src/ui/rehearse/tests.rs::nothing_is_played_until_the_scan_is_on_the_screen_and_its_volume_on_the_card`
 - `crates/volsa-app/src/ui/rehearse/tests.rs::each_frame_goes_to_the_stage_whose_step_it_drew`
+- `crates/volsa-app/src/ui/rehearse/tests/file.rs::every_frame_over_the_budget_is_listed_with_its_parts_the_longest_first`
 
 ### ST-09
 
@@ -2665,10 +2666,12 @@ Stopping the comparison, or showing another scan in its view, ends it and lets t
 
 ### WP-09
 
-The scan compared is handed to the card in paced pieces of whole slices, never more than a frame's bytes, and only in frames the scan shown and the labels leave free.
+The scan compared is handed to the card in paced pieces of whole slices, never more than a frame's bytes (512 KiB), and only in frames the scan shown and the labels leave free.
 
+- `crates/volsa-app/src/ui/compared.rs::the_scan_compared_goes_to_the_card_half_a_mebibyte_a_frame_at_most`
 - `crates/volsa-render/src/offscreen_scene/compare_tests.rs::the_scan_compared_is_handed_over_in_pieces_and_draws_the_same`
 - `docs/measurements/2026-12-03-wipe.md`: Measurements: the wipe between two dates
+- `docs/measurements/2026-12-03-wipe.md`: The long frames as comparing begins, again (10 December 2026)
 
 ### WP-10
 

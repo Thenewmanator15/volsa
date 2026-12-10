@@ -223,7 +223,8 @@ risks R-WP-01 to R-WP-08, and the times are in `docs/measurements/2026-12-03-wip
   (WP-20).
 - **The window's thread is put first** (`volsa_models::put_this_thread_first`), and the scan
   compared is handed over 2 MiB a frame, not 16: both found as the causes of the long frames
-  when comparing begins (the measurements).
+  when comparing begins (the measurements). Since 10 December 2026, 512 KiB a frame: writing
+  2 MiB took the window's thread about 1.5 ms while the workers built and lined up.
 - **The scan offered for comparing** is one of another date, the same plane and the same kind
   first, then the first listed of the rest.
 - **The fit is found once for each pair of sittings, not for each pair of scans.** Every scan
@@ -261,3 +262,8 @@ risks R-WP-01 to R-WP-08, and the times are in `docs/measurements/2026-12-03-wip
   to 13 ms. The causes were found (the window's thread waiting for a core, and the first large
   piece handed to the card) and dealt with; a few frames of 3 to 7 ms remain. Dragging the line,
   stepping through slices while comparing, the fit's time and its accuracy are within budget.
+  Looked at again on 10 December 2026 with every frame over 2 ms listed by part: the hand-over
+  of the scan compared (about 1.5 ms a 2 MiB piece) and the first frame of comparing were the
+  long ones. The hand-over is now 512 KiB a frame, about 0.4 ms. The first frame (the Compare
+  section and the corners' words appearing, the build starting) was not changed, and the machine
+  was too busy then to show the budget met or missed; it stays to be measured on a quiet one.
