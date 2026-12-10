@@ -38,9 +38,9 @@ requirement by a line of its own in its entry, under the entry's heading:
 Shows LT-10.
 ```
 
-The trace names the entry by the heading above the line. A requirement that no test, recorded
-check or measurement shows is said to be so, in its place and at the end of the trace: that is
-allowed. Its Notes say whether it is shown another way, such as by reading the code, or is not
+The trace names the entry by the heading above the line; a line inside a code fence (` ``` `
+or `~~~`) is never a heading. A requirement that no test, recorded check or measurement shows
+is said to be so, in its place and at the end of the trace: that is allowed. Its Notes say whether it is shown another way, such as by reading the code, or is not
 yet met. A test that bears on a requirement without showing it is met carries no tag; its Notes
 can say so in words.
 
@@ -52,6 +52,10 @@ The gate fails, naming the file and the line and saying what to do, when:
 - a tag is not on a test (it must stand directly above a `#[test]` function or its attributes,
   with no blank line between);
 - a line starts like a tag and does not read as one;
+- a line reads as a tag with a slip in its first word (`Show UI-05.`, `Shows: UI-05`, `shows
+  UI-05.`, two spaces after `Shows`, or `// Shows UI-05.` with two slashes): a word one letter
+  from `Shows`, then a word shaped like a requirement's number. Such a line would otherwise be
+  passed by as no tag;
 - a requirement's Risk column names a risk that is not in the register;
 - a risk's Control or Checked by column names a requirement that is not in the table: any word
   shaped like a number (`UI-99`, `WPF-3`) that is not a risk's (`R-…`) and not one of the few
@@ -76,7 +80,9 @@ change, run `cargo xtask notices` and `cargo xtask sbom` and commit both files.
 On the commit to be released, with nothing uncommitted, run `cargo xtask record`. It runs the
 whole gate and, only if it passes, writes `docs/releases/<version>.md`: the version, commit and
 date, how many tests passed, failed and were ignored, the requirements met and those not yet
-met, the number of risks, and the parts list's count and SHA-256. Commit it. The hand-written
+met, the number of risks, and the parts list's count and SHA-256. Commit it. A version whose
+record is there already keeps it, and the task says so before running anything: write it again
+for the commit checked now only with `cargo xtask record --again`. The hand-written
 `docs/acceptance-*.md` stay as they are.
 
 ## The tests that draw, on CI's Windows job

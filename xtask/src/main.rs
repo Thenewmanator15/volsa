@@ -68,7 +68,7 @@ fn main() -> ExitCode {
         "notices" => notices::write(),
         "records" => records::write(),
         "sbom" => records::sbom::write(),
-        "record" => records::release::make(),
+        "record" => records::release::make(&asked),
         "dist" => dist::make(&asked),
         _ => Err(
             "usage: cargo xtask <check|coverage|check-models|notices|records|sbom|record|dist>"

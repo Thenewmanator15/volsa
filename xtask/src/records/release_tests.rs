@@ -1,7 +1,7 @@
 //! The tests of the release record, on made-up facts and records.
 
 use super::checks::Records;
-use super::release::{Facts, date, record};
+use super::release::{Facts, date, may_write, record, replace_asked};
 use super::tables::{requirements, risks};
 use super::tags::{By, Tag};
 use crate::Counts;
@@ -106,4 +106,28 @@ fn a_time_is_the_day_it_falls_on_in_utc() {
     assert_eq!(date(1_796_342_400), "2026-12-04");
     assert_eq!(date(1_796_342_400 + 86_399), "2026-12-04");
     assert_eq!(date(4_107_542_400), "2100-03-01");
+}
+
+#[test]
+fn a_record_already_written_is_kept_unless_asked_to_write_it_again() {
+    let file = "docs/releases/9.9.9.md";
+    assert_eq!(may_write(file, false, false), Ok(()), "none yet");
+    let refused = may_write(file, true, false).expect_err("one is there");
+    assert!(
+        refused.contains(file) && refused.contains("--again"),
+        "{refused}"
+    );
+    assert_eq!(may_write(file, true, true), Ok(()), "asked");
+}
+
+#[test]
+fn record_is_asked_again_only_by_its_option_and_refuses_any_other() {
+    assert_eq!(replace_asked(&[]), Ok(false));
+    assert_eq!(replace_asked(&["--again".to_owned()]), Ok(true));
+    for wrong in [
+        vec!["--agian".to_owned()],
+        vec!["--again".to_owned(), "x".to_owned()],
+    ] {
+        assert!(replace_asked(&wrong).is_err(), "{wrong:?}");
+    }
 }

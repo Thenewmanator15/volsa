@@ -127,3 +127,58 @@ fn a_recorded_check_shows_a_requirement_by_a_line_in_its_entry() {
             .is_empty()
     );
 }
+
+#[test]
+fn a_tag_with_a_slip_in_its_first_word_is_a_problem_not_passed_by() {
+    for (slip, text) in [
+        ("Show", "/// Show UI-05.\n#[test]\nfn a() {}\n"),
+        ("Shows:", "/// Shows: UI-05\n#[test]\nfn a() {}\n"),
+        (
+            "shows",
+            "    /// shows UI-05 and UI-07.\n#[test]\nfn a() {}\n",
+        ),
+        ("Shown", "/// Shown UI-05.\n#[test]\nfn a() {}\n"),
+        ("two spaces", "/// Shows  UI-05.\n#[test]\nfn a() {}\n"),
+        ("two slashes", "// Shows UI-05.\n#[test]\nfn a() {}\n"),
+    ] {
+        let (tags, problems) = in_rust("crates/a/src/t.rs", text);
+        assert!(tags.is_empty(), "{slip}");
+        assert_eq!(problems.len(), 1, "{slip}: {problems:?}");
+        assert!(
+            problems[0].starts_with("crates/a/src/t.rs:1: ")
+                && problems[0].contains("Shows UI-05."),
+            "{slip}: {problems:?}"
+        );
+    }
+    let (_, problems) = in_markdown("docs/m.md", "# M\n\nShow LT-10.\n\nShows: LT-11\n");
+    assert_eq!(problems.len(), 2, "{problems:?}");
+    assert!(problems[0].starts_with("docs/m.md:3: "), "{problems:?}");
+}
+
+#[test]
+fn words_that_only_start_like_a_slip_are_no_problem() {
+    for text in [
+        "/// Shows the panel.\n",
+        "/// Show the panel at UI-05's place.\n",
+        "/// The test shows UI-05.\n",
+        "// Shown here: the list.\n",
+        "/// Showers UI-05.\n",
+    ] {
+        let (tags, problems) = in_rust("crates/a/src/t.rs", text);
+        assert!(
+            tags.is_empty() && problems.is_empty(),
+            "{text}: {problems:?}"
+        );
+    }
+    let (_, problems) = in_markdown("m.md", "# M\nShows how fast it is.\nShow me.\n");
+    assert!(problems.is_empty(), "{problems:?}");
+}
+
+#[test]
+fn a_line_that_starts_with_a_hash_inside_a_code_fence_is_no_heading() {
+    let text = "# M\n\n### Measured: the wipe\n\n```text\n# a comment in a script\n```\n\n\
+                ~~~\n## not a heading either\n~~~\n\nShows WP-09.\n";
+    let (read, problems) = in_markdown("docs/measurements/m.md", text);
+    assert!(problems.is_empty(), "{problems:?}");
+    assert_eq!(read[0].by, By::Entry("Measured: the wipe".to_owned()));
+}

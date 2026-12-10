@@ -44,6 +44,9 @@ pub fn in_rust(file: &str, text: &str) -> (Vec<Tag>, Vec<String>) {
     let (mut tags, mut problems) = (Vec::new(), Vec::new());
     for (index, line) in lines.iter().enumerate() {
         match shown(line) {
+            None if slipped(comment_of(line)) => {
+                problems.push(format!("{file}:{}: {SLIP}: {HOW}", index + 1));
+            }
             None => {}
             Some(Err(how)) => problems.push(format!("{file}:{}: {how}", index + 1)),
             Some(Ok(ids)) => tags.push(Tag {
@@ -61,11 +64,25 @@ pub fn in_rust(file: &str, text: &str) -> (Vec<Tag>, Vec<String>) {
 /// is the nearest above it, and a problem for each line that does not read as one.
 pub fn in_markdown(file: &str, text: &str) -> (Vec<Tag>, Vec<String>) {
     let (mut tags, mut problems, mut heading) = (Vec::new(), Vec::new(), "");
+    let mut fenced = None;
     for (index, line) in text.lines().enumerate() {
-        if line.starts_with('#') {
-            heading = line.trim_start_matches('#').trim();
+        // A line in a code fence is the fence's text, and never a heading.
+        let fence = ["```", "~~~"]
+            .into_iter()
+            .find(|mark| line.trim_start().starts_with(mark));
+        match (fenced, fence) {
+            (None, Some(opened)) => fenced = Some(opened),
+            (Some(open), Some(closed)) if open == closed => fenced = None,
+            (None, None) if line.starts_with('#') => {
+                heading = line.trim_start_matches('#').trim();
+            }
+            _ => {}
         }
         match line.trim().strip_prefix("Shows ").and_then(listed) {
+            None if slipped(Some(line.trim())) => {
+                let how = "write it as `Shows UI-05.` or `Shows UI-05 and UI-07.`";
+                problems.push(format!("{file}:{}: {SLIP}: {how}", index + 1));
+            }
             None => {}
             Some(Err(how)) => problems.push(format!("{file}:{}: {how}", index + 1)),
             Some(Ok(ids)) => tags.push(Tag {
@@ -77,6 +94,43 @@ pub fn in_markdown(file: &str, text: &str) -> (Vec<Tag>, Vec<String>) {
         }
     }
     (tags, problems)
+}
+
+/// What is said of a line that reads as a tag with a slip in it, which would otherwise be
+/// passed by as no tag at all.
+const SLIP: &str = "this looks like a tag with a slip in it, and is not read as one";
+
+/// The words of a comment line of Rust, `///`, `//!` or `//`, after the slashes.
+fn comment_of(line: &str) -> Option<&str> {
+    let words = line.trim().strip_prefix("//")?;
+    Some(words.trim_start_matches(['/', '!']).trim())
+}
+
+/// Whether `words` read as a tag with a slip in it: a first word one letter from `Shows`
+/// (`Show`, `Shown`), in small letters, or with a colon, and then a word shaped like a
+/// requirement's number. Asked only of a line that is not a tag.
+fn slipped(words: Option<&str>) -> bool {
+    let mut words = words.unwrap_or_default().split_whitespace();
+    let (Some(first), Some(next)) = (words.next(), words.next()) else {
+        return false;
+    };
+    let first = first.trim_end_matches([':', ',', '.']).to_lowercase();
+    is_id(next.trim_end_matches([':', ',', '.'])) && edits(&first, "shows") <= 1
+}
+
+/// How many letters must be put in, taken out or changed to make `a` into `b`.
+fn edits(a: &str, b: &str) -> usize {
+    let b: Vec<char> = b.chars().collect();
+    let mut above: Vec<usize> = (0..=b.len()).collect();
+    for (i, from) in a.chars().enumerate() {
+        let mut row = vec![i + 1];
+        for (j, to) in b.iter().enumerate() {
+            let changed = above[j] + usize::from(from != *to);
+            row.push(changed.min(above[j + 1] + 1).min(row[j] + 1));
+        }
+        above = row;
+    }
+    above[b.len()]
 }
 
 /// The requirements a line of Rust names, if it is a tag: `None` when it is not one, and what

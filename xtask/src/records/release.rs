@@ -2,7 +2,8 @@
 //! only if it passes, writes what was released and what was checked: the version, commit and
 //! date, the gate's counts, the requirements shown and those nothing shows, the risks, and the parts
 //! list's count and checksum. It refuses a working tree with changes not committed, since the
-//! record names a commit.
+//! record names a commit, and a version whose record is written already, unless asked
+//! `--again`.
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
@@ -20,6 +21,8 @@ use crate::Counts;
 
 /// The folder of the release records, from the root of the repository.
 const RELEASES: &str = "docs/releases";
+/// What `cargo xtask record` is asked, to write a version's record again.
+const AGAIN: &str = "--again";
 
 /// What a release record states beyond the records themselves.
 pub struct Facts {
@@ -37,8 +40,13 @@ pub struct Facts {
     pub sbom_sha256: String,
 }
 
-/// `cargo xtask record`: run the gate on a committed tree and write the release record.
-pub fn make() -> Result<(), String> {
+/// `cargo xtask record`: run the gate on a committed tree and write the release record. A
+/// record already written for the version is kept, before the gate is run, unless `asked` is
+/// [`AGAIN`].
+pub fn make(asked: &[String]) -> Result<(), String> {
+    let again = replace_asked(asked)?;
+    let file = format!("{RELEASES}/{}.md", env!("CARGO_PKG_VERSION"));
+    may_write(&file, crate::workspace_root().join(&file).exists(), again)?;
     if !git(&["status", "--porcelain"])?.trim().is_empty() {
         let why = "so that the record names the commit that was checked";
         return Err(format!(
@@ -58,7 +66,6 @@ pub fn make() -> Result<(), String> {
         parts,
         sbom_sha256,
     };
-    let file = format!("{RELEASES}/{}.md", facts.version);
     let folder = crate::workspace_root().join(RELEASES);
     let unwritten = |error| format!("could not write {file}: {error}");
     fs::create_dir_all(&folder).map_err(unwritten)?;
@@ -68,6 +75,35 @@ pub fn make() -> Result<(), String> {
     )
     .map_err(unwritten)?;
     println!("\nwrote {file}: commit it");
+    Ok(())
+}
+
+/// Whether `cargo xtask record` was asked to write a record again: nothing asked, or
+/// [`AGAIN`]. Anything else is refused, so that a misspelt option is not passed by.
+///
+/// # Errors
+///
+/// Anything asked but [`AGAIN`], with how to ask.
+pub fn replace_asked(asked: &[String]) -> Result<bool, String> {
+    match asked {
+        [] => Ok(false),
+        [option] if option == AGAIN => Ok(true),
+        _ => Err(format!("usage: cargo xtask record [{AGAIN}]")),
+    }
+}
+
+/// Whether the record `file` may be written: unless one `exists` already and writing it
+/// `again` was not asked, since a record says what was checked and released.
+///
+/// # Errors
+///
+/// When the record is there and was not asked to be written again, saying how to ask.
+pub fn may_write(file: &str, exists: bool, again: bool) -> Result<(), String> {
+    if exists && !again {
+        return Err(format!(
+            "{file} is written already, for a release checked before: it is kept. To write              it again for this commit, run `cargo xtask record {AGAIN}`"
+        ));
+    }
     Ok(())
 }
 
