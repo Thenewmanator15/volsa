@@ -8,7 +8,7 @@ use std::sync::mpsc::Sender;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 
 use volsa_core::SeriesId;
-use volsa_dicom::{Index, SeriesSource};
+use volsa_dicom::{Index, IndexedSeries, SeriesSource};
 use volsa_labels::LabelSet;
 use volsa_render::CardRoom;
 
@@ -220,10 +220,9 @@ impl Workers {
             Effect::DropSecond => self.drop_second(),
             Effect::FitSecond { pairs } => self.fit_second(index, &pairs),
             Effect::FineTuneSecond { pairs, start } => self.fine_tune_second(index, &pairs, start),
+            Effect::TunePair { of, with, start } => self.tune_pair(index, of, with, start),
             Effect::RequestFrames { series, around } => {
-                let listed =
-                    index.and_then(|index| index.series.iter().find(|s| s.info.id == series));
-                if let Some(listed) = listed {
+                if let Some(listed) = listed_in(index, &series) {
                     self.request_frames(listed, around, usize::MAX);
                 }
             }
@@ -235,9 +234,7 @@ impl Workers {
                 }
             }
             Effect::BuildVolume { series } => {
-                let listed =
-                    index.and_then(|index| index.series.iter().find(|s| s.info.id == series));
-                if let Some(listed) = listed {
+                if let Some(listed) = listed_in(index, &series) {
                     self.build_volume(listed);
                 }
             }
@@ -308,6 +305,11 @@ impl Shared {
 /// nothing else; false when it panicked. Left alone, a panic on a worker thread would stop
 /// the whole program, and the readers and decoders are other people's code fed whatever a
 /// file holds.
+/// The series `series` as `index` lists it.
+fn listed_in<'a>(index: Option<&'a Index>, series: &SeriesId) -> Option<&'a IndexedSeries> {
+    index.and_then(|index| index.series.iter().find(|s| s.info.id == *series))
+}
+
 fn shielded(work: impl FnOnce()) -> bool {
     std::panic::catch_unwind(std::panic::AssertUnwindSafe(work)).is_ok()
 }

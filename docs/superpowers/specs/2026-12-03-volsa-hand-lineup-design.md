@@ -273,3 +273,9 @@ changes:
   last write reads them. Switching Line up on while a best guess shows does not fit the two
   dates again, as WP-H2 has it (the same dates give the same fit); the changelog now says so,
   and where Volsa had nothing to offer, switching it on still tries again (WP-16).
+- **No agreement of two pairs** (10 December 2026). A fine-tune by hand now uses the first
+  pair it can confirm, a fair match unless the fine-tune itself is sure, as Volsa's own line-up
+  does (WP-19, WP-H11): two pairs of one visit's scans differ by the person's movement between
+  them, which the 4 mm agreement took for a poor fit. Where the two scans shown are both
+  anatomical, Volsa's own line-up is also fine-tuned on them from the dates' fit (WP-21, the
+  wipe design's As built); a lock still wins over it.

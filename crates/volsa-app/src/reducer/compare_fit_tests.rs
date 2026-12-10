@@ -50,18 +50,29 @@ pub(super) fn lined_up(state: &AppState) -> Affine<volsa_core::Patient, volsa_co
 pub(super) enum Kind {
     /// An anatomical scan: "T1" in its description.
     T1,
+    /// Another anatomical scan: "T2" in its description.
+    T2,
     /// A phase scan, of noise alone.
     Phase,
+}
+
+/// The number of a made-up visit's series of `kind`.
+const fn number(kind: Kind) -> u8 {
+    match kind {
+        Kind::Phase => 1,
+        Kind::T1 => 2,
+        Kind::T2 => 3,
+    }
 }
 
 /// The series of `kind` of made-up visit `visit` (1 or 2): 64 axial slices of 4 x 4, in the
 /// visit's study and Frame of Reference.
 fn series(visit: u8, kind: Kind) -> Vec<(String, Vec<u8>)> {
     let id = uid(visit, kind);
-    let described = if kind == Kind::T1 {
-        "made-up T1 axial"
-    } else {
-        "made-up phase"
+    let described = match kind {
+        Kind::T1 => "made-up T1 axial",
+        Kind::T2 => "made-up T2 axial",
+        Kind::Phase => "made-up phase",
     };
     (0..64)
         .map(|place| {
@@ -69,7 +80,7 @@ fn series(visit: u8, kind: Kind) -> Vec<(String, Vec<u8>)> {
                 study_uid: format!("1.2.826.0.1.3680043.9.9999.4{visit}"),
                 study_date: Some(format!("202{visit}0303")),
                 series_uid: id.0.clone(),
-                series_number: i32::from(kind == Kind::T1) + 1,
+                series_number: i32::from(number(kind)),
                 series_description: described.to_owned(),
                 instance_number: place + 1,
                 position: Some([0.0, 0.0, f64::from(place) * 3.0]),
@@ -85,20 +96,31 @@ fn series(visit: u8, kind: Kind) -> Vec<(String, Vec<u8>)> {
 }
 
 pub(super) fn uid(visit: u8, kind: Kind) -> SeriesId {
-    let number = u8::from(kind == Kind::T1) + 1;
+    let number = number(kind);
     SeriesId(format!("1.2.826.0.1.3680043.9.9999.4{visit}.{number}"))
 }
 
 /// Two made-up visits, each with a phase scan of noise and, with `anatomical`, an anatomical
 /// scan; the first visit's scan of `kind` shown.
 pub(super) fn two_visits(kind: Kind, anatomical: bool) -> AppState {
-    let mut files = [series(1, Kind::Phase), series(2, Kind::Phase)].concat();
-    if anatomical {
-        files.extend([series(1, Kind::T1), series(2, Kind::T1)].concat());
-    }
+    let kinds: &[Kind] = if anatomical {
+        &[Kind::Phase, Kind::T1]
+    } else {
+        &[Kind::Phase]
+    };
+    visits_of(kinds, kind)
+}
+
+/// Two made-up visits, each with a scan of each of `kinds`; the first visit's scan of `shown`
+/// shown.
+pub(super) fn visits_of(kinds: &[Kind], shown: Kind) -> AppState {
+    let files: Vec<(String, Vec<u8>)> = kinds
+        .iter()
+        .flat_map(|kind| [series(1, *kind), series(2, *kind)].concat())
+        .collect();
     let mut state = AppState::default();
     reduce(&mut state, Action::IndexProgress(indexed(files)));
-    let shown = uid(1, kind);
+    let shown = uid(1, shown);
     reduce(
         &mut state,
         Action::SelectSeries {
@@ -131,7 +153,8 @@ fn a_phase_scan_of_one_date_is_lined_up_with_the_other_by_the_fit_of_their_anato
         [asked],
         "the anatomical scans, never the phase ones"
     );
-    act(&mut state, fitted_on_the_t1s(&lined(moved(), false)));
+    let asked = act(&mut state, fitted_on_the_t1s(&lined(moved(), false)));
+    assert_eq!(asked, [], "a phase scan is not fine-tuned on");
     assert_eq!(words(&state), [LINED_UP, ELSEWHERE]);
     assert_eq!(lined_up(&state), moved().first_to_second());
     // Any other scan of the two dates rides on the same fit, asked of no one.

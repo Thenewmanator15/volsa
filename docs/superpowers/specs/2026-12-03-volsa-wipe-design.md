@@ -243,13 +243,31 @@ risks R-WP-01 to R-WP-08, and the times are in `docs/measurements/2026-12-03-wip
   when they are not kept, and the first that lines up is kept. The view then says "Lined up
   using a matching scan from each date". A scan whose files name no Frame of Reference is a
   sitting of its own.
-- **Two fits, where two can be had.** A single fit on real scans can be off by several
-  millimetres. Where two dates have more than one pair of anatomical scans, two pairs are
-  fitted: fits that agree within 4 mm at the corners of a 180 mm box about the first scan's
-  middle give the better, said no more of; fits that disagree give the one that stands out
-  more, said to be a fair match. The fit's own "lined up as scanned" (`FitOutcome::AsScanned`)
-  says "Already lined up as scanned". On real scans fits come out fair nearly always, so "A fair
-  match: press Line up to see the two as scanned" is the usual sentence.
+- **Two fits, where two can be had** (until 10 December 2026). A single fit on real scans can
+  be off by several millimetres. Where two dates had more than one pair of anatomical scans, two
+  pairs were fitted: fits that agreed within 4 mm at the corners of a 180 mm box about the first
+  scan's middle gave the better, said no more of; fits that disagreed gave the one that stood
+  out more, said to be a fair match. The fit's own "lined up as scanned"
+  (`FitOutcome::AsScanned`) says "Already lined up as scanned". On real scans fits came out fair
+  nearly always, so "A fair match: press Line up to see the two as scanned" was the usual
+  sentence.
+- **One fit for the dates, fine-tuned on the two shown** (10 December 2026). On public whole
+  heads (`docs/measurements/2026-12-10-the-fit-on-whole-heads.md`) Volsa's fits were within
+  0.19 mm of SimpleITK's for pairs of one kind, but the person moved 0.7 to 6.3 mm between the
+  T1 and the T2 of one visit: the scans of a sitting share a Frame of Reference, not a head
+  held still. So the fits of two pairs of the same two dates lay up to 9 mm apart though each
+  was right, and the check above called three of five people's dates fair for the movement.
+  The check is gone: the first pair whose fit can be used is used, fair unless the fit itself
+  is sure (WP-19), and no second fit is waited for. And where the two scans
+  shown are both anatomical and not the pair the dates' fit was found on, a worker fine-tunes
+  the dates' fit on them from it (`fine_tune`, as a hand line-up is fine-tuned); the dates' fit
+  is shown meanwhile, and what is confirmed is swapped in and kept for the two while the export
+  is open; a refusal keeps the dates' fit and says nothing new (WP-21). Scans that are not
+  anatomical ride on the dates' fit as before, since their brightness says little of where the
+  head lies; they can be off by the person's movement, a residual of R-WP-F1. A lock wins over
+  both. Fine-tuning from a fit that found the dates lined up already was not done: that fit
+  hardly moves the scans, and a fine-tune from it would move them by what can be roughness
+  (WP-F3).
 - **Nothing to put right is not a failure.** A fit that moves nothing, or that does not better
   the scans as scanned (within one sitting, shifts under a millimetre), says "Already lined up
   as scanned". "Could not line these dates up" is said only when no pair lines up, or the dates

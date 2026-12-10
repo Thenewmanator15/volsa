@@ -85,7 +85,8 @@ pub enum Tuning {
     Refused,
 }
 
-/// What a worker found when it fine-tuned a placement by hand.
+/// What a worker found when it fine-tuned a placement: a person's, or the dates' fit on two
+/// scans shown (see [`super::TunedPair`]).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Tuned {
     /// Confirmed: the placement to use instead, and whether the match is only fair.

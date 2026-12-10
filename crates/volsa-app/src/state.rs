@@ -96,6 +96,8 @@ pub struct Besides {
     /// The pairs of scans Volsa has lined up while this export is open, each with the fit,
     /// or `None` where it could not be used.
     pub fits: Vec<crate::compare::Fitted>,
+    /// The dates' fits Volsa has fine-tuned on two scans shown while this export is open.
+    pub tuned: Vec<crate::compare::TunedPair>,
     /// The line-ups the person locked, for pairs of sittings: those made while this export is
     /// open, and those kept on this computer for two Frames of Reference.
     pub locks: Vec<crate::compare::Locked>,

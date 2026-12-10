@@ -12,6 +12,7 @@ use crate::state::AppState;
 mod by_hand;
 mod lining;
 mod pairs;
+mod per_pair;
 #[cfg(test)]
 mod said;
 #[cfg(test)]
@@ -30,6 +31,7 @@ pub(crate) use lining::guess_count;
 pub(crate) use lining::{ALREADY, COULD_NOT, ELSEWHERE, FAIR, LINED_UP, LinedUp};
 pub use lining::{FitFound, Fitted, GUESS, Lining, Sitting, from_kept, sitting_of};
 pub use pairs::pairs_to_fit;
+pub use per_pair::{TunedPair, to_tune, tuned_for, with_tuned};
 #[cfg(test)]
 pub(crate) use said::SAID;
 
@@ -209,6 +211,17 @@ pub enum CompareAction {
         with: SeriesId,
         /// What was found.
         found: FitFound,
+    },
+    /// A worker has fine-tuned the dates' fit on two scans shown, or could not.
+    PairTuned {
+        /// The scan shown.
+        of: SeriesId,
+        /// The scan compared.
+        with: SeriesId,
+        /// The dates' fit it began from.
+        from: Rigid,
+        /// What it found.
+        found: Tuned,
     },
 }
 

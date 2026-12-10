@@ -2,7 +2,7 @@
 
 `cargo xtask records` writes this file from the requirements in `docs/quality/requirements.md` and the tags that say what shows each: `/// Shows UI-05.` above a test, and `Shows UI-05.` in an entry of `docs/quality/usability.md` or `docs/measurements/`. Do not edit it by hand: `docs/quality/README.md` says how to tag a test.
 
-283 requirements: 278 shown by a test, recorded check or measurement, 5 not.
+284 requirements: 279 shown by a test, recorded check or measurement, 5 not.
 
 ## UI: the window (design: 2026-10-30-voxa-ui-redesign-design.md)
 
@@ -2756,12 +2756,12 @@ No value of the scan compared is read as the scan shown's: right of the line the
 
 ### WP-19
 
-Where two dates have more than one pair of anatomical scans, two pairs are lined up and compared: if their fits agree (no corner of a 180 mm box about the first scan's middle moves 4 mm or more between them) the better is used and nothing more is said; if they disagree, the one that stands out more is used and the view says it is a fair match.
+Of the pairs of the two dates' anatomical scans, tried in turn, the first whose fit can be used is used, and the view says it is a fair match unless the fit itself is sure (WP-F9); no other pair is fitted to be compared with it.
 
-- `crates/volsa-app/src/worker/fitting/choose.rs::two_fits_that_agree_give_the_better_and_say_nothing_more`
-- `crates/volsa-app/src/worker/fitting/choose.rs::two_fits_that_disagree_give_the_one_that_stands_out_and_say_it_is_fair`
+- `crates/volsa-app/src/worker/fitting/choose.rs::the_first_fit_used_is_kept_sure_or_fair_as_the_fit_itself_says_whatever_another_finds`
 - `crates/volsa-app/src/worker/fitting/choose.rs::one_fit_alone_is_fair_unless_sure_and_lined_up_as_scanned_is_already`
 - `crates/volsa-app/src/worker/fitting/tests.rs::a_fit_is_given_up_when_the_comparison_stops_and_nothing_of_it_is_said`
+- `docs/measurements/2026-12-10-the-fit-on-whole-heads.md`: The fit on whole heads, against SimpleITK
 
 ### WP-20
 
@@ -2775,6 +2775,18 @@ While a view is drawn with both scans it compares, the measuring tools measure t
 - `crates/volsa-app/src/ui/viewport/wipe_measure_tests.rs::with_the_line_at_the_right_edge_the_whole_picture_is_measured_as_before`
 - `crates/volsa-app/src/ui/viewport/wipe_measure_tests.rs::a_region_whose_middle_and_corner_are_left_of_the_line_but_whose_edge_is_not_is_refused`
 - `crates/volsa-app/src/ui/viewport/wipe_measure_tests.rs::while_the_scan_compared_is_not_drawn_the_whole_picture_is_the_scan_shown_and_measured`
+
+### WP-21
+
+Where the two scans compared are both anatomical (as WP-15 reads them) and the dates' fit, one that turns and moves them, was found on other scans than these two, a worker fine-tunes the dates' fit on the two shown, starting from it, as WP-H10 fine-tunes.
+
+- `crates/volsa-app/src/reducer/pair_tune_tests.rs::two_anatomical_scans_shown_are_fine_tuned_from_the_dates_fit_and_swapped_in_when_confirmed`
+- `crates/volsa-app/src/reducer/pair_tune_tests.rs::a_refused_fine_tune_keeps_the_dates_fit_says_nothing_new_and_is_not_asked_again`
+- `crates/volsa-app/src/reducer/pair_tune_tests.rs::only_two_anatomical_scans_other_than_the_pair_fitted_are_fine_tuned`
+- `crates/volsa-app/src/reducer/pair_tune_tests.rs::a_fine_tune_from_another_fit_than_the_dates_changes_nothing_shown`
+- `crates/volsa-app/src/reducer/pair_tune_tests.rs::a_lock_wins_over_a_fine_tune_of_the_pair_shown`
+- `crates/volsa-app/src/worker/fitting/tests.rs::a_worker_fine_tunes_the_dates_fit_on_the_two_scans_shown_and_says_what_it_found`
+- `docs/measurements/2026-12-10-the-fit-on-whole-heads.md`: The fit on whole heads, against SimpleITK
 
 ## WP-H: lining up by hand, fine-tuning and locking (design: 2026-12-03-volsa-hand-lineup-design.md)
 
@@ -2851,6 +2863,7 @@ A lock is for the two dates: every scan of one is placed by it against every sca
 - `crates/volsa-app/src/reducer/lock_tests.rs::the_switch_shows_a_locked_pair_as_scanned_and_back`
 - `crates/volsa-app/src/reducer/lock_tests.rs::unlock_adjusts_from_the_lock_and_cancel_leaves_it_locked_as_it_was`
 - `crates/volsa-app/src/reducer/lock_tests.rs::a_lock_holds_when_the_two_dates_are_compared_the_other_way_round`
+- `crates/volsa-app/src/reducer/pair_tune_tests.rs::a_lock_wins_over_a_fine_tune_of_the_pair_shown`
 
 ### WP-H8
 
@@ -2892,7 +2905,7 @@ Fine-tune searches from the person's placement alone, within 10 degrees about ea
 
 ### WP-H11
 
-Fine-tune runs on a worker on the same anatomical pairs as Volsa's line-up, from the person's placement, two pairs agreeing within 4 mm or the match is fair; a confirmed one moves the scan and says "Lined up by hand, fine-tuned by Volsa"; a refused one leaves the person's placement and says "Volsa could not confirm this: lined up by hand"; while it runs nothing is stepped, taken back or fine-tuned again; its answer after Cancel, after the comparison stopped, for other dates, or for a go begun since from another placement changes nothing; dates with no anatomical pair cannot be fine-tuned and say why.
+Fine-tune runs on a worker on the same anatomical pairs as Volsa's line-up, from the person's placement, the first pair confirmed used and a fair match unless the fine-tune itself is sure; a confirmed one moves the scan and says "Lined up by hand, fine-tuned by Volsa"; a refused one leaves the person's placement and says "Volsa could not confirm this: lined up by hand"; while it runs nothing is stepped, taken back or fine-tuned again; its answer after Cancel, after the comparison stopped, for other dates, or for a go begun since from another placement changes nothing; dates with no anatomical pair cannot be fine-tuned and say why.
 
 - `crates/volsa-app/src/reducer/tune_tests.rs::an_answer_for_a_go_cancelled_is_not_taken_by_the_next`
 - `crates/volsa-app/src/worker/fitting/tests.rs::a_worker_fine_tunes_from_the_placement_given_and_says_what_it_found`

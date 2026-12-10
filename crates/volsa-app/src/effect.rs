@@ -40,6 +40,16 @@ pub enum Effect {
         /// The person's placement, to search near.
         start: Rigid,
     },
+    /// Fine-tune the dates' fit on the two scans compared, `of` shown and `with` compared,
+    /// from that fit.
+    TunePair {
+        /// The scan shown.
+        of: SeriesId,
+        /// The scan compared.
+        with: SeriesId,
+        /// The dates' fit, to search near.
+        start: Rigid,
+    },
     /// Keep a line-up locked for two dates on this computer, under the digests of their
     /// Frames of Reference, or forget it (`None`).
     KeepLock {

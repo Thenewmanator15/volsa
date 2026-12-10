@@ -1,19 +1,19 @@
-//! Which fit of two dates is used, when more than one pair of their scans was fitted. A single
-//! fit on real scans can be off by several millimetres; two fits found on different pairs of
-//! the same two dates that agree are trusted more than either alone.
+//! Which fit of two dates is used: the first pair of their scans, the most promising first,
+//! whose fit can be used, said to be fair unless the fit itself is sure.
+//!
+//! Two pairs of the same two dates were once fitted and compared, and fits more than 4 mm
+//! apart said to be fair. That measured the person, not the fit: the head moves between the
+//! scans of one visit (on public scans of five people, 0.7 to 6.3 mm at the corners of a
+//! 180 mm box between the T1 and the T2 of a visit), so two right fits found on two pairs
+//! differ by that much, and on three of the five people the T1s' and the T2s' fits, each
+//! within 0.2 mm of `SimpleITK`'s, were 4.2 to 9.0 mm apart. How far a fit can be trusted rests
+//! on what the fit itself measures: how far it stands out, how alike it leaves the scans and
+//! how much it covers (`docs/measurements/2026-12-10-the-fit-on-whole-heads.md`).
 
-use volsa_core::{Patient, Point, SeriesId};
-use volsa_volume::{Confidence, Fit, FitOutcome, Guesses, Rigid};
+use volsa_core::SeriesId;
+use volsa_volume::{Confidence, FitOutcome, Guesses, Rigid};
 
 use crate::compare::FitFound;
-
-/// How far apart two fits may send any corner of the box about the first scan's middle and
-/// still agree, in millimetres.
-pub(super) const AGREE_MM: f64 = 4.0;
-/// Half the side of that box, in millimetres: a box of 180 mm, about a head.
-const BOX_HALF_MM: f64 = 90.0;
-/// How many pairs that line up are wanted before a fit is chosen.
-pub(super) const WANTED: usize = 2;
 
 /// One pair of scans of the two dates, and what fitting them found.
 pub(super) struct Tried {
@@ -21,54 +21,26 @@ pub(super) struct Tried {
     pub(super) pair: (SeriesId, SeriesId),
     /// What was found.
     pub(super) outcome: FitOutcome,
-    /// The middle of the first date's scan, in the patient.
-    pub(super) middle: Point<Patient>,
     /// The places the fit found, best first, used or not.
     pub(super) guesses: Guesses,
 }
 
-/// The fit to use of those tried, and the pair it was found on. Where none can be used, the
-/// guesses of the first pair tried (the most promising) that has any; `None` where none has.
-/// One fit that can be used is used, said to be fair unless the fit itself is sure. Of two,
-/// if they agree (no corner of a 180 mm box about the first scan's middle moves 4 mm or more
-/// between them) the better is used and nothing more is said; if they do not, the one that
-/// stands out more is used and said to be fair.
+/// The fit to use of those tried, and the pair it was found on: the first that can be used,
+/// said to be fair unless the fit itself is sure. Where none can be used, the guesses of the
+/// first pair tried (the most promising) that has any; `None` where none has.
 pub(super) fn choose(tried: &[Tried]) -> Option<(&(SeriesId, SeriesId), FitFound)> {
-    let used: Vec<(&Tried, Rigid, &Fit)> = tried
+    let used = tried
         .iter()
-        .filter_map(|tried| Some((tried, tried.outcome.to_use()?, fit_of(&tried.outcome)?)))
-        .collect();
-    match used.as_slice() {
-        [] => tried
+        .find_map(|tried| Some((tried, tried.outcome.to_use()?)));
+    match used {
+        Some((one, rigid)) => {
+            let fair = one.outcome.confidence() != Confidence::Sure;
+            Some((&one.pair, found(rigid, fair)))
+        }
+        None => tried
             .iter()
             .find(|tried| !tried.guesses.is_empty())
             .map(|tried| (&tried.pair, FitFound::Guessed(tried.guesses))),
-        [(one, rigid, _)] => {
-            let fair = one.outcome.confidence() != Confidence::Sure;
-            Some((&one.pair, found(*rigid, fair)))
-        }
-        [a, b, ..] => {
-            let corners = box_about(a.0.middle);
-            let agree = a.1.farthest_apart(&b.1, &corners) < AGREE_MM;
-            let pick = if agree {
-                let better =
-                    |one: &(&Tried, Rigid, &Fit)| (one.0.outcome.confidence(), one.2.after);
-                if better(b) > better(a) { b } else { a }
-            } else if b.2.standout > a.2.standout {
-                b
-            } else {
-                a
-            };
-            Some((&pick.0.pair, found(pick.1, !agree)))
-        }
-    }
-}
-
-/// What was found, for a fit that is to be used.
-fn fit_of(outcome: &FitOutcome) -> Option<&Fit> {
-    match outcome {
-        FitOutcome::Fitted(fit) | FitOutcome::AsScanned(fit) => Some(fit),
-        FitOutcome::Failed { .. } | FitOutcome::GivenUp => None,
     }
 }
 
@@ -82,23 +54,9 @@ fn found(rigid: Rigid, fair: bool) -> FitFound {
     }
 }
 
-/// The eight corners of the box of 180 mm about `middle`.
-fn box_about(middle: Point<Patient>) -> [Point<Patient>; 8] {
-    std::array::from_fn(|at| {
-        let side = |bit: usize| {
-            if at & bit == 0 {
-                -BOX_HALF_MM
-            } else {
-                BOX_HALF_MM
-            }
-        };
-        Point::new(middle.x + side(1), middle.y + side(2), middle.z + side(4))
-    })
-}
-
 #[cfg(test)]
 mod tests {
-    use volsa_volume::Guesses;
+    use volsa_volume::{Fit, Guesses};
 
     use super::*;
 
@@ -120,7 +78,6 @@ mod tests {
         Tried {
             pair: (SeriesId(format!("{name}.1")), SeriesId(format!("{name}.2"))),
             outcome,
-            middle: Point::new(0.0, 0.0, 0.0),
             guesses: *guesses,
         }
     }
@@ -131,32 +88,30 @@ mod tests {
 
     /// Shows WP-19.
     #[test]
-    fn two_fits_that_agree_give_the_better_and_say_nothing_more() {
-        // Made-up fits of two made-up dates, 1 mm apart at worst.
-        let one = tried("a", FitOutcome::Fitted(fit(moved(10.0), 0.2, 0.30)));
-        let two = tried("b", FitOutcome::Fitted(fit(moved(11.0), 0.15, 0.35)));
-        let tried = [one, two];
-        let (pair, found) = choose(&tried).expect("used");
-        assert_eq!(pair.0.0, "b.1", "the more alike");
-        assert!(
-            matches!(found, FitFound::Lined { fair: false, .. }),
-            "{found:?}"
+    fn the_first_fit_used_is_kept_sure_or_fair_as_the_fit_itself_says_whatever_another_finds() {
+        // Two made-up pairs of two made-up dates, 6 mm apart at the corners, as two pairs of a
+        // person who moved between the scans of a visit are: the first is kept either way.
+        let sure = tried("a", FitOutcome::Fitted(fit(moved(10.0), 0.35, 0.30)));
+        let other = tried("b", FitOutcome::Fitted(fit(moved(16.0), 0.5, 0.40)));
+        let pairs = [sure, other];
+        let (pair, found) = choose(&pairs).expect("used");
+        assert_eq!(pair.0.0, "a.1", "the first that can be used");
+        assert_eq!(
+            found,
+            FitFound::Lined {
+                rigid: moved(10.0),
+                fair: false
+            },
+            "sure: nothing more is said"
         );
-    }
-
-    /// Shows WP-19.
-    #[test]
-    fn two_fits_that_disagree_give_the_one_that_stands_out_and_say_it_is_fair() {
-        let one = tried("a", FitOutcome::Fitted(fit(moved(10.0), 0.25, 0.30)));
-        let two = tried("b", FitOutcome::Fitted(fit(moved(16.0), 0.15, 0.40)));
-        let tried = [one, two];
-        let (pair, found) = choose(&tried).expect("used");
-        assert_eq!(pair.0.0, "a.1", "the one that stands out");
-        let FitFound::Lined { rigid, fair } = found else {
-            panic!("{found:?}");
-        };
-        assert!(fair);
-        assert_eq!(rigid, moved(10.0));
+        let fair = tried("c", FitOutcome::Fitted(fit(moved(10.0), 0.2, 0.30)));
+        let same = tried("d", FitOutcome::Fitted(fit(moved(10.0), 0.2, 0.30)));
+        let pairs = [fair, same];
+        let (_, found) = choose(&pairs).expect("used");
+        assert!(
+            matches!(found, FitFound::Lined { fair: true, .. }),
+            "fair however many pairs agree with it: {found:?}"
+        );
     }
 
     /// Shows WP-19.

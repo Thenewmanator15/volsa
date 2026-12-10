@@ -2,12 +2,13 @@
 //! own window, and what the workers say of the scan compared.
 
 use volsa_core::{SeriesId, WindowLevel};
-use volsa_volume::PRESETS;
+use volsa_volume::{PRESETS, Rigid};
 
 use crate::action::{Action, Effect};
 use crate::compare::{
-    CompareAction, Comparing, FitFound, Fitted, HALF, Lining, Readiness, cannot_be_compared,
-    from_kept, locked_for, one_sitting, pairs_to_fit, sitting_of, why_not, why_not_switch,
+    CompareAction, Comparing, FitFound, Fitted, HALF, Lining, Readiness, Tuned, TunedPair,
+    cannot_be_compared, from_kept, locked_for, one_sitting, pairs_to_fit, sitting_of, to_tune,
+    tuned_for, why_not, why_not_switch, with_tuned,
 };
 use crate::state::AppState;
 
@@ -71,6 +72,12 @@ fn said_of_the_scan(state: &mut AppState, said: CompareAction) -> Vec<Effect> {
             });
             return line_up(state);
         }
+        CompareAction::PairTuned {
+            of,
+            with,
+            from,
+            found,
+        } => take_tuned(state, (of, with), from, found),
         _ => {}
     }
     Vec::new()
@@ -126,7 +133,7 @@ pub(super) fn line_up(state: &mut AppState) -> Vec<Effect> {
         .find(|kept| kept.sittings == sittings);
     let shown = (it.of.clone(), it.with.clone());
     let (lining, effects) = match kept {
-        Some(kept) => (from_kept(kept, (&shown.0, &shown.1)), Vec::new()),
+        Some(kept) => kept_lining(state, kept, (&shown.0, &shown.1)),
         None if it.lining == Lining::Unfitted => {
             let pairs = pairs_to_fit(state, &shown.0, &shown.1);
             if pairs.is_empty() {
@@ -148,6 +155,42 @@ pub(super) fn line_up(state: &mut AppState) -> Vec<Effect> {
     };
     change(state, at, |it| it.lining = lining);
     effects
+}
+
+/// The lining up with the fit kept for the two dates: fine-tuned on the two scans shown where
+/// they are to be (see [`to_tune`]), once that is done, and asked of a worker where it is not
+/// yet, the dates' fit shown meanwhile.
+fn kept_lining(
+    state: &AppState,
+    kept: &Fitted,
+    shown: (&SeriesId, &SeriesId),
+) -> (Lining, Vec<Effect>) {
+    let lining = from_kept(kept, shown);
+    let Some(start) = to_tune(state, kept, shown) else {
+        return (lining, Vec::new());
+    };
+    if let Some(found) = tuned_for(state, shown, &start) {
+        return (with_tuned(&lining, found), Vec::new());
+    }
+    let (of, with) = (shown.0.clone(), shown.1.clone());
+    (lining, vec![Effect::TunePair { of, with, start }])
+}
+
+/// What a worker found when it fine-tuned the dates' fit `from` on two scans: kept while the
+/// export is open, and swapped in where the two are shown lined up by that fit still.
+fn take_tuned(state: &mut AppState, pair: (SeriesId, SeriesId), from: Rigid, found: Tuned) {
+    for shown in &mut state.viewports {
+        let Some(it) = shown.compare.as_deref_mut() else {
+            continue;
+        };
+        let by_that_fit = matches!(it.lining, Lining::Fitted(lined) if lined.rigid == from);
+        if by_that_fit && (&it.of, &it.with) == (&pair.0, &pair.1) {
+            it.lining = with_tuned(&it.lining, found);
+        }
+    }
+    let tuned = &mut state.besides.tuned;
+    tuned.retain(|kept| (&kept.pair, kept.from) != (&pair, from));
+    tuned.push(TunedPair { pair, from, found });
 }
 
 /// What is said when the graphics card has no room for the scan compared.

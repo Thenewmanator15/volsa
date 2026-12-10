@@ -126,6 +126,7 @@ pub(crate) fn is_a_touch(action: &Action) -> bool {
                 | CompareAction::NoRoom
                 | CompareAction::Fitting { .. }
                 | CompareAction::Fitted { .. }
+                | CompareAction::PairTuned { .. }
         ),
         other => touches_a_picture(other),
     }

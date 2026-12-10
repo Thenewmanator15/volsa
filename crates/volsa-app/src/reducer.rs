@@ -313,6 +313,8 @@ mod lock_tests;
 #[cfg(test)]
 mod opening_tests;
 #[cfg(test)]
+mod pair_tune_tests;
+#[cfg(test)]
 mod pictures_tests;
 #[cfg(test)]
 mod places_tests;

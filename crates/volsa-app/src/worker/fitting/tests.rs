@@ -172,6 +172,51 @@ fn a_fine_tune_is_given_up_when_the_comparison_stops_and_nothing_of_it_is_said()
     assert!(!tuned, "{said:?}");
 }
 
+/// Shows WP-21.
+#[test]
+fn a_worker_fine_tunes_the_dates_fit_on_the_two_scans_shown_and_says_what_it_found() {
+    let bench = keeping_a_pair();
+    let index = listing(&[THICK_SCAN, FINE_SCAN]);
+    // The dates' fit, found on other scans of the two dates, a few millimetres off for these.
+    let start = stepped(
+        &truth(),
+        &HandStep::Move {
+            mm: [3.0, -2.0, 2.0],
+        },
+    );
+    let (of, with) = (id(THICK_SCAN), id(FINE_SCAN));
+    let asked = Effect::TunePair {
+        of: of.clone(),
+        with: with.clone(),
+        start,
+    };
+    bench.workers.run(asked.clone(), Some(&index));
+    // The two scans are kept: nothing is built, and nothing but the answer is said.
+    let (said, from, found) = match bench.next() {
+        Action::Compare(CompareAction::PairTuned {
+            of,
+            with,
+            from,
+            found,
+        }) => ((of, with), from, found),
+        other => panic!("{other:?}"),
+    };
+    assert_eq!(said, (of, with));
+    assert_eq!(from, start, "said with the fit it began from");
+    let Tuned::Confirmed { rigid, .. } = found else {
+        panic!("the made-up pair is fine-tuned: {found:?}");
+    };
+    within_a_voxel(&FitFound::Lined { rigid, fair: false });
+    // Given up, as a fit is, when the comparison stops: nothing of it is said.
+    bench.workers.run(asked, Some(&index));
+    bench.workers.run(Effect::DropSecond, None);
+    let said = bench.drain();
+    let tuned = said
+        .iter()
+        .any(|said| matches!(said, Action::Compare(CompareAction::PairTuned { .. })));
+    assert!(!tuned, "{said:?}");
+}
+
 /// The files of the made-up head on a made-up day, as one axial series: in another contrast
 /// on the second day.
 fn files(volume: &Volume, uid: &str, second_day: bool) -> Vec<(String, Vec<u8>)> {

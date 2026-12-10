@@ -1,12 +1,14 @@
 //! Lining two scans up: how far it has got, what the view says of it, and which scans it is
 //! done on.
 //!
-//! Every scan of one sitting shares one Frame of Reference, and so one placement in the
-//! patient. A fit found between two sittings therefore lines up every scan of the one with
-//! every scan of the other: it is found once for each pair of sittings, on the pair of their
-//! scans most alike (one plane, one kind, like spacing and extent), which need not be the two
-//! on the screen. A T1 of one date is then compared with a T2 of another lined up by the fit
-//! found on their two dates' matching scans.
+//! Every scan of one sitting shares one Frame of Reference, and so one placement as scanned. A
+//! fit found between two sittings lines up every scan of the one with every scan of the other:
+//! it is found once for each pair of sittings, on the pair of their scans most alike (one
+//! plane, one kind, like spacing and extent), which need not be the two on the screen. A phase
+//! scan of one date is then compared with any scan of another lined up by the fit found on
+//! their two dates' matching scans. The person can move between the scans of one sitting, so
+//! two anatomical scans shown are lined up by that fit fine-tuned on them, once it is (see
+//! `per_pair`).
 
 use volsa_core::{FrameOfReference, SeriesId};
 use volsa_volume::{Guesses, Rigid};

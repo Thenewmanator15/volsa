@@ -1,6 +1,7 @@
-//! Fine-tuning a line-up by hand on a worker: Volsa searches near where the person put the scan
-//! compared, on the same pairs of the two dates' scans as its own line-up, and says whether its
-//! checks passed.
+//! Fine-tuning on a worker: a line-up by hand, where Volsa searches near where the person put
+//! the scan compared, on the same pairs of the two dates' scans as its own line-up; and the
+//! dates' fit on the two scans shown, searched near that fit. Each says whether its checks
+//! passed.
 
 use volsa_core::SeriesId;
 use volsa_dicom::Index;
@@ -27,6 +28,28 @@ impl Workers {
                 from,
                 found,
             })
+        });
+    }
+
+    /// Fine-tune the dates' fit `start` on the two scans compared, `of` shown and `with`
+    /// compared, from the scans kept; given up as a fit is.
+    pub(in crate::worker) fn tune_pair(
+        &self,
+        index: Option<&Index>,
+        of: SeriesId,
+        with: SeriesId,
+        start: Rigid,
+    ) {
+        let pair = [(of, with)];
+        self.try_pairs(index, &pair, Some(start), move |(of, with), found| {
+            let found = tuned(&found);
+            let from = start;
+            CompareAction::PairTuned {
+                of,
+                with,
+                from,
+                found,
+            }
         });
     }
 }

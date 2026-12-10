@@ -10,6 +10,21 @@ Volsa was earlier called Voxa: the entries before 0.7.0 keep that name.
 
 ### Changed
 
+- **Two scans of the kinds Volsa lines up on are lined up on themselves.** Volsa lines up two
+  dates once, on one matching pair of their scans, and used that for every scan of the two
+  dates. But a person moves a little between the scans of one visit, so another pair could be
+  a few millimetres off. Now, when the two scans you compare are both T1, T2, FLAIR or proton
+  density scans, Volsa also fine-tunes the dates' line-up on those two. You see the dates'
+  line-up at once, and the fine-tuned one replaces it when it is ready (about a second for a
+  whole head on a fast computer); if Volsa's checks do not confirm it, the dates' line-up
+  stays. Other scans, such as diffusion, ADC or phase scans, still use the dates' line-up. A
+  line-up you locked by hand is never replaced.
+- **"A fair match" now comes from the line-up's own checks.** Volsa used to line two dates up
+  on two pairs of their scans and call the match fair when the two disagreed by 4 mm or more.
+  That disagreement was mostly the person moving between scans, not a poor line-up, so it is no
+  longer asked: the first pair that lines up is used, and it is called fair unless its own
+  checks find it sure. Lining two dates up no longer waits for a second pair.
+
 - **A picture before the export has been read through.** Opening a folder, a zip or a disc of
   many scans, Volsa finds the likely most detailed scan from a few of the files, reads it first
   and shows it at once at its middle slice, while the rest is read and the list of scans fills

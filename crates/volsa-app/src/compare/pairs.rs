@@ -1,8 +1,9 @@
-//! Which scans two dates are lined up on. Every scan of a date rides on its date's fit,
-//! whatever its kind; the fit itself is found on the dates' anatomical scans (those Volsa
-//! reads as T1, T1 in 3D, T2, FLAIR or proton density), never on phase, diffusion, ADC,
-//! perfusion or locating scans, whose brightness says little of where the head lies. Pairs of
-//! one contrast and one plane come first, then the finest and those that cover most.
+//! Which scans two dates are lined up on. Every scan of a date rides on its date's fit (two
+//! anatomical scans shown are fine-tuned from it), whatever its kind; the fit itself is found on
+//! the dates' anatomical scans (those Volsa reads as T1, T1 in 3D, T2, FLAIR or proton
+//! density), never on phase, diffusion, ADC, perfusion or locating scans, whose brightness says
+//! little of where the head lies. Pairs of one contrast and one plane come first, then the
+//! finest and those that cover most.
 
 use volsa_core::{Family, SeriesId, SeriesInfo, SeriesKind};
 use volsa_plugins::{Contrast, contrasts_named};

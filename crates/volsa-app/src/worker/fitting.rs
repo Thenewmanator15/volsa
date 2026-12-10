@@ -6,7 +6,7 @@
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
-use volsa_core::{Grid, HeldVolume, Patient, Point, SeriesId};
+use volsa_core::{HeldVolume, SeriesId};
 use volsa_dicom::{Index, IndexedSeries};
 use volsa_volume::{FitOutcome, FitProgress, Guessed, Guesses, Rigid, fine_tune, fit_guessing};
 
@@ -31,8 +31,8 @@ impl Workers {
         });
     }
 
-    /// Fit `pairs` in turn, from `start` alone where it is given, until [`choose::WANTED`]
-    /// can be used, and report what [`choose::choose`] makes of them, as `said` puts it.
+    /// Fit `pairs` in turn, from `start` alone where it is given, until one can be used, and
+    /// report what [`choose::choose`] makes of them, as `said` puts it.
     pub(super) fn try_pairs(
         &self,
         index: Option<&Index>,
@@ -74,7 +74,7 @@ impl Workers {
 }
 
 impl Shared {
-    /// Each pair fitted in turn until [`choose::WANTED`] can be used; `None` once given up.
+    /// Each pair fitted in turn until one can be used; `None` once given up.
     fn tried(
         &self,
         pairs: &[(IndexedSeries, IndexedSeries)],
@@ -84,11 +84,10 @@ impl Shared {
     ) -> Option<Vec<Tried>> {
         let mut tried: Vec<Tried> = Vec::new();
         for (of, with) in pairs {
-            let used = tried.iter().filter(|it| it.outcome.to_use().is_some());
-            if used.count() >= choose::WANTED {
+            if tried.iter().any(|it| it.outcome.to_use().is_some()) {
                 break;
             }
-            let Some((guessed, middle)) = self.fit_pair((of, with), build, given_up, start) else {
+            let Some(guessed) = self.fit_pair((of, with), build, given_up, start) else {
                 continue;
             };
             if given_up() {
@@ -100,7 +99,6 @@ impl Shared {
             tried.push(Tried {
                 pair,
                 outcome,
-                middle,
                 guesses,
             });
         }
@@ -116,12 +114,8 @@ impl Shared {
         build: &Build,
         given_up: &(dyn Fn() -> bool + Sync),
         start: Option<&Rigid>,
-    ) -> Option<(Guessed, Point<Patient>)> {
+    ) -> Option<Guessed> {
         let first = self.for_the_fit(of, build)?;
-        let corners = first.corners();
-        let middle = corners.iter().fold(Point::new(0.0, 0.0, 0.0), |sum, at| {
-            Point::new(sum.x + at.x / 8.0, sum.y + at.y / 8.0, sum.z + at.z / 8.0)
-        });
         let second = self.for_the_fit(with, build)?;
         let guessed = if let Some(start) = start {
             Guessed {
@@ -132,7 +126,7 @@ impl Shared {
             let mut said = self.saying_how_far(with.info.id.clone());
             fit_guessing(&*first, &*second, None, given_up, &mut said)
         };
-        (guessed.outcome != FitOutcome::GivenUp).then_some((guessed, middle))
+        (guessed.outcome != FitOutcome::GivenUp).then_some(guessed)
     }
 
     /// What tells the window how far a fit of the scan compared `series` has got: a twentieth
