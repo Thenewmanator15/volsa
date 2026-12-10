@@ -74,7 +74,9 @@ Each side says in its top corner which scan it is and its date. Brightness, cont
 are each scan's own, and change for the side you last pointed at. Scans of two dates seldom lie
 in the same place: Volsa lines them up, turning and moving one of them, never stretching it, and
 the picture says so, or says that it could not; **Line up** switches that off and on, so that
-you can see what it did. Two scans of one sitting are shown as they were scanned unless you ask.
+you can see what it did. A person moves a little between the scans of one visit, so where both
+scans are T1, T2, FLAIR or proton density scans, Volsa fine-tunes the line-up on those two once
+it has shown them lined up. Two scans of one sitting are shown as they were scanned unless you ask.
 Volsa shows how two scans look beside each other and makes no judgement about them. Esc over the
 picture, or **Stop comparing**, shows one scan again. A scan of another date on another disc or
 in another folder is put in the rail beside those open with **Open** and then **Add another
