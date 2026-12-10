@@ -975,19 +975,19 @@ self_cell 1.3.0
   Repository: https://github.com/Voultapher/self_cell
   LICENSE-APACHE: text 3
 
-serde 1.0.229
+serde 1.0.230
   Licence: MIT OR Apache-2.0
   Volsa takes it under: MIT
   Repository: https://github.com/serde-rs/serde
   LICENSE-MIT: text 4
 
-serde_core 1.0.229
+serde_core 1.0.230
   Licence: MIT OR Apache-2.0
   Volsa takes it under: MIT
   Repository: https://github.com/serde-rs/serde
   LICENSE-MIT: text 4
 
-serde_derive 1.0.229
+serde_derive 1.0.230
   Licence: MIT OR Apache-2.0
   Volsa takes it under: MIT
   Repository: https://github.com/serde-rs/serde
