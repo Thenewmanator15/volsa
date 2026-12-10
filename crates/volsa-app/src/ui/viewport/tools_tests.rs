@@ -131,7 +131,7 @@ impl Rig {
 
     /// A press at `from`, the pointer moved to `to`, and there let go: three frames, after one
     /// with nothing happening, in which the viewport finds its place.
-    fn drag(&mut self, hand: &Hand, state: &AppState, (from, to): (Pos2, Pos2)) {
+    pub(super) fn drag(&mut self, hand: &Hand, state: &AppState, (from, to): (Pos2, Pos2)) {
         let _ = self.frame(hand, state, 0, Vec::new());
         let down = vec![Event::PointerMoved(from), button(from, true)];
         let _ = self.frame(hand, state, 0, down);

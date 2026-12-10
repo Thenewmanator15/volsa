@@ -52,6 +52,10 @@ pub const TWO_PEOPLE: &str = "The files name two different people";
 pub const READING: &str = "Reading the scan to compare with";
 /// What a value read under the pointer right of the line says of itself.
 pub const RIGHT_OF_THE_LINE: &str = "scan compared";
+/// What is said when a measurement is begun or finished right of the line, over the scan
+/// compared: the tools measure the scan shown alone.
+pub const MEASURE_LEFT: &str = "Only the scan left of the line is measured: nothing was added. \
+                                To measure the other scan, show it on its own.";
 
 /// Why a scan cannot be compared, in sentences.
 const NOTHING_SHOWN: &str = "Show a scan in this view to compare it with another.";

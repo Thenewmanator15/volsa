@@ -2,7 +2,7 @@
 
 `cargo xtask records` writes this file from the requirements in `docs/quality/requirements.md` and the tags that say what shows each: `/// Shows UI-05.` above a test, and `Shows UI-05.` in an entry of `docs/quality/usability.md` or `docs/measurements/`. Do not edit it by hand: `docs/quality/README.md` says how to tag a test.
 
-282 requirements: 277 shown by a test, recorded check or measurement, 5 not.
+283 requirements: 278 shown by a test, recorded check or measurement, 5 not.
 
 ## UI: the window (design: 2026-10-30-voxa-ui-redesign-design.md)
 
@@ -2752,6 +2752,17 @@ Where two dates have more than one pair of anatomical scans, two pairs are lined
 - `crates/volsa-app/src/worker/fitting/choose.rs::two_fits_that_disagree_give_the_one_that_stands_out_and_say_it_is_fair`
 - `crates/volsa-app/src/worker/fitting/choose.rs::one_fit_alone_is_fair_unless_sure_and_lined_up_as_scanned_is_already`
 - `crates/volsa-app/src/worker/fitting/tests.rs::a_fit_is_given_up_when_the_comparison_stops_and_nothing_of_it_is_said`
+
+### WP-20
+
+While a view compares, the measuring tools measure the scan shown, left of the line, as rulers and values are of the scan under the pointer: a press right of the line, with the mouse or Enter, begins nothing; a ruler, angle, marker or region with any part right of the line (the whole of a region's ellipse counts) is not added; both say "Only the scan left of the line is measured: nothing was added.
+
+- `crates/volsa-app/src/ui/viewport/tools/sides.rs::what_is_measured_is_drawn_over_the_scan_shown_alone`
+- `crates/volsa-app/src/ui/viewport/wipe_measure_tests.rs::a_ruler_left_of_the_line_is_measured_and_one_that_crosses_it_is_refused_with_a_sentence`
+- `crates/volsa-app/src/ui/viewport/wipe_measure_tests.rs::a_press_right_of_the_line_begins_nothing_and_says_why`
+- `crates/volsa-app/src/ui/viewport/wipe_measure_tests.rs::a_region_that_reaches_past_the_line_is_refused_and_one_left_of_it_is_measured`
+- `crates/volsa-app/src/ui/viewport/wipe_measure_tests.rs::enter_right_of_the_line_places_nothing_and_left_of_it_places_the_point`
+- `crates/volsa-app/src/ui/viewport/wipe_measure_tests.rs::with_the_line_at_the_right_edge_the_whole_picture_is_measured_as_before`
 
 ## WP-H: lining up by hand, fine-tuning and locking (design: 2026-12-03-volsa-hand-lineup-design.md)
 

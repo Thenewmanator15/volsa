@@ -201,8 +201,20 @@ risks R-WP-01 to R-WP-08, and the times are in `docs/measurements/2026-12-03-wip
   and half, in turn. Escape stops comparing only with no measuring tool in hand, since Escape
   first puts a tool down.
 - **The value under the pointer** right of the line is the scan compared's, read in its own
-  place and said with "scan compared"; rulers drawn right of the line still measure the scan
-  shown.
+  place and said with "scan compared".
+- **Measuring is of the scan shown alone, left of the line** (10 December 2026). Rulers drawn
+  right of the line used to measure the scan shown over the picture of the scan compared,
+  against the rule above that rulers and values are of the scan under the pointer. Measuring
+  the scan compared there was weighed and not chosen: what is measured is kept with the scan
+  shown (in its millimetres, under its series), so a ruler laid on the scan compared would come
+  back on the scan shown, where it measures something else, and a region's values would have
+  to be read from a scan the list of measurements does not hold. So the simplest honest rule:
+  a press right of the line begins nothing, and a measurement with any part right of it (the
+  whole of a region's ellipse counts) is not added; both say "Only the scan left of the line is
+  measured: nothing was added. To measure the other scan, show it on its own." The scan
+  shown's measurements are drawn left of the line alone, as its picture is. With the line at
+  the right edge (the flick's "all of the scan shown") the whole picture is measured as before
+  (WP-20).
 - **The window's thread is put first** (`volsa_models::put_this_thread_first`), and the scan
   compared is handed over 2 MiB a frame, not 16: both found as the causes of the long frames
   when comparing begins (the measurements).

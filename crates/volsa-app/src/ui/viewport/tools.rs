@@ -25,6 +25,7 @@ use crate::measuring::{
 use crate::state::{AppState, VIEWPORTS};
 
 mod keyed;
+mod sides;
 
 /// How far below the top of a viewport the words beside an annotation begin at the least, in
 /// points: clear of the letter in the middle of the top edge.
@@ -47,6 +48,9 @@ pub(super) struct OnSlice<'a> {
     size: [u32; 2],
     /// The plane the slice lies in.
     plane: Plane,
+    /// Where the line of a view that compares two scans stands, in points from the viewport's
+    /// left edge: the scan shown, which is the one measured, lies left of it.
+    line: Option<f32>,
 }
 
 impl<'a> OnSlice<'a> {
@@ -68,6 +72,8 @@ impl<'a> OnSlice<'a> {
             from_mm: at.placement.inverse()?,
             size,
             plane: slice_plane(&at, viewport.slice, size),
+            line: (pane.state.comparing(pane.at))
+                .map(|comparing| comparing.line * pane.cell.width()),
         })
     }
 
@@ -166,7 +172,9 @@ impl Drafts {
     /// Take in what the main button and the pointer did over viewport `at`'s slice this
     /// frame, and give what adds the annotation it finished, if it finished one: a region with
     /// what the slice holds inside it, read by `read` once, as it is finished. A press off the
-    /// picture begins nothing.
+    /// picture begins nothing. In a view that compares, a press right of the line begins
+    /// nothing, and that, or a measurement finished with a part right of it, gives the notice
+    /// that only the scan shown is measured.
     pub(super) fn step(
         &mut self,
         at: usize,
@@ -175,9 +183,14 @@ impl Drafts {
         read: &ReadSlice<'_>,
     ) -> Option<Action> {
         let drafting = self.0.get_mut(at)?;
-        let mut made = None;
-        if let Some((point, true)) = input.pressed.map(|place| on.under(place)) {
-            made = drafting.take(Pointer::Pressed(point), &on.plane);
+        let (mut made, mut refused) = (None, None);
+        if let Some(place) = input.pressed {
+            match on.under(place) {
+                // Right of the line is the scan compared, which is not measured.
+                (_, true) if !on.over_the_shown(place) => refused = Some(sides::refused()),
+                (point, true) => made = drafting.take(Pointer::Pressed(point), &on.plane),
+                (_, false) => {}
+            }
         }
         if let Some((point, _)) = input.hovered.map(|place| on.under(place)) {
             drafting.pointer = Some(point);
@@ -186,7 +199,7 @@ impl Drafts {
         if let Some((point, _)) = input.released.map(|place| on.under(place)) {
             made = made.or(drafting.take(Pointer::Released(point), &on.plane));
         }
-        made.map(|shape| Action::AnnotationAdd(measured_on(shape, on, read)))
+        made.map(|shape| on.finished(shape, read)).or(refused)
     }
 
     /// What viewport `at` is drawing, as it would be if finished where the pointer is now.
@@ -297,10 +310,11 @@ pub(super) fn drawing(state: &AppState, at: usize) -> bool {
 
 /// Draw over the slice the annotations of the scene's series that lie on it, each with its
 /// name and what it measures, and then the one being drawn, with what it would measure if it
-/// were finished now. The words are kept clear of the places `taken`.
+/// were finished now. The words are kept clear of the places `taken`. In a view that compares,
+/// they are of the scan shown, and are drawn over it alone, left of the line.
 fn draw(ui: &Ui, pane: &Pane<'_>, on: &OnSlice<'_>, (so_far, taken): (Option<Shape>, &[Rect])) {
     let state = pane.state;
-    let pen = Pen::over(ui, pane.cell);
+    let pen = Pen::over(ui, on.shown_part(pane.cell));
     let placement = Some(&on.at.placement);
     // The list is of the scene's series, in its millimetres: another series has its own.
     let ours = state.scene.series.as_ref() == Some(on.series);

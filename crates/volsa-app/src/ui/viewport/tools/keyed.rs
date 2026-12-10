@@ -6,7 +6,7 @@ use egui::{Color32, Rect, Stroke, Ui, vec2};
 use volsa_core::{Patient, Point};
 
 use super::super::by_keys::{Keyed, Step};
-use super::{After, Drafts, OnSlice, measured_on};
+use super::{After, Drafts, OnSlice};
 use crate::action::Action;
 use crate::annotations::{Shape, measured};
 use crate::state::{AppState, Notice, NoticeKind};
@@ -209,7 +209,7 @@ impl Drafts {
 
 /// Enter at the keyboard point: a press, or a release when what is begun is a ruler or a
 /// region, which a release finishes. Gives what adds the annotation it finished, or the notice
-/// that it was too small to keep.
+/// that it was too small to keep, or that it was begun or finished right of a wipe's line.
 fn place(
     drafting: &mut super::Drafting,
     on: &OnSlice<'_>,
@@ -223,14 +223,21 @@ fn place(
     let finishing = matches!(was, Draft::RulerFrom(_) | Draft::RegionFrom(_));
     let pointer = if finishing {
         Pointer::Released(at)
-    } else {
+    } else if on.over_the_shown(on.seen_pixel(point)) {
         Pointer::Pressed(at)
+    } else {
+        // As with the mouse, nothing is begun over the scan compared.
+        return vec![super::sides::refused()];
     };
-    match drafting.take(pointer, &on.plane) {
-        Some(shape) => {
+    match drafting
+        .take(pointer, &on.plane)
+        .map(|shape| on.finished(shape, read))
+    {
+        Some(added @ Action::AnnotationAdd(_)) => {
             drafting.announce = Some(After(last));
-            vec![Action::AnnotationAdd(measured_on(shape, on, read))]
+            vec![added]
         }
+        Some(refused) => vec![refused],
         None if finishing => vec![told(too_small(was).to_owned())],
         None => Vec::new(),
     }

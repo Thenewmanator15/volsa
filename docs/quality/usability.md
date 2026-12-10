@@ -515,6 +515,12 @@ export added beside the one open.
   compared; the grip was half outside the picture at an edge. The words are now drawn over the
   line, the numbers are each scan's (both, named by side, while the line is in the picture), and
   the grip stays whole; a picture of the window afterwards showed the first two.
+- **Measuring while comparing (10 December 2026).** A ruler drawn right of the line measured
+  the scan shown over the picture of the scan compared. Now only the scan left of the line is
+  measured: a press right of it begins nothing, a measurement reaching past it is not added,
+  and the bottom line says "Only the scan left of the line is measured: nothing was added. To
+  measure the other scan, show it on its own." (WP-20). Checked by tests only; the sentence has
+  not been seen in a picture of the window.
 - **What it does not show.** Nobody has used the wipe but the builder's scripts and pictures.
   Whether a first-timer finds how to compare, drags the line unprompted, reads the words
   about lining up, or understands "Line up" and "Flick", is not known; adding an export was

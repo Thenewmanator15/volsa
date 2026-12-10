@@ -279,4 +279,6 @@ mod tests;
 #[cfg(test)]
 mod tools_tests;
 #[cfg(test)]
+mod wipe_measure_tests;
+#[cfg(test)]
 mod wipe_tests;
