@@ -31,7 +31,7 @@ pub(crate) use lining::guess_count;
 pub(crate) use lining::{ALREADY, COULD_NOT, ELSEWHERE, FAIR, LINED_UP, LinedUp};
 pub use lining::{FitFound, Fitted, GUESS, Lining, Sitting, from_kept, sitting_of};
 pub use pairs::pairs_to_fit;
-pub use per_pair::{TunedPair, to_tune, tuned_for, with_tuned};
+pub use per_pair::{TunedPair, pairs_to_tune, shows_the_fit, to_tune, tuned_for, with_tuned};
 #[cfg(test)]
 pub(crate) use said::SAID;
 

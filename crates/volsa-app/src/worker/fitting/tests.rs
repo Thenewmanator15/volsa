@@ -191,7 +191,7 @@ fn a_worker_fine_tunes_the_dates_fit_on_the_two_scans_shown_and_says_what_it_fou
         start,
     };
     bench.workers.run(asked.clone(), Some(&index));
-    // The two scans are kept: nothing is built, and nothing but the answer is said.
+    // The two scans are kept, so nothing but the answer is said.
     let (said, from, found) = match bench.next() {
         Action::Compare(CompareAction::PairTuned {
             of,
@@ -215,6 +215,25 @@ fn a_worker_fine_tunes_the_dates_fit_on_the_two_scans_shown_and_says_what_it_fou
         .iter()
         .any(|said| matches!(said, Action::Compare(CompareAction::PairTuned { .. })));
     assert!(!tuned, "{said:?}");
+}
+
+/// Shows WP-21.
+#[test]
+fn a_fine_tune_of_scans_that_cannot_be_read_says_nothing_so_it_is_asked_again_later() {
+    // Listed with no slices to build them from, and not kept.
+    let bench = Bench::with_budget(256 << 20);
+    let index = listing(&[THICK_SCAN, FINE_SCAN]);
+    let asked = Effect::TunePair {
+        of: id(THICK_SCAN),
+        with: id(FINE_SCAN),
+        start: truth(),
+    };
+    bench.workers.run(asked, Some(&index));
+    let said = bench.drain();
+    let tuned = said
+        .iter()
+        .any(|said| matches!(said, Action::Compare(CompareAction::PairTuned { .. })));
+    assert!(!tuned, "not kept as refused: {said:?}");
 }
 
 /// The files of the made-up head on a made-up day, as one axial series: in another contrast

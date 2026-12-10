@@ -8,7 +8,7 @@ use volsa_volume::Rigid;
 use crate::action::Effect;
 use crate::compare::{
     Adjusting, ByHand, Comparing, HandAction, HandStep, Lining, Locked, MOST_STEPS, Sitting, Tuned,
-    Tuning, Who, locked_for, pairs_to_fit, sitting_of, stepped, why_not_adjust, why_not_cancel,
+    Tuning, Who, locked_for, pairs_to_tune, sitting_of, stepped, why_not_adjust, why_not_cancel,
     why_not_forget, why_not_lock, why_not_tune, why_not_undo, why_not_unlock,
     why_not_while_adjusting,
 };
@@ -179,7 +179,7 @@ fn fine_tune(state: &mut AppState, at: usize) -> Vec<Effect> {
     let Some(it) = state.comparing(at) else {
         return Vec::new();
     };
-    let pairs = pairs_to_fit(state, &it.of, &it.with);
+    let pairs = pairs_to_tune(state, &it.of, &it.with);
     let Some(start) = it.hand.as_ref().map(|go| go.placement) else {
         return Vec::new();
     };

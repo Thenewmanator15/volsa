@@ -19,20 +19,22 @@ impl Workers {
         pairs: &[(SeriesId, SeriesId)],
         start: Rigid,
     ) {
+        // Where nothing could be read, the go is told it was refused, so that it waits no more.
         self.try_pairs(index, pairs, Some(start), move |(of, with), found| {
-            let found = tuned(&found);
+            let found = tuned(&found.unwrap_or(FitFound::Failed));
             let from = start;
-            CompareAction::Hand(HandAction::Tuned {
+            Some(CompareAction::Hand(HandAction::Tuned {
                 of,
                 with,
                 from,
                 found,
-            })
+            }))
         });
     }
 
     /// Fine-tune the dates' fit `start` on the two scans compared, `of` shown and `with`
-    /// compared, from the scans kept; given up as a fit is.
+    /// compared, from the scans kept; given up as a fit is. Where the two cannot be read,
+    /// nothing is said, so that a later comparison asks again rather than keep a refusal.
     pub(in crate::worker) fn tune_pair(
         &self,
         index: Option<&Index>,
@@ -42,14 +44,14 @@ impl Workers {
     ) {
         let pair = [(of, with)];
         self.try_pairs(index, &pair, Some(start), move |(of, with), found| {
-            let found = tuned(&found);
+            let found = tuned(&found?);
             let from = start;
-            CompareAction::PairTuned {
+            Some(CompareAction::PairTuned {
                 of,
                 with,
                 from,
                 found,
-            }
+            })
         });
     }
 }

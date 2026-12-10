@@ -278,4 +278,5 @@ changes:
   does (WP-19, WP-H11): two pairs of one visit's scans differ by the person's movement between
   them, which the 4 mm agreement took for a poor fit. Where the two scans shown are both
   anatomical, Volsa's own line-up is also fine-tuned on them from the dates' fit (WP-21, the
-  wipe design's As built); a lock still wins over it.
+  wipe design's As built); a lock still wins over it. So that Fine-tune does not pull two such
+  scans back to another pair's fit, it searches the two shown first, then the dates' pairs.

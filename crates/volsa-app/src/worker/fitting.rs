@@ -27,22 +27,24 @@ impl Workers {
     /// once the comparison stops or moves to another scan.
     pub(super) fn fit_second(&self, index: Option<&Index>, pairs: &[(SeriesId, SeriesId)]) {
         self.try_pairs(index, pairs, None, |(of, with), found| {
-            CompareAction::Fitted { of, with, found }
+            let found = found.unwrap_or(FitFound::Failed);
+            Some(CompareAction::Fitted { of, with, found })
         });
     }
 
     /// Fit `pairs` in turn, from `start` alone where it is given, until one can be used, and
-    /// report what [`choose::choose`] makes of them, as `said` puts it.
+    /// report what [`choose::choose`] makes of them, as `said` puts it: `None` where no pair
+    /// could be read to be fitted.
     pub(super) fn try_pairs(
         &self,
         index: Option<&Index>,
         pairs: &[(SeriesId, SeriesId)],
         start: Option<Rigid>,
-        said: impl FnOnce((SeriesId, SeriesId), FitFound) -> CompareAction + Send + 'static,
+        said: impl FnOnce((SeriesId, SeriesId), Option<FitFound>) -> Option<CompareAction>
+        + Send
+        + 'static,
     ) {
-        let listed = |series: &SeriesId| {
-            index.and_then(|index| index.series.iter().find(|s| s.info.id == *series).cloned())
-        };
+        let listed = |series: &SeriesId| super::listed_in(index, series).cloned();
         let pairs: Vec<(IndexedSeries, IndexedSeries)> = pairs
             .iter()
             .filter_map(|(of, with)| Some((listed(of)?, listed(with)?)))
@@ -65,10 +67,13 @@ impl Workers {
             };
             let fallback = (first.info.id, second.info.id);
             let (pair, found) = match choose::choose(&tried) {
-                Some((pair, found)) => (pair.clone(), found),
-                None => (fallback, FitFound::Failed),
+                Some((pair, found)) => (pair.clone(), Some(found)),
+                None if tried.is_empty() => (fallback, None),
+                None => (fallback, Some(FitFound::Failed)),
             };
-            shared.report(Action::Compare(said(pair, found)));
+            if let Some(said) = said(pair, found) {
+                shared.report(Action::Compare(said));
+            }
         });
     }
 }

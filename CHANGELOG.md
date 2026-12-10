@@ -18,7 +18,8 @@ Volsa was earlier called Voxa: the entries before 0.7.0 keep that name.
   line-up at once, and the fine-tuned one replaces it when it is ready (about a second for a
   whole head on a fast computer); if Volsa's checks do not confirm it, the dates' line-up
   stays. Other scans, such as diffusion, ADC or phase scans, still use the dates' line-up. A
-  line-up you locked by hand is never replaced.
+  line-up you locked by hand is never replaced. Fine-tune, after lining up by hand, also
+  searches on the two scans you compare first when both are of those kinds.
 - **"A fair match" now comes from the line-up's own checks.** Volsa used to line two dates up
   on two pairs of their scans and call the match fair when the two disagreed by 4 mm or more.
   That disagreement was mostly the person moving between scans, not a poor line-up, so it is no

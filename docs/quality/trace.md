@@ -2720,7 +2720,7 @@ Two scans of different sittings are lined up on a worker once the scan compared 
 
 ### WP-15
 
-A fit is found once for each pair of dates (each a Frame of Reference) and used for every scan of the two dates, whatever its kind: diffusion, ADC, perfusion, phase, any plane.
+A fit is found once for each pair of dates (each a Frame of Reference) and used for every scan of the two dates, whatever its kind: diffusion, ADC, perfusion, phase, any plane (two anatomical scans shown are then fine-tuned from it: WP-21).
 
 - `crates/volsa-app/src/compare/pairs.rs::anatomical_scans_are_lined_up_on_and_phase_diffusion_maps_and_perfusion_never`
 - `crates/volsa-app/src/compare/tests.rs::a_fair_fit_and_one_found_on_other_scans_say_so`
@@ -2778,14 +2778,19 @@ While a view is drawn with both scans it compares, the measuring tools measure t
 
 ### WP-21
 
-Where the two scans compared are both anatomical (as WP-15 reads them) and the dates' fit, one that turns and moves them, was found on other scans than these two, a worker fine-tunes the dates' fit on the two shown, starting from it, as WP-H10 fine-tunes.
+Where the two scans compared are both anatomical (as WP-15 reads them) and the dates' fit, one to use (that turns and moves them, or finds nothing to put right), was found on other scans than these two, a worker fine-tunes the dates' fit on the two shown, starting from it, as WP-H10 fine-tunes.
 
 - `crates/volsa-app/src/reducer/pair_tune_tests.rs::two_anatomical_scans_shown_are_fine_tuned_from_the_dates_fit_and_swapped_in_when_confirmed`
 - `crates/volsa-app/src/reducer/pair_tune_tests.rs::a_refused_fine_tune_keeps_the_dates_fit_says_nothing_new_and_is_not_asked_again`
 - `crates/volsa-app/src/reducer/pair_tune_tests.rs::only_two_anatomical_scans_other_than_the_pair_fitted_are_fine_tuned`
 - `crates/volsa-app/src/reducer/pair_tune_tests.rs::a_fine_tune_from_another_fit_than_the_dates_changes_nothing_shown`
 - `crates/volsa-app/src/reducer/pair_tune_tests.rs::a_lock_wins_over_a_fine_tune_of_the_pair_shown`
+- `crates/volsa-app/src/reducer/pair_tune_tests.rs::two_dates_found_lined_up_already_are_fine_tuned_on_the_two_shown_from_as_scanned`
+- `crates/volsa-app/src/reducer/pair_tune_tests.rs::a_fine_tune_given_up_when_the_comparison_stopped_is_asked_again_next_time`
+- `crates/volsa-app/src/reducer/pair_tune_tests.rs::two_dates_locked_already_are_not_fine_tuned_on_the_two_shown`
+- `crates/volsa-app/src/reducer/pair_tune_tests.rs::a_fine_tune_by_hand_of_two_anatomical_scans_searches_on_them_first`
 - `crates/volsa-app/src/worker/fitting/tests.rs::a_worker_fine_tunes_the_dates_fit_on_the_two_scans_shown_and_says_what_it_found`
+- `crates/volsa-app/src/worker/fitting/tests.rs::a_fine_tune_of_scans_that_cannot_be_read_says_nothing_so_it_is_asked_again_later`
 - `docs/measurements/2026-12-10-the-fit-on-whole-heads.md`: The fit on whole heads, against SimpleITK
 
 ## WP-H: lining up by hand, fine-tuning and locking (design: 2026-12-03-volsa-hand-lineup-design.md)
@@ -2864,6 +2869,7 @@ A lock is for the two dates: every scan of one is placed by it against every sca
 - `crates/volsa-app/src/reducer/lock_tests.rs::unlock_adjusts_from_the_lock_and_cancel_leaves_it_locked_as_it_was`
 - `crates/volsa-app/src/reducer/lock_tests.rs::a_lock_holds_when_the_two_dates_are_compared_the_other_way_round`
 - `crates/volsa-app/src/reducer/pair_tune_tests.rs::a_lock_wins_over_a_fine_tune_of_the_pair_shown`
+- `crates/volsa-app/src/reducer/pair_tune_tests.rs::two_dates_locked_already_are_not_fine_tuned_on_the_two_shown`
 
 ### WP-H8
 
@@ -2905,8 +2911,9 @@ Fine-tune searches from the person's placement alone, within 10 degrees about ea
 
 ### WP-H11
 
-Fine-tune runs on a worker on the same anatomical pairs as Volsa's line-up, from the person's placement, the first pair confirmed used and a fair match unless the fine-tune itself is sure; a confirmed one moves the scan and says "Lined up by hand, fine-tuned by Volsa"; a refused one leaves the person's placement and says "Volsa could not confirm this: lined up by hand"; while it runs nothing is stepped, taken back or fine-tuned again; its answer after Cancel, after the comparison stopped, for other dates, or for a go begun since from another placement changes nothing; dates with no anatomical pair cannot be fine-tuned and say why.
+Fine-tune runs on a worker on the same anatomical pairs as Volsa's line-up, from the person's placement (the two scans shown first, where both are anatomical, as WP-21 fine-tunes them), the first pair confirmed used and a fair match unless the fine-tune itself is sure; a confirmed one moves the scan and says "Lined up by hand, fine-tuned by Volsa"; a refused one leaves the person's placement and says "Volsa could not confirm this: lined up by hand"; while it runs nothing is stepped, taken back or fine-tuned again; its answer after Cancel, after the comparison stopped, for other dates, or for a go begun since from another placement changes nothing; dates with no anatomical pair cannot be fine-tuned and say why.
 
+- `crates/volsa-app/src/reducer/pair_tune_tests.rs::a_fine_tune_by_hand_of_two_anatomical_scans_searches_on_them_first`
 - `crates/volsa-app/src/reducer/tune_tests.rs::an_answer_for_a_go_cancelled_is_not_taken_by_the_next`
 - `crates/volsa-app/src/worker/fitting/tests.rs::a_worker_fine_tunes_from_the_placement_given_and_says_what_it_found`
 - `crates/volsa-app/src/worker/fitting/tests.rs::a_fine_tune_is_given_up_when_the_comparison_stops_and_nothing_of_it_is_said`

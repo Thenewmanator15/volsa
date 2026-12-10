@@ -301,15 +301,15 @@ impl Shared {
     }
 }
 
-/// Run a piece of background work so that a panic inside it ends that piece of work and
-/// nothing else; false when it panicked. Left alone, a panic on a worker thread would stop
-/// the whole program, and the readers and decoders are other people's code fed whatever a
-/// file holds.
 /// The series `series` as `index` lists it.
 fn listed_in<'a>(index: Option<&'a Index>, series: &SeriesId) -> Option<&'a IndexedSeries> {
     index.and_then(|index| index.series.iter().find(|s| s.info.id == *series))
 }
 
+/// Run a piece of background work so that a panic inside it ends that piece of work and
+/// nothing else; false when it panicked. Left alone, a panic on a worker thread would stop
+/// the whole program, and the readers and decoders are other people's code fed whatever a
+/// file holds.
 fn shielded(work: impl FnOnce()) -> bool {
     std::panic::catch_unwind(std::panic::AssertUnwindSafe(work)).is_ok()
 }

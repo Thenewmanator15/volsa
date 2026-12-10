@@ -7,8 +7,8 @@ use volsa_volume::{PRESETS, Rigid};
 use crate::action::{Action, Effect};
 use crate::compare::{
     CompareAction, Comparing, FitFound, Fitted, HALF, Lining, Readiness, Tuned, TunedPair,
-    cannot_be_compared, from_kept, locked_for, one_sitting, pairs_to_fit, sitting_of, to_tune,
-    tuned_for, why_not, why_not_switch, with_tuned,
+    cannot_be_compared, from_kept, locked_for, one_sitting, pairs_to_fit, shows_the_fit,
+    sitting_of, to_tune, tuned_for, why_not, why_not_switch, with_tuned,
 };
 use crate::state::AppState;
 
@@ -183,7 +183,7 @@ fn take_tuned(state: &mut AppState, pair: (SeriesId, SeriesId), from: Rigid, fou
         let Some(it) = shown.compare.as_deref_mut() else {
             continue;
         };
-        let by_that_fit = matches!(it.lining, Lining::Fitted(lined) if lined.rigid == from);
+        let by_that_fit = shows_the_fit(&it.lining, &from);
         if by_that_fit && (&it.of, &it.with) == (&pair.0, &pair.1) {
             it.lining = with_tuned(&it.lining, found);
         }

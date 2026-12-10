@@ -265,9 +265,11 @@ risks R-WP-01 to R-WP-08, and the times are in `docs/measurements/2026-12-03-wip
   is open; a refusal keeps the dates' fit and says nothing new (WP-21). Scans that are not
   anatomical ride on the dates' fit as before, since their brightness says little of where the
   head lies; they can be off by the person's movement, a residual of R-WP-F1. A lock wins over
-  both. Fine-tuning from a fit that found the dates lined up already was not done: that fit
-  hardly moves the scans, and a fine-tune from it would move them by what can be roughness
-  (WP-F3).
+  both. A fit that found the dates lined up already is fine-tuned from as scanned too, since
+  the movement within a visit does not depend on it; a fine-tune by hand searches the two shown
+  first where both are anatomical, so that it does not pull them back to another pair's fit; a
+  fine-tune whose scans could not be read says nothing and is asked again next time (found by
+  the branch review).
 - **Nothing to put right is not a failure.** A fit that moves nothing, or that does not better
   the scans as scanned (within one sitting, shifts under a millimetre), says "Already lined up
   as scanned". "Could not line these dates up" is said only when no pair lines up, or the dates
